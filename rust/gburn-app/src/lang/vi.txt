@@ -1247,3 +1247,4 @@ Command Palette	Bảng lệnh
 Solid / Shaded Fills	Tô đặc / tô bóng
 Undo	Hoàn tác
 Redo	Làm lại
+No USB serial port found	Không tìm thấy cổng nối tiếp USB

@@ -12526,6 +12526,10 @@ impl App {
                             self.sync_profile();
                         }
                     }
+                    if cfg!(target_os = "linux") && self.port_scan.1.is_empty() {
+                        // no serial port at all: say why instead of leaving GRBL out of the list silently (ticket #335)
+                        ui.add_enabled(false, egui::Button::selectable(false, tr("No USB serial port found"))).on_disabled_hover_text(laser::LINUX_SERIAL_HINT);
+                    }
                     if cfg!(target_arch = "wasm32") {
                         // ponytail: galvo USB is desktop-only (nusb); a WebUSB galvo link would lift this
                         ui.add_enabled(false, egui::Button::selectable(false, "Fibre galvo (EZCAD2): use the desktop app"));

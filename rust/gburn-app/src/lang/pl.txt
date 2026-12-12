@@ -1247,3 +1247,4 @@ Command Palette	Paleta poleceń
 Solid / Shaded Fills	Wypełnienia pełne / cieniowane
 Undo	Cofnij
 Redo	Ponów
+No USB serial port found	Nie znaleziono portu szeregowego USB

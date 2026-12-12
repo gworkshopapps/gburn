@@ -389,6 +389,10 @@ impl Link for WebSerial {
     }
 }
 
+/// Linux and a USB serial laser that won't show or open: no access to the port, or brltty (a braille display
+/// service Debian / Ubuntu install) taking CH340 boards (Creality Falcon, many diode lasers) so the port vanishes.
+pub const LINUX_SERIAL_HINT: &str = "Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)";
+
 /// Serial ports on this computer (empty on the web).
 /// LightBurn's Find My Laser: each serial port opened at `baud` and listened to (most GRBL boards print their banner
 /// when the port opens), then asked `$I` (build info); the ports that answer like GRBL, with the answer. No reset
@@ -532,7 +536,7 @@ pub struct Laser {
 #[cfg(not(target_arch = "wasm32"))]
 pub fn access_hint(e: String) -> String {
     if cfg!(target_os = "linux") && (e.contains("ermission") || e.contains("EACCES") || e.contains("Access denied")) {
-        format!("{e}. Linux: add yourself to the dialout group (sudo usermod -aG dialout $USER, then log out and in) for USB serial lasers; a galvo (9588:9899) or a K40 (1a86:5512) needs a udev rule (see the manual's Connect page)")
+        format!("{e}. {LINUX_SERIAL_HINT}; a galvo (9588:9899) or a K40 (1a86:5512) needs a udev rule (see the manual's Connect page)")
     } else {
         e
     }
@@ -1506,7 +1510,10 @@ impl Laser {
                 State::Failed(e) => {
                     self.web_opening = false;
                     self.note(&format!("Couldn't open the port: {e}"));
-                    self.alert = Some(format!("Couldn't open the port: {e}. Another tab or program (GBurn, LightBurn) may have it: close them and try again"));
+                    // Linux: the usual cause is permissions or brltty holding a CH340 board, not another tab (ticket #335)
+                    let linux = web_sys::window().and_then(|w| w.navigator().user_agent().ok()).is_some_and(|ua| ua.contains("Linux") && !ua.contains("Android") && !ua.contains("CrOS"));
+                    let why = if linux { LINUX_SERIAL_HINT } else { "Another tab or program (GBurn, LightBurn) may have it: close them and try again" };
+                    self.alert = Some(format!("Couldn't open the port: {e}. {why}"));
                 }
                 State::Opening => {}
             }

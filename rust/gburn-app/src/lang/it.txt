@@ -1247,3 +1247,4 @@ Command Palette	Tavolozza comandi
 Solid / Shaded Fills	Riempimenti pieni / ombreggiati
 Undo	Annulla
 Redo	Ripeti
+No USB serial port found	Nessuna porta seriale USB trovata

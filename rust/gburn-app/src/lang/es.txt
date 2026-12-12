@@ -1247,3 +1247,4 @@ Command Palette	Paleta de comandos
 Solid / Shaded Fills	Rellenos sólidos / sombreados
 Undo	Deshacer
 Redo	Rehacer
+No USB serial port found	No se encontró ningún puerto serie USB

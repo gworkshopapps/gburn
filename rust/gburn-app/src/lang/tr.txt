@@ -1247,3 +1247,4 @@ Command Palette	Komut paleti
 Solid / Shaded Fills	Dolgular düz / gölgeli
 Undo	Geri al
 Redo	Yinele
+No USB serial port found	USB seri bağlantı noktası bulunamadı

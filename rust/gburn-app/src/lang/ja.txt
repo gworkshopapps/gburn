@@ -1247,3 +1247,4 @@ Command Palette	コマンドパレット
 Solid / Shaded Fills	塗りつぶし（ソリッド / シェード）
 Undo	元に戻す
 Redo	やり直す
+No USB serial port found	USB シリアルポートが見つかりません
