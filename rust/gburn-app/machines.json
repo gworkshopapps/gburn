@@ -3022,5 +3022,37 @@
   "lens_mm": 0,
   "notes": "5.5W portable; Wi-Fi with LightBurn / LaserGRBL or NEJE app. (Old Master 2 Plus URL now shows this model.)",
   "url": "https://neje.shop/products/neje-master-2-plus-255-x-440-mm-professional-laser-engraving-machine-laser-cutter-lightburn-bluetooth-app-control"
+ },
+ {
+  "brand": "ELEGOO",
+  "model": "Phecda 10W",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 10,
+  "bed": [
+   400,
+   400
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "GRBL-compatible over USB (also TF card / Wi-Fi app); no homing switches, set the origin by hand; LightBurn, LaserGRBL; asked for by a user",
+  "url": "https://www.elegoo.com/products/elegoo-phecda-laser-engraver-cutter-10w-20w"
+ },
+ {
+  "brand": "ELEGOO",
+  "model": "Phecda 20W",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 20,
+  "bed": [
+   400,
+   400
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "GRBL-compatible over USB (also TF card / Wi-Fi app); no homing switches, set the origin by hand; LightBurn, LaserGRBL; asked for by a user",
+  "url": "https://www.elegoo.com/products/elegoo-phecda-laser-engraver-cutter-10w-20w"
  }
 ]

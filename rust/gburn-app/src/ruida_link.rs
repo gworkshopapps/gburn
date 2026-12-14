@@ -239,6 +239,10 @@ impl Datagram for Ws {
     fn error(&mut self) -> Option<String> {
         self.err.borrow_mut().take()
     }
+    // GBurn Link was up and sent (a refused port or a missing Link says so itself): the replies never reached it
+    fn hint(&self) -> Option<String> {
+        Some(" GBurn Link is running, so also check that this computer's firewall lets GBurn Link receive (Windows asks the first time it starts; allow Private networks).".into())
+    }
 }
 
 #[cfg(target_arch = "wasm32")]

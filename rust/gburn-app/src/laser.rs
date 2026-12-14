@@ -391,6 +391,12 @@ impl Link for WebSerial {
 
 /// Linux and a USB serial laser that won't show or open: no access to the port, or brltty (a braille display
 /// service Debian / Ubuntu install) taking CH340 boards (Creality Falcon, many diode lasers) so the port vanishes.
+/// The browser's port list was closed with nothing picked (often because the laser isn't in it).
+#[cfg(target_arch = "wasm32")]
+pub const PORT_LIST_HINT: &str = "If your laser isn't in the browser's list: use a USB data cable (not charge-only), switch the laser on, install its USB driver (CH340 or CP210x on Windows), then Connect again; the GBurn desktop app also works";
+/// Chrome's "Failed to open serial port" on Windows / Mac.
+#[cfg(target_arch = "wasm32")]
+pub const OPEN_FAILED_HINT: &str = "Another tab or program (GBurn, LightBurn, LaserGRBL) may have it: close them, unplug the laser's USB and plug it in again, then try again; if it keeps failing, reinstall the laser's USB driver (CH340 or CP210x) or try the GBurn desktop app";
 pub const LINUX_SERIAL_HINT: &str = "Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)";
 
 /// Serial ports on this computer (empty on the web).
@@ -1505,15 +1511,16 @@ impl Laser {
                 State::Cancelled => {
                     self.web_opening = false;
                     self.note("No port picked");
-                    self.alert = Some("No port picked".into());
+                    // ticket #348: someone whose laser never shows in the list needs to know why
+                    self.alert = Some(format!("No port picked. {PORT_LIST_HINT}"));
                 }
                 State::Failed(e) => {
                     self.web_opening = false;
                     self.note(&format!("Couldn't open the port: {e}"));
                     // Linux: the usual cause is permissions or brltty holding a CH340 board, not another tab (ticket #335)
                     let linux = web_sys::window().and_then(|w| w.navigator().user_agent().ok()).is_some_and(|ua| ua.contains("Linux") && !ua.contains("Android") && !ua.contains("CrOS"));
-                    let why = if linux { LINUX_SERIAL_HINT } else { "Another tab or program (GBurn, LightBurn) may have it: close them and try again" };
-                    self.alert = Some(format!("Couldn't open the port: {e}. {why}"));
+                    let why = if linux { LINUX_SERIAL_HINT } else { OPEN_FAILED_HINT };
+                    self.alert = Some(format!("Couldn't open the port: {}. {why}", e.trim_end_matches('.')));
                 }
                 State::Opening => {}
             }
@@ -1538,7 +1545,7 @@ impl Laser {
                 } else if !self.status.valid {
                     " The laser never answered: check it is switched on, that this is its port, and the baud rate in Machine Settings"
                 } else if matches!(self.job, Job::Running | Job::Paused) {
-                    RESUME_HINT
+                    &RESUME_HINT[1..] // the format below adds the full stop (was "lost.. The job")
                 } else {
                     " It had been connected and idle: was it switched off or unplugged? Connect again"
                 };

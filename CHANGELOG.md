@@ -2,6 +2,10 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.33
+
+- **ELEGOO Phecda 10W and 20W** are in Choose your machine (400 × 400 mm, GRBL over USB).
+
 ## 0.4.32
 
 - **Linux: help when a USB laser won't show or open.** If no USB serial port is found, the device list now says so, and both the desktop app and the online version (on Linux) explain the usual causes: the dialout group, or brltty (a braille service Debian and Ubuntu install) taking the laser's USB chip, as it does with the Creality Falcon and many other diode lasers.
