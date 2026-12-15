@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	塗りつぶし（ソリッド / シェード）
 Undo	元に戻す
 Redo	やり直す
 No USB serial port found	USB シリアルポートが見つかりません
+Burn frame	フレームを焼く
+Burn the Frame Outline	フレームの輪郭を焼く

@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	Dolgular düz / gölgeli
 Undo	Geri al
 Redo	Yinele
 No USB serial port found	USB seri bağlantı noktası bulunamadı
+Burn frame	Çerçeveyi yak
+Burn the Frame Outline	Çerçeve dış hattını yak

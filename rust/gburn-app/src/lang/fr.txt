@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	Remplissages pleins / ombrés
 Undo	Annuler
 Redo	Rétablir
 No USB serial port found	Aucun port série USB trouvé
+Burn frame	Graver le cadre
+Burn the Frame Outline	Graver le contour du cadre

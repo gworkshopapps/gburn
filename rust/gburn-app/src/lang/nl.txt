@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	Vullingen massief / gearceerd
 Undo	Ongedaan maken
 Redo	Opnieuw
 No USB serial port found	Geen USB-seriële poort gevonden
+Burn frame	Kader branden
+Burn the Frame Outline	Kaderomtrek branden

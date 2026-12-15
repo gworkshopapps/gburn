@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	Preenchimentos sólidos / sombreados
 Undo	Desfazer
 Redo	Refazer
 No USB serial port found	Nenhuma porta serial USB encontrada
+Burn frame	Gravar moldura
+Burn the Frame Outline	Gravar o contorno da moldura

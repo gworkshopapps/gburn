@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	Flächen voll / schattiert
 Undo	Rückgängig
 Redo	Wiederholen
 No USB serial port found	Kein USB-Seriell-Port gefunden
+Burn frame	Rahmen brennen
+Burn the Frame Outline	Rahmenumriss brennen

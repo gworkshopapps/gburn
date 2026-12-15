@@ -673,6 +673,8 @@ pub struct App {
     sim_legend: bool,
     /// Start Here: the next Start runs from this stroke
     resume_from: Option<usize>,
+    /// the next Start burns only the frame box (Laser › Burn the Frame Outline)
+    frame_burn: bool,
     look_tex: HashMap<&'static str, egui::TextureHandle>,
     machine: MachineSettings,
     pub laser: Laser,
@@ -1556,6 +1558,7 @@ impl App {
             mat_search: String::new(),
             bg_fade: get("bgfade").and_then(|s| s.parse().ok()).unwrap_or(100.0),
             resume_from: None,
+            frame_burn: false,
             focus_t: ["-3".into(), "3".into(), "6".into()],
             ival_t: ["0.05".into(), "0.15".into(), "6".into(), "10".into()],
             show_testpat: 0,
@@ -2003,6 +2006,11 @@ impl App {
         p.seconds *= tf;
         p.layer_seconds.iter_mut().for_each(|s| *s *= tf);
         let g = gcode(&job, &p, self.gcode_options());
+        // the preview head keeps its share of the job when an edit changes the plan's length (owner 2026-12-15:
+        // picture sliders moved the simulation's slider)
+        if let Some(old) = self.plan.as_ref().map(|pl| pl.1.seconds).filter(|o| *o > 0.0 && self.sim_t < *o) {
+            self.sim_t *= p.seconds / old;
+        }
         self.plan = Some((key, p, g.lines().map(str::to_string).collect(), job));
     }
     /// The G-code writer's settings from Machine Settings and where the job starts.
@@ -2213,6 +2221,24 @@ impl App {
 
     /// What Frame traces: the selection, else the shapes on layers that burn (not a background photo or camera
     /// overlay; everything when none burns), virtual array copies included; a picture by its inked area only
+    /// A one-shape job: the box Frame traces, on a Line layer with the first burning layer's speed, power and pulse
+    /// settings, one pass. None when there is nothing to frame.
+    fn frame_job(&self) -> Option<Document> {
+        let pts = self.frame_points();
+        if pts.is_empty() {
+            return None;
+        }
+        let (x0, x1) = pts.iter().fold((f64::MAX, f64::MIN), |a, p| (a.0.min(p.x), a.1.max(p.x)));
+        let (y0, y1) = pts.iter().fold((f64::MAX, f64::MIN), |a, p| (a.0.min(p.y), a.1.max(p.y)));
+        let from = self.doc.layers.iter().find(|l| l.output).or(self.doc.layers.first())?;
+        let mut l = gburn_core::default_layer(0);
+        (l.name, l.mode, l.speed, l.power, l.power_min, l.freq_khz, l.pulse_ns, l.passes) = ("Frame".into(), Mode::Line, from.speed, from.power, from.power_min, from.freq_khz, from.pulse_ns, 1);
+        let mut d = self.doc.clone();
+        (d.shapes, d.layers, d.arrays) = (Vec::new(), vec![l], Vec::new());
+        d.add(geom::make_rect(x0, y0, x1.max(x0 + 0.01), y1.max(y0 + 0.01)), 0);
+        Some(d)
+    }
+
     fn frame_points(&self) -> Vec<Pt> {
         let all;
         let doc = if self.sel.is_empty() {
@@ -2375,7 +2401,7 @@ impl App {
         }
         // one gate for every way in (menus, palette, shortcuts, automation, dialogs): nothing that fires or moves the head
         // while a job runs; only Pause / Resume / Stop reach the laser then
-        let drives = matches!(cmd, "start" | "starthere" | "fire" | "frame" | "home" | "unlock" | "runfile" | "goto" | "movehere" | "headorigin" | "headsel" | "rotarytest" | "findlight")
+        let drives = matches!(cmd, "start" | "starthere" | "frameburn" | "fire" | "frame" | "home" | "unlock" | "runfile" | "goto" | "movehere" | "headorigin" | "headsel" | "rotarytest" | "findlight")
             || ["macro:", "cfilerun:", "spot:"].iter().any(|p| cmd.starts_with(p));
         if drives && self.job_running() {
             self.status = "A job is running: Pause or Stop it first".into();
@@ -2487,7 +2513,9 @@ impl App {
                 Some(i) => i,
                 None => {
                     let n = self.doc.layers.len();
-                    let mut l = self.fresh_layer(k, Mode::Line);
+                    // pictures selected = a layer that burns them (Image), else Line
+                    let pics = !self.sel.is_empty() && self.sel.iter().all(|id| self.doc.find(*id).is_some_and(|s| s.raster.is_some()));
+                    let mut l = self.fresh_layer(k, if pics { Mode::Image } else { Mode::Line });
                     l.name = format!("{} {}", l.name, n + 1);
                     self.edit(|d, _| d.layers.push(l));
                     n
@@ -4110,22 +4138,32 @@ impl App {
                 self.status = "Drag the edges or corners in; Enter or a click elsewhere crops, Esc leaves it whole".into();
             }
             "picbg" => {
-                let (tol, mut n) = (self.bg_tol.clamp(0.0, 255.0) as u8, 0);
+                let (tol, mut n, mut same) = (self.bg_tol.clamp(0.0, 255.0) as u8, 0, 0);
                 self.edit(|d, sel| {
                     // on a Negative layer white is what burns: the background goes black there
                     let fill: Vec<u8> = d.layers.iter().map(|l| if l.negative { 0 } else { 255 }).collect();
                     for s in d.shapes.iter_mut().filter(|s| sel.contains(&s.id)) {
                         let to = fill.get(s.layer).copied().unwrap_or(255);
                         if let Some(r) = s.raster.as_ref().and_then(|r| r.without_background(tol, to)) {
-                            s.raster = Some(r);
-                            n += 1;
+                            if s.raster.as_ref().is_some_and(|old| old.gray != r.gray) {
+                                s.raster = Some(r);
+                                n += 1;
+                            } else {
+                                same += 1;
+                            }
                         }
                     }
                 });
                 if n == 0 {
                     self.revert_edit();
                 }
-                self.status = if n == 0 { "Select a picture first".into() } else { format!("Background removed from {n} picture(s): it won't burn") };
+                self.status = if n > 0 {
+                    format!("Background removed from {n} picture(s): it won't burn")
+                } else if same > 0 {
+                    "Nothing to remove: the background is already blank and won't burn. Dark shapes touching the edge are part of the picture: use Crop… for those".into()
+                } else {
+                    "Select a picture first".into()
+                };
             }
             c if c.starts_with("picpreset:") => {
                 // a starting point for the material: the picture's sliders and its layer's image mode / negative
@@ -4947,6 +4985,16 @@ impl App {
                             let (key, job) = (pl.0, pl.3.clone());
                             self.plan.replace((key, rest, lines, job))
                         });
+                        let full = full.or_else(|| {
+                            if !std::mem::take(&mut self.frame_burn) {
+                                return None;
+                            }
+                            let job = self.frame_job()?;
+                            let p = plan(&job, self.plan_machine());
+                            let lines = gcode(&job, &p, self.gcode_options()).lines().map(str::to_string).collect();
+                            let key = self.plan.as_ref().map_or(0, |pl| pl.0);
+                            self.plan.replace((key, p, lines, job))
+                        });
                         if self.laser.is_k40() {
                             #[cfg(not(target_arch = "wasm32"))]
                             if let Some(k) = self.laser.k40.as_mut() {
@@ -5016,6 +5064,26 @@ impl App {
                 } else {
                     self.laser.pause();
                 }
+            }
+            "frameburn" => {
+                // Burn the Frame Outline (owner 2026-12-15: "etch a frame … so I know where top bottom left and right
+                // will go"): the box round what Frame traces, burnt once with the first burning layer's settings.
+                // An explicit menu / button press that names the burn, so no review card; the bounds check and
+                // checklist still run.
+                if self.frame_job().is_none() {
+                    self.status = "Nothing to frame".into();
+                    return;
+                }
+                (self.frame_burn, self.review_ok) = (true, true);
+                self.run(ctx, "start");
+                if self.show_check.is_some() {
+                    return; // the checklist's Start comes back to "start" with the flag still set
+                }
+                if std::mem::take(&mut self.frame_burn) {
+                    self.review_ok = false;
+                    return; // Start refused: its message stands
+                }
+                self.status = "Burning the frame outline".into();
             }
             "starthere" => {
                 // resume a stopped job: from the stroke under the preview slider
@@ -7075,7 +7143,7 @@ impl App {
                 self.run(ctx, "start");
             }
             None if open => self.show_check = Some(ticks),
-            _ => self.resume_from = None,
+            _ => (self.resume_from, self.frame_burn, self.review_ok) = (None, false, false),
         }
     }
 
@@ -10317,6 +10385,7 @@ impl App {
             m.item("Home", "", connected && !running, "home");
             let frame_label = if self.machine.frame_power > 0.0 && self.laser.is_gcode() { format!("Frame (beam at {} %)", trim(self.machine.frame_power, 1)) } else { "Frame (beam off)".into() };
             m.item(&frame_label, "", connected && !running && !empty, "frame");
+            m.item("Burn the Frame Outline", "", connected && !running && !empty, "frameburn");
             m.sep();
             m.item("Start", "", connected && !running && !empty, "start");
             m.item("Pause / Resume", "Space", running, "pause");
@@ -11135,7 +11204,19 @@ impl App {
             }
             child.add(egui::Label::new(RichText::new(&label).size(12.0).color(if locked { theme::text_disabled() } else { theme::text() })).truncate());
             if locked {
-                resp.on_hover_text("Locked or hidden: unlock it (Edit › Unlock All) or show its layer first");
+                // can't be picked, but it can still go (owner 2026-12-15: "I should be able to delete this")
+                let mut del = false;
+                resp.context_menu(|ui| {
+                    if ui.button(tr("Delete")).clicked() {
+                        del = true;
+                        ui.close();
+                    }
+                });
+                if del {
+                    self.sel = ids.clone();
+                    self.pending_cmd = Some("delete".into());
+                }
+                resp.on_hover_text("Locked or hidden: right-click to delete it, or unlock it (Edit › Unlock All) or show its layer to pick it");
                 continue;
             }
             let pick = |a: &mut Self| {
@@ -11186,7 +11267,7 @@ impl App {
                     }
                 }
                 ui.separator();
-                for (t, id) in [("Name", "name"), ("Zoom to Selection", "zoomsel"), ("Group", "group"), ("Ungroup", "ungroup"), ("Cut First (in its layer)", "cutfirst"), ("Cut Last (in its layer)", "cutlast")] {
+                for (t, id) in [("Name", "name"), ("Zoom to Selection", "zoomsel"), ("Group", "group"), ("Ungroup", "ungroup"), ("Cut First (in its layer)", "cutfirst"), ("Cut Last (in its layer)", "cutlast"), ("Delete", "delete")] {
                     if ui.button(tr(t)).clicked() {
                         go = Some(id);
                         ui.close();
@@ -11201,7 +11282,7 @@ impl App {
             }
             if let Some(id) = go {
                 // Group works on what's selected (several lines ⇧-clicked); the others on this line
-                if id != "group" || !picked {
+                if !matches!(id, "group" | "delete") || !picked {
                     pick(self);
                 }
                 if id == "name" {
@@ -13034,6 +13115,9 @@ impl App {
             {
                 *cmd = Some("frame".into());
             }
+            if connected && ui.add_enabled(!running, firer(tr("Burn frame"))).on_hover_text("FIRES THE LASER: burns the box Frame traces, once, with the first burning layer's speed and power, so you can see where the job will land").clicked() {
+                *cmd = Some("frameburn".into());
+            }
             // on screen only: the machine is never touched
             if ui.add(widgets::Button::new(tr("Simulate")).icon("play", false)).on_hover_text("Watch the job on screen from the start (the laser doesn't move)").clicked() {
                 *cmd = Some("simulate".into());
@@ -13094,8 +13178,10 @@ impl App {
                 Job::None => String::new(),
             }));
             if job == Job::Running {
-                // the live job drives the preview head: streamed lines ≈ time
-                self.sim_t = f as f64 * self.plan.as_ref().map_or(0.0, |p| p.1.seconds);
+                // the live job drives the preview head: streamed lines ≈ time; a galvo takes its lists in a few
+                // packets and then marks for minutes, so there the clock since Start is the better guess
+                let total = self.plan.as_ref().map_or(0.0, |p| p.1.seconds);
+                self.sim_t = if self.laser.is_galvo() { self.laser.job_time().min(total) } else { f as f64 * total };
                 self.sim_play = false;
             }
         }
@@ -16184,6 +16270,7 @@ impl App {
             ("Home", "", "home"),
             ("Unlock (clear the alarm)", "", "unlock"),
             ("Frame (beam off)", "", "frame"),
+            ("Burn the Frame Outline", "", "frameburn"),
             ("Start", "", "start"),
             ("Pause / Resume", "Space", "pause"),
             ("Stop", "", "stop"),
@@ -20069,6 +20156,29 @@ mod tests {
         let a = App::for_window();
         assert!(!a.prefs.skip_review, "a window must hold Start for the review card by default");
         assert!(App::headless().prefs.skip_review);
+    }
+
+    #[test]
+    fn burn_frame_sends_only_the_box_and_puts_the_job_back() {
+        store::freeze();
+        let ctx = egui::Context::default();
+        let mut a = App::headless();
+        a.laser.connect_sim(a.machine.bed, 1000.0);
+        a.ensure_plan();
+        let full = a.plan.as_ref().unwrap().2.len();
+        a.run(&ctx, "frameburn");
+        let (_, total) = a.laser.progress();
+        assert!(total > 0 && total < 30 && total < full, "a frame is a handful of lines, not the job ({total} of {full})");
+        assert!(!a.frame_burn && a.plan.as_ref().unwrap().2.len() == full, "the full job is back for the next Start");
+        // the sim slider keeps its share when an edit changes the plan's length
+        a.laser.stop();
+        let secs = a.plan.as_ref().unwrap().1.seconds;
+        a.sim_t = secs / 2.0;
+        a.doc.layers[0].speed /= 2.0;
+        a.changed();
+        a.ensure_plan();
+        let now = a.plan.as_ref().unwrap().1.seconds;
+        assert!((a.sim_t / now - 0.5).abs() < 1e-6 && (now - secs).abs() > 1e-6);
     }
 
     #[test]

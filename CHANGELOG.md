@@ -2,6 +2,15 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.34
+
+- **Burn frame**: a new button in the laser panel (also Laser › Burn the Frame Outline) burns the box Frame traces, once, with your first burning layer's speed and power, so you can see where the top, bottom and sides of the job will land before running it.
+- **Preview follows a fibre (galvo) job** while it marks, by the time since Start.
+- **The simulation keeps its place** when you change picture settings (brightness, contrast…) or anything else that changes the job's length.
+- **Delete from the layer list**: right-click any line under a layer, hidden or locked ones too.
+- **Remove background** says so when there's nothing to remove and points to Crop… for dark shapes touching the edge.
+- Clicking a colour with a picture selected makes a new layer in Image mode, so the picture burns.
+
 ## 0.4.33
 
 - **ELEGOO Phecda 10W and 20W** are in Choose your machine (400 × 400 mm, GRBL over USB).

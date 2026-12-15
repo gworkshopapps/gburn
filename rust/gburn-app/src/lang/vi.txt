@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	Tô đặc / tô bóng
 Undo	Hoàn tác
 Redo	Làm lại
 No USB serial port found	Không tìm thấy cổng nối tiếp USB
+Burn frame	Khắc khung
+Burn the Frame Outline	Khắc đường viền khung

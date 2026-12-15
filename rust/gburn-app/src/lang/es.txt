@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	Rellenos sólidos / sombreados
 Undo	Deshacer
 Redo	Rehacer
 No USB serial port found	No se encontró ningún puerto serie USB
+Burn frame	Grabar marco
+Burn the Frame Outline	Grabar el contorno del marco

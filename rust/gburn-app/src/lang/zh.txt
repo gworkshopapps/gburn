@@ -1248,3 +1248,5 @@ Solid / Shaded Fills	填充：实心 / 阴影
 Undo	撤销
 Redo	重做
 No USB serial port found	未找到 USB 串口
+Burn frame	烧刻边框
+Burn the Frame Outline	烧刻边框轮廓
