@@ -2,6 +2,11 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.35
+
+- **J Tech laser kits on CNC routers** are in Choose your machine: Shapeoko 3, 4 and 5 Pro, Sienci LongMill MK2 and AltMill, X-Carve 1000mm and X-Carve Pro, and Onefinity. Each entry notes J Tech's recommended S max and $32 (laser mode), and the bed is the work area left once the laser is mounted.
+- **Updates are hard to miss**: when a newer version is out, the update box opens by itself once per start, and a solid Update GBurn button stays in the top bar until you update.
+
 ## 0.4.34
 
 - **Burn frame**: a new button in the laser panel (also Laser › Burn the Frame Outline) burns the box Frame traces, once, with your first burning layer's speed and power, so you can see where the top, bottom and sides of the job will land before running it.

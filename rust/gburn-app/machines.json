@@ -3054,5 +3054,357 @@
   "lens_mm": 0,
   "notes": "GRBL-compatible over USB (also TF card / Wi-Fi app); no homing switches, set the origin by hand; LightBurn, LaserGRBL; asked for by a user",
   "url": "https://www.elegoo.com/products/elegoo-phecda-laser-engraver-cutter-10w-20w"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 3 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   406.4,
+   406.4
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20190605093603/https://carbide3d.com/shapeoko/"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 3 XL + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   838.2,
+   406.4
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20190605093603/https://carbide3d.com/shapeoko/"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 3 XXL + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   838.2,
+   838.2
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20190605093603/https://carbide3d.com/shapeoko/"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 4 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   342.9,
+   444.5
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. The laser takes 4 in of X (left out of this bed).",
+  "url": "https://shop.carbide3d.com/products/shapeoko4"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 4 XL + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   736.6,
+   444.5
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. The laser takes 4 in of X (left out of this bed).",
+  "url": "https://shop.carbide3d.com/products/shapeoko4"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 4 XXL + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   736.6,
+   838.2
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. The laser takes 4 in of X (left out of this bed).",
+  "url": "https://shop.carbide3d.com/products/shapeoko4"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 5 Pro 4x2 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1135.4,
+   623
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. The laser takes 4 in of X (left out of this bed).",
+  "url": "https://carbide3d.com/shapeoko/shapeoko5pro-specs/"
+ },
+ {
+  "brand": "Carbide 3D",
+  "model": "Shapeoko 5 Pro 4x4 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1135.4,
+   1237
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=24000 (Carbide Motion resets it to 24000) and $32=1 (laser mode; default 0). GBurn reads $30 when it connects. The laser takes 4 in of X (left out of this bed).",
+  "url": "https://carbide3d.com/shapeoko/shapeoko5pro-specs/"
+ },
+ {
+  "brand": "Sienci Labs",
+  "model": "LongMill MK2 12x30 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   812.8,
+   355.6
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. grblHAL. J Tech: set S max to 1000 (gSender, was 255). No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20251209134357/https://sienci.com/product/longmill-mk2/"
+ },
+ {
+  "brand": "Sienci Labs",
+  "model": "LongMill MK2 30x30 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   812.8,
+   863.6
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. grblHAL. J Tech: set S max to 1000 (gSender, was 255). No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20251209134357/https://sienci.com/product/longmill-mk2/"
+ },
+ {
+  "brand": "Sienci Labs",
+  "model": "LongMill MK2 48x30 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1270.0,
+   863.6
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. grblHAL. J Tech: set S max to 1000 (gSender, was 255). No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20251209134357/https://sienci.com/product/longmill-mk2/"
+ },
+ {
+  "brand": "Sienci Labs",
+  "model": "AltMill 2x4 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1244.6,
+   635.0
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. grblHAL. J Tech: set S max to 1000 (gSender, was 255). No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20261203100159/https://sienci.com/product/altmill-2x4/"
+ },
+ {
+  "brand": "Sienci Labs",
+  "model": "AltMill 4x4 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1244.6,
+   1244.6
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. grblHAL. J Tech: set S max to 1000 (gSender, was 255). No work area lost to the laser.",
+  "url": "http://web.archive.org/web/20250524084648/https://sienci.com/product/altmill/"
+ },
+ {
+  "brand": "Inventables",
+  "model": "X-Carve 1000mm + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   647.7,
+   749.3
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=1000 and $32=1. The 34 W / 64 W lasers take 4 in of X (left out of this bed).",
+  "url": "https://www.inventables.com/pages/x-carve-vs-x-carve-pro"
+ },
+ {
+  "brand": "Inventables",
+  "model": "X-Carve Pro 4x2 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1219.2,
+   609.6
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=1000 and $32=1. Check the bed after mounting.",
+  "url": "https://www.inventables.com/pages/x-carve-tech-specs"
+ },
+ {
+  "brand": "Inventables",
+  "model": "X-Carve Pro 4x4 + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1219.2,
+   1219.2
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. J Tech: $30=1000 and $32=1. Check the bed after mounting.",
+  "url": "https://www.inventables.com/pages/x-carve-tech-specs"
+ },
+ {
+  "brand": "Onefinity",
+  "model": "Woodworker + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   816.0,
+   816.0
+  ],
+  "home": "",
+  "connect": "",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. Run the job from a USB stick: Export G-code, copy it to the stick, run it on the controller (J Tech: same as with LightBurn). S max 1000.",
+  "url": "https://web.archive.org/web/2024/https://www.onefinitycnc.com/product-page/journeymanelite"
+ },
+ {
+  "brand": "Onefinity",
+  "model": "Journeyman + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1222.4,
+   816.0
+  ],
+  "home": "",
+  "connect": "",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. Run the job from a USB stick: Export G-code, copy it to the stick, run it on the controller (J Tech: same as with LightBurn). S max 1000.",
+  "url": "https://web.archive.org/web/2024/https://www.onefinitycnc.com/product-page/journeymanelite"
+ },
+ {
+  "brand": "Onefinity",
+  "model": "Foreman + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1222.4,
+   1231.9
+  ],
+  "home": "",
+  "connect": "",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. Run the job from a USB stick: Export G-code, copy it to the stick, run it on the controller (J Tech: same as with LightBurn). S max 1000.",
+  "url": "https://web.archive.org/web/2024/https://www.onefinitycnc.com/product-page/journeymanelite"
+ },
+ {
+  "brand": "Onefinity",
+  "model": "Gen 2 Elite Woodworker + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   838.2,
+   838.2
+  ],
+  "home": "",
+  "connect": "",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. Run the job from a USB stick: Export G-code, copy it to the stick, run it on the controller (J Tech: same as with LightBurn). S max 1000.",
+  "url": "https://www.onefinitycnc.com/product-page/gen2eliteseries"
+ },
+ {
+  "brand": "Onefinity",
+  "model": "Gen 2 Elite Journeyman + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1244.6,
+   838.2
+  ],
+  "home": "",
+  "connect": "",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. Run the job from a USB stick: Export G-code, copy it to the stick, run it on the controller (J Tech: same as with LightBurn). S max 1000.",
+  "url": "https://www.onefinitycnc.com/product-page/gen2eliteseries"
+ },
+ {
+  "brand": "Onefinity",
+  "model": "Gen 2 Elite Foreman + J Tech laser",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 0,
+  "bed": [
+   1244.6,
+   1247.8
+  ],
+  "home": "",
+  "connect": "",
+  "lens_mm": 0,
+  "notes": "J Tech laser kit. Run the job from a USB stick: Export G-code, copy it to the stick, run it on the controller (J Tech: same as with LightBurn). S max 1000.",
+  "url": "https://www.onefinitycnc.com/product-page/gen2eliteseries"
  }
 ]
