@@ -1,3 +1,4 @@
+// "For now we see through a glass, darkly; but then face to face" 1 Corinthians 13:12 (KJV)
 //! BJJCZ / EZCAD2 galvo boards (LMC, "balor": the Thunder Aurora 8 and most fibre markers). The board takes 12-byte
 //! single commands (6 little-endian u16: opcode + 5 values; answered with 8 bytes, 4 u16, the fourth a status word)
 //! and 3072-byte lists of 256 such commands run by `ExecuteList`. Coordinates are 16-bit galvo units, 0x8000 at the

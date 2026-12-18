@@ -1,3 +1,4 @@
+// "of all nations, and kindreds, and people, and tongues" Revelation 7:9 (KJV)
 //! The interface in other languages: `tr("English")` gives the chosen language's words, or the English when the table
 //! has none (so a missing line never breaks anything). Tables are `lang/<code>.txt`: one `English<TAB>translation`
 //! a line, `\n` for a line break inside either side, `#` lines ignored.

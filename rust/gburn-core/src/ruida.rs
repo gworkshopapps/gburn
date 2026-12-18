@@ -1,3 +1,4 @@
+// "And they made the plate of the holy crown of pure gold, and wrote upon it a writing, like to the engravings of a signet, HOLINESS TO THE LORD." Exodus 39:30 (KJV)
 //! Ruida (RDC644x: Thunder Nova and most CO2 lasers). The command stream a controller runs: as a `.rd` file (USB
 //! stick) or sent over UDP in acknowledged packets. Protocol from the public notes (EduTech wiki) and MeerK40t's
 //! `rdjob.py` (MIT, see THIRD_PARTY.md), checked against a LightBurn `.rd` from the owner's archive

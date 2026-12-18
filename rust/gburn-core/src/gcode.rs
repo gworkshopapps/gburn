@@ -1,3 +1,4 @@
+// "That they were graven with an iron pen and lead in the rock for ever!" Job 19:24 (KJV)
 //! G-code for GRBL-family lasers (GRBL 1.1, grblHAL, FluidNC, Smoothie-ish): mm, absolute, M4 dynamic power so the
 //! beam follows the real speed through corners (laser mode $32=1). `S` runs 0..`s_max` ($30, usually 1000).
 

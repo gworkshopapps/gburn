@@ -2,6 +2,10 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.36
+
+- **Time estimates match the machine better**: a short move, such as the step to the next engraving line, was timed as if the head ramped up to full speed and back. Engravings with many short lines looked much slower than they are, and only a huge acceleration setting hid it. The estimate now looks ahead from move to move the way GRBL does, so your controller's real acceleration ($120 / $121) is the right number to enter. The job itself burns as before.
+
 ## 0.4.35
 
 - **J Tech laser kits on CNC routers** are in Choose your machine: Shapeoko 3, 4 and 5 Pro, Sienci LongMill MK2 and AltMill, X-Carve 1000mm and X-Carve Pro, and Onefinity. Each entry notes J Tech's recommended S max and $32 (laser mode), and the bed is the work area left once the laser is mounted.

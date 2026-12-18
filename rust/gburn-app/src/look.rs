@@ -1,3 +1,4 @@
+// "Them hath he filled with wisdom of heart, to work all manner of work, of the engraver, and of the cunning workman" Exodus 35:35 (KJV)
 //! The simulation's "how it might look" view: a few common laser materials, each with its colour, a generated wood
 //! grain (or speckle), and how a mark darkens (or lightens) with the energy put in. A rough guide only: real results
 //! depend on the wood, the lens, the focus and the air.

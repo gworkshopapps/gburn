@@ -1,3 +1,4 @@
+// "In all thy ways acknowledge him, and he shall direct thy paths." Proverbs 3:6 (KJV)
 //! The GBurn window: menu bar, tool bar (left), the design canvas (the machine bed, mm, Y up), the Cuts / Layers and
 //! Laser panels (right) and a status bar. Every edit is one undo step; a recovery copy is written 3 s after a change.
 //! Safety: the beam only comes on through the Laser panel's Start; Frame moves with it off; Stop is always on screen.
@@ -1095,6 +1096,10 @@ pub struct App {
     help: gcarve_ui::help::Help,
     cloud_id: String,
     designs_open: bool,
+    /// web start `?import=<id>`: a drawing GCarve sent (File › Send to GBurn), fetched once signed in
+    handover: Option<String>,
+    /// the sent drawing (name, SVG), waiting for `handoveropen` (which asks about unsaved work first)
+    handover_doc: Option<(String, String)>,
     designs: Vec<ProjectInfo>,
     shot: bool,
     palette: Palette,
@@ -1817,6 +1822,8 @@ impl App {
             help: gcarve_ui::help::Help::default(),
             cloud_id: String::new(),
             designs_open: false,
+            handover: handover_id(),
+            handover_doc: None,
             designs: Vec::new(),
             shot: false,
             palette: Palette::default(),
@@ -2382,7 +2389,7 @@ impl App {
         self.finish_warp(); // any command ends a warp in progress
         self.finish_crop(); // or a crop
                             // replacing the design or closing with unsaved work (or a job running) asks first
-        let replaces = matches!(cmd, "new" | "open" | "quit") || ["recent:", "template:", "designopen:", "openpath:"].iter().any(|p| cmd.starts_with(p));
+        let replaces = matches!(cmd, "new" | "open" | "quit" | "handoveropen") || ["recent:", "template:", "designopen:", "openpath:"].iter().any(|p| cmd.starts_with(p));
         // a save to the account is on its way: nothing quits or replaces the design until it lands (owner 2026-12-02:
         // "if I am saving I should not be able to quit"). Quit then goes ahead by itself; a failed save keeps GBurn open.
         // ponytail: a save with no answer holds for 30 s, then quit works again
@@ -2642,6 +2649,16 @@ impl App {
                 }
             }
             c if c.starts_with("designopen:") => self.cloud.open_project(ctx, &c[11..]),
+            "handoveropen" => {
+                if let Some((name, svg)) = self.handover_doc.take() {
+                    let name = if name.trim().is_empty() { "GCarve drawing".to_string() } else { name };
+                    self.load(&format!("{name}.svg"), svg.as_bytes(), false);
+                    if self.status.starts_with("Imported") {
+                        self.name = name.clone();
+                        self.status = format!("Opened {name} from GCarve");
+                    }
+                }
+            }
             // the browser keeps designs in the account (File › Download a Copy puts one on the computer); the desktop
             // saves a file unless the design came from the account (owner 2026-11-24)
             "save" if !self.cloud_id.is_empty() || cfg!(target_arch = "wasm32") => self.cloud_save(ctx),
@@ -7515,6 +7532,10 @@ impl App {
                 }
                 Reply::Projects(list) => self.designs = list,
                 Reply::RequestSent(r) => self.help.on_reply(r),
+                Reply::HandoverData { name, data } => {
+                    self.handover_doc = Some((name, data));
+                    self.run(ctx, "handoveropen");
+                }
                 // signed out: the save didn't go, so nothing is on its way to wait for
                 Reply::Error(e) if e == "sign in required" => self.cloud_saving = None,
                 Reply::Error(e) if !e.is_empty() => {
@@ -7523,6 +7544,14 @@ impl App {
                     self.status = e;
                 }
                 _ => {}
+            }
+        }
+        // GCarve's Send to GBurn: fetch the drawing once the session is known (the server hands it over only once)
+        if self.cloud.checked && self.cloud.signed_in() {
+            if let Some(id) = self.handover.take() {
+                self.cloud.take_handover(ctx, &id);
+                self.status = "Opening the drawing from GCarve…".into();
+                forget_import_query();
             }
         }
         if std::mem::take(&mut self.cloud.expired) {
@@ -19055,6 +19084,33 @@ fn short_port(p: &str) -> String {
     }
 }
 
+/// `?import=<id>` on the web app's address (GCarve's Send to GBurn)
+#[cfg(target_arch = "wasm32")]
+fn handover_id() -> Option<String> {
+    let q = web_sys::window()?.location().search().ok()?;
+    import_param(&q)
+}
+#[cfg(not(target_arch = "wasm32"))]
+fn handover_id() -> Option<String> {
+    None
+}
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))] // the desktop only tests it
+fn import_param(query: &str) -> Option<String> {
+    let id = query.trim_start_matches('?').split('&').find_map(|kv| kv.strip_prefix("import="))?;
+    // ids are the server's own: letters, digits, - and _ only
+    (!id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')).then(|| id.to_string())
+}
+/// a reload must not ask for the hand-off again (the server would answer 404)
+#[cfg(target_arch = "wasm32")]
+fn forget_import_query() {
+    if let Some(w) = web_sys::window() {
+        let path = w.location().pathname().unwrap_or_default();
+        let _ = w.history().and_then(|h| h.replace_state_with_url(&wasm_bindgen::JsValue::NULL, "", Some(&path)));
+    }
+}
+#[cfg(not(target_arch = "wasm32"))]
+fn forget_import_query() {}
+
 #[cfg(target_arch = "wasm32")]
 fn smoke_requested() -> bool {
     web_sys::window().and_then(|w| w.location().search().ok()).is_some_and(|s| s.contains("smoke"))
@@ -20047,6 +20103,22 @@ mod tests {
             assert!(cmds.iter().any(|c| c.id == *id && c.cat != "LightBurn name"), "{lb} → {id} is not a command");
         }
         assert!(cmds.iter().any(|c| c.text.starts_with("Device Settings")));
+    }
+
+    #[test]
+    fn a_drawing_sent_from_gcarve_opens_as_a_new_design() {
+        assert_eq!(import_param("?import=ab-12_X"), Some("ab-12_X".into()));
+        assert_eq!(import_param("?smoke&import=z9"), Some("z9".into()));
+        assert_eq!(import_param("?import=../x"), None);
+        assert_eq!(import_param("?import="), None);
+        let ctx = egui::Context::default();
+        let mut app = App::headless();
+        app.saved_gen = app.gen;
+        app.handover_doc = Some(("Sign".into(), r#"<svg xmlns="http://www.w3.org/2000/svg" width="2in" height="1in" viewBox="0 0 2 1"><g id="Cut"><rect x="0" y="0" width="2" height="1"/></g></svg>"#.into()));
+        app.run(&ctx, "handoveropen");
+        assert_eq!(app.status, "Opened Sign from GCarve");
+        assert_eq!(app.name, "Sign");
+        assert_eq!(app.doc.shapes.len(), 1);
     }
 
     #[test]

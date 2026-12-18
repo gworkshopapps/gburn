@@ -1,3 +1,4 @@
+// "Thy word is a lamp unto my feet, and a light unto my path." Psalms 119:105 (KJV)
 //! GBurn entry: native window (Windows, macOS, Linux) or the browser canvas (wasm32). Same App either way.
 
 mod app;

@@ -1,3 +1,4 @@
+// "A man's heart deviseth his way: but the LORD directeth his steps." Proverbs 16:9 (KJV)
 //! The cut plan: every laser-on stroke, in the order the machine runs them, with its layer's settings, plus travel
 //! and a time estimate. Line layers follow the outline; Fill layers scan the inside with parallel lines. Shapes of a
 //! fill layer are filled together (even-odd), so a ring stays a ring.
@@ -323,53 +324,109 @@ fn timed(doc: &Document, m: Machine, strokes: Vec<Stroke>, z: Vec<f64>) -> Plan 
         }
         v.max(0.1)
     };
-    for s in &p.strokes {
+    // every move of the job in order, then timed together the way GRBL's planner runs them
+    let mut moves: Vec<Move> = Vec::new();
+    let mut ends: Vec<[usize; 2]> = Vec::with_capacity(p.strokes.len()); // per stroke: moves before its cut, before the next stroke
+    for (k, s) in p.strokes.iter().enumerate() {
         let layer = &doc.layers[s.layer];
         let speed = layer.speed.max(0.1);
         let accel = if m.accel_fill > 0.0 && matches!(layer.mode, Mode::Fill | Mode::FillLine | Mode::Image | Mode::Offset) { m.accel_fill } else { m.accel };
-        let len: f64 = s.pts.windows(2).map(|w| dist(w[0], w[1])).sum();
-        let cut_t: f64 = s.pts.windows(2).map(|w| dist(w[0], w[1]) / capped(speed, w[0], w[1])).sum::<f64>() + corner_time(&s.pts, speed, accel, m.corner_dev);
+        // the controller empties its buffer (and stops) for a dot, a new layer's settings or a Z move
+        let stop = k == 0 || s.dwell_ms > 0.0 || p.strokes[k - 1].dwell_ms > 0.0 || p.strokes[k - 1].layer != s.layer || p.z.get(k) != p.z.get(k - 1);
+        let first = moves.len();
         let jump = dist(at, s.pts[0]);
-        p.cut_mm += len;
         p.travel_mm += jump;
-        // ponytail: trapezoid per stroke and per jump (one accel + one decel each), corners inside a stroke free
+        if jump > 1e-9 {
+            moves.push(Move::new(at, s.pts[0], capped(m.rapid, at, s.pts[0]), m.accel));
+        }
+        let cut = moves.len();
+        for w in s.pts.windows(2) {
+            let len = dist(w[0], w[1]);
+            p.cut_mm += len;
+            if len < 1e-9 || s.dwell_ms > 0.0 {
+                continue;
+            }
+            let mv = Move { inner: moves.len() > cut, ..Move::new(w[0], w[1], capped(speed, w[0], w[1]), accel) };
+            match moves.last_mut().filter(|l| mv.inner && l.u.x * mv.u.x + l.u.y * mv.u.y > 1.0 - 1e-12) {
+                Some(l) => l.len += len, // straight on (a picture row's pixels): one move
+                None => moves.push(mv),
+            }
+        }
+        if let Some(f) = moves.get_mut(first) {
+            f.stop = stop;
+        }
+        ends.push([cut, moves.len()]);
+        at = *s.pts.last().unwrap();
+    }
+    let times = move_times(&moves, m.corner_dev);
+    let mut i = 0;
+    for (s, [cut, end]) in p.strokes.iter().zip(ends) {
         let t0 = p.seconds;
-        let tc = t0 + jump / capped(m.rapid, at, s.pts[0]) + m.rapid / m.accel;
-        p.seconds = tc + if s.dwell_ms > 0.0 { s.dwell_ms as f64 / 1000.0 } else { cut_t + speed / accel };
+        let tc = t0 + times[i..cut].iter().sum::<f64>();
+        p.seconds = tc + times[cut..end].iter().sum::<f64>() + s.dwell_ms as f64 / 1000.0;
+        i = end;
         p.times.push([t0, tc, p.seconds]);
         if p.layer_seconds.len() <= s.layer {
             p.layer_seconds.resize(s.layer + 1, 0.0);
         }
         p.layer_seconds[s.layer] += p.seconds - t0;
-        at = *s.pts.last().unwrap();
     }
     p
 }
 
-/// Extra seconds the corners of a cut cost: GRBL's junction speed √(a·δ·sin(θ/2) / (1 − sin(θ/2))) (θ = the angle
-/// between the reversed way in and the way out), slowing from `v` and back = (v − vj)² / (a·v) per corner, at most
-/// the time of crossing half of each side at vj instead of v.
-fn corner_time(pts: &[Pt], v: f64, a: f64, dev: f64) -> f64 {
-    if dev <= 0.0 || pts.len() < 3 {
-        return 0.0;
+/// One straight move of the time estimate.
+struct Move {
+    len: f64,
+    /// direction (unit)
+    u: Pt,
+    v: f64,
+    a: f64,
+    /// carries on inside a stroke (with `corner_dev` 0 those corners are free)
+    inner: bool,
+    /// starts from a standstill
+    stop: bool,
+}
+
+impl Move {
+    fn new(a: Pt, b: Pt, v: f64, accel: f64) -> Move {
+        let len = dist(a, b);
+        Move { len, u: pt((b.x - a.x) / len, (b.y - a.y) / len), v, a: accel.max(1e-3), inner: false, stop: false }
     }
-    pts.windows(3)
-        .map(|w| {
-            let (l1, l2) = (dist(w[0], w[1]), dist(w[1], w[2]));
-            if l1 < 1e-9 || l2 < 1e-9 {
-                return 0.0;
-            }
-            // cos of the angle between the reversed way in and the way out
-            let c = -((w[1].x - w[0].x) * (w[2].x - w[1].x) + (w[1].y - w[0].y) * (w[2].y - w[1].y)) / (l1 * l2);
-            let sh = ((1.0 - c) / 2.0).max(0.0).sqrt(); // sin(θ/2)
-            if sh > 0.999_999 {
-                return 0.0; // straight on
-            }
-            let vj = (a * dev * sh / (1.0 - sh)).sqrt().min(v);
-            let near = (l1 + l2) / 2.0;
-            ((v - vj).powi(2) / (a * v)).min(near / vj.max(1e-3) - near / v)
+}
+
+/// Seconds per move with GRBL's look-ahead: each junction is met at most at √(a·δ·sin(θ/2) / (1 − sin(θ/2))) (θ = the
+/// angle between the reversed way in and the way out, δ = $11), and no faster than the moves round it can reach or
+/// brake from. So a short hop never pays for a ramp to full speed, and a gap straight ahead costs no stop.
+fn move_times(moves: &[Move], dev: f64) -> Vec<f64> {
+    let n = moves.len();
+    // speed² at the start of each move, and standing still at the end
+    let mut v2 = vec![0.0f64; n + 1];
+    for i in 1..n {
+        let (p, q) = (&moves[i - 1], &moves[i]);
+        let top = p.v.min(q.v).powi(2);
+        let sh = ((1.0 + p.u.x * q.u.x + p.u.y * q.u.y) / 2.0).clamp(0.0, 1.0).sqrt(); // sin(θ/2)
+        v2[i] = if q.stop {
+            0.0
+        } else if sh > 0.999_999 || (dev <= 0.0 && q.inner) {
+            top
+        } else {
+            (p.a.min(q.a) * dev.max(0.0) * sh / (1.0 - sh)).min(top)
+        };
+    }
+    for i in (0..n).rev() {
+        v2[i] = v2[i].min(v2[i + 1] + 2.0 * moves[i].a * moves[i].len);
+    }
+    for i in 0..n {
+        v2[i + 1] = v2[i + 1].min(v2[i] + 2.0 * moves[i].a * moves[i].len);
+    }
+    (0..n)
+        .map(|i| {
+            let (m, s2, e2) = (&moves[i], v2[i], v2[i + 1]);
+            let top = (m.a * m.len + (s2 + e2) / 2.0).sqrt().min(m.v);
+            let ramps = (2.0 * top * top - s2 - e2) / (2.0 * m.a);
+            (2.0 * top - s2.sqrt() - e2.sqrt()) / m.a + (m.len - ramps).max(0.0) / top
         })
-        .sum()
+        .collect()
 }
 
 fn dist(a: Pt, b: Pt) -> f64 {
@@ -2119,14 +2176,28 @@ mod tests {
         assert!(plan(&d, Machine { max_xy: [0.0, 20.0], ..Machine::default() }).seconds > base);
         assert!(plan(&d, Machine { accel_fill: 200.0, ..Machine::default() }).seconds > base);
         assert!((plan(&d, Machine { max_xy: [1e6, 1e6], ..Machine::default() }).seconds - base).abs() < 1e-6);
-        // a square's 4 corners at GRBL's 0.01 mm: vj = √(2500·0.01·0.707/0.293) ≈ 7.8 mm/s from 100, 3 inner corners (the start / end one is not a junction)
-        let sq = [pt(0.0, 0.0), pt(50.0, 0.0), pt(50.0, 50.0), pt(0.0, 50.0), pt(0.0, 0.0)];
-        let t = corner_time(&sq, 100.0, 2500.0, 0.01);
-        assert!((t - 3.0 * (100.0 - (2500.0f64 * 0.01 * 0.5f64.sqrt() / (1.0 - 0.5f64.sqrt())).sqrt()).powi(2) / 250000.0).abs() < 1e-9, "{t}");
-        assert_eq!(corner_time(&[pt(0.0, 0.0), pt(1.0, 0.0), pt(2.0, 0.0)], 100.0, 2500.0, 0.01), 0.0);
-        let mut d = d;
-        let line = d.layers.iter().position(|l| l.mode == Mode::Line).unwrap();
-        d.add(geom::make_rect(0.0, 0.0, 40.0, 40.0), line);
+        let mv = |a: Pt, b: Pt, v: f64| Move::new(a, b, v, 1000.0);
+        let (o, x1) = (pt(0.0, 0.0), pt(0.1, 0.0));
+        // a 0.1 mm hop never reaches 200 mm/s: 2·√(d / a), not a whole ramp up and down (ticket #294)
+        assert!((move_times(&[mv(o, x1, 200.0)], 0.01)[0] - 0.02).abs() < 1e-9);
+        // a long move: d / v + v / a
+        assert!((move_times(&[mv(o, pt(100.0, 0.0), 100.0)], 0.01)[0] - 1.1).abs() < 1e-9);
+        // straight on through a gap costs no stop; square round a corner slows down
+        let two = |b: Pt| move_times(&[mv(o, pt(50.0, 0.0), 100.0), mv(pt(50.0, 0.0), b, 100.0)], 0.01).iter().sum::<f64>();
+        assert!((two(pt(100.0, 0.0)) - 1.1).abs() < 1e-9);
+        let vj = (1000.0f64 * 0.01 * 0.5f64.sqrt() / (1.0 - 0.5f64.sqrt())).sqrt();
+        assert!((two(pt(50.0, 50.0)) - 1.1 - (100.0 - vj).powi(2) / 1e5).abs() < 1e-9);
+        // an engraving at LaserGRBL's usual numbers: 100 lines 0.1 mm apart, 50 mm at 50 mm/s, $120 = 1000
+        let mut e = Document::default();
+        (e.layers[0].mode, e.layers[0].speed, e.layers[0].interval) = (Mode::Fill, 50.0, 0.1);
+        e.add(geom::make_rect(0.0, 0.0, 50.0, 10.0), 0);
+        let p = plan(&e, Machine { accel: 1000.0, corner_dev: 0.01, ..Machine::default() });
+        let per_line = p.seconds / p.strokes.len() as f64;
+        assert!(per_line > 1.0 && per_line < 1.1, "{per_line}");
+        // one square: its corners cost time once $11 is set
+        let mut d = Document::default();
+        d.layers[0].mode = Mode::Line;
+        d.add(geom::make_rect(0.0, 0.0, 40.0, 40.0), 0);
         let base = plan(&d, Machine::default()).seconds;
         assert!(plan(&d, Machine { corner_dev: 0.01, ..Machine::default() }).seconds > base);
     }

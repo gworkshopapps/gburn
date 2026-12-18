@@ -1,3 +1,4 @@
+// "so is a faithful messenger to them that send him: for he refresheth the soul of his masters." Proverbs 25:13 (KJV)
 //! The machine side: a link (serial port, or the built-in simulated GRBL controller) and the GRBL conversation over
 //! it: status polling, jogging, homing, framing, streaming a job with buffer accounting. The app calls `tick` every
 //! frame and the link hands over whatever bytes arrived; on the desktop a USB / network GRBL link (`Paced`) keeps the

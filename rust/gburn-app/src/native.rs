@@ -1,3 +1,4 @@
+// "behold, I have set before thee an open door, and no man can shut it" Revelation 3:8 (KJV)
 //! macOS: the menus in the menu bar at the top of the screen (muda), built from the same `menu::Node`s as the
 //! in-window bar. A click comes back as the command id; shortcuts stay with `App::keys` except the few the
 //! menu shows (⌘N, ⌘O, ⌘S…), which the menu then handles itself.

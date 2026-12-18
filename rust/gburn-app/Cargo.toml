@@ -42,7 +42,7 @@ nokhwa = { version = "0.10", features = ["input-avfoundation"] }   # Camera Over
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen-futures = "0.4"
 wasm-bindgen = "=0.2.129"
-web-sys = { version = "0.3", features = ["console", "Window", "Document", "HtmlCanvasElement", "Element", "Location", "WebSocket", "BinaryType", "MessageEvent", "Event", "Navigator", "MediaDevices", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "HtmlVideoElement", "HtmlMediaElement", "CanvasRenderingContext2d", "ImageData"] }
+web-sys = { version = "0.3", features = ["console", "Window", "Document", "HtmlCanvasElement", "Element", "Location", "History", "WebSocket", "BinaryType", "MessageEvent", "Event", "Navigator", "MediaDevices", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "HtmlVideoElement", "HtmlMediaElement", "CanvasRenderingContext2d", "ImageData"] }
 js-sys = "0.3"
 getrandom = { version = "0.3", features = ["wasm_js"] }
 

@@ -1,3 +1,4 @@
+// "to cause the lamp to burn always." Exodus 27:20 (KJV)
 //! An EZCAD2 / BJJCZ galvo board over USB (desktop, `nusb`): 12-byte singles answered with 8 bytes, 3072-byte
 //! lists run by ExecuteList. No threads: `tick` every frame moves a state machine (init in chunks, one list packet
 //! per tick when the board says READY, status polls). Safety: the beam pin is only raised inside a job's list;

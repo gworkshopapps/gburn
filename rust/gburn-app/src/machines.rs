@@ -1,3 +1,4 @@
+// "He telleth the number of the stars; he calleth them all by their names." Psalms 147:4 (KJV)
 //! The machine list (`machines.json`, compiled in): brand, model, controller family, work area, home corner,
 //! connection and, for galvos, the lens field, from the makers' published specs. Machine Settings › Choose your
 //! machine… fills the settings from one entry.

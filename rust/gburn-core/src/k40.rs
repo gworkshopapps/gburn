@@ -1,3 +1,4 @@
+// "behold, I will engrave the graving thereof, saith the LORD of hosts" Zechariah 3:9 (KJV)
 //! K40 lasers: the Lihuiyu M2 / M3 Nano board. It reads LHYMICRO-GL ("egv") text over a CH341 USB chip: direction
 //! letters, step counts in mils (1/1000 in), D / U = laser down / up, a speed code per cut. Ported from MeerK40t's
 //! `lihuiyu` driver and `laserspeed` (MIT, © 2021 meerk40t; THIRD_PARTY.md). Bytes only: the USB side is in the app.

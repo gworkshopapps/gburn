@@ -1,3 +1,4 @@
+// "Neither do men light a candle, and put it under a bushel, but on a candlestick; and it giveth light unto all that are in the house." Matthew 5:15 (KJV)
 //! A Ruida controller over the network (desktop): UDP to port 50200 from port 40200, one packet in flight at a
 //! time, each answered with ACK / NAK; status and position read with DA 00 queries (replies DA 01). No threads:
 //! `tick` every frame moves the state machine. Safety: a job only starts through `start`; Frame moves with the red

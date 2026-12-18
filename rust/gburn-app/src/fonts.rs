@@ -1,3 +1,4 @@
+// "Ye see how large a letter I have written unto you with mine own hand." Galatians 6:11 (KJV)
 //! Fonts for the Text tool: the built-in Liberation Sans, every font on this computer (found once, in the
 //! background, by gcarve-ui's `system_fonts`), and font files the user loads (the browser has no font folders).
 //! A font is named "Family|Style"; "" = the built-in one.

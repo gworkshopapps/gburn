@@ -1,3 +1,4 @@
+// "Take thee a great roll, and write in it with a man's pen" Isaiah 8:1 (KJV)
 //! Single-line fonts: AutoCAD compiled shape fonts (.shx, "shapes 1.0 / 1.1" and "unifont 1.0"), the kind
 //! LightBurn reads. Each character is a little program of pen moves (vectors, offsets, octant / fractional / bulge
 //! arcs, sub-shapes); run, it leaves open polylines in font units (Y up) and the pen where the next one starts.

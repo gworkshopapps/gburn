@@ -1,3 +1,4 @@
+// "With the work of an engraver in stone, like the engravings of a signet, shalt thou engrave the two stones with the names of the children of Israel" Exodus 28:11 (KJV)
 //! Text as data: what a placed text was made from (so it can be edited again), variable text, QR codes, and
 //! LightBurn material libraries. Font outlines themselves come from gcarve-ui's bundled face in the app.
 

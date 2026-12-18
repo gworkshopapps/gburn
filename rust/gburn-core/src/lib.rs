@@ -1,3 +1,4 @@
+// "And thou shalt make a plate of pure gold, and grave upon it, like the engravings of a signet, HOLINESS TO THE LORD." Exodus 28:36 (KJV)
 //! GBurn's engine: the document (shapes on cut layers), the planner (what the laser does, in order) and the encoders
 //! (G-code for GRBL, Ruida .rd). No UI and no I/O: strings and bytes in and out, so the same code runs on the desktop
 //! and in the browser (wasm32). Units: **millimetres**, Y up, origin at the machine's front-left corner.

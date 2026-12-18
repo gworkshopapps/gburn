@@ -1,3 +1,4 @@
+// "The hearing ear, and the seeing eye, the LORD hath made even both of them." Proverbs 20:12 (KJV)
 //! One frame from the browser's camera (getUserMedia), as grey pixels, for the camera overlay.
 
 use wasm_bindgen::JsCast;

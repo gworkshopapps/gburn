@@ -1,3 +1,4 @@
+// "And the tables were the work of God, and the writing was the writing of God, graven upon the tables." Exodus 32:16 (KJV)
 //! Image engraving: a picture kept as 8-bit grey (base64 in the file), turned into scan lines by a dither or by
 //! power modulation (greyscale). Rows run along X at the layer's interval, alternating direction; `overscan` adds
 //! a dead run at both ends so the head is up to speed where the burn starts.

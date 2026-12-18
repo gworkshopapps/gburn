@@ -1,3 +1,4 @@
+// "I am come to send fire on the earth; and what will I, if it be already kindled?" Luke 12:49 (KJV)
 //! A K40 (Lihuiyu M2 / M3 Nano board) over its CH341 USB chip (desktop, `nusb`), after MeerK40t's controller and
 //! ch341 libusb driver (MIT). No threads: `tick` every frame polls the board's status byte and sends the next
 //! 30-byte packet when it says OK, resends on a CRC refusal, and after a `FNSE-` packet waits until it reports the

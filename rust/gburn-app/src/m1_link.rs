@@ -1,3 +1,4 @@
+// "Behold, I stand at the door, and knock" Revelation 3:20 (KJV)
 //! xTool M1 on old firmware, over its USB network (HTTP on port 8080): status `GET /cnc/status`, the job uploaded as
 //! a zip of `gcodes.txt` (`POST /cnc/data?action=upload&zip=true&id=-1`) and started by the M1's own button, stop
 //! `GET /cnc/data?action=stop`. From xtm1_toolkit (MIT, ran on its author's M1; docs/research/xtool-network.md §6);
