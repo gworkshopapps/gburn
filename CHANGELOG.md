@@ -2,6 +2,12 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.37
+
+- **Klipper G-code**: for a laser on a 3D printer that runs Klipper, pick Klipper (export a file) under Machine Settings › Controller › Firmware. GBurn writes the power on its own line (M3 S0–255) before each burning move and M5 after it. Your printer.cfg needs a [pwm_tool] section and M3 / M5 macros. Export the file and run it from Mainsail or Fluidd. **Not tried on a real Klipper machine yet**: test on scrap at low power first, and tell us how it goes.
+- **Run your own program after export** (desktop): Settings › Laser › Run a program after exporting G-code hands every exported G-code file to a script of yours. It is off until you turn it on, and it stays on your computer: designs, saved machines and imported settings can't set it.
+- **A small support line**: after a finished job or export, people on the free plan may see one quiet line about supporting GBurn, at most once in two weeks. Hiding the Donate button hides it too.
+
 ## 0.4.36
 
 - **Time estimates match the machine better**: a short move, such as the step to the next engraving line, was timed as if the head ramped up to full speed and back. Engravings with many short lines looked much slower than they are, and only a huge acceleration setting hid it. The estimate now looks ahead from move to move the way GRBL does, so your controller's real acceleration ($120 / $121) is the right number to enter. The job itself burns as before.

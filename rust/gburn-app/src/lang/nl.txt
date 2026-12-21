@@ -1250,3 +1250,10 @@ Redo	Opnieuw
 No USB serial port found	Geen USB-seriële poort gevonden
 Burn frame	Kader branden
 Burn the Frame Outline	Kaderomtrek branden
+GBurn is free. If it saved you time, you can support it.	GBurn is gratis. Heeft het je tijd bespaard, dan kun je het steunen.
+Donate	Doneren
+See Pro	Pro bekijken
+Run a program after exporting G-code	Een programma starten na het exporteren van G-code
+Program	Programma
+Choose…	Kiezen…
+Arguments	Argumenten

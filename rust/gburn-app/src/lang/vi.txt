@@ -1250,3 +1250,10 @@ Redo	Làm lại
 No USB serial port found	Không tìm thấy cổng nối tiếp USB
 Burn frame	Khắc khung
 Burn the Frame Outline	Khắc đường viền khung
+GBurn is free. If it saved you time, you can support it.	GBurn miễn phí. Nếu nó giúp bạn tiết kiệm thời gian, bạn có thể ủng hộ.
+Donate	Ủng hộ
+See Pro	Xem Pro
+Run a program after exporting G-code	Chạy một chương trình sau khi xuất G-code
+Program	Chương trình
+Choose…	Chọn…
+Arguments	Tham số

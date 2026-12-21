@@ -1250,3 +1250,10 @@ Redo	Refazer
 No USB serial port found	Nenhuma porta serial USB encontrada
 Burn frame	Gravar moldura
 Burn the Frame Outline	Gravar o contorno da moldura
+GBurn is free. If it saved you time, you can support it.	O GBurn é gratuito. Se ele poupou seu tempo, você pode apoiá-lo.
+Donate	Doar
+See Pro	Ver o Pro
+Run a program after exporting G-code	Executar um programa após exportar o G-code
+Program	Programa
+Choose…	Escolher…
+Arguments	Argumentos

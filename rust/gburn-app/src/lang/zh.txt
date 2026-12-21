@@ -1250,3 +1250,10 @@ Redo	重做
 No USB serial port found	未找到 USB 串口
 Burn frame	烧刻边框
 Burn the Frame Outline	烧刻边框轮廓
+GBurn is free. If it saved you time, you can support it.	GBurn 是免费的。如果它为您节省了时间，欢迎支持它。
+Donate	捐赠
+See Pro	查看 Pro
+Run a program after exporting G-code	导出 G-code 后运行程序
+Program	程序
+Choose…	选择…
+Arguments	参数

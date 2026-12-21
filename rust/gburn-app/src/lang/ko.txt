@@ -1250,3 +1250,10 @@ Redo	다시 실행
 No USB serial port found	USB 시리얼 포트를 찾을 수 없습니다
 Burn frame	프레임 굽기
 Burn the Frame Outline	프레임 윤곽 굽기
+GBurn is free. If it saved you time, you can support it.	GBurn은 무료입니다. 시간을 아끼셨다면 후원해 주세요.
+Donate	후원하기
+See Pro	Pro 보기
+Run a program after exporting G-code	G-code 내보내기 후 프로그램 실행
+Program	프로그램
+Choose…	선택…
+Arguments	인수

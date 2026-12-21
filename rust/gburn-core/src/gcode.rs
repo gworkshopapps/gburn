@@ -107,6 +107,10 @@ pub enum Flavor {
     Snapmaker,
     /// Marlin with the laser on the part-cooling fan pin: power is `M106 S0–255` before each burning move
     MarlinFan,
+    /// Klipper (a laser on a 3D printer, `[pwm_tool]` + M3 / M5 macros): power is its own `M3 S0–255` line before the
+    /// move, since Klipper's G1 takes no S; `M5` after each stroke; `G4 P` in ms. UNVERIFIED on a machine
+    /// (klipper3d.org/Using_PWM_Tools.html, ticket #427)
+    Klipper,
     /// xTool S1 over USB: LightBurn 2.2's xTool job (header `M110 / M109 / M7 S1 / M96 / G92 U0`, `M4` + `M15 S1`
     /// round the burning, `M6` + `M7 S0 N0 D10` at the end), S 0–1000; travel as `G1 … S0` (UNVERIFIED on a
     /// machine: from LightBurn console pastes, docs/research/xtool-s1.md)
@@ -208,9 +212,11 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
             Flavor::Marlin => "M3 I S0\n",
             Flavor::XTool => "M4\nM15 S1\n",
             Flavor::XToolF1 { .. } => "M4 S0\n",
-            Flavor::Snapmaker | Flavor::MarlinFan | Flavor::XToolM1 => "",
+            Flavor::Snapmaker | Flavor::MarlinFan | Flavor::Klipper | Flavor::XToolM1 => "",
         }
     };
+    // power as a line of its own before the move, never an S on the G1
+    let own_line = matches!(fl, Flavor::MarlinFan | Flavor::Klipper);
     let (fire, off) = if fl == Flavor::MarlinFan { ("M106 S", "M106 S0\n") } else { ("M3 S", "M5\n") };
     // GRBL's G4 P is seconds; the others read P as milliseconds
     let dwell = |ms: f64| if grbl || xtool || f1 || m1 { format!("G4 P{}\n", n(ms / 1000.0)) } else { format!("G4 P{}\n", n(ms)) };
@@ -241,7 +247,7 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         g += &format!("G92 {}\n", xy(p.x, p.y)); // here = this design point
     }
     let mut dynamic = o.dynamic && grbl; // the M3 / M4 in force (M4 is GRBL's only)
-    g += if fl == Flavor::MarlinFan { off } else { ready(dynamic) };
+    g += if own_line { off } else { ready(dynamic) };
     let (mut feed, mut s_now, mut air, mut z) = (-1.0, -1.0, false, 0.0);
     // whole S values for GRBL's 0–1000; a 0–1 scale (Smoothieware) keeps 3 decimals
     let sv = |v: f64| if o.s_max >= 100.0 { v.round() } else { (v * 1000.0).round() / 1000.0 };
@@ -354,8 +360,8 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
                 g += &format!("G0 {}\n", xy(p.x + sx, p.y + sy));
                 continue;
             }
-            if fl == Flavor::MarlinFan && (s - s_now).abs() > 1e-9 {
-                g += &format!("M106 S{}\n", n(s)); // the fan-pin laser's power, set before the move
+            if own_line && (s - s_now).abs() > 1e-9 {
+                g += &format!("{fire}{}\n", n(s)); // the fan-pin or Klipper laser's power, set before the move
                 s_now = s;
             }
             g += &format!("G1 {}", xy(p.x + sx, p.y + sy));
@@ -363,7 +369,7 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
                 g += &format!(" F{}", n(f));
                 feed = f;
             }
-            if fl != Flavor::MarlinFan && ((s - s_now).abs() > 1e-9 || s_every) {
+            if !own_line && ((s - s_now).abs() > 1e-9 || s_every) {
                 g += &format!(" S{}", n(s));
                 s_now = s;
             }
@@ -385,7 +391,7 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
                 g += "G0 S0\n"; // BeamInk's beam-off after every burn
                 s_now = 0.0;
             }
-            Flavor::MarlinFan if s_now != 0.0 => {
+            Flavor::MarlinFan | Flavor::Klipper if s_now != 0.0 => {
                 g += off;
                 s_now = 0.0;
             }
@@ -539,6 +545,21 @@ mod tests {
         assert!(!fan.contains("M3") && !fan.contains("M4") && !fan.contains("M5") && fan.contains("\nM107\n"), "{}", &fan[..400]);
         assert!(lines(&fan).iter().filter(|l| l.starts_with("G1 ")).all(|l| !l.contains(" S")));
         assert!(lines(&fan).windows(2).filter(|w| w[1].starts_with("G0 ")).all(|w| !w[0].starts_with("M106 S") || w[0] == "M106 S0"), "travel never with the fan laser on");
+        // Klipper: M3 S before the moves, no S on a G1, M5 before every travel and at the end, ms pauses, no M4 / G94
+        let kl = out(Flavor::Klipper, 255.0);
+        assert!(!kl.contains("M4") && !kl.contains("G94") && kl.contains("G4 P250\n"), "{}", &kl[..400]);
+        assert!(lines(&kl).iter().filter(|l| l.starts_with("G1 ")).all(|l| !l.contains(" S")));
+        let (mut on, mut burnt) = (false, 0);
+        for l in lines(&kl) {
+            match l.split_whitespace().next() {
+                Some("M3") => on = l != "M3 S0",
+                Some("M5") => on = false,
+                Some("G0") => assert!(!on, "travel with the laser on"),
+                Some("G1") => burnt += on as usize,
+                _ => {}
+            }
+        }
+        assert!(burnt > 100 && !on, "{burnt} burning moves");
     }
 
     use super::*;

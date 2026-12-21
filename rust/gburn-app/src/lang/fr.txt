@@ -1250,3 +1250,10 @@ Redo	Rétablir
 No USB serial port found	Aucun port série USB trouvé
 Burn frame	Graver le cadre
 Burn the Frame Outline	Graver le contour du cadre
+GBurn is free. If it saved you time, you can support it.	GBurn est gratuit. S'il vous a fait gagner du temps, vous pouvez le soutenir.
+Donate	Faire un don
+See Pro	Voir Pro
+Run a program after exporting G-code	Lancer un programme après l'export du G-code
+Program	Programme
+Choose…	Choisir…
+Arguments	Arguments

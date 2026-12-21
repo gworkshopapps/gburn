@@ -1250,3 +1250,10 @@ Redo	やり直す
 No USB serial port found	USB シリアルポートが見つかりません
 Burn frame	フレームを焼く
 Burn the Frame Outline	フレームの輪郭を焼く
+GBurn is free. If it saved you time, you can support it.	GBurn は無料です。時間の節約になったら、ご支援ください。
+Donate	寄付する
+See Pro	Pro を見る
+Run a program after exporting G-code	G-code の書き出し後にプログラムを実行
+Program	プログラム
+Choose…	選択…
+Arguments	引数

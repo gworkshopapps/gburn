@@ -1250,3 +1250,10 @@ Redo	Wiederholen
 No USB serial port found	Kein USB-Seriell-Port gefunden
 Burn frame	Rahmen brennen
 Burn the Frame Outline	Rahmenumriss brennen
+GBurn is free. If it saved you time, you can support it.	GBurn ist kostenlos. Wenn es dir Zeit gespart hat, kannst du es unterstützen.
+Donate	Spenden
+See Pro	Pro ansehen
+Run a program after exporting G-code	Nach dem G-Code-Export ein Programm starten
+Program	Programm
+Choose…	Auswählen…
+Arguments	Argumente

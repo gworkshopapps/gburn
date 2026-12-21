@@ -1250,3 +1250,10 @@ Redo	Ripeti
 No USB serial port found	Nessuna porta seriale USB trovata
 Burn frame	Incidi cornice
 Burn the Frame Outline	Incidi il contorno della cornice
+GBurn is free. If it saved you time, you can support it.	GBurn è gratuito. Se ti ha fatto risparmiare tempo, puoi sostenerlo.
+Donate	Dona
+See Pro	Vedi Pro
+Run a program after exporting G-code	Avvia un programma dopo l'esportazione del G-code
+Program	Programma
+Choose…	Scegli…
+Arguments	Argomenti

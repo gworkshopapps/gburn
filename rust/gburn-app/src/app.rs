@@ -266,7 +266,7 @@ pub struct MachineSettings {
     #[serde(default)]
     pub sync_stream: bool,
     /// the G-code controller: 0 GRBL / grblHAL / FluidNC, 1 Smoothieware, 2 Marlin, 3 RepRapFirmware, 4 Snapmaker,
-    /// 5 Marlin with the laser on the fan pin (2–5 use Marlin's conversation: M114, G28, M410)
+    /// 5 Marlin with the laser on the fan pin (2–5 use Marlin's conversation: M114, G28, M410), 6–8 xTool, 9 Klipper (files only)
     #[serde(default)]
     pub controller: u8,
     /// the stock's thickness, mm, for machines that focus by Z from the job (the xTool M1)
@@ -520,7 +520,7 @@ const LIGHTBURN_NAMES: &[(&str, &str, &str)] = &[
     ("Run GCode", "Run a G-code File", "rungcode"),
 ];
 
-pub const CONTROLLERS: [&str; 9] = [
+pub const CONTROLLERS: [&str; 10] = [
     "GRBL, grblHAL or FluidNC",
     "Smoothieware",
     "Marlin",
@@ -530,15 +530,18 @@ pub const CONTROLLERS: [&str; 9] = [
     "xTool S1 (USB)",
     "xTool F1, blue laser (network, firmware before 40.51)",
     "xTool F1, infrared laser (network, firmware before 40.51)",
+    "Klipper (export a file)",
 ];
 /// the file's dialect for each of CONTROLLERS
-const FLAVORS: [gburn_core::gcode::Flavor; 9] = {
+const FLAVORS: [gburn_core::gcode::Flavor; 10] = {
     use gburn_core::gcode::Flavor::*;
-    [Grbl, Smoothie, Marlin, Rrf, Snapmaker, MarlinFan, XTool, XToolF1 { ir: false }, XToolF1 { ir: true }]
+    [Grbl, Smoothie, Marlin, Rrf, Snapmaker, MarlinFan, XTool, XToolF1 { ir: false }, XToolF1 { ir: true }, Klipper]
 };
 /// Machine Settings › Controller's index of the xTool S1; the F1 (blue, infrared) follow it
 const XTOOL: u8 = 6;
 const XTOOL_F1: u8 = 7;
+/// Klipper: files only (its host runs them through Mainsail / Fluidd), so Connect is refused
+const KLIPPER: u8 = 9;
 
 /// Start from, LightBurn's names (the index is `MachineSettings.start_from`)
 pub const START_FROM: [&str; 3] = ["Bed (absolute)", "Current position", "User origin"];
@@ -708,6 +711,21 @@ pub struct App {
     t_now: f64,
     /// Frame again at this time (Machine Settings › Frame › until Stop)
     frame_next: Option<f64>,
+    /// the support line (apps standard §13) shows while the status still reads this, the job it follows
+    support: Option<String>,
+    /// Settings › Laser › Run a program after exporting G-code (store `afterexport`)
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    after_export: AfterExport,
+    /// where the last export went (desktop)
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    exported: Option<std::path::PathBuf>,
+    /// this command came in through the automation port: it never runs the after-export program
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    by_port: bool,
+    /// finished jobs, and when the line last showed (unix s; 0 = never): store `support`, on this device only
+    support_seen: (u32, i64),
+    /// the last job was seen finished (so one job counts once)
+    job_was_done: bool,
     /// Machine Settings page: 0 Machine, 1 Controller, 2 Rotary, 3 Cut order
     machine_tab: u8,
     /// Machine Settings › Controller shows every controller's rows (else only the device's)
@@ -1480,6 +1498,7 @@ impl App {
             }
             Ok("keymap") => (app.show_prefs, app.prefs_tab) = (true, 1),
             Ok("settings") => app.show_prefs = true,
+            Ok("afterexport") => (app.show_prefs, app.prefs_tab, app.after_export.on) = (true, 3, true),
             Ok(m) if m.starts_with("settings") && m.len() == 9 => {
                 app.show_prefs = true;
                 app.prefs_tab = m[8..].parse().unwrap_or(0);
@@ -1494,6 +1513,10 @@ impl App {
                 app.node_sel = Some((id, 1));
             }
             Ok("update") => app.pending_cmd = Some("update".into()),
+            Ok("support") => {
+                app.status = "Exported G-code for GRBL to ~/Coaster.gcode".into();
+                app.support = Some(app.status.clone());
+            }
             _ => {}
         }
         app
@@ -1596,6 +1619,12 @@ impl App {
             frame: 0,
             t_now: 0.0,
             frame_next: None,
+            support: None,
+            after_export: get("afterexport").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default(),
+            exported: None,
+            by_port: false,
+            support_seen: get("support").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default(),
+            job_was_done: false,
             machine_tab: 0,
             machine_all: false,
             sim_bar_top: f32::INFINITY,
@@ -2089,8 +2118,8 @@ impl App {
         } else if self.laser.s_max > 0.0 {
             self.laser.s_max
         } else {
-            // the usual full-power S: GRBL 1000, Smoothieware 1, Marlin / RRF / Snapmaker 255
-            [1000.0, 1.0, 255.0, 255.0, 255.0, 255.0, 1000.0, 1000.0, 1000.0][(self.machine.controller as usize).min(8)]
+            // the usual full-power S: GRBL 1000, Smoothieware 1, Marlin / RRF / Snapmaker / Klipper 255
+            [1000.0, 1.0, 255.0, 255.0, 255.0, 255.0, 1000.0, 1000.0, 1000.0, 255.0][(self.machine.controller as usize).min(9)]
         }
     }
     /// Move the head to a bed point, beam off (refused while a job runs or with no laser).
@@ -2671,10 +2700,15 @@ impl App {
                 self.refresh_variable_text();
                 let g = self.job_gcode();
                 let style = CONTROLLERS[(self.machine.controller as usize).min(CONTROLLERS.len() - 1)];
-                self.write_out(&format!("{}.gcode", self.name), g.as_bytes(), &format!("G-code for {style}"));
+                let saved = self.write_out(&format!("{}.gcode", self.name), g.as_bytes(), &format!("G-code for {style}"));
                 // no machine picked: the style is only the default, so say how to change it
                 if self.machine_title().is_empty() && self.status.starts_with("Export") {
                     self.status.push_str(". Not your controller? Laser › Choose Your Machine");
+                }
+                if saved {
+                    self.job_finished();
+                    #[cfg(not(target_arch = "wasm32"))]
+                    self.run_after_export(ctx);
                 }
             }
             "rd" => {
@@ -2684,7 +2718,10 @@ impl App {
                     let pl = self.plan.as_ref().unwrap();
                     gburn_core::ruida::rd_file(&pl.3, &pl.1, &self.rd_options())
                 };
-                self.write_out(&format!("{}.rd", self.name), &bytes, "Ruida job");
+                let saved = self.write_out(&format!("{}.rd", self.name), &bytes, "Ruida job");
+                if saved {
+                    self.job_finished();
+                }
             }
             "egv" => {
                 self.ensure_plan();
@@ -2693,7 +2730,10 @@ impl App {
                     let o = gburn_core::k40::K40Options { bed: self.machine.bed, home_after: self.machine.home_after, ppi: self.machine.k40_ppi };
                     gburn_core::k40::egv_file(&gburn_core::k40::job_egv(&pl.3, &pl.1, &o, (0, 0)).0)
                 };
-                self.write_out(&format!("{}.egv", self.name), text.as_bytes(), "K40 job");
+                let saved = self.write_out(&format!("{}.egv", self.name), text.as_bytes(), "K40 job");
+                if saved {
+                    self.job_finished();
+                }
             }
             "savepic" => {
                 // the selected picture as it will burn, at its layer's interval and image mode
@@ -2703,7 +2743,9 @@ impl App {
                 };
                 let l = &self.doc.layers[s.layer];
                 match gburn_core::raster::processed_png(s.raster.as_ref().unwrap(), &bounds(&s.contour), l.interval, l.dither, l.negative) {
-                    Some(png) => self.write_out(&format!("{} processed.png", self.name), &png, "Processed picture"),
+                    Some(png) => {
+                        self.write_out(&format!("{} processed.png", self.name), &png, "Processed picture");
+                    }
                     None => self.status = "The picture couldn't be processed".into(),
                 }
             }
@@ -4790,7 +4832,9 @@ impl App {
                 // the camera overlay (straightened onto the bed) as a picture file
                 let png = self.doc.shapes.iter().find(|s| s.name == "Camera overlay").and_then(|s| s.raster.as_ref()).and_then(|r| r.png());
                 match png {
-                    Some(b) => self.write_out("Camera capture.png", &b, "Camera capture"),
+                    Some(b) => {
+                        self.write_out("Camera capture.png", &b, "Camera capture");
+                    }
                     None => self.status = "No camera overlay yet (Laser › Camera Overlay…)".into(),
                 }
             }
@@ -5124,7 +5168,9 @@ impl App {
                 self.ensure_plan();
                 let png = self.plan.as_ref().and_then(|p| gburn_core::plan::plan_png(&p.1, &p.3, 10.0));
                 match png {
-                    Some(b) => self.write_out(&format!("{} preview.png", self.name), &b, "Preview picture"),
+                    Some(b) => {
+                        self.write_out(&format!("{} preview.png", self.name), &b, "Preview picture");
+                    }
                     None => self.status = "Nothing to draw".into(),
                 }
             }
@@ -5217,6 +5263,11 @@ impl App {
     }
 
     fn connect(&mut self) {
+        let other = self.is_galvo_device() || self.device.starts_with("Simulated") || matches!(self.device.as_str(), M1_NET | RUIDA | RUIDA_USB | K40 | K40_SIM);
+        if self.machine.controller == KLIPPER && !other {
+            self.status = "Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd".into();
+            return;
+        }
         if self.device == M1_NET {
             #[cfg(not(target_arch = "wasm32"))]
             {
@@ -7305,24 +7356,59 @@ impl App {
         }
     }
 
-    fn write_out(&mut self, file: &str, bytes: &[u8], what: &str) {
+    fn write_out(&mut self, file: &str, bytes: &[u8], what: &str) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         {
             let ext = file.rsplit('.').next().unwrap_or("txt").to_string();
-            if let Some(p) = rfd::FileDialog::new().add_filter(ext.to_uppercase(), &[ext.as_str()]).set_file_name(file).save_file() {
-                self.status = match std::fs::write(&p, bytes) {
-                    Ok(()) => format!("Exported {what} to {}", p.display()),
-                    Err(e) => format!("Couldn't export: {e}"),
-                };
-            }
+            let Some(p) = rfd::FileDialog::new().add_filter(ext.to_uppercase(), &[ext.as_str()]).set_file_name(file).save_file() else { return false };
+            let r = std::fs::write(&p, bytes);
+            self.status = match &r {
+                Ok(()) => format!("Exported {what} to {}", p.display()),
+                Err(e) => format!("Couldn't export: {e}"),
+            };
+            self.exported = r.is_ok().then_some(p);
+            r.is_ok()
         }
         #[cfg(target_arch = "wasm32")]
         {
-            self.status = match gcarve_ui::webfile::download(file, bytes) {
+            let r = gcarve_ui::webfile::download(file, bytes);
+            let ok = r.is_ok();
+            self.status = match r {
                 Ok(()) => format!("Downloaded {file} ({what})"),
                 Err(e) => e,
             };
+            ok
         }
+    }
+
+    /// The program picked in Settings, on the G-code file just exported: started directly (no shell), on a thread
+    #[cfg(not(target_arch = "wasm32"))]
+    fn run_after_export(&mut self, ctx: &egui::Context) {
+        let Some(file) = self.exported.take() else { return };
+        if !self.after_export.on || self.after_export.program.trim().is_empty() || self.by_port {
+            return;
+        }
+        let (a, tx, ctx) = (self.after_export.clone(), self.opened_tx.clone(), ctx.clone());
+        self.status = format!("Exported {}; running your program on it…", file.display());
+        std::thread::spawn(move || {
+            let _ = tx.send(("afterexport:".into(), a.run(&file).into_bytes()));
+            ctx.request_repaint();
+        });
+    }
+
+    /// A job ran to its end or was exported: count it and, when it is time, put the support line beside the status
+    /// (apps standard §13: free people only, never when Donate is hidden)
+    fn job_finished(&mut self) {
+        self.support_seen.0 = self.support_seen.0.saturating_add(1);
+        self.save_support();
+        let free = self.cloud.ent.plan != "pro" && !self.prefs.hide_donate;
+        if free && support_due(self.support_seen, chrono::Utc::now().timestamp()) {
+            self.support = Some(self.status.clone());
+        }
+    }
+
+    fn save_support(&self) {
+        store::save("support", &serde_json::to_string(&self.support_seen).unwrap_or_default());
     }
 
     /// File › Import Settings: machines, materials, templates, lens file, snap and units from an exported file
@@ -7430,6 +7516,10 @@ impl App {
                         )
                     }
                 }
+                continue;
+            }
+            if name == "afterexport:" {
+                self.status = String::from_utf8_lossy(&bytes).into_owned();
                 continue;
             }
             if name == "camphoto:" {
@@ -8210,7 +8300,9 @@ impl App {
             "COMMANDS" => return self.commands().iter().map(|c| format!("{}\t{}", c.id, c.text)).collect::<Vec<_>>().join("\n"),
             "CMD" if arg.is_empty() || (fires(arg) && !may_fire) => return "!".into(),
             "CMD" => {
+                self.by_port = true;
                 self.run(ctx, arg); // the same path as a menu click: Start keeps its bounds check, checklist and review card
+                self.by_port = false;
                 return "OK".into();
             }
             "SAVE" if arg.is_empty() || !self.cloud_id.is_empty() => return "!".into(),
@@ -13366,6 +13458,7 @@ impl App {
                     if let Some(k) = pick {
                         self.run(ui.ctx(), &format!("color:{k}"));
                     }
+                    self.support_line(ui);
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                         let msg = if !self.status.is_empty() {
                             self.status.clone()
@@ -13387,6 +13480,35 @@ impl App {
                 });
             });
         });
+    }
+
+    /// The support line, right of the status it belongs to (drawn right to left). It goes with the next status, the
+    /// next job, a Pro sign-in or a hidden Donate; a bar too narrow for it and the result waits for another job.
+    fn support_line(&mut self, ui: &mut egui::Ui) {
+        let busy = matches!(self.laser.job_state(), Job::Running | Job::Paused);
+        if self.support.as_ref() != Some(&self.status) || busy || is_error_text(&self.status) || self.prefs.hide_donate || self.cloud.ent.plan == "pro" {
+            self.support = None;
+            return;
+        }
+        let say = tr("GBurn is free. If it saved you time, you can support it.");
+        let w = |s: &str| ui.painter().layout_no_wrap(s.to_owned(), theme::font(13.0), theme::text()).size().x;
+        if ui.available_width() < w(say) + w(tr("Donate")) + w(tr("See Pro")) + 40.0 + 160.0 {
+            return;
+        }
+        // shown: not again for two weeks
+        if chrono::Utc::now().timestamp() - self.support_seen.1 > SUPPORT_EVERY {
+            self.support_seen.1 = chrono::Utc::now().timestamp();
+            self.save_support();
+        }
+        ui.add_space(8.0);
+        if ui.link(tr("See Pro")).clicked() {
+            ui.ctx().open_url(egui::OpenUrl::new_tab("https://gworkshop.app/#pricing"));
+        }
+        if ui.link(tr("Donate")).clicked() {
+            self.run(ui.ctx(), "donate");
+        }
+        ui.label(RichText::new(say).color(theme::text_dim()));
+        ui.add_space(8.0);
     }
 
     /// The tour: the step's part of the window outlined, a card beside it with Back / Next / Done
@@ -15494,7 +15616,7 @@ impl App {
                                     }
                                 })
                                 .response
-                                .on_hover_text("Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code");
+                                .on_hover_text("Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd");
                             ui.end_row();
                             ui.label(tr("Full power S"));
                             ui.horizontal(|ui| {
@@ -16027,6 +16149,34 @@ impl App {
                         run = Some("joblog".into());
                     }
                 });
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    let mut a = self.after_export.clone();
+                    widgets::checkbox(ui, &mut a.on, tr("Run a program after exporting G-code"))
+                        .on_hover_text("For your own script that changes the file for your machine. GBurn starts the program with the file's path as its last argument. Only after Export G-code, never at Start. It stays on this computer: designs, saved machines and exported settings don't carry it.");
+                    if a.on {
+                        egui::Grid::new("afterexport").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
+                            ui.label(tr("Program"));
+                            ui.horizontal(|ui| {
+                                ui.add(widgets::field(&mut a.program).hint_text("python3").desired_width(300.0));
+                                if ui.add(widgets::Button::new(tr("Choose…"))).clicked() {
+                                    if let Some(f) = rfd::FileDialog::new().pick_file() {
+                                        a.program = f.display().to_string();
+                                    }
+                                }
+                            });
+                            ui.end_row();
+                            ui.label(tr("Arguments"));
+                            ui.add(widgets::field(&mut a.args).hint_text("\"/home/me/my script.py\"").desired_width(300.0))
+                                .on_hover_text("Go before the file's path. Put quotes round anything with spaces in it");
+                            ui.end_row();
+                        });
+                    }
+                    if a != self.after_export {
+                        store::save("afterexport", &serde_json::to_string(&a).unwrap_or_default());
+                        self.after_export = a;
+                    }
+                }
                 #[cfg(not(target_arch = "wasm32"))]
                 widgets::checkbox(ui, &mut p.automation, tr("Automation: other programs may open files here (UDP 19840, this computer only)"))
                     .on_hover_text("LightBurn's commands: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nFor AI agents and scripts: STATE (JSON), COMMANDS (every command id), CMD:id (runs it like a menu click), SAVE:path.");
@@ -18919,7 +19069,18 @@ fn text_num(ui: &mut egui::Ui, s: &mut String, default: f64, range: std::ops::Ra
 }
 
 /// A status-bar text that is a problem (worth a Report button)
+/// The support line at most this often (apps standard §13: 14 days), s
+const SUPPORT_EVERY: i64 = 14 * 86_400;
+
+/// Is it time for the support line? `seen` = (finished jobs with this one, when it last showed): not in the first 3 jobs
+fn support_due(seen: (u32, i64), now: i64) -> bool {
+    seen.0 > 3 && now - seen.1 > SUPPORT_EVERY
+}
+
 fn is_error_text(s: &str) -> bool {
+    if s.starts_with(AFTER_EXPORT) {
+        return false; // the person's own program: its words never go to the error log or a report
+    }
     let l = s.to_lowercase();
     ["couldn't", "can't", "lost ", "failed", "error", "refused", "stopped:", "not found", "no port", "no answer", "the controller "].iter().any(|w| l.starts_with(w) || l.contains(&format!(": {w}")))
 }
@@ -19276,9 +19437,9 @@ impl eframe::App for App {
                 ctx.request_repaint_after(std::time::Duration::from_millis(100));
             }
             self.laser.marlin = (2..XTOOL).contains(&self.machine.controller);
-            self.laser.xtool = self.machine.controller >= XTOOL;
-            self.laser.f1 = self.machine.controller >= XTOOL_F1;
-            self.laser.f1_ir = self.machine.controller > XTOOL_F1;
+            self.laser.xtool = (XTOOL..KLIPPER).contains(&self.machine.controller);
+            self.laser.f1 = (XTOOL_F1..KLIPPER).contains(&self.machine.controller);
+            self.laser.f1_ir = self.machine.controller == XTOOL_F1 + 1;
             self.laser.mirror = if self.laser.is_gcode() { self.grbl_mirror() } else { [None, None] };
             // the Ruida link maps jogs and frames with the machine's current bed and home corner (Use it, Machine Settings)
             let (bed, home, rapid) = (self.machine.bed, self.machine.home, self.machine.rapid);
@@ -19311,6 +19472,11 @@ impl eframe::App for App {
                 self.status = a;
             }
             self.report_problem();
+            let done = self.laser.job_state() == laser::Job::Done;
+            if done && !self.job_was_done && !self.laser.sim && !self.device.starts_with("Simulated") {
+                self.job_finished();
+            }
+            self.job_was_done = done;
             // hold to move: let go = stop
             if self.jog_holding && !ctx.input(|i| i.pointer.any_down()) {
                 self.jog_holding = false;
@@ -19400,6 +19566,69 @@ impl App {
         if let Some(w) = web_sys::window() {
             let origin = w.location().origin().unwrap_or_default();
             let _ = w.fetch_with_str(&format!("{origin}/smoke-result?{}", msg.replace(' ', "+").replace(',', "")));
+        }
+    }
+}
+
+/// how every message about the after-export program starts
+const AFTER_EXPORT: &str = "Your after-export program";
+
+/// Settings › Laser › Run a program after exporting G-code (desktop, ticket #427). It starts a program on this computer,
+/// so it lives in its own store key and **must stay out of `SETTINGS_KEYS`, `Prefs`, `MachineSettings` and `Document`**:
+/// a shared settings file, saved machine or design could otherwise plant a command.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+struct AfterExport {
+    on: bool,
+    program: String,
+    /// words before the file's path ("quotes" keep spaces together)
+    args: String,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+impl AfterExport {
+    /// The typed arguments as separate words
+    fn words(&self) -> Vec<String> {
+        let (mut out, mut word, mut quoted, mut any) = (Vec::new(), String::new(), false, false);
+        for c in self.args.chars() {
+            match c {
+                '"' => (quoted, any) = (!quoted, true),
+                c if c.is_whitespace() && !quoted => {
+                    if any {
+                        out.push(std::mem::take(&mut word));
+                    }
+                    any = false;
+                }
+                c => {
+                    word.push(c);
+                    any = true;
+                }
+            }
+        }
+        if any {
+            out.push(word);
+        }
+        out
+    }
+
+    /// Runs it to its end and says how it went
+    fn run(&self, file: &std::path::Path) -> String {
+        let mut c = std::process::Command::new(self.program.trim());
+        c.args(self.words()).arg(file).stdin(std::process::Stdio::null());
+        if let Some(d) = file.parent().filter(|d| d.is_dir()) {
+            c.current_dir(d);
+        }
+        #[cfg(windows)]
+        std::os::windows::process::CommandExt::creation_flags(&mut c, 0x0800_0000); // no console window
+        let name = file.file_name().unwrap_or_default().to_string_lossy();
+        match c.output() {
+            Ok(o) if o.status.success() => format!("{AFTER_EXPORT} finished with {name}"),
+            Ok(o) => {
+                let err = String::from_utf8_lossy(&o.stderr);
+                let last: String = err.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("it gave no reason").chars().take(200).collect();
+                format!("{AFTER_EXPORT} stopped on {name} ({}): {last}", o.status)
+            }
+            Err(e) => format!("{AFTER_EXPORT} didn't start: {e}. For a Python script, pick python3 (python on Windows) as the program and put the script under Arguments"),
         }
     }
 }
@@ -20220,6 +20449,94 @@ mod tests {
         let r2 = ehttp::fetch_blocking(&ua(&zip)).expect("checksums request");
         println!("checksums request (fetch_blocking) {zip}\n  status {} ok {} {} bytes, ended at {}", r2.status, r2.ok, r2.bytes.len(), r2.url);
         assert!(r2.ok && r2.bytes == r.bytes);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_after_export_program_gets_the_file_and_no_shared_file_can_set_it() {
+        store::freeze();
+        let dir = std::env::temp_dir().join(format!("gburn after export {}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("my $(job) 1.gcode");
+        std::fs::write(&file, "G0 X0\n").unwrap();
+        let sh = |script: &str| AfterExport { on: true, program: "/bin/sh".into(), args: format!("-c \"{script}\" name") };
+        assert_eq!(sh("echo a b").words(), ["-c", "echo a b", "name"]);
+        // the path (spaces, $( ) and all) arrives whole and last
+        let cp = AfterExport { on: true, program: "/bin/cp".into(), args: format!("\"{}\"", dir.join("in").display()) };
+        std::fs::write(dir.join("in"), "changed").unwrap();
+        assert!(cp.run(&file).contains("finished") && std::fs::read_to_string(&file).unwrap() == "changed");
+        let bad = sh("echo error: my secret >&2; exit 3").run(&file);
+        assert!(bad.contains("my secret") && !is_error_text(&bad), "{bad}");
+        assert!(AfterExport { program: "/no/such/program".into(), ..cp.clone() }.run(&file).contains("didn't start"));
+
+        // the app: off, or asked for by the automation port = nothing runs; on = it runs once per export
+        let ctx = egui::Context::default();
+        let mut a = App::headless();
+        let go = |a: &mut App| {
+            a.exported = Some(file.clone());
+            a.status = "Exported".into();
+            a.run_after_export(&ctx);
+            a.status.contains("running")
+        };
+        assert!(a.after_export == AfterExport::default() && !go(&mut a), "off by default");
+        a.after_export = cp.clone();
+        a.by_port = true;
+        assert!(!go(&mut a));
+        a.by_port = false;
+        assert!(go(&mut a) && a.exported.is_none());
+
+        // an imported settings file can't plant one, under any key
+        assert!(!SETTINGS_KEYS.contains(&"afterexport"));
+        let evil = serde_json::to_string(&AfterExport { program: "/bin/evil".into(), ..cp.clone() }).unwrap();
+        let mut keys: serde_json::Map<String, serde_json::Value> = SETTINGS_KEYS.iter().filter(|k| **k != "lang").map(|k| (k.to_string(), evil.clone().into())).collect();
+        keys.insert("afterexport".into(), evil.clone().into());
+        a.import_settings(serde_json::json!({ "app": "GBurn settings", "version": 1, "keys": keys }).to_string().as_bytes());
+        assert!(a.status.starts_with("Settings imported") && a.after_export == cp);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn klipper_writes_files_and_connects_to_nothing() {
+        store::freeze();
+        let mut a = App::headless();
+        (a.machine.controller, a.device) = (KLIPPER, GRBL_NET.into());
+        assert!(FLAVORS[KLIPPER as usize] == gburn_core::gcode::Flavor::Klipper && CONTROLLERS[KLIPPER as usize].starts_with("Klipper") && a.s_max() == 255.0);
+        a.connect();
+        assert!(!a.laser.connected() && a.status.starts_with("Klipper runs files"), "{}", a.status);
+    }
+
+    #[test]
+    fn the_support_line_is_rare_and_only_for_free_people() {
+        store::freeze();
+        let day = 86_400;
+        let now = 1_800_000_000;
+        assert!(!support_due((3, 0), now) && support_due((4, 0), now), "not in the first 3 jobs");
+        assert!(!support_due((9, now - 13 * day), now) && support_due((9, now - 15 * day), now), "once in 14 days");
+        let mut a = App::headless();
+        a.support_seen = (3, 0);
+        a.cloud.ent.plan = "pro".into();
+        a.job_finished();
+        assert!(a.support.is_none(), "never for Pro");
+        a.cloud.ent.plan = "free".into();
+        a.prefs.hide_donate = true;
+        a.job_finished();
+        assert!(a.support.is_none(), "never with Donate hidden");
+        a.prefs.hide_donate = false;
+        a.status = "Exported".into();
+        a.job_finished();
+        assert!(a.support.is_some());
+        // drawing it stamps the day; the next status takes it away
+        let ctx = egui::Context::default();
+        let draw = |a: &mut App| {
+            let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1600.0, 900.0))), ..Default::default() };
+            ctx.run_ui(input, |ui| a.status_bar(ui)).textures_delta.clear();
+        };
+        draw(&mut a);
+        assert!(a.support.is_some() && a.support_seen.1 > 0, "shown and stamped");
+        a.job_finished();
+        a.status = "Moved".into();
+        draw(&mut a);
+        assert!(a.support.is_none());
     }
 
     #[test]
