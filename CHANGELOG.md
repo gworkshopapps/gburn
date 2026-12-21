@@ -2,6 +2,10 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.38
+
+- **G-code files that name no unit open in millimetres**: a file without G20 or G21 used to open as inches, 25.4 times too big. GBurn now reads it as millimetres, as GRBL does. A file that says G20 still opens in inches. If an inch file doesn't say so, add a line with G20 at the top.
+
 ## 0.4.37
 
 - **Klipper G-code**: for a laser on a 3D printer that runs Klipper, pick Klipper (export a file) under Machine Settings › Controller › Firmware. GBurn writes the power on its own line (M3 S0–255) before each burning move and M5 after it. Your printer.cfg needs a [pwm_tool] section and M3 / M5 macros. Export the file and run it from Mainsail or Fluidd. **Not tried on a real Klipper machine yet**: test on scrap at low power first, and tell us how it goes.

@@ -18489,6 +18489,18 @@ impl App {
                 return Err(format!("multi-file trace: {} shapes, {pics} pictures, {first:?} {second:?}", made.len()));
             }
         }
+        // a G-code file that names no unit is in millimetres (#434)
+        {
+            let (l0, layer_n) = (self.layer, self.doc.layers.len());
+            self.load("nounit.nc", b"G0 X10 Y10\nM4 S500\nG1 X70 Y10 F1000\nM5\n", true);
+            let (made, b) = (self.sel.clone(), self.doc.bounds_of(&self.sel));
+            self.doc.remove(&made);
+            self.doc.layers.truncate(layer_n);
+            self.layer = l0;
+            if made.len() != 1 || (b.w() - 60.0).abs() > 0.01 {
+                return Err(format!("G-code without a unit: {} shapes, {} mm wide ({})", made.len(), b.w(), self.status));
+            }
+        }
         // a 3D model comes in as a depth-map picture of its own size
         let stl = "solid r\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 30 0 1\nvertex 30 20 1\nendloop\nendfacet\nendsolid r\n";
         let (l0, layer_n) = (self.layer, self.doc.layers.len());

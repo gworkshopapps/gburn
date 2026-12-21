@@ -22,7 +22,8 @@ pub const GCODE_EXTS: [&str; 6] = ["gcode", "nc", "ngc", "gc", "g", "tap"];
 
 /// The burning moves of a G-code file (laser on, not rapids) as paths in inches, one per unbroken run.
 fn import_gcode(text: &str) -> gcarve_core::svg::ImportResult {
-    let prog = gcarve_core::parse_program(text, 1000.0);
+    // the shared reader starts in inches (router files); a laser file that names no unit is in mm, as GRBL reads it (#434)
+    let prog = gcarve_core::parse_program(&format!("G21\n{text}"), 1000.0);
     let moves: Vec<_> = prog.motions.iter().filter(|m| m.kind != gcarve_core::MoveType::Rapid && !m.machine_coords).collect();
     // fan-pin lasers (M106) never turn the "spindle" on: then every feed move counts
     let on = moves.iter().any(|m| m.spindle_on);
@@ -2212,6 +2213,13 @@ mod tests {
         assert!((b.w() - 60.0).abs() < 1e-6 && (b.h() - 60.0).abs() < 1e-6, "{b:?}");
         assert_eq!(d.layers[d.shapes.last().unwrap().layer].mode, Mode::Line);
         assert!(d.import_bytes("nc", b"G0 X5\n").is_err());
+        // no G20 / G21 in the file: millimetres, as GRBL reads it; a file that says G20 is in inches
+        for (head, want) in [("", 60.0), ("G21\n", 60.0), ("G20\n", 60.0 * MM_PER_IN)] {
+            let mut d = Document::default();
+            d.import_bytes("nc", format!("{head}G0 X10 Y10\nM4 S500\nG1 X70 Y10 F1000\nM5\n").as_bytes()).unwrap();
+            let b = bounds(&d.shapes[0].contour);
+            assert!((b.x1 - b.x0 - want).abs() < 0.01, "{head:?}: {}", b.x1 - b.x0);
+        }
     }
 
     #[test]
