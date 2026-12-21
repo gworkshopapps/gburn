@@ -12,22 +12,23 @@
 
 ## What it does
 
-- **Design:** rectangles, ellipses, polygons and stars, lines and curves, text in any installed font (on a path, bent letters, single-line fonts), QR codes, Data Matrix and barcodes, a shapes library and your own art library.
-- **Edit:** nodes, booleans, offset, weld, trim, round corners, bridges, warp and deform, arrays (grid, circular, along a path, virtual), align and distribute, nesting, pages.
+- **Design:** rectangles, ellipses, polygons and stars, lines and curves, text in any installed font (on a path, bent letters, single-line fonts), QR codes, Data Matrix and barcodes, a box maker, a shapes library and your own art library.
+- **Edit:** nodes, booleans, offset, weld, trim, round corners, bridges, living hinges, warp and deform, arrays (grid, circular, along a path, virtual), align and distribute, nesting, pages.
 - **Layers:** line, fill, fill + line, offset fill and image modes, with speed, power, passes, interval, angle, kerf, tabs, perforation, lead-ins, overscan, ramps and sub-layers. Material library and material, focus and interval tests.
 - **Pictures:** dithering (Floyd–Steinberg, Jarvis, Stucki, Atkinson, halftone, newsprint, 3D slices and more), brightness / contrast / gamma, trace to vectors (outline or centerline), depth maps from STL / 3MF.
 - **Preview:** the whole job in time order with a speed control, travel moves, time per layer, and how it will look on wood, acrylic, slate, leather or metal.
-- **Lasers:** GRBL over USB or the network (also Smoothieware, Marlin, RepRapFirmware, Snapmaker, fan-pin lasers and the xTool S1 over USB), Ruida over the network or USB, K40s with the stock M2 / M3 Nano board over USB, EZCAD2 (BJJCZ LMC) fibre and UV galvos over USB with lens correction. Jog, frame, start, pause and stop; rotary; print and cut; camera overlay; variable text and serial numbers.
-- **Files:** opens SVG, DXF, PDF, AI, EPS, HPGL, LightBurn projects (.lbrn2 / .lbrn) and pictures; exports G-code, Ruida .rd, K40 .egv, SVG, DXF, PDF and LightBurn projects. Saves `.gburn`.
+- **Lasers:** GRBL over USB or the network (also Smoothieware, Marlin, RepRapFirmware, Snapmaker, fan-pin lasers and the xTool S1 over USB; the xTool F1 and M1 on older firmware), G-code files for Klipper, Ruida over the network or USB, K40s with the stock M2 / M3 Nano board over USB, EZCAD2 (BJJCZ LMC) fibre and UV galvos over USB with lens correction. Jog, frame, start, pause and stop; rotary; print and cut; camera overlay; variable text and serial numbers.
+- **Files:** opens SVG, DXF, PDF, AI, EPS, HPGL, LightBurn projects (.lbrn2 / .lbrn), G-code, Gerber and Excellon drill files, STL / 3MF (as depth maps) and pictures; exports G-code, Ruida .rd, K40 .egv, SVG, DXF, PDF and LightBurn projects. Saves `.gburn`.
 
 ## Download
 
-Get the file for your computer from the [latest release](../../releases/latest). Nothing to install on Windows and Linux: unpack and run.
+Get the file for your computer from the [latest release](../../releases/latest). On Windows, run the installer or unpack the zip; on Linux, unpack and run.
 
 | Your computer | File |
 |---|---|
 | macOS (Apple silicon and Intel) | `GBurn-0.4.38-macOS.dmg` |
-| Windows 10 / 11 (64-bit) | `GBurn-0.4.38-Windows-x64.zip` |
+| Windows 10 / 11 (64-bit), installer | `GBurn-0.4.38-Windows-setup.exe` |
+| Windows 10 / 11 (64-bit), portable | `GBurn-0.4.38-Windows-x64.zip` |
 | Linux x86_64 | `GBurn-0.4.38-Linux-x86_64.tar.gz` |
 | Linux ARM64 (Raspberry Pi 4/5, ARM laptops) | `GBurn-0.4.38-Linux-aarch64.tar.gz` |
 | GBurn Link for Mac (see below) | `GBurn-Link-0.4.38-macOS.zip` |
@@ -37,7 +38,7 @@ Get the file for your computer from the [latest release](../../releases/latest).
 ### First start
 
 - **macOS:** open the .dmg, drag GBurn to Applications. It is signed and notarized by Apple, so it opens like any other app.
-- **Windows:** unzip, run `gburn.exe`. It is not code-signed yet, so SmartScreen may say "unknown publisher": **More info → Run anyway**.
+- **Windows:** run the installer, or unzip the zip and run `gburn.exe`. It is not code-signed yet, so SmartScreen may say "unknown publisher": **More info → Run anyway**.
 - **Linux:** `tar xzf` the file, then run `./gburn` (or `./install.sh` to add it to your applications menu).
 
 No account is needed on the desktop: designs are `.gburn` files on your computer. Signing in (free, the same G Workshop account as GCarve and GSketch) adds designs saved online.
@@ -57,7 +58,7 @@ The galvo uses the computer's USB directly. On Windows it needs the WinUSB drive
 ## System requirements
 
 - **macOS:** Apple silicon, or Intel with macOS 10.15 or newer.
-- **Windows:** 10 or 11, 64-bit. No installer, no admin rights.
+- **Windows:** 10 or 11, 64-bit. No admin rights needed.
 - **Linux:** x86-64 or ARM64, glibc 2.30 or newer (Debian 11, Ubuntu 20.04 and later).
 - **All:** OpenGL 2.0 graphics.
 
