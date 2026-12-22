@@ -758,6 +758,13 @@ pub struct VirtualArray {
     pub centre: [f64; 2],
 }
 
+impl Shape {
+    /// the stand-in for a variable text that came out empty: it keeps the text's settings and place, and never burns
+    pub fn is_blank_text(&self) -> bool {
+        self.text.is_some() && self.contour.nodes.len() == 2 && !self.contour.closed && self.contour.nodes[0].p == self.contour.nodes[1].p
+    }
+}
+
 fn is_zero_u32(v: &u32) -> bool {
     *v == 0
 }
@@ -1056,6 +1063,12 @@ impl Document {
     }
 
     pub fn for_job(&self) -> Document {
+        // a variable text with nothing in it this time (an empty CSV cell) is kept as a point, which mustn't burn
+        if self.shapes.iter().any(Shape::is_blank_text) {
+            let mut d = self.clone();
+            d.shapes.retain(|s| !s.is_blank_text());
+            return d.for_job();
+        }
         if !self.arrays.is_empty() {
             return self.with_arrays().for_job();
         }
@@ -1634,10 +1647,23 @@ impl Document {
         }
         let top_layer = d.layers.len() - 1;
         for shapes in std::iter::once(&mut d.shapes).chain(d.pages.iter_mut().map(|p| &mut p.shapes)) {
-            shapes.retain(|s| s.contour.nodes.iter().all(|n| n.p.x.is_finite() && n.p.y.is_finite()));
+            // (a kilometre off is no design either: hatching it never ends)
+            shapes.retain(|s| s.contour.nodes.iter().all(|n| n.p.x.abs() < 1e6 && n.p.y.abs() < 1e6));
             for s in shapes {
                 s.layer = s.layer.min(top_layer);
             }
+        }
+        // counts and powers past what the app itself offers: a damaged file, which filled the memory at every start
+        fn tame(l: &mut Layer) {
+            (l.tabs, l.passes, l.global_passes) = (l.tabs.min(1000), l.passes.min(plan::MAX_PASSES), l.global_passes.min(100));
+            (l.power, l.power_min) = (l.power.clamp(0.0, 100.0), l.power_min.clamp(0.0, 100.0));
+            l.speed = l.speed.max(0.0);
+            l.subs.iter_mut().for_each(tame);
+        }
+        d.layers.iter_mut().for_each(tame);
+        for a in &mut d.arrays {
+            (a.cols, a.turns) = (a.cols.min(10_000), a.turns.min(10_000));
+            a.rows = a.rows.min(10_000 / a.cols.max(1));
         }
         if !(d.bed[0] > 0.0 && d.bed[1] > 0.0 && d.bed[0] < 1e5 && d.bed[1] < 1e5) {
             d.bed = [600.0, 400.0];

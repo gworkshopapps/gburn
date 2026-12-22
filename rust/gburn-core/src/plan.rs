@@ -790,7 +790,15 @@ fn layer_strokes(shapes: &[&crate::Shape], li: usize, layer: &crate::Layer, m: M
                         let bis = pt(n1.x + n2.x, n1.y + n2.y);
                         let bl = (bis.x * bis.x + bis.y * bis.y).sqrt();
                         let left = if bl > 1e-6 { pt(bis.x / bl, bis.y / bl) } else { n2 };
-                        let into_waste = if (d % 2 == 0) == ccw { -1.0 } else { 1.0 };
+                        // (cut in drawing order `d` is 0 for all: count the larger outlines round this one)
+                        let hole = if layer.inner_first && m.optimize {
+                            d % 2 == 1
+                        } else {
+                            let own = signed_area(&st.pts).abs() * (1.0 + 1e-6);
+                            let round = |(q, c): &(&Vec<Pt>, &Contour)| c.closed && q.len() > 2 && signed_area(q).abs() > own && geom::point_in_poly(st.pts[0], q.len(), |k| (q[k].x, q[k].y));
+                            polys.iter().zip(&cut).filter(round).count() % 2 == 1
+                        };
+                        let into_waste = if hole != ccw { -1.0 } else { 1.0 };
                         let start = st.pts[0];
                         if layer.overcut > 0.0 {
                             let extra = path_prefix(&st.pts, layer.overcut);
@@ -2422,5 +2430,24 @@ mod tests {
         assert!((flat - 200.0).abs() < 1e-6, "{flat}");
         assert!((tilted - 200.0).abs() < 8.0, "{tilted}"); // line count × spacing = area, within edge effects
         assert!(hatch(&[], 0.5, 0.0).is_empty());
+    }
+
+    /// a hole's lead-in starts in the hole (the waste), also when the shapes are cut in drawing order
+    #[test]
+    fn a_holes_lead_in_starts_in_the_hole_in_any_cut_order() {
+        let mut d = Document::default();
+        (d.layers[0].mode, d.layers[0].lead_in) = (Mode::Line, 2.0);
+        d.add(crate::geom::make_rect(0.0, 0.0, 40.0, 40.0), 0);
+        d.add(crate::geom::make_rect(10.0, 10.0, 30.0, 30.0), 0);
+        for (inner_first, optimize) in [(true, true), (false, true), (true, false), (false, false)] {
+            d.layers[0].inner_first = inner_first;
+            let p = plan(&d, Machine { optimize, ..Default::default() });
+            for s in &p.strokes {
+                let q = s.pts[0];
+                let in_part = q.x > -1e-6 && q.x < 40.0 + 1e-6 && q.y > -1e-6 && q.y < 40.0 + 1e-6 && !(q.x > 10.0 && q.x < 30.0 && q.y > 10.0 && q.y < 30.0);
+                assert!(!in_part, "inner first {inner_first}, optimize {optimize}: a lead starts in the part at {q:?}");
+            }
+            assert_eq!(p.strokes.len(), 2);
+        }
     }
 }

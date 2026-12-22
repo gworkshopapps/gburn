@@ -2,6 +2,28 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.40
+
+**This version fixes laser safety faults. Everyone should update.** The fixes are covered by automated tests and simulated machines; they have not been tried on a real laser. Make your first run at low power, stay with the machine and keep its emergency stop within reach.
+
+Laser safety:
+- **A job now stops after an error**: when a GRBL or Marlin controller refused a line, GBurn could keep sending the rest of the job. Now it stops and turns the beam off.
+- **Beam off during pauses**: the beam is switched off before every timed pause in a job, and Pause on a Ruida no longer sends part of the job twice.
+- **Power after switching machines**: one controller's power scale could carry over to the next machine. Now each machine uses its own.
+- **Framing**: Frame fits the controller's buffer, so moves are no longer lost on long outlines, and its box is checked against the bed of the connected machine.
+- **Marlin**: jobs are sent at a steady pace, without waiting for the window to redraw.
+- **In the browser**: a GRBL or Marlin job over USB pauses when its tab is hidden, and Disconnect sends the stop before it closes the port. Other lasers don't pause yet: keep the tab in view.
+
+Still open: on a GRBL laser with laser mode off (`$32=0`), Pause can leave the beam on. Turn laser mode on (`$32=1`), or use Stop.
+
+Also fixed:
+- Lead-ins on holes start inside the hole whatever order the shapes were drawn in.
+- Variable text keeps its power, cut order and lock, and each job uses one serial number: the one you reviewed.
+- Files with a tool change (M6) no longer hang.
+- Crashes with some CSV files and fonts.
+- Quitting with unsaved work keeps the recovery copy, and saving to your account notices edits made during the save.
+- The Linux installer puts the new files in place only once they are copied whole.
+
 ## 0.4.39
 
 - **Start from the current position on Klipper, Marlin and Snapmaker**: jobs started from the current position no longer leave the machine's zero shifted on Klipper, Marlin and Snapmaker. This follows each firmware's own documentation and source; it has not been tried on real machines of these types yet. Make the first run with the laser's power off.

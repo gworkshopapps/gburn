@@ -276,6 +276,8 @@ pub struct Ruida {
     queue: VecDeque<Vec<u8>>,
     /// how many packets at the queue's front were put there by `send_now` (pause / resume / stop): not job packets
     ctrl_front: usize,
+    /// control packets right behind the one in flight: they become the front when it is answered
+    ctrl_next: usize,
     /// (time sent, tries left) for the packet at the queue's front
     flight: Option<(f64, u8)>,
     /// the DA 00 query whose data reply is still due, and since when
@@ -352,6 +354,7 @@ impl Ruida {
             opts,
             queue: VecDeque::new(),
             ctrl_front: 0,
+            ctrl_next: 0,
             flight: None,
             reply_due: None,
             reply_at: 0.0,
@@ -399,9 +402,16 @@ impl Ruida {
         }
     }
     fn send_now(&mut self, commands: &[u8]) {
-        self.queue.push_front(ruida::packet(commands, self.opts.magic));
-        self.ctrl_front += 1;
-        self.flight = None; // the front changed: send it next tick (a packet in flight is resent after its timeout)
+        let p = ruida::packet(commands, self.opts.magic);
+        if self.flight.is_some() && !self.queue.is_empty() {
+            // right after the packet waiting for its ACK: put in front of it, that packet went out a second time, and
+            // its cuts were burnt twice (relative moves: in the wrong place)
+            self.queue.insert(1, p);
+            self.ctrl_next += 1;
+        } else {
+            self.queue.push_front(p);
+            self.ctrl_front += 1;
+        }
     }
     fn enqueue(&mut self, commands: &[u8]) {
         self.queue.push_back(ruida::packet(commands, self.opts.magic));
@@ -466,7 +476,7 @@ impl Ruida {
     pub fn stop(&mut self) {
         // drop the job, stop the machine
         self.queue.clear();
-        self.ctrl_front = 0;
+        (self.ctrl_front, self.ctrl_next) = (0, 0);
         self.flight = None;
         self.reply_due = None;
         self.link.clear();
@@ -523,7 +533,7 @@ impl Ruida {
     pub fn start(&mut self, commands: &[u8], now: f64) {
         self.target = None;
         self.queue.clear();
-        self.ctrl_front = 0;
+        (self.ctrl_front, self.ctrl_next) = (0, 0);
         self.flight = None;
         self.reply_due = None;
         let packets = ruida::udp_packets(commands, self.opts.magic);
@@ -558,7 +568,7 @@ impl Ruida {
             self.error = e.clone();
             self.note(&e);
             self.queue.clear();
-            self.ctrl_front = 0;
+            (self.ctrl_front, self.ctrl_next) = (0, 0);
             self.flight = None;
             if self.phase == Phase::Sending {
                 self.phase = Phase::Failed;
@@ -657,6 +667,9 @@ impl Ruida {
             self.flight = None;
             let ctrl = self.ctrl_front > 0;
             self.ctrl_front = self.ctrl_front.saturating_sub(1);
+            if self.ctrl_front == 0 {
+                self.ctrl_front = std::mem::take(&mut self.ctrl_next);
+            }
             // a job packet goes on counting while paused (the upload keeps going); Resume then finds it all sent
             if !ctrl && self.acked < self.total && self.phase == Phase::Paused {
                 self.acked += 1;
@@ -731,7 +744,7 @@ impl Ruida {
         self.error = why.to_string();
         self.note(why);
         self.queue.clear();
-        self.ctrl_front = 0;
+        (self.ctrl_front, self.ctrl_next) = (0, 0);
         self.flight = None;
         if self.phase == Phase::Sending {
             self.phase = Phase::Failed;
@@ -1020,5 +1033,46 @@ mod tests {
             pump(&mut r, &mut got, &mut running);
         }
         assert!(r.settings.contains(&(0x0023, 300_000)), "{:?}", r.settings);
+    }
+
+    /// Pause while a job packet waits for its ACK: every packet still reaches the controller exactly once
+    #[test]
+    fn a_pause_mid_upload_sends_no_packet_twice() {
+        type State = std::rc::Rc<std::cell::RefCell<(Vec<Vec<u8>>, VecDeque<Vec<u8>>)>>;
+        struct Acks(State);
+        impl Datagram for Acks {
+            fn send(&mut self, b: &[u8]) {
+                let mut s = self.0.borrow_mut();
+                s.0.push(b.to_vec());
+                s.1.push_back(ruida::swizzle(&[ACK], 0x88));
+            }
+            fn recv(&mut self) -> Option<Vec<u8>> {
+                self.0.borrow_mut().1.pop_front()
+            }
+        }
+        let st = State::default();
+        let mut r = Ruida::with_link(Box::new(Acks(st.clone())), "test", RdOptions::default()).unwrap();
+        let cmds: Vec<u8> = (0..900i64).flat_map(|i| [&[0xA8u8][..], &ruida::encode35(i * 1000), &ruida::encode35(i * 500)].concat()).collect();
+        let mut t = 0.0;
+        let mut tick = |r: &mut Ruida, n: usize| {
+            for _ in 0..n {
+                t += 0.05;
+                r.tick(t);
+            }
+        };
+        r.start(&cmds, 0.0);
+        st.borrow_mut().0.clear();
+        tick(&mut r, 3); // a packet is out, its answer not read yet
+        r.pause();
+        assert_eq!(r.phase, Phase::Paused);
+        tick(&mut r, 1);
+        assert!(st.borrow().0.iter().any(|p| ruida::unswizzle(&p[2..], 0x88) == ruida::cmd_pause()), "Pause goes out with the next answer");
+        tick(&mut r, 1);
+        r.resume();
+        tick(&mut r, 60);
+        let want = ruida::udp_packets(&cmds, 0x88);
+        let sent: Vec<Vec<u8>> = st.borrow().0.iter().filter(|p| want.contains(p)).cloned().collect();
+        assert!(want.len() > 5 && sent == want, "{} packets went out, {} in the job", sent.len(), want.len());
+        assert!(matches!(r.phase, Phase::Running | Phase::Done), "{:?} {} of {}", r.phase, r.acked, r.total);
     }
 }

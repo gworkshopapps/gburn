@@ -276,6 +276,7 @@ impl K40 {
         self.error = why;
         self.queue.clear();
         (self.pending, self.finishing) = (None, None);
+        let _ = self.usb.write(&k40::frame(b"I").bytes); // as Stop: a cut left half sent mustn't leave the beam on
         self.lost = true;
         self.phase = Phase::Failed;
         self.in_job = false;

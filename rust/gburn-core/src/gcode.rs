@@ -220,6 +220,16 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
     let (fire, off) = if fl == Flavor::MarlinFan { ("M106 S", "M106 S0\n") } else { ("M3 S", "M5\n") };
     // GRBL's G4 P is seconds; the others read P as milliseconds
     let dwell = |ms: f64| if grbl || xtool || f1 || m1 { format!("G4 P{}\n", n(ms / 1000.0)) } else { format!("G4 P{}\n", n(ms)) };
+    // the beam off while standing still between a cut and a dwell: on these it keeps its last power until told
+    // (GRBL's M4 and the firmwares that only fire in a G1 are off by themselves)
+    let rest = |dynamic: bool| -> &'static str {
+        match fl {
+            Flavor::Grbl if !dynamic => "S0\n",
+            Flavor::Marlin => "M5\nM3 I S0\n",
+            Flavor::Snapmaker | Flavor::MarlinFan | Flavor::Klipper => off,
+            _ => "",
+        }
+    };
     let s_every = o.s_every || matches!(fl, Flavor::Marlin | Flavor::Rrf | Flavor::XToolF1 { .. } | Flavor::XToolM1);
     // the job's length in the machine's own lines
     let timed = |t: &str| t.replace("{seconds}", &format!("{:.0}", plan.seconds)).replace("{minutes}", &format!("{:.1}", plan.seconds / 60.0));
@@ -283,6 +293,9 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         // a layer's pauses: after the one before it, before its own first stroke
         if last_layer != Some(st.layer) {
             let after = last_layer.map_or(0.0, |p| doc.layers[p].pause_after);
+            if fl == Flavor::Marlin && last_layer.is_some() && after.max(doc.layers[st.layer].pause_before) > 0.0 {
+                g += rest(dynamic); // the other firmwares are off after every stroke
+            }
             for ms in [after, doc.layers[st.layer].pause_before] {
                 if ms > 0.0 {
                     g += &dwell(ms);
@@ -355,25 +368,26 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         let pause = |ms: f64| -> String {
             match (ms > 0.0, l.pierce > 0.0 && !m1) {
                 (false, _) => String::new(),
-                (true, false) => dwell(ms),
+                (true, false) => format!("{}{}", rest(dynamic), dwell(ms)),
                 (true, true) => format!("{fire}{}\n{}{off}{}", n(sv(l.pierce.min(100.0) / 100.0 * o.s_max)), dwell(ms), ready(dynamic)),
             }
         };
-        if fl == Flavor::Snapmaker {
-            g += "M3\n";
-            s_now = -1.0; // S again on the first G1 after the switch-on
-        }
         let line = l.mode == crate::Mode::Line;
         if line && l.pause_start > 0.0 {
             g += &pause(l.pause_start);
-            s_now = if l.pierce > 0.0 { 0.0 } else { s_now };
+            s_now = 0.0;
+        }
+        if fl == Flavor::Snapmaker {
+            g += "M3\n"; // after the pause: cutting through ends with M5
+            s_now = -1.0; // S again on the first G1 after the switch-on
         }
         for (k, p) in st.pts[1..].iter().enumerate() {
             // a greyscale picture runs from Min power (white) to Power (black), like LightBurn; other strokes: × pw
             let w = st.pw.as_ref().and_then(|w| w.get(k)).copied().unwrap_or(1.0) as f64;
             let grey = l.mode == crate::Mode::Image && l.dither == crate::raster::Dither::Grayscale && l.power_min > 0.0 && w > 0.0;
             let s = sv(if grey { (l.power_min.min(l.power) + (l.power - l.power_min.min(l.power)) * w) / 100.0 * o.s_max } else { full * w });
-            if o.blank_g0 && !xtool && w <= 0.0 && st.pw.is_some() && l.mode != crate::Mode::Line {
+            // (never with the power on a line of its own: G0 doesn't switch that off, the blank would burn)
+            if o.blank_g0 && !xtool && !own_line && w <= 0.0 && st.pw.is_some() && l.mode != crate::Mode::Line {
                 g += &format!("G0 {}\n", xy(p.x + sx, p.y + sy));
                 continue;
             }
@@ -394,7 +408,7 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         }
         if line && l.pause_end > 0.0 {
             g += &pause(l.pause_end);
-            s_now = if l.pierce > 0.0 { 0.0 } else { s_now };
+            s_now = 0.0;
         }
         // off between strokes: M4 only fires in G1, but GRBL's M3 would keep burning through the next G0 (the other
         // firmwares never fire on G0)
@@ -416,6 +430,9 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         }
     }
     if let Some(p) = last_layer.filter(|p| doc.layers[*p].pause_after > 0.0) {
+        if fl == Flavor::Marlin {
+            g += rest(dynamic);
+        }
         g += &dwell(doc.layers[p].pause_after);
     }
     if air {
@@ -545,8 +562,12 @@ fn drop_repeated_axes(g: &str) -> String {
                 "G90" => rel = words.contains(&"G91"),
                 _ => {}
             }
-            let resets = ["G92", "G28", "G30", "G53", "G20", "G21", "$H", "RESTORE_GCODE_STATE"].iter().any(|c| first.starts_with(c));
-            if resets || words.iter().skip(1).any(|w| axis(w).is_some()) {
+            // any line that isn't known to leave the head where it is (a macro, homing, a compact G0X0Y3) may move it
+            let still = first.is_empty()
+                || first.starts_with(';')
+                || matches!(first, "M3" | "M4" | "M5" | "M7" | "M8" | "M9" | "M73" | "M106" | "M107" | "G4" | "G90" | "G91" | "G94")
+                || (first.starts_with(['S', 'F']) && first[1..].parse::<f64>().is_ok());
+            if !still || words.iter().skip(1).any(|w| axis(w).is_some()) {
                 last = [None, None];
             }
             out += line;
@@ -614,6 +635,49 @@ mod tests {
         assert!(!fan.contains("M3") && !fan.contains("M4") && !fan.contains("M5") && fan.contains("\nM107\n"), "{}", &fan[..400]);
         assert!(lines(&fan).iter().filter(|l| l.starts_with("G1 ")).all(|l| !l.contains(" S")));
         assert!(lines(&fan).windows(2).filter(|w| w[1].starts_with("G0 ")).all(|w| !w[0].starts_with("M106 S") || w[0] == "M106 S0"), "travel never with the fan laser on");
+        // the beam never stays on standing still or over a blank: walk each file's power state (pauses without a cut
+        // through, blank runs as G0, constant power)
+        let mut pd = d.clone();
+        for l in &mut pd.layers {
+            (l.pause_before, l.pause_after, l.pause_start, l.pause_end, l.pierce, l.overscan, l.constant_power) = (50.0, 60.0, 70.0, 80.0, 0.0, 2.0, true);
+        }
+        let pp = plan(&pd, Machine::default());
+        for (flavor, s_max) in [(Flavor::Grbl, 1000.0), (Flavor::Marlin, 255.0), (Flavor::MarlinFan, 255.0), (Flavor::Klipper, 255.0), (Flavor::Snapmaker, 255.0)] {
+            let g = gcode(&pd, &pp, GcodeOptions { flavor, s_max, blank_g0: true, ..Default::default() });
+            let (mut on, mut s, mut burns) = (false, 0.0f64, 0);
+            for l in g.lines() {
+                let w: Vec<&str> = l.split_whitespace().collect();
+                let sv = w.iter().find_map(|x| x.strip_prefix('S')?.parse::<f64>().ok());
+                match w.first().copied().unwrap_or("") {
+                    "M3" | "M4" | "M106" => (on, s) = (true, sv.unwrap_or(s)),
+                    "M5" | "M107" => (on, s) = (false, 0.0),
+                    "G4" => assert!(!on || s == 0.0, "{flavor:?}: beam on at S{s} during {l}"),
+                    // a power of its own line keeps burning through a G0
+                    "G0" => assert!(!matches!(flavor, Flavor::MarlinFan | Flavor::Klipper) || !on || s == 0.0, "{flavor:?}: burns over {l}"),
+                    "G1" => {
+                        s = sv.unwrap_or(s);
+                        burns += (on && s > 0.0) as usize;
+                    }
+                    x if x.starts_with('S') => s = x[1..].parse().unwrap(),
+                    _ => {}
+                }
+            }
+            assert!(burns > 100, "{flavor:?}: {burns} burning moves");
+        }
+        // Snapmaker switches on after a cut-through, not before it
+        for l in &mut pd.layers {
+            l.pierce = 50.0;
+        }
+        let g = gcode(&pd, &pp, GcodeOptions { flavor: Flavor::Snapmaker, s_max: 255.0, ..Default::default() });
+        let mut on = false;
+        for l in g.lines() {
+            match l.split_whitespace().next() {
+                Some("M3") => on = true,
+                Some("M5") => on = false,
+                Some("G1") => assert!(on, "a cut with the laser switched off: {l}"),
+                _ => {}
+            }
+        }
         // Klipper: M3 S before the moves, no S on a G1, M5 before every travel and at the end, ms pauses, no M4 / G94
         let kl = out(Flavor::Klipper, 255.0);
         assert!(!kl.contains("M4") && !kl.contains("G94") && kl.contains("G4 P250\n"), "{}", &kl[..400]);
@@ -698,6 +762,8 @@ mod tests {
     #[test]
     fn unchanged_axes_are_left_out_but_every_move_keeps_one() {
         let g = "G0 X1 Y2\nG1 X3 Y2 S5\nG1 X3 Y2\nG91\nG0 Z1\nG1 X3 Y2\nG90\nG92 X0 Y0\nG1 X3 Y2\nG1 X3 Y4\n";
+        // a macro or a compact move may have moved the head: both axes again
+        assert_eq!(drop_repeated_axes("G0 X0 Y0\nPARK_LASER\nG0 X0 Y0\nG0X0Y300\nG0 X0 Y0\n"), "G0 X0 Y0\nPARK_LASER\nG0 X0 Y0\nG0X0Y300\nG0 X0 Y0\n");
         assert_eq!(drop_repeated_axes(g), "G0 X1 Y2\nG1 X3 S5\nG1 X3\nG91\nG0 Z1\nG1 X3 Y2\nG90\nG92 X0 Y0\nG1 X3 Y2\nG1 Y4\n");
     }
 

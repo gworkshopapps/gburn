@@ -93,7 +93,7 @@ impl ShxFont {
 
     /// One character: its strokes (open polylines, font units) and how far the pen moved on.
     pub fn glyph(&self, ch: char) -> (Vec<Contour>, f64) {
-        let mut p = Pen { at: pt(0.0, 0.0), scale: 1.0, down: true, stack: Vec::new(), line: vec![pt(0.0, 0.0)], out: Vec::new() };
+        let mut p = Pen { at: pt(0.0, 0.0), scale: 1.0, down: true, stack: Vec::new(), line: vec![pt(0.0, 0.0)], out: Vec::new(), calls: 0 };
         match self.shapes.get(&(ch as u32)) {
             Some(def) => self.run(def, &mut p, 0),
             None => return (Vec::new(), self.above * 0.6),
@@ -163,7 +163,8 @@ impl ShxFont {
             }
             7 => {
                 let (code, next) = if self.unifont { ((u8_(i + 1) as u32) << 8 | u8_(i + 2) as u32, i + 3) } else { (u8_(i + 1) as u32, i + 2) };
-                if !dry && depth < 8 {
+                p.calls += !dry as u32;
+                if !dry && depth < 8 && p.calls < 2000 {
                     if let Some(sub) = self.shapes.get(&code) {
                         self.run(sub, p, depth + 1);
                     }
@@ -254,6 +255,8 @@ struct Pen {
     stack: Vec<Pt>,
     line: Vec<Pt>,
     out: Vec<Vec<Pt>>,
+    /// sub-shapes run so far: a damaged font whose shapes call themselves would run for ever
+    calls: u32,
 }
 
 impl Pen {

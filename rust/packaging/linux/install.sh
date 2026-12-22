@@ -9,7 +9,10 @@ if [ "${1:-}" = "remove" ]; then
   echo "GBurn removed from ~/.local"; exit 0
 fi
 mkdir -p "$BIN" "$APPS" "$ICONS"
-cp "$HERE/gburn" "$BIN/gburn" && chmod +x "$BIN/gburn"
+# beside the old one, then swapped in: a running GBurn can't be written over (each line stops the script if it fails)
+cp "$HERE/gburn" "$BIN/.gburn.new"
+chmod +x "$BIN/.gburn.new"
+mv -f "$BIN/.gburn.new" "$BIN/gburn"
 cp "$HERE/gburn.png" "$ICONS/gburn.png"
 # the icon by its full path: a bare name needs an icon-theme cache that Xfce and others don't refresh for ~/.local
 sed -e "s|^Exec=gburn|Exec=$BIN/gburn|" -e "s|^Icon=gburn|Icon=$ICONS/gburn.png|" "$HERE/gburn.desktop" > "$APPS/gburn.desktop"

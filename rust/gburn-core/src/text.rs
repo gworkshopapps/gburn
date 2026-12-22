@@ -138,19 +138,29 @@ impl Merge {
     /// `{column}` (any case) → that column of `row`; other tags stay for `expand_vars`.
     pub fn fill(&self, text: &str, row: usize) -> String {
         let Some(r) = self.rows.get(row) else { return text.to_string() };
-        let mut out = text.to_string();
-        for (k, h) in self.headers.iter().enumerate() {
-            if h.is_empty() {
-                continue;
-            }
-            let v = r.get(k).map_or("", |v| v.as_str());
-            // case-insensitive tag match
-            let tag = format!("{{{}}}", h.to_lowercase());
-            while let Some(i) = out.to_lowercase().find(&tag) {
-                out.replace_range(i..i + tag.len(), v);
+        // one pass over the text itself: a value that holds its own tag isn't filled again (it looped for ever), and no
+        // place found in a lower-cased copy is used here (İ is longer in lower case: it crashed)
+        let (mut out, mut rest) = (String::with_capacity(text.len()), text);
+        while let Some(i) = rest.find('{') {
+            out.push_str(&rest[..i]);
+            rest = &rest[i..];
+            let hit = rest.find('}').and_then(|j| {
+                let tag = rest[1..j].to_lowercase();
+                let k = self.headers.iter().position(|h| !h.is_empty() && h.to_lowercase() == tag)?;
+                Some((j, k))
+            });
+            match hit {
+                Some((j, k)) => {
+                    out.push_str(r.get(k).map_or("", |v| v.as_str()));
+                    rest = &rest[j + 1..];
+                }
+                None => {
+                    out.push('{');
+                    rest = &rest[1..];
+                }
             }
         }
-        out
+        out + rest
     }
 }
 
@@ -755,5 +765,12 @@ mod tests {
         for (a, b) in v.iter().zip(&back) {
             assert_eq!((&a.material, &a.thickness, &a.desc, &a.kind, a.speed, a.power, a.passes), (&b.material, &b.thickness, &b.desc, &b.kind, b.speed, b.power, b.passes));
         }
+    }
+
+    #[test]
+    fn a_csv_fills_odd_letters_and_a_value_with_its_own_tag() {
+        let m = Merge::parse("name,b\n{name},{{x}\n");
+        assert_eq!(m.fill("İSİM {NAME} {n} {", 0), "İSİM {name} {n} {");
+        assert_eq!(m.fill("{b}{{name}}", 0), "{{x}{{name}}");
     }
 }

@@ -141,6 +141,12 @@ impl M1 {
 
     pub fn stop(&mut self) {
         self.queue.clear();
+        if self.busy {
+            // a request is still on its way (a status answer can take 5 s): this Stop doesn't wait behind it, the
+            // queued one below goes too (after an upload it is the one that counts)
+            let host = self.host.clone();
+            std::thread::spawn(move || http(&host, "GET", "/cnc/data?action=stop", &[], 3));
+        }
         self.queue.push_front((Kind::Stop, Vec::new()));
         if self.phase != Phase::Idle {
             self.phase = Phase::Idle;
