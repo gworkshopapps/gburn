@@ -483,7 +483,7 @@ Macros	マクロ
 G-code	G-code
 + Macro	+ マクロ
 M4 scales power with speed through corners (GRBL laser mode, $32=1). Pick M3 only if your controller has no laser mode.	M4 はコーナーで速度に合わせて出力を調整します(GRBL レーザーモード、$32=1)。コントローラーにレーザーモードがない場合のみ M3 を選んでください。
-Current position: jog the head to where the design's job origin should be, then Start. The job's G-code sets that point with G92 and clears it at the end.	現在位置:デザインのジョブ原点にしたい場所へヘッドを動かしてからスタートします。ジョブの G-code が G92 でその点を設定し、終了時に解除します。
+Current position: jog the head to where the design's job origin should be, then Start.	現在位置:デザインのジョブ原点にしたい場所へヘッドを動かしてからスタートします。
 Settings	設定
 Mouse and trackpad	マウスとトラックパッド
 Units	単位
@@ -978,7 +978,7 @@ Support GBurn: donate (opens gburn.app). Right-click to hide	GBurn を応援: �
 Try it without a laser	レーザーなしで試す
 Laser › Connect with “Simulated laser” picked: jog, frame and run the job against a built-in GRBL controller.	レーザー › 「シミュレーションレーザー」を選んで接続:内蔵の GRBL コントローラーを相手にジョグ、フレーム、ジョブの実行ができます。
 Connect a laser	レーザーを接続する
-Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (this browser)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.	レーザーパネルで USB ポートを選んで接続します(GRBL レーザー:ほとんどのダイオードレーザー、115200 baud)。ブラウザでは「USB serial (this browser)」を選びます:Chrome と Edge はポート一覧を表示します(Safari は不可)。電源投入後にアラームが出たら:原点復帰、またはロック解除。
+Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (diode lasers)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.	レーザーパネルで USB ポートを選んで接続します(GRBL レーザー:ほとんどのダイオードレーザー、115200 baud)。ブラウザでは「USB 接続の GRBL (ダイオードレーザー)」を選びます:Chrome と Edge はポート一覧を表示します(Safari は不可)。電源投入後にアラームが出たら:原点復帰、またはロック解除。
 Keep designs in my account	デザインをアカウントに保存する
 Sign in (the GCarve account works here): File › Save to Account keeps the design; Open from Account lists them. Saves again by itself 3 s after a change.	サインインします(GCarve のアカウントが使えます):ファイル › アカウントに保存 でデザインを保存し、アカウントから開く で一覧を表示します。変更から 3 秒後に自動で再保存します。
 Get the design back after a crash	クラッシュ後にデザインを取り戻す
@@ -1068,7 +1068,7 @@ A Line layer with a kerf shows the offset outline dashed on the canvas: what the
 Kerf, tabs and cut order	カーフ、タブ、カット順
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	ラインレイヤーで:カーフ補正 はビームの半分だけカットを広げ(+)または縮めます(−)。タブ は部品が動かないようブリッジを残し、内側から先に は輪郭より先に穴をカットします。
 Change the cut order	カット順を変える
-Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes an empty layer. Inside a layer, Inner first cuts holes before outlines.	レイヤーは一覧の順に上からカットされます。レイヤー名の横の ▲ ▼ で移動、× で空のレイヤーを削除。レイヤー内では 内側から先に で輪郭より先に穴をカットします。
+Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes the layer and its shapes (Undo brings them back). Inside a layer, Inner first cuts holes before outlines.	レイヤーは一覧の順に上からカットされます。レイヤー名の横の ▲ ▼ で移動、× でレイヤーを図形ごと削除(元に戻す で復元)。レイヤー内では 内側から先に で輪郭より先に穴をカットします。
 Lead-ins, overcut, cut direction	リードイン、オーバーカット、カット方向
 Line layer › Lead-in: closed shapes start this far off the line, in the waste (outside a part, inside a hole), so the pierce mark isn't on the piece. Overcut runs on past the start. Direction: clockwise or anticlockwise.	ラインレイヤー › リードイン:閉じた図形は線からこの距離だけ離れた捨て側(部品の外側、穴の内側)から始まるので、貫通跡が製品に残りません。オーバーカット は開始点を越えて切り進みます。方向:時計回りまたは反時計回り。
 Choose where a cut starts	カットの開始位置を決める
@@ -1084,7 +1084,7 @@ Select the layer, press + Sub-layer: a second set of settings (mode, speed, powe
 Use my LightBurn material library	LightBurn の材料ライブラリを使う
 Laser › Import Material Library (.clb) (or drop the file on the canvas): every cut setting becomes a Material preset.	レーザー › 材料ライブラリを読み込み(.clb)(またはファイルをキャンバスにドロップ):各カット設定が材料プリセットになります。
 Find the right speed and power	最適な速度と出力を見つける
-Laser › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).	レーザー › 材料テスト でグリッドを作ります:縦と横で変える項目(速度、出力、間隔、パス数、周波数、Z オフセット)を選ぶと、セルごとに現在のレイヤーのほかの設定を引き継いだレイヤーができます。加工して一番よいセルの設定をそのレイヤーから読み取ります。気に入った設定は材料として保存します(レイヤーの 材料 › 保存…)。
+Laser › Tests › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).	レーザー › テスト › 材料テスト でグリッドを作ります:縦と横で変える項目(速度、出力、間隔、パス数、周波数、Z オフセット)を選ぶと、セルごとに現在のレイヤーのほかの設定を引き継いだレイヤーができます。加工して一番よいセルの設定をそのレイヤーから読み取ります。気に入った設定は材料として保存します(レイヤーの 材料 › 保存…)。
 Put a tab exactly where I want it	タブを好きな位置に置く
 Select the shape, right-click its outline › Add a Tab Here (the layer's tab length, Line layers). Right-click › Clear the Tabs removes them. With no hand-placed tabs, the layer's Tabs count spaces them evenly.	図形を選択し、輪郭を右クリック › ここにタブを追加(レイヤーのタブの長さ、ラインレイヤー)。右クリック › タブをクリア で削除します。手動のタブがなければ、レイヤーのタブ数で均等に配置されます。
 Cut shared edges once	共有エッジを 1 回だけカットする
@@ -1096,15 +1096,15 @@ Click empty canvas (nothing selected): the Bed card in the panel has the machine
 Set the bed size and travel speed	ベッドサイズと移動速度を設定する
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	レーザー › マシン設定:ベッド、移動速度と加速度(時間見積もり用)、最大出力の S ($30)、ボーレート、M4 / M3。
 Run a fibre / galvo marker (EZCAD2)	ファイバー / ガルバノマーカー(EZCAD2)を動かす
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Galvo (EZCAD2 USB)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	レーザー › マシン設定:レンズのフィールドサイズと、そのレンズ用の EZCAD .cor 補正ファイル(メーカーに確認。フィールドも設定されます)、ファイバーか CO2 のソース。「Galvo (EZCAD2 USB)」を選んで接続(Windows は WinUSB ドライバーが必要)。レイヤーに周波数 (kHz) と MOPA パルス幅が加わります。デザインはフィールドの中央に置かれます。フレーム は赤色ポインターで、スタート でマーキングします。
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	レーザー › マシン設定:レンズのフィールドサイズと、そのレンズ用の EZCAD .cor 補正ファイル(メーカーに確認。フィールドも設定されます)、ファイバーか CO2 のソース。「USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…)」を選んで接続(Windows は WinUSB ドライバーが必要)。レイヤーに周波数 (kHz) と MOPA パルス幅が加わります。デザインはフィールドの中央に置かれます。フレーム は赤色ポインターで、スタート でマーキングします。
 Run a Ruida / Thunder CO2 laser	Ruida / Thunder CO2 レーザーを動かす
-Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida (network)” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	レーザー › マシン設定:コントローラーのネットワークアドレスと原点の角(Thunder:左奥)を設定し、「Ruida (network)」を選んで接続。原点復帰、ジョグ、フレーム(ビームオフ)、スタート、一時停止、停止 は GRBL と同じように動きます。ブラウザでは先にこのコンピューターで GBurn Link を起動します(gburn.app/download/)。ネットワークがない場合:ファイル › Ruida をエクスポート (.rd) して USB メモリからファイルを実行します。
+Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	レーザー › マシン設定:コントローラーのネットワークアドレスと原点の角(Thunder:左奥)を設定し、「ネットワーク接続の Ruida」を選んで接続。原点復帰、ジョグ、フレーム(ビームオフ)、スタート、一時停止、停止 は GRBL と同じように動きます。ブラウザでは先にこのコンピューターで GBurn Link を起動します(gburn.app/download/)。ネットワークがない場合:ファイル › Ruida をエクスポート (.rd) して USB メモリからファイルを実行します。
 Use the galvo on Windows	Windows でガルバノを使う
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Galvo (EZCAD2 USB) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (docs/galvo-usb-drivers.md).	EZCAD2 のドライバーと GBurn のドライバーは同時にボードを使えません。EZCAD2 を閉じ、Zadig (zadig.akeo.ie) を実行して Options › List All Devices、USBLMCV2 (9588 9899)、WinUSB を選んで Replace Driver。その後 Galvo (EZCAD2 USB) › 接続。元に戻すには、デバイスマネージャーでドライバーごとデバイスをアンインストールし、EZCAD2 のドライバーを入れ直します。Linux:9588:9899 用の udev ルール (docs/galvo-usb-drivers.md)。
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2 のドライバーと GBurn のドライバーは同時にボードを使えません。EZCAD2 を閉じ、Zadig (zadig.akeo.ie) を実行して Options › List All Devices、USBLMCV2 (9588 9899)、WinUSB を選んで Replace Driver。その後 USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…) › 接続。元に戻すには、デバイスマネージャーでドライバーごとデバイスをアンインストールし、EZCAD2 のドライバーを入れ直します。Linux:9588:9899 用の udev ルール (gburn.app/docs/connect/)。
 Correct a galvo lens without a .cor file	.cor ファイルなしでガルバノレンズを補正する
-Laser › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	レーザー › ガルバノレンズテストパターン はフィールドの 80 % の正方形を追加します。低出力でマーキングして測ります。小さすぎる:拡大縮小 を上げる。辺が内側に反る:膨らみ を上げ、外側なら下げる。上辺が下辺より広い:台形 X を下げる。傾いている:傾斜。マシン設定 › ガルバノ。正しい寸法になるまでマーキングを繰り返します。
+Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	レーザー › テスト › ガルバノレンズテストパターン はフィールドの 80 % の正方形を追加します。低出力でマーキングして測ります。小さすぎる:拡大縮小 を上げる。辺が内側に反る:膨らみ を上げ、外側なら下げる。上辺が下辺より広い:台形 X を下げる。傾いている:傾斜。マシン設定 › ガルバノ。正しい寸法になるまでマーキングを繰り返します。
 Connect a GRBL laser over Wi-Fi or Ethernet	Wi-Fi または Ethernet で GRBL レーザーを接続する
-FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL (network…)” and Connect. In the browser, run GBurn Link on this computer first.	FluidNC と grblHAL のボードは Telnet(ポート 23)で通信します:マシン設定 › GRBL ネットワークアドレス を設定し、「GRBL (network…)」を選んで接続。ブラウザでは先にこのコンピューターで GBurn Link を起動します。
+FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL over the network (FluidNC, grblHAL)” and Connect. In the browser, run GBurn Link on this computer first.	FluidNC と grblHAL のボードは Telnet(ポート 23)で通信します:マシン設定 › GRBL ネットワークアドレス を設定し、「ネットワーク接続の GRBL (FluidNC、grblHAL)」を選んで接続。ブラウザでは先にこのコンピューターで GBurn Link を起動します。
 Use a rotary	ロータリーを使う
 Machine Settings › Rotary on Y: the Y travel per full turn (jog to check) and the object's diameter. Y is scaled so the design wraps the object; X stays as drawn.	マシン設定 › Y 軸ロータリー:1 回転あたりの Y 移動量(ジョグで確認)と対象物の直径。デザインが対象物に巻き付くよう Y が拡大縮小され、X は描いたままです。
 Find the focus (Z axis lasers)	焦点を見つける(Z 軸付きレーザー)
@@ -1122,7 +1122,7 @@ Laser panel › Start from: Bed (absolute) = the design burns where it sits on t
 Set a user origin	ユーザー原点を設定する
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	ヘッドをその位置へジョグして 原点を設定(レーザーパネル)を押すか、キャンバスを右クリック › ここをユーザー原点に設定。マシン設定 › 開始位置 › ユーザー原点 でジョブの原点がそこになります。
 Start the job where the head is	ヘッドの位置からジョブを始める
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start; the G-code sets it with G92.	レーザー › マシン設定 › 開始位置:現在位置 と、ジョブ原点(左下、中央…)。ヘッドを材料上のその位置へジョグして スタート。G-code が G92 でその位置を設定します。
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	レーザー › マシン設定 › 開始位置:現在位置 と、ジョブ原点(左下、中央…)。ヘッドを材料上のその位置へジョグして スタート。
 Frame the job	ジョブをフレームする
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	フレーム はビームをオフにしてデザイン(または選択範囲)の輪郭をなぞるので、材料を置く位置を決められます。
 Burn the design	デザインを加工する
@@ -1144,19 +1144,19 @@ Laser tab › Go to X / Y: type X and Y, Go (beam off). Right-click › Move the
 Save head positions I go back to	よく戻るヘッド位置を保存する
 Laser tab › Spots › + Save here remembers where the head is; the numbered buttons go back there (beam off).	レーザータブ › 位置メモ › + ここを保存 でヘッドの位置を覚え、番号ボタンでそこへ戻ります(ビームオフ)。
 Change speed or power mid-job	ジョブ中に速度や出力を変える
-GRBL lasers: the Speed and Power − / + under Start change the running job by 10 % at once (100 puts it back). Laser › GRBL Settings ($$) reads and writes the controller's settings.	GRBL レーザー:スタート の下の 速度 と 出力 の − / + で実行中のジョブを即座に 10 % ずつ変えます(100 で元に戻る)。レーザー › GRBL 設定 ($$) でコントローラーの設定を読み書きします。
+GRBL lasers: the Speed and Power − / + in the Laser tab change the running job by 10 % at once (100 puts it back). Laser › Controller › GRBL Settings ($$) reads and writes the controller's settings.	GRBL レーザー:レーザータブの 速度 と 出力 の − / + で実行中のジョブを即座に 10 % ずつ変えます(100 で元に戻る)。レーザー › コントローラー › GRBL 設定($$) でコントローラーの設定を読み書きします。
 Run a G-code file from another program	他のプログラムの G-code ファイルを実行する
 Connect a GRBL laser, then Laser › Run a G-code File…, pick the file and press Start in its box. It goes as it is.	GRBL レーザーを接続し、レーザー › G-code ファイルを実行… でファイルを選び、そのボックスの スタート を押します。ファイルはそのまま送られます。
 Export for another program	他のプログラム用にエクスポートする
 File › Export G-code (GRBL, mm, M4) or Export SVG. LightBurn, SVG and DXF files import.	ファイル › G-code をエクスポート(GRBL、mm、M4)または SVG をエクスポート。LightBurn、SVG、DXF ファイルはインポートできます。
 See the material on the bed (camera)	ベッド上の材料を見る(カメラ)
-Laser › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.	レーザー › カメラオーバーレイ…:写真を撮る(ベッド上方のブラウザカメラ)か 写真を読み込む(真上から撮ったスマホ写真)。ベッドの角、または加工した 4 つの印を順にクリックし、それぞれの位置を入力して ベッドに配置。写真はデザインの下に置かれ、加工されません。印は保持されるので、次の写真はそのまま重なります。
+Laser › Camera and alignment › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.	レーザー › カメラと位置合わせ › カメラオーバーレイ…:写真を撮る(ベッド上方のブラウザカメラ)か 写真を読み込む(真上から撮ったスマホ写真)。ベッドの角、または加工した 4 つの印を順にクリックし、それぞれの位置を入力して ベッドに配置。写真はデザインの下に置かれ、加工されません。印は保持されるので、次の写真はそのまま重なります。
 Line up on a photo of the bed	ベッドの写真に合わせる
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	描画 › 背景写真:加工されないレイヤー上の画像。ベッドや対象物に合わせてサイズと位置を調整し、ロック(⌘L)して、その上でデザインします。
 Cut round a printed sheet (Print & Cut)	印刷したシートの周りをカットする(印刷してカット)
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	レーザー › 印刷してカット:デザインに 2 つの印(対角近くの小さな十字や円)を入れて印刷し、シートをベッドに置きます。印 1 を選択して 選択範囲を使用、印 2 も同様。レーザーを実際の印 1 へジョグして レーザーが合っている を押し、印 2 も同様。整列 でデザイン全体を回転・移動してシートに合わせます。フレーム で確認してから スタート。
 Find the centre of a round part	丸い部品の中心を見つける
-Laser › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	レーザー › 中心検出…:ヘッドを部品の縁の 3 点へジョグし、それぞれで ここ を押すと中心と直径が表示されます。ヘッドをそこへ動かすか、そこをユーザー原点にして ユーザー原点 から開始します。
+Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	レーザー › カメラと位置合わせ › 中心検出…:ヘッドを部品の縁の 3 点へジョグし、それぞれで ここ を押すと中心と直径が表示されます。ヘッドをそこへ動かすか、そこをユーザー原点にして ユーザー原点 から開始します。
 User Manual	ユーザーマニュアル
 Search: power, text, connect, frame…	検索:出力、テキスト、接続、フレーム…
 Work area	作業エリア

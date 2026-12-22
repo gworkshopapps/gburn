@@ -1067,8 +1067,7 @@ impl Laser {
                     self.send_line("M108");
                 }
             } else if self.marlin {
-                self.send_line("M5");
-                self.send_line("M107");
+                self.send_lines(&["M5".into(), "M107".into(), "G90".into()]);
             } else {
                 self.realtime(grbl::RESET);
             }
@@ -1243,7 +1242,11 @@ impl Laser {
             return self.send_line("M18");
         }
         self.send_line("M5");
-        self.send_line("G21 G90");
+        if self.marlin {
+            self.send_lines(&["G21".into(), "G90".into()]); // Marlin reads one command a line
+        } else {
+            self.send_line("G21 G90");
+        }
         let (mx, my) = (self.mirror[0], self.mirror[1]);
         for (i, p) in pts.iter().enumerate() {
             let (a, b) = (mx.map_or(p.x, |w| w - p.x), my.map_or(p.y, |h| h - p.y));
@@ -1389,7 +1392,8 @@ impl Laser {
         } else if self.marlin {
             // quick stop (immediate with Marlin's emergency parser): the planner's moves are dropped, then the beam off
             self.held.clear();
-            self.send_lines(&["M410".into(), "M5".into(), "M107".into()]); // M107: a laser on the fan pin goes off too
+            // M107: a laser on the fan pin goes off too; G90: a job from the current position runs in relative mode
+            self.send_lines(&["M410".into(), "M5".into(), "M107".into(), "G90".into()]);
         } else {
             self.realtime(grbl::HOLD);
             self.realtime(grbl::RESET);
@@ -2210,10 +2214,13 @@ mod tests {
         l.jog(3.0, 0.0, 1200.0);
         l.stop();
         run(&mut l, &mut t, 10);
+        l.frame_path(&[gburn_core::pt(0.0, 0.0), gburn_core::pt(5.0, 0.0)], 1200.0, 0.0);
+        run(&mut l, &mut t, 10);
         let seen = seen.lock().unwrap().clone();
+        assert!(seen.windows(3).any(|w| w[0] == "G21" && w[1] == "G90" && w[2].starts_with("G1 X0.000")), "absolute before a frame: {seen:?}");
         assert!(!seen.iter().any(|s| s == "$$" || s.contains('\u{18}')), "no GRBL reset / settings: {seen:?}");
         assert!(seen.windows(3).any(|w| w[0] == "G91" && w[1] == "G0 X3.000 Y0.000 F1200" && w[2] == "G90"), "{seen:?}");
-        assert!(seen.windows(2).any(|w| w[0] == "M410" && w[1] == "M5"), "{seen:?}");
+        assert!(seen.windows(4).any(|w| w == ["M410", "M5", "M107", "G90"]), "{seen:?}");
         let job_at = seen.iter().position(|s| s == "M4IS0").unwrap_or_else(|| panic!("{seen:?}")); // the streamer drops spaces; Marlin reads it
         assert!(!seen[job_at..seen.iter().position(|s| s == "M5").unwrap()].iter().any(|s| s == "M114"), "no polls mid-job");
     }

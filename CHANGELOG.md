@@ -2,6 +2,11 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.39
+
+- **Start from the current position on Klipper, Marlin and Snapmaker**: jobs started from the current position no longer leave the machine's zero shifted on Klipper, Marlin and Snapmaker. This follows each firmware's own documentation and source; it has not been tried on real machines of these types yet. Make the first run with the laser's power off.
+- **Help and readmes**: menu paths and device names now match the app, in all 13 languages.
+
 ## 0.4.38
 
 - **G-code files that name no unit open in millimetres**: a file without G20 or G21 used to open as inches, 25.4 times too big. GBurn now reads it as millimetres, as GRBL does. A file that says G20 still opens in inches. If an inch file doesn't say so, add a line with G20 at the top.

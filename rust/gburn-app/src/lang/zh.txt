@@ -483,7 +483,7 @@ Macros	宏
 G-code	G-code
 + Macro	+ 宏
 M4 scales power with speed through corners (GRBL laser mode, $32=1). Pick M3 only if your controller has no laser mode.	M4 在拐角处按速度调整功率（GRBL 激光模式，$32=1）。只有控制器没有激光模式时才选 M3。
-Current position: jog the head to where the design's job origin should be, then Start. The job's G-code sets that point with G92 and clears it at the end.	当前位置：将激光头移到设计任务原点应在的位置，然后开始。任务的 G-code 用 G92 设定该点，结束时清除。
+Current position: jog the head to where the design's job origin should be, then Start.	当前位置：将激光头移到设计任务原点应在的位置，然后开始。
 Settings	设置
 Mouse and trackpad	鼠标和触控板
 Units	单位
@@ -978,7 +978,7 @@ Support GBurn: donate (opens gburn.app). Right-click to hide	支持 GBurn：捐�
 Try it without a laser	不用激光器试一试
 Laser › Connect with “Simulated laser” picked: jog, frame and run the job against a built-in GRBL controller.	激光 › 选择“模拟激光器”后连接：可对内置的 GRBL 控制器进行点动、走边框和运行任务。
 Connect a laser	连接激光器
-Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (this browser)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.	在激光面板中选择 USB 端口并连接（GRBL 激光器：大多数半导体激光器，115200 波特）。在浏览器中选择“USB serial (this browser)”：Chrome 和 Edge 会显示端口列表（Safari 不支持）。开机后报警：回原点，或解锁。
+Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (diode lasers)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.	在激光面板中选择 USB 端口并连接（GRBL 激光器：大多数半导体激光器，115200 波特）。在浏览器中选择“USB 连接的 GRBL（二极管激光器）”：Chrome 和 Edge 会显示端口列表（Safari 不支持）。开机后报警：回原点，或解锁。
 Keep designs in my account	把设计保存在账户中
 Sign in (the GCarve account works here): File › Save to Account keeps the design; Open from Account lists them. Saves again by itself 3 s after a change.	登录（GCarve 账户可直接使用）：文件 › 保存到账户 保存设计；从账户打开 列出它们。每次修改 3 秒后会自动再次保存。
 Get the design back after a crash	崩溃后找回设计
@@ -1068,7 +1068,7 @@ A Line layer with a kerf shows the offset outline dashed on the canvas: what the
 Kerf, tabs and cut order	切缝、连接点和切割顺序
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	在直线图层上：切缝补偿 让切割向外扩（+）或向内缩（−）半个光束；连接点 留下桥接使零件不脱落；先切内部 先切孔再切外轮廓。
 Change the cut order	更改切割顺序
-Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes an empty layer. Inside a layer, Inner first cuts holes before outlines.	图层按列表顺序从上到下切割。图层名旁的 ▲ ▼ 移动它；× 删除空图层。在图层内，先切内部 先切孔再切外轮廓。
+Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes the layer and its shapes (Undo brings them back). Inside a layer, Inner first cuts holes before outlines.	图层按列表顺序从上到下切割。图层名旁的 ▲ ▼ 移动它；× 删除图层及其形状（撤销可恢复）。在图层内，先切内部 先切孔再切外轮廓。
 Lead-ins, overcut, cut direction	引入线、过切、切割方向
 Line layer › Lead-in: closed shapes start this far off the line, in the waste (outside a part, inside a hole), so the pierce mark isn't on the piece. Overcut runs on past the start. Direction: clockwise or anticlockwise.	直线图层 › 引入线：闭合形状从离线这么远的废料侧开始（零件外侧、孔内侧），穿孔痕迹不会留在工件上。过切 越过起点继续切。方向：顺时针或逆时针。
 Choose where a cut starts	选择切割起点
@@ -1084,7 +1084,7 @@ Select the layer, press + Sub-layer: a second set of settings (mode, speed, powe
 Use my LightBurn material library	使用我的 LightBurn 材料库
 Laser › Import Material Library (.clb) (or drop the file on the canvas): every cut setting becomes a Material preset.	激光 › 导入材料库（.clb）（或把文件拖到画布上）：每个切割设置成为一个材料预设。
 Find the right speed and power	找到合适的速度和功率
-Laser › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).	激光 › 材料测试 生成网格：选择纵向和横向变化的项目（速度、功率、间距、遍数、频率或 Z 偏移），每个格子一个图层，其余设置沿用当前图层。加工后从最佳格子的图层读取设置。把满意的设置保存为材料（图层的 材料 › 保存…）。
+Laser › Tests › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).	激光 › 测试 › 材料测试 生成网格：选择纵向和横向变化的项目（速度、功率、间距、遍数、频率或 Z 偏移），每个格子一个图层，其余设置沿用当前图层。加工后从最佳格子的图层读取设置。把满意的设置保存为材料（图层的 材料 › 保存…）。
 Put a tab exactly where I want it	把连接点放在想要的位置
 Select the shape, right-click its outline › Add a Tab Here (the layer's tab length, Line layers). Right-click › Clear the Tabs removes them. With no hand-placed tabs, the layer's Tabs count spaces them evenly.	选择形状，右键点击其轮廓 › 在此添加连接点（使用图层的连接点长度，直线图层）。右键 › 清除连接点 删除它们。没有手动放置的连接点时，按图层的连接点数量均匀分布。
 Cut shared edges once	共享边只切一次
@@ -1096,15 +1096,15 @@ Click empty canvas (nothing selected): the Bed card in the panel has the machine
 Set the bed size and travel speed	设置工作台尺寸和空程速度
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	激光 › 机器设置：工作台、空程速度和加速度（用于时间估算）、满功率 S（$30）、波特率、M4 / M3。
 Run a fibre / galvo marker (EZCAD2)	运行光纤 / 振镜打标机（EZCAD2）
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Galvo (EZCAD2 USB)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	激光 › 机器设置：镜头场尺寸以及适合你镜头的 EZCAD .cor 校正文件（向厂家索取；它也会设置场尺寸），光纤或 CO2 光源。选择“振镜（EZCAD2 USB）”并连接（Windows 需要 WinUSB 驱动）。图层增加频率（kHz）和 MOPA 脉宽。设计居中于场内。走边框 使用红光指示，开始 进行打标。
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	激光 › 机器设置：镜头场尺寸以及适合你镜头的 EZCAD .cor 校正文件（向厂家索取；它也会设置场尺寸），光纤或 CO2 光源。选择“USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）”并连接（Windows 需要 WinUSB 驱动）。图层增加频率（kHz）和 MOPA 脉宽。设计居中于场内。走边框 使用红光指示，开始 进行打标。
 Run a Ruida / Thunder CO2 laser	运行 Ruida / Thunder CO2 激光器
-Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida (network)” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	激光 › 机器设置：控制器的网络地址和原点角（Thunder：左后），然后选择“Ruida（网络）”并连接。回原点、点动、走边框（不出光）、开始、暂停、停止 与 GRBL 用法相同。在浏览器中，请先在本机启动 GBurn Link（gburn.app/download/）。没有网络？文件 › 导出 Ruida（.rd），再从 U 盘运行该文件。
+Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	激光 › 机器设置：控制器的网络地址和原点角（Thunder：左后），然后选择“网络连接的 Ruida”并连接。回原点、点动、走边框（不出光）、开始、暂停、停止 与 GRBL 用法相同。在浏览器中，请先在本机启动 GBurn Link（gburn.app/download/）。没有网络？文件 › 导出 Ruida（.rd），再从 U 盘运行该文件。
 Use the galvo on Windows	在 Windows 上使用振镜
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Galvo (EZCAD2 USB) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (docs/galvo-usb-drivers.md).	EZCAD2 的驱动和 GBurn 的驱动不能同时占用板卡。关闭 EZCAD2，运行 Zadig（zadig.akeo.ie），Options › List All Devices，选择 USBLMCV2（9588 9899）、WinUSB，Replace Driver。然后 振镜（EZCAD2 USB）› 连接。要恢复，在设备管理器中连同驱动卸载该设备，再重新安装 EZCAD2 的驱动。Linux：为 9588:9899 添加 udev 规则（docs/galvo-usb-drivers.md）。
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2 的驱动和 GBurn 的驱动不能同时占用板卡。关闭 EZCAD2，运行 Zadig（zadig.akeo.ie），Options › List All Devices，选择 USBLMCV2（9588 9899）、WinUSB，Replace Driver。然后 USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）› 连接。要恢复，在设备管理器中连同驱动卸载该设备，再重新安装 EZCAD2 的驱动。Linux：为 9588:9899 添加 udev 规则（gburn.app/docs/connect/）。
 Correct a galvo lens without a .cor file	没有 .cor 文件时校正振镜镜头
-Laser › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	激光 › 振镜镜头测试图案 添加一个场尺寸 80 % 的正方形；用低功率打标并测量。偏小：调高 缩放。边向内凹：调高 鼓形；向外凸：调低。上边比下边宽：调低 梯形 X。歪斜：调整 倾斜。机器设置 › 振镜；反复打标直到尺寸正确。
+Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	激光 › 测试 › 振镜镜头测试图案 添加一个场尺寸 80 % 的正方形；用低功率打标并测量。偏小：调高 缩放。边向内凹：调高 鼓形；向外凸：调低。上边比下边宽：调低 梯形 X。歪斜：调整 倾斜。机器设置 › 振镜；反复打标直到尺寸正确。
 Connect a GRBL laser over Wi-Fi or Ethernet	通过 Wi-Fi 或以太网连接 GRBL 激光器
-FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL (network…)” and Connect. In the browser, run GBurn Link on this computer first.	FluidNC 和 grblHAL 板卡使用 Telnet（端口 23）：机器设置 › GRBL 网络地址，然后选择“GRBL (network…)”并连接。在浏览器中，请先在本机运行 GBurn Link。
+FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL over the network (FluidNC, grblHAL)” and Connect. In the browser, run GBurn Link on this computer first.	FluidNC 和 grblHAL 板卡使用 Telnet（端口 23）：机器设置 › GRBL 网络地址，然后选择“网络连接的 GRBL（FluidNC、grblHAL）”并连接。在浏览器中，请先在本机运行 GBurn Link。
 Use a rotary	使用旋转轴
 Machine Settings › Rotary on Y: the Y travel per full turn (jog to check) and the object's diameter. Y is scaled so the design wraps the object; X stays as drawn.	机器设置 › 旋转轴接 Y：每转一圈的 Y 行程（点动检查）和物体直径。Y 会被缩放，使设计包住物体；X 保持原样。
 Find the focus (Z axis lasers)	寻找焦点（带 Z 轴的激光器）
@@ -1122,7 +1122,7 @@ Laser panel › Start from: Bed (absolute) = the design burns where it sits on t
 Set a user origin	设置用户原点
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	把激光头点动到该位置并按 设置原点（激光面板），或右键点击画布 › 在此设置用户原点。机器设置 › 开始位置 › 用户原点 会把任务原点放在那里。
 Start the job where the head is	从激光头所在位置开始任务
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start; the G-code sets it with G92.	激光 › 机器设置 › 开始位置：当前位置，并选择任务原点（左下、中心…）。把激光头点动到材料上的该位置再开始；G-code 用 G92 设定它。
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	激光 › 机器设置 › 开始位置：当前位置，并选择任务原点（左下、中心…）。把激光头点动到材料上的该位置再开始。
 Frame the job	走边框
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	走边框 在不出光的情况下沿设计（或所选）轮廓移动，方便你摆放材料。
 Burn the design	加工设计
@@ -1144,19 +1144,19 @@ Laser tab › Go to X / Y: type X and Y, Go (beam off). Right-click › Move the
 Save head positions I go back to	保存常用的激光头位置
 Laser tab › Spots › + Save here remembers where the head is; the numbered buttons go back there (beam off).	激光标签页 › 位置点 › + 保存此处 记住激光头位置；编号按钮可回到那里（不出光）。
 Change speed or power mid-job	任务中更改速度或功率
-GRBL lasers: the Speed and Power − / + under Start change the running job by 10 % at once (100 puts it back). Laser › GRBL Settings ($$) reads and writes the controller's settings.	GRBL 激光器：开始 下方的 速度 和 功率 − / + 立即以 10 % 为步长改变正在运行的任务（100 恢复原值）。激光 › GRBL 设置（$$）读写控制器的设置。
+GRBL lasers: the Speed and Power − / + in the Laser tab change the running job by 10 % at once (100 puts it back). Laser › Controller › GRBL Settings ($$) reads and writes the controller's settings.	GRBL 激光器：激光标签页中的  速度 和 功率 − / + 立即以 10 % 为步长改变正在运行的任务（100 恢复原值）。激光 › 控制器 › GRBL 设置（$$）读写控制器的设置。
 Run a G-code file from another program	运行其他程序生成的 G-code 文件
 Connect a GRBL laser, then Laser › Run a G-code File…, pick the file and press Start in its box. It goes as it is.	连接 GRBL 激光器，然后 激光 › 运行 G-code 文件…，选择文件并在其对话框中按 开始。文件按原样发送。
 Export for another program	导出给其他程序
 File › Export G-code (GRBL, mm, M4) or Export SVG. LightBurn, SVG and DXF files import.	文件 › 导出 G-code（GRBL、mm、M4）或导出 SVG。可导入 LightBurn、SVG 和 DXF 文件。
 See the material on the bed (camera)	在工作台上看到材料（摄像头）
-Laser › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.	激光 › 摄像头叠加…：拍照（工作台上方的浏览器摄像头）或 载入照片（从正上方拍的手机照片）。按顺序点击工作台四角或你烧出的四个标记，并输入它们的位置；放到工作台上。照片位于设计下方，永不加工；标记会保留，下一张照片可直接叠上。
+Laser › Camera and alignment › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.	激光 › 摄像头与对齐 › 摄像头叠加…：拍照（工作台上方的浏览器摄像头）或 载入照片（从正上方拍的手机照片）。按顺序点击工作台四角或你烧出的四个标记，并输入它们的位置；放到工作台上。照片位于设计下方，永不加工；标记会保留，下一张照片可直接叠上。
 Line up on a photo of the bed	对齐工作台照片
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	绘制 › 背景照片：放在永不加工的图层上的图片。调整大小和位置以匹配工作台或物体，锁定（⌘L），在上面设计。
 Cut round a printed sheet (Print & Cut)	沿打印纸切割（打印与切割）
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	激光 › 打印与切割：在设计中放两个标记（靠近对角的小十字或圆），打印出来，把纸放在工作台上。选择标记 1，使用所选；标记 2 同样操作。把激光点动到实际的标记 1 上，按 激光已对准；标记 2 同样操作。对齐 会把整个设计旋转并移到纸上。先走边框检查，再开始。
 Find the centre of a round part	找到圆形零件的圆心
-Laser › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	激光 › 圆心查找…：把激光头点动到零件边缘的三个点，在每个点按 这里；它会显示圆心和直径。把激光头移到那里，或在那里设置用户原点并从用户原点开始。
+Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	激光 › 摄像头与对齐 › 圆心查找…：把激光头点动到零件边缘的三个点，在每个点按 这里；它会显示圆心和直径。把激光头移到那里，或在那里设置用户原点并从用户原点开始。
 User Manual	用户手册
 Search: power, text, connect, frame…	搜索:功率、文字、连接、走边框…
 Work area	工作区域

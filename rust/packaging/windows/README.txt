@@ -12,8 +12,9 @@ the software folder is (Mesa, MIT licence): keep it next to gburn.exe.
 GBurn is free. No account is needed; signing in (the same free account as GCarve) adds cloud designs
 shared with the online version at https://gburn.app/app/
 
-GBurn drives GRBL lasers over USB, Ruida lasers (Thunder Nova) over the network and EZCAD2 galvo markers over USB
-(the galvo needs the WinUSB driver: Zadig, or the driver LightBurn installs; EZCAD's own driver blocks other programs).
+GBurn drives GRBL and other G-code lasers (Marlin, Smoothieware, RepRapFirmware, Snapmaker) over USB, GRBL also over
+the network, Ruida lasers over USB or the network, the xTool S1 over USB, and K40 and EZCAD2 galvo lasers over USB. For
+Klipper it writes files. The K40 and the galvo need the WinUSB driver (Zadig): https://gburn.app/docs/connect/
 
 gburn-link.exe is only for the online version (gburn.app in a browser) to reach a Ruida laser: keep it open while
 you use the web app. The desktop app does not need it.

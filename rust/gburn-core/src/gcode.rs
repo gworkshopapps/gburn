@@ -243,8 +243,25 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
             format!("X{a} {ya}{b}")
         }
     };
+    // Klipper has G92 but not G92.1 ("Unknown command": its zero stayed moved after the job), so its own state is saved
+    // before the G92 and put back at the end
+    // Marlin has G92.1 only when built with CNC_COORDINATE_SYSTEMS (else it is ignored), so its jobs from the current
+    // position never touch the zero: the moves between here and the end are relative (G91)
+    // ponytail: RepRapFirmware keeps G92 + G92.1: its G92 also marks the axes as homed, which a relative job would lose
+    let relative = matches!(fl, Flavor::Marlin | Flavor::MarlinFan | Flavor::Snapmaker);
+    let unshift = match fl {
+        Flavor::Klipper => "RESTORE_GCODE_STATE NAME=gburn\n",
+        _ if relative => "",
+        _ => "G92.1\n",
+    };
+    let job_from = g.len();
     if let Some(p) = o.origin.filter(|_| !m1) {
-        g += &format!("G92 {}\n", xy(p.x, p.y)); // here = this design point
+        if fl == Flavor::Klipper {
+            g += "SAVE_GCODE_STATE NAME=gburn\n";
+        }
+        if !relative {
+            g += &format!("G92 {}\n", xy(p.x, p.y)); // here = this design point
+        }
     }
     let mut dynamic = o.dynamic && grbl; // the M3 / M4 in force (M4 is GRBL's only)
     g += if own_line { off } else { ready(dynamic) };
@@ -420,11 +437,15 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
     if o.home_after && !xtool && !f1 && !m1 {
         // with G92: back to where the head stood at the start (the origin point), then the machine's own coordinates
         g += &match o.origin {
-            Some(p) => format!("G0 {}\nG92.1\n", xy(p.x, p.y)),
+            Some(p) => format!("G0 {}\n{unshift}", xy(p.x, p.y)),
             None => format!("G0 {}\n", xy(o.finish.x, o.finish.y)),
         };
     } else if o.origin.is_some() && !m1 {
-        g += "G92.1\n";
+        g += unshift;
+    }
+    if let Some(p) = o.origin.filter(|_| relative) {
+        let job = g.split_off(job_from);
+        g += &relative_moves(&job, &xy(p.x, p.y));
     }
     for l in end.lines().map(str::trim).filter(|l| !l.is_empty()) {
         g += l;
@@ -434,6 +455,54 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         g += "M6\nM7 S0 N0 D10\n"; // the job's end, the exhaust fan off
     }
     drop_repeated_axes(&g)
+}
+
+/// A job in absolute X / Y (or A) rewritten as relative moves from `start` ("X… Y…", where the head stands), G91 … G90
+/// round it. Steps are taken between the written (0.001 mm) positions, so rounding never adds up. Z is relative already.
+fn relative_moves(job: &str, start: &str) -> String {
+    let axis = |w: &str| match w.as_bytes().first() {
+        Some(b'X') => Some(0),
+        Some(b'Y' | b'A') => Some(1),
+        _ => None,
+    };
+    let um = |w: &str| (w[1..].parse::<f64>().unwrap_or(0.0) * 1000.0).round() as i64;
+    let mut at = [0i64; 2];
+    for w in start.split_whitespace() {
+        if let Some(k) = axis(w) {
+            at[k] = um(w);
+        }
+    }
+    let mut out = String::with_capacity(job.len() + 8);
+    out += "G91\n";
+    for line in job.lines().filter(|l| !matches!(*l, "G90" | "G91")) {
+        if !(line.starts_with("G0 ") || line.starts_with("G1 ")) {
+            out += line;
+            out.push('\n');
+            continue;
+        }
+        let (mut words, mut still) = (Vec::new(), None);
+        for w in line.split_whitespace() {
+            match axis(w) {
+                Some(k) => {
+                    let d = um(w) - at[k];
+                    at[k] += d;
+                    if d == 0 {
+                        still.get_or_insert(format!("{}0", &w[..1]));
+                    } else {
+                        words.push(format!("{}{}", &w[..1], n(d as f64 / 1000.0)));
+                    }
+                }
+                None => words.push(w.to_string()),
+            }
+        }
+        // a move that goes nowhere keeps one axis word
+        if let Some(w) = still.filter(|_| !words.iter().any(|w| axis(w).is_some())) {
+            words.insert(1, w);
+        }
+        out += &words.join(" ");
+        out.push('\n');
+    }
+    out + "G90\n"
 }
 
 /// LaserGRBL's way: an X or Y that hasn't changed since the last move is left out, so a picture's rows go over the
@@ -476,7 +545,7 @@ fn drop_repeated_axes(g: &str) -> String {
                 "G90" => rel = words.contains(&"G91"),
                 _ => {}
             }
-            let resets = ["G92", "G28", "G30", "G53", "G20", "G21", "$H"].iter().any(|c| first.starts_with(c));
+            let resets = ["G92", "G28", "G30", "G53", "G20", "G21", "$H", "RESTORE_GCODE_STATE"].iter().any(|c| first.starts_with(c));
             if resets || words.iter().skip(1).any(|w| axis(w).is_some()) {
                 last = [None, None];
             }
@@ -560,6 +629,51 @@ mod tests {
             }
         }
         assert!(burnt > 100 && !on, "{burnt} burning moves");
+        // Klipper from the current position: no G92.1 (it doesn't know it); its state saved before the G92, restored at
+        // the end, and a move after that keeps both axes though the numbers repeat
+        for home_after in [true, false] {
+            let k = gcode(&d, &p, GcodeOptions { flavor: Flavor::Klipper, s_max: 255.0, origin: Some(crate::pt(1.0, 2.0)), home_after, end: "G0 X1 Y2".into(), ..Default::default() });
+            assert!(!k.contains("G92.1") && k.contains("\nSAVE_GCODE_STATE NAME=gburn\nG92 X1 Y2\n"), "{}", &k[..400]);
+            assert!(k.trim_end().ends_with("\nRESTORE_GCODE_STATE NAME=gburn\nG0 X1 Y2"), "{}", &k[k.len() - 200..]);
+        }
+        assert!(!kl.contains("GCODE_STATE"), "nothing to put back when the job starts from the bed");
+        // Marlin from the current position: relative moves, the zero never touched (no G92 at all); walking the file from
+        // anywhere passes the same points as the bed job, and the user's end lines are absolute again
+        let walk = |g: &str, from: [f64; 2]| {
+            let (mut at, mut rel, mut path) = (from, false, Vec::new());
+            for l in g.lines().take_while(|l| *l != "; end") {
+                match l.split_whitespace().next() {
+                    Some("G91") => rel = true,
+                    Some("G90") => rel = false,
+                    Some(c @ ("G0" | "G1")) => {
+                        for w in l.split_whitespace().skip(1) {
+                            let k = ["X", "Y"].iter().position(|a| w.starts_with(a));
+                            if let Some(k) = k {
+                                let v: f64 = w[1..].parse().unwrap();
+                                at[k] = if rel { at[k] + v } else { v };
+                            }
+                        }
+                        path.push((c == "G1", at));
+                    }
+                    _ => {}
+                }
+            }
+            path
+        };
+        let mut zd = d.clone();
+        zd.layers[0].z_offset = -1.5; // Z moves sit between the X / Y ones
+        let zp = plan(&zd, Machine::default());
+        for flavor in [Flavor::Marlin, Flavor::MarlinFan, Flavor::Snapmaker] {
+            for home_after in [true, false] {
+                let o = |origin| GcodeOptions { flavor, s_max: 255.0, origin, home_after, finish: crate::pt(1.0, 2.0), end: "; end\nG0 X1 Y2".into(), ..Default::default() };
+                let (bed, here) = (gcode(&zd, &zp, o(None)), gcode(&zd, &zp, o(Some(crate::pt(1.0, 2.0)))));
+                assert!(!here.contains("G92") && here.contains("G0 Z-1.5\n") && here.trim_end().ends_with("G90\n; end\nG0 X1 Y2"), "{}", &here[here.len() - 200..]);
+                assert_eq!((here.matches("G91\n").count(), here.matches("G90\n").count()), (1, 2), "relative from start to end");
+                let (a, b) = (walk(&bed, [1.0, 2.0]), walk(&here, [101.0, 52.0]));
+                assert_eq!(a.len(), b.len());
+                assert!(a.len() > 100 && a.iter().zip(&b).all(|(a, b)| a.0 == b.0 && (b.1[0] - a.1[0] - 100.0).abs() < 1e-6 && (b.1[1] - a.1[1] - 50.0).abs() < 1e-6), "{flavor:?}");
+            }
+        }
     }
 
     use super::*;

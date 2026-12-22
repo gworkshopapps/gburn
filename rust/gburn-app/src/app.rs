@@ -15957,7 +15957,7 @@ impl App {
                     if self.machine_tab == 0 && m.start_from == 1 {
                         ui.label(
                             RichText::new(tr(
-                                "Current position: jog the head to where the design's job origin should be, then Start. The job's G-code sets that point with G92 and clears it at the end.",
+                                "Current position: jog the head to where the design's job origin should be, then Start.",
                             ))
                             .color(theme::warning())
                             .size(11.0),
@@ -19298,7 +19298,7 @@ fn smoke_requested() -> bool {
 pub const TOPICS: &[guide::Topic] = &[
     // getting started
     ("Try it without a laser", "Laser › Connect with “Simulated laser” picked: jog, frame and run the job against a built-in GRBL controller.", "connect"),
-    ("Connect a laser", "Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (this browser)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.", "connect"),
+    ("Connect a laser", "Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (diode lasers)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.", "connect"),
     (
         "Keep designs in my account",
         "Sign in (the GCarve account works here): File › Save to Account keeps the design; Open from Account lists them. Saves again by itself 3 s after a change.",
@@ -19363,7 +19363,7 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Edit every layer setting in one window", "The settings button on the layer's row, or Laser › Cut Settings Editor.", "cuts"),
     ("See the kerf", "A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.", ""),
     ("Kerf, tabs and cut order", "On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.", ""),
-    ("Change the cut order", "Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes an empty layer. Inside a layer, Inner first cuts holes before outlines.", "layer-down"),
+    ("Change the cut order", "Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes the layer and its shapes (Undo brings them back). Inside a layer, Inner first cuts holes before outlines.", "layer-down"),
     ("Lead-ins, overcut, cut direction", "Line layer › Lead-in: closed shapes start this far off the line, in the waste (outside a part, inside a hole), so the pierce mark isn't on the piece. Overcut runs on past the start. Direction: clockwise or anticlockwise.", ""),
     ("Choose where a cut starts", "Select a closed shape, right-click its outline › Start the Cut Here (or Nodes tool › pick a point › Start here). A green dot marks it; the planner keeps it. Right-click › Clear the Start Point undoes it.", ""),
     ("Perforate (dashed cut)", "On a Line layer: Perforation cut / skip lengths, e.g. 3 mm cut, 1 mm skip, for fold lines or tear-offs.", ""),
@@ -19371,18 +19371,18 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Dot mode and offset fill", "Line layer › Dot mode fires N ms every D mm along the outline (acrylic dotting, perforating boards). Mode › Offset fill engraves in concentric insets, less travel on round shapes. Fill shapes one by one keeps each shape's lines together.", ""),
     ("Engrave and cut the same shapes", "Select the layer, press + Sub-layer: a second set of settings (mode, speed, power…) runs on the same shapes right after the first. Main / Sub 1 / Sub 2 pick which one the panel edits.", ""),
     ("Use my LightBurn material library", "Laser › Import Material Library (.clb) (or drop the file on the canvas): every cut setting becomes a Material preset.", "clb"),
-    ("Find the right speed and power", "Laser › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).", "mtest"),
+    ("Find the right speed and power", "Laser › Tests › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).", "mtest"),
     ("Put a tab exactly where I want it", "Select the shape, right-click its outline › Add a Tab Here (the layer's tab length, Line layers). Right-click › Clear the Tabs removes them. With no hand-placed tabs, the layer's Tabs count spaces them evenly.", ""),
     ("Cut shared edges once", "Machine Settings › Shared edges: cut once. Where two shapes on a Line layer share an edge (puzzles, grids, box joints), the second pass over it is left out: less charring, less time.", "machine"),
     // machines
     ("Switch between my lasers", "Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.", "machine"),
     ("Change the bed (work area)", "Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.", ""),
     ("Set the bed size and travel speed", "Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.", "machine"),
-    ("Run a fibre / galvo marker (EZCAD2)", "Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Galvo (EZCAD2 USB)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.", "machine"),
-    ("Run a Ruida / Thunder CO2 laser", "Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida (network)” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.", "machine"),
-    ("Use the galvo on Windows", "EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Galvo (EZCAD2 USB) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (docs/galvo-usb-drivers.md).", "machine"),
-    ("Correct a galvo lens without a .cor file", "Laser › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.", "machine"),
-    ("Connect a GRBL laser over Wi-Fi or Ethernet", "FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL (network…)” and Connect. In the browser, run GBurn Link on this computer first.", "machine"),
+    ("Run a fibre / galvo marker (EZCAD2)", "Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.", "machine"),
+    ("Run a Ruida / Thunder CO2 laser", "Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.", "machine"),
+    ("Use the galvo on Windows", "EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).", "machine"),
+    ("Correct a galvo lens without a .cor file", "Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.", "machine"),
+    ("Connect a GRBL laser over Wi-Fi or Ethernet", "FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL over the network (FluidNC, grblHAL)” and Connect. In the browser, run GBurn Link on this computer first.", "machine"),
     ("Use a rotary", "Machine Settings › Rotary on Y: the Y travel per full turn (jog to check) and the object's diameter. Y is scaled so the design wraps the object; X stays as drawn.", "machine"),
     ("Find the focus (Z axis lasers)", "Material Test with Z offset down the side (for example −2 to 2 mm, 9 rows) and one power: the sharpest row's Z is the focus. Then set the layer's Z offset, or move the bed.", "mtest"),
     ("Frame with a red-dot pointer that sits beside the beam", "Laser › Machine Settings › Red-dot pointer: how far the dot is from the beam, X and Y in mm (measure it: fire a dot, move the head until the pointer is on it, read the move). Frame then runs the dot round the design.", "machine"),
@@ -19392,7 +19392,7 @@ pub const TOPICS: &[guide::Topic] = &[
     // running
     ("Choose where the laser starts", "Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.", ""),
     ("Set a user origin", "Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.", "setorigin"),
-    ("Start the job where the head is", "Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start; the G-code sets it with G92.", "machine"),
+    ("Start the job where the head is", "Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.", "machine"),
     ("Frame the job", "Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.", "frame"),
     ("Burn the design", "Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.", ""),
     ("See the order and the time", "P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.", "preview"),
@@ -19407,14 +19407,14 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Burn one part where the head is", "Select the part, tick “Burn only the selected shapes”, Laser tab › Start from: Current position, and tick “of the selection” by the job origin: the job origin comes from that part's box.", ""),
     ("Move the head to an exact spot", "Laser tab › Go to X / Y: type X and Y, Go (beam off). Right-click › Move the laser here does the same for a spot on the canvas.", ""),
     ("Save head positions I go back to", "Laser tab › Spots › + Save here remembers where the head is; the numbered buttons go back there (beam off).", ""),
-    ("Change speed or power mid-job", "GRBL lasers: the Speed and Power − / + under Start change the running job by 10 % at once (100 puts it back). Laser › GRBL Settings ($$) reads and writes the controller's settings.", "grbl"),
+    ("Change speed or power mid-job", "GRBL lasers: the Speed and Power − / + in the Laser tab change the running job by 10 % at once (100 puts it back). Laser › Controller › GRBL Settings ($$) reads and writes the controller's settings.", "grbl"),
     ("Run a G-code file from another program", "Connect a GRBL laser, then Laser › Run a G-code File…, pick the file and press Start in its box. It goes as it is.", "rungcode"),
     ("Export for another program", "File › Export G-code (GRBL, mm, M4) or Export SVG. LightBurn, SVG and DXF files import.", "gcode"),
     // camera
-    ("See the material on the bed (camera)", "Laser › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.", "camera"),
+    ("See the material on the bed (camera)", "Laser › Camera and alignment › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.", "camera"),
     ("Line up on a photo of the bed", "Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.", "bgphoto"),
     ("Cut round a printed sheet (Print & Cut)", "Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.", "printcut"),
-    ("Find the centre of a round part", "Laser › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.", "centrefinder"),
+    ("Find the centre of a round part", "Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.", "centrefinder"),
 ];
 
 impl eframe::App for App {

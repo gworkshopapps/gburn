@@ -483,7 +483,7 @@ Macros	매크로
 G-code	G-code
 + Macro	+ 매크로
 M4 scales power with speed through corners (GRBL laser mode, $32=1). Pick M3 only if your controller has no laser mode.	M4는 코너에서 속도에 맞춰 출력을 조절합니다(GRBL 레이저 모드, $32=1). 컨트롤러에 레이저 모드가 없을 때만 M3를 고르세요.
-Current position: jog the head to where the design's job origin should be, then Start. The job's G-code sets that point with G92 and clears it at the end.	현재 위치: 디자인의 작업 원점이 될 곳으로 헤드를 옮긴 뒤 시작하세요. 작업 G-code가 G92로 그 점을 설정하고 끝에서 해제합니다.
+Current position: jog the head to where the design's job origin should be, then Start.	현재 위치: 디자인의 작업 원점이 될 곳으로 헤드를 옮긴 뒤 시작하세요.
 Settings	설정
 Mouse and trackpad	마우스와 트랙패드
 Units	단위
@@ -978,7 +978,7 @@ Support GBurn: donate (opens gburn.app). Right-click to hide	GBurn 후원: 기�
 Try it without a laser	레이저 없이 써 보기
 Laser › Connect with “Simulated laser” picked: jog, frame and run the job against a built-in GRBL controller.	레이저 › “시뮬레이션 레이저”를 고른 뒤 연결: 내장 GRBL 컨트롤러로 조그, 프레임, 작업 실행을 해 볼 수 있습니다.
 Connect a laser	레이저 연결하기
-Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (this browser)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.	레이저 패널에서 USB 포트를 고르고 연결합니다(GRBL 레이저: 대부분의 다이오드 레이저, 115200 baud). 브라우저에서는 “USB serial (this browser)”를 고릅니다: Chrome과 Edge는 포트 목록을 보여 줍니다(Safari는 불가). 전원을 켠 뒤 알람이 뜨면: 원점 복귀 또는 잠금 해제.
+Pick the USB port in the Laser panel and Connect (GRBL lasers: most diode lasers, 115200 baud). In the browser pick “GRBL over USB (diode lasers)”: Chrome and Edge show the port list (Safari can't). Alarm after power-up: Home, or Unlock.	레이저 패널에서 USB 포트를 고르고 연결합니다(GRBL 레이저: 대부분의 다이오드 레이저, 115200 baud). 브라우저에서는 “USB 연결 GRBL (다이오드 레이저)”를 고릅니다: Chrome과 Edge는 포트 목록을 보여 줍니다(Safari는 불가). 전원을 켠 뒤 알람이 뜨면: 원점 복귀 또는 잠금 해제.
 Keep designs in my account	디자인을 계정에 보관하기
 Sign in (the GCarve account works here): File › Save to Account keeps the design; Open from Account lists them. Saves again by itself 3 s after a change.	로그인합니다(GCarve 계정을 그대로 사용): 파일 › 계정에 저장으로 디자인을 보관하고, 계정에서 열기로 목록을 봅니다. 변경 후 3초가 지나면 자동으로 다시 저장합니다.
 Get the design back after a crash	충돌 후 디자인 되찾기
@@ -1068,7 +1068,7 @@ A Line layer with a kerf shows the offset outline dashed on the canvas: what the
 Kerf, tabs and cut order	커프, 탭, 컷 순서
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	선 레이어에서: 커프 보정은 빔의 절반만큼 컷을 키우거나(+) 줄입니다(−). 탭은 부품이 떨어지지 않게 브리지를 남기고, 안쪽 먼저는 윤곽보다 구멍을 먼저 자릅니다.
 Change the cut order	컷 순서 바꾸기
-Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes an empty layer. Inside a layer, Inner first cuts holes before outlines.	레이어는 목록 순서대로 위에서부터 잘립니다. 레이어 이름 옆의 ▲ ▼로 옮기고, ×로 빈 레이어를 지웁니다. 레이어 안에서는 안쪽 먼저가 윤곽보다 구멍을 먼저 자릅니다.
+Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes the layer and its shapes (Undo brings them back). Inside a layer, Inner first cuts holes before outlines.	레이어는 목록 순서대로 위에서부터 잘립니다. 레이어 이름 옆의 ▲ ▼로 옮기고, ×로 레이어를 도형과 함께 지웁니다(실행 취소로 되돌림). 레이어 안에서는 안쪽 먼저가 윤곽보다 구멍을 먼저 자릅니다.
 Lead-ins, overcut, cut direction	리드인, 오버컷, 컷 방향
 Line layer › Lead-in: closed shapes start this far off the line, in the waste (outside a part, inside a hole), so the pierce mark isn't on the piece. Overcut runs on past the start. Direction: clockwise or anticlockwise.	선 레이어 › 리드인: 닫힌 도형은 선에서 이만큼 떨어진 버리는 쪽(부품 바깥, 구멍 안쪽)에서 시작하므로 관통 자국이 제품에 남지 않습니다. 오버컷은 시작점을 지나 더 자릅니다. 방향: 시계 방향 또는 반시계 방향.
 Choose where a cut starts	컷 시작 위치 정하기
@@ -1084,7 +1084,7 @@ Select the layer, press + Sub-layer: a second set of settings (mode, speed, powe
 Use my LightBurn material library	LightBurn 재료 라이브러리 쓰기
 Laser › Import Material Library (.clb) (or drop the file on the canvas): every cut setting becomes a Material preset.	레이저 › 재료 라이브러리 가져오기 (.clb)(또는 파일을 캔버스에 놓기): 모든 컷 설정이 재료 프리셋이 됩니다.
 Find the right speed and power	알맞은 속도와 출력 찾기
-Laser › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).	레이저 › 재료 테스트가 그리드를 만듭니다: 세로와 가로로 바꿀 항목(속도, 출력, 간격, 패스 수, 주파수, Z 오프셋)을 고르면 칸마다 현재 레이어의 나머지 설정을 가진 레이어가 생깁니다. 가공한 뒤 가장 좋은 칸의 레이어에서 설정을 읽습니다. 마음에 드는 설정은 재료로 저장하세요(레이어의 재료 › 저장…).
+Laser › Tests › Material Test makes a grid: pick what changes down the side and across (speed, power, interval, passes, frequency or Z offset), a layer per cell with the current layer's other settings. Burn it and read the best cell's settings off its layer. Save settings you like as a material (the layer's Material › Save…).	레이저 › 테스트 › 재료 테스트가 그리드를 만듭니다: 세로와 가로로 바꿀 항목(속도, 출력, 간격, 패스 수, 주파수, Z 오프셋)을 고르면 칸마다 현재 레이어의 나머지 설정을 가진 레이어가 생깁니다. 가공한 뒤 가장 좋은 칸의 레이어에서 설정을 읽습니다. 마음에 드는 설정은 재료로 저장하세요(레이어의 재료 › 저장…).
 Put a tab exactly where I want it	원하는 위치에 탭 넣기
 Select the shape, right-click its outline › Add a Tab Here (the layer's tab length, Line layers). Right-click › Clear the Tabs removes them. With no hand-placed tabs, the layer's Tabs count spaces them evenly.	도형을 선택하고 윤곽을 오른쪽 클릭 › 여기에 탭 추가(레이어의 탭 길이, 선 레이어). 오른쪽 클릭 › 탭 지우기로 없앱니다. 직접 놓은 탭이 없으면 레이어의 탭 개수만큼 고르게 배치됩니다.
 Cut shared edges once	공유 모서리는 한 번만 자르기
@@ -1096,15 +1096,15 @@ Click empty canvas (nothing selected): the Bed card in the panel has the machine
 Set the bed size and travel speed	베드 크기와 이동 속도 설정하기
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	레이저 › 장비 설정: 베드, 이동 속도와 가속도(시간 예측용), 최대 출력 S ($30), 보드레이트, M4 / M3.
 Run a fibre / galvo marker (EZCAD2)	파이버 / 갈바노 마커 (EZCAD2) 쓰기
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Galvo (EZCAD2 USB)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	레이저 › 장비 설정: 렌즈 필드 크기와 렌즈용 EZCAD .cor 보정 파일(제조사에 문의, 필드도 함께 설정됨), 파이버 또는 CO2 소스. “Galvo (EZCAD2 USB)”를 고르고 연결합니다(Windows는 WinUSB 드라이버 필요). 레이어에 주파수 (kHz)와 MOPA 펄스 폭이 생깁니다. 디자인은 필드 중앙에 놓입니다. 프레임은 빨간 포인터로, 시작은 마킹을 합니다.
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	레이저 › 장비 설정: 렌즈 필드 크기와 렌즈용 EZCAD .cor 보정 파일(제조사에 문의, 필드도 함께 설정됨), 파이버 또는 CO2 소스. “USB 연결 파이버 갈바노 (EZCAD2: Thunder Aurora…)”를 고르고 연결합니다(Windows는 WinUSB 드라이버 필요). 레이어에 주파수 (kHz)와 MOPA 펄스 폭이 생깁니다. 디자인은 필드 중앙에 놓입니다. 프레임은 빨간 포인터로, 시작은 마킹을 합니다.
 Run a Ruida / Thunder CO2 laser	Ruida / Thunder CO2 레이저 쓰기
-Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida (network)” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	레이저 › 장비 설정: 컨트롤러의 네트워크 주소와 원점 모서리(Thunder: 뒤쪽 왼쪽)를 정한 뒤 “Ruida (network)”를 고르고 연결합니다. 원점 복귀, 조그, 프레임(빔 꺼짐), 시작, 일시 정지, 정지는 GRBL과 같습니다. 브라우저에서는 먼저 이 컴퓨터에서 GBurn Link를 실행하세요(gburn.app/download/). 네트워크가 없나요? 파일 › Ruida 내보내기 (.rd) 후 USB 메모리에서 파일을 실행합니다.
+Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	레이저 › 장비 설정: 컨트롤러의 네트워크 주소와 원점 모서리(Thunder: 뒤쪽 왼쪽)를 정한 뒤 “네트워크 연결 Ruida”를 고르고 연결합니다. 원점 복귀, 조그, 프레임(빔 꺼짐), 시작, 일시 정지, 정지는 GRBL과 같습니다. 브라우저에서는 먼저 이 컴퓨터에서 GBurn Link를 실행하세요(gburn.app/download/). 네트워크가 없나요? 파일 › Ruida 내보내기 (.rd) 후 USB 메모리에서 파일을 실행합니다.
 Use the galvo on Windows	Windows에서 갈바노 쓰기
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Galvo (EZCAD2 USB) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (docs/galvo-usb-drivers.md).	EZCAD2의 드라이버와 GBurn의 드라이버는 보드를 동시에 쓸 수 없습니다. EZCAD2를 닫고 Zadig (zadig.akeo.ie)을 실행, Options › List All Devices, USBLMCV2 (9588 9899), WinUSB를 고르고 Replace Driver. 그다음 Galvo (EZCAD2 USB) › 연결. 되돌리려면 장치 관리자에서 드라이버와 함께 장치를 제거하고 EZCAD2 드라이버를 다시 설치합니다. Linux: 9588:9899용 udev 규칙 (docs/galvo-usb-drivers.md).
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2의 드라이버와 GBurn의 드라이버는 보드를 동시에 쓸 수 없습니다. EZCAD2를 닫고 Zadig (zadig.akeo.ie)을 실행, Options › List All Devices, USBLMCV2 (9588 9899), WinUSB를 고르고 Replace Driver. 그다음 USB 연결 파이버 갈바노 (EZCAD2: Thunder Aurora…) › 연결. 되돌리려면 장치 관리자에서 드라이버와 함께 장치를 제거하고 EZCAD2 드라이버를 다시 설치합니다. Linux: 9588:9899용 udev 규칙 (gburn.app/docs/connect/).
 Correct a galvo lens without a .cor file	.cor 파일 없이 갈바노 렌즈 보정하기
-Laser › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	레이저 › 갈바노 렌즈 테스트 패턴은 필드의 80 % 크기 정사각형을 추가합니다. 낮은 출력으로 마킹하고 재 보세요. 너무 작으면: 배율을 올립니다. 변이 안쪽으로 휘면: 볼록을 올리고, 바깥으로 휘면 내립니다. 위가 아래보다 넓으면: 사다리꼴 X를 내립니다. 기울었으면: 기울이기. 장비 설정 › 갈바노. 치수가 맞을 때까지 다시 마킹합니다.
+Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	레이저 › 테스트 › 갈바노 렌즈 테스트 패턴은 필드의 80 % 크기 정사각형을 추가합니다. 낮은 출력으로 마킹하고 재 보세요. 너무 작으면: 배율을 올립니다. 변이 안쪽으로 휘면: 볼록을 올리고, 바깥으로 휘면 내립니다. 위가 아래보다 넓으면: 사다리꼴 X를 내립니다. 기울었으면: 기울이기. 장비 설정 › 갈바노. 치수가 맞을 때까지 다시 마킹합니다.
 Connect a GRBL laser over Wi-Fi or Ethernet	Wi-Fi나 이더넷으로 GRBL 레이저 연결하기
-FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL (network…)” and Connect. In the browser, run GBurn Link on this computer first.	FluidNC와 grblHAL 보드는 Telnet(포트 23)을 씁니다: 장비 설정 › GRBL 네트워크 주소를 입력한 뒤 “GRBL (network…)”를 고르고 연결합니다. 브라우저에서는 먼저 이 컴퓨터에서 GBurn Link를 실행하세요.
+FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL over the network (FluidNC, grblHAL)” and Connect. In the browser, run GBurn Link on this computer first.	FluidNC와 grblHAL 보드는 Telnet(포트 23)을 씁니다: 장비 설정 › GRBL 네트워크 주소를 입력한 뒤 “네트워크 연결 GRBL (FluidNC, grblHAL)”를 고르고 연결합니다. 브라우저에서는 먼저 이 컴퓨터에서 GBurn Link를 실행하세요.
 Use a rotary	로터리 쓰기
 Machine Settings › Rotary on Y: the Y travel per full turn (jog to check) and the object's diameter. Y is scaled so the design wraps the object; X stays as drawn.	장비 설정 › Y축 로터리: 한 바퀴당 Y 이동량(조그로 확인)과 물체의 지름. 디자인이 물체를 감싸도록 Y가 배율 조정되고, X는 그린 그대로입니다.
 Find the focus (Z axis lasers)	초점 찾기 (Z축 레이저)
@@ -1122,7 +1122,7 @@ Laser panel › Start from: Bed (absolute) = the design burns where it sits on t
 Set a user origin	사용자 원점 설정하기
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	헤드를 그 위치로 조그하고 원점 설정(레이저 패널)을 누르거나, 캔버스를 오른쪽 클릭 › 여기를 사용자 원점으로 설정. 장비 설정 › 시작 위치 › 사용자 원점으로 작업 원점이 그곳이 됩니다.
 Start the job where the head is	헤드 위치에서 작업 시작하기
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start; the G-code sets it with G92.	레이저 › 장비 설정 › 시작 위치: 현재 위치와 작업 원점(왼쪽 아래, 가운데…). 헤드를 재료 위 그 지점으로 조그하고 시작. G-code가 G92로 그 위치를 설정합니다.
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	레이저 › 장비 설정 › 시작 위치: 현재 위치와 작업 원점(왼쪽 아래, 가운데…). 헤드를 재료 위 그 지점으로 조그하고 시작.
 Frame the job	작업 프레임하기
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	프레임은 빔을 끈 채 디자인(또는 선택 영역)의 윤곽을 따라가므로 재료를 놓을 자리를 맞출 수 있습니다.
 Burn the design	디자인 가공하기
@@ -1144,19 +1144,19 @@ Laser tab › Go to X / Y: type X and Y, Go (beam off). Right-click › Move the
 Save head positions I go back to	자주 가는 헤드 위치 저장하기
 Laser tab › Spots › + Save here remembers where the head is; the numbered buttons go back there (beam off).	레이저 탭 › 위치 메모 › + 여기 저장은 헤드 위치를 기억하고, 번호 버튼으로 그곳에 돌아갑니다(빔 꺼짐).
 Change speed or power mid-job	작업 중 속도나 출력 바꾸기
-GRBL lasers: the Speed and Power − / + under Start change the running job by 10 % at once (100 puts it back). Laser › GRBL Settings ($$) reads and writes the controller's settings.	GRBL 레이저: 시작 아래의 속도와 출력 − / +는 실행 중인 작업을 즉시 10 %씩 바꿉니다(100은 원래대로). 레이저 › GRBL 설정 ($$)은 컨트롤러의 설정을 읽고 씁니다.
+GRBL lasers: the Speed and Power − / + in the Laser tab change the running job by 10 % at once (100 puts it back). Laser › Controller › GRBL Settings ($$) reads and writes the controller's settings.	GRBL 레이저: 레이저 탭의 속도와 출력 − / +는 실행 중인 작업을 즉시 10 %씩 바꿉니다(100은 원래대로). 레이저 › 컨트롤러 › GRBL 설정 ($$)은 컨트롤러의 설정을 읽고 씁니다.
 Run a G-code file from another program	다른 프로그램의 G-code 파일 실행하기
 Connect a GRBL laser, then Laser › Run a G-code File…, pick the file and press Start in its box. It goes as it is.	GRBL 레이저를 연결한 뒤 레이저 › G-code 파일 실행…에서 파일을 고르고 그 창의 시작을 누릅니다. 파일은 그대로 전송됩니다.
 Export for another program	다른 프로그램용으로 내보내기
 File › Export G-code (GRBL, mm, M4) or Export SVG. LightBurn, SVG and DXF files import.	파일 › G-code 내보내기(GRBL, mm, M4) 또는 SVG 내보내기. LightBurn, SVG, DXF 파일은 가져올 수 있습니다.
 See the material on the bed (camera)	베드 위 재료 보기 (카메라)
-Laser › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.	레이저 › 카메라 오버레이…: 사진 찍기(베드 위 브라우저 카메라) 또는 사진 불러오기(위에서 찍은 휴대폰 사진). 베드 모서리나 직접 새긴 네 개의 표시를 순서대로 클릭하고 위치를 입력한 뒤 베드에 배치. 사진은 디자인 아래에 놓이며 가공되지 않습니다. 표시는 유지되므로 다음 사진은 바로 맞춰집니다.
+Laser › Camera and alignment › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.	레이저 › 카메라와 정렬 › 카메라 오버레이…: 사진 찍기(베드 위 브라우저 카메라) 또는 사진 불러오기(위에서 찍은 휴대폰 사진). 베드 모서리나 직접 새긴 네 개의 표시를 순서대로 클릭하고 위치를 입력한 뒤 베드에 배치. 사진은 디자인 아래에 놓이며 가공되지 않습니다. 표시는 유지되므로 다음 사진은 바로 맞춰집니다.
 Line up on a photo of the bed	베드 사진에 맞추기
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	그리기 › 배경 사진: 가공되지 않는 레이어의 이미지. 베드나 물체에 맞게 크기와 위치를 정하고 잠근 뒤(⌘L) 그 위에 디자인합니다.
 Cut round a printed sheet (Print & Cut)	인쇄한 시트 둘레 자르기 (인쇄 후 컷)
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	레이저 › 인쇄 후 컷: 디자인에 표시 두 개(대각 근처의 작은 십자나 원)를 넣고 인쇄한 뒤 시트를 베드에 놓습니다. 표시 1을 선택하고 선택 영역 사용, 표시 2도 같게 합니다. 레이저를 실제 표시 1로 조그하고 레이저가 위치함을 누르고, 표시 2도 같게 합니다. 정렬이 디자인 전체를 돌리고 옮겨 시트에 맞춥니다. 프레임으로 확인한 뒤 시작.
 Find the centre of a round part	둥근 부품의 중심 찾기
-Laser › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	레이저 › 중심 찾기…: 헤드를 부품 가장자리의 세 점으로 조그하며 각각에서 여기를 누르면 중심과 지름이 나옵니다. 헤드를 그곳으로 옮기거나, 그곳을 사용자 원점으로 정하고 사용자 원점에서 시작합니다.
+Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	레이저 › 카메라와 정렬 › 중심 찾기…: 헤드를 부품 가장자리의 세 점으로 조그하며 각각에서 여기를 누르면 중심과 지름이 나옵니다. 헤드를 그곳으로 옮기거나, 그곳을 사용자 원점으로 정하고 사용자 원점에서 시작합니다.
 User Manual	사용자 설명서
 Search: power, text, connect, frame…	검색: 출력, 텍스트, 연결, 프레임…
 Work area	작업 영역
