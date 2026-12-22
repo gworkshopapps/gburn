@@ -1257,3 +1257,6 @@ Run a program after exporting G-code	Een programma starten na het exporteren van
 Program	Programma
 Choose…	Kiezen…
 Arguments	Argumenten
+Replace your settings?	Je instellingen vervangen?
+The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Het bestand vervangt je machines, materialen en andere instellingen. Dit kan niet ongedaan worden gemaakt. Exporteer eerst die van jou als je een kopie wilt bewaren.
+Replace	Vervangen

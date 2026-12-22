@@ -2,6 +2,14 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.41
+
+- **Chinese, Japanese and Korean**: letters line up with the rest of the text. On the Mac, the tops of Chinese and Japanese letters were cut off.
+- **Import Settings asks first**: it replaces your machines, materials and settings, so GBurn now asks, and offers to export your current settings before it goes on.
+- **Updates**: the update window opens by itself only for an urgent update. The Update button in the top bar still shows every new version.
+
+If you have a version older than 0.4.40, please update: 0.4.40 fixed laser safety faults.
+
 ## 0.4.40
 
 **This version fixes laser safety faults. Everyone should update.** The fixes are covered by automated tests and simulated machines; they have not been tried on a real laser. Make your first run at low power, stay with the machine and keep its emergency stop within reach.

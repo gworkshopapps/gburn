@@ -1116,6 +1116,8 @@ pub struct App {
     confirm: Option<String>,
     /// the next guarded command goes ahead (the user said so)
     confirmed: bool,
+    /// a settings file waiting on "Replace your settings?" (File › Import Settings)
+    settings_ask: Option<Vec<u8>>,
     /// the window is closing for real: don't ask again
     quitting: bool,
     cloud: Cloud,
@@ -1477,6 +1479,7 @@ impl App {
             }
             Ok("review") => app.show_review = true,
             Ok("unsaved") => (app.saved_gen, app.confirm) = (0, Some("quit".into())),
+            Ok("settingsask") => app.settings_ask = Some(Vec::new()),
             Ok("power") => {
                 // dev: Properties of one shape burnt at 40 %
                 app.side_tab = 1;
@@ -1859,6 +1862,7 @@ impl App {
             plan_box: std::cell::Cell::new(None),
             confirm: None,
             confirmed: false,
+            settings_ask: None,
             quitting: false,
             cloud,
             account: Account::default(),
@@ -2473,7 +2477,7 @@ impl App {
         }
         // one gate for every way in (menus, palette, shortcuts, automation, dialogs): nothing that fires or moves the head
         // while a job runs; only Pause / Resume / Stop reach the laser then
-        let drives = matches!(cmd, "start" | "starthere" | "frameburn" | "fire" | "frame" | "home" | "unlock" | "runfile" | "goto" | "movehere" | "headorigin" | "headsel" | "rotarytest" | "findlight")
+        let drives = matches!(cmd, "start" | "starthere" | "frameburn" | "fire" | "frame" | "home" | "unlock" | "runfile" | "goto" | "movehere" | "headorigin" | "headsel" | "rotarytest" | "findlight" | "settings-import")
             || ["macro:", "cfilerun:", "spot:"].iter().any(|p| cmd.starts_with(p));
         if drives && self.job_running() {
             self.status = "A job is running: Pause or Stop it first".into();
@@ -3516,7 +3520,7 @@ impl App {
                 #[cfg(not(target_arch = "wasm32"))]
                 if let Some(p) = rfd::FileDialog::new().add_filter("GBurn settings", &["json"]).pick_file() {
                     match std::fs::read(&p) {
-                        Ok(b) => self.import_settings(&b),
+                        Ok(b) => self.ask_import_settings(b),
                         Err(e) => self.status = format!("Couldn't read: {e}"),
                     }
                 }
@@ -7489,10 +7493,51 @@ impl App {
         store::save("support", &serde_json::to_string(&self.support_seen).unwrap_or_default());
     }
 
-    /// File › Import Settings: machines, materials, templates, lens file, snap and units from an exported file
+    /// The settings in an exported file; None = not such a file.
+    fn settings_file(bytes: &[u8]) -> Option<serde_json::Map<String, serde_json::Value>> {
+        let mut v: serde_json::Value = serde_json::from_slice(bytes).ok()?;
+        (v["app"] == "GBurn settings").then(|| v["keys"].as_object_mut().map(std::mem::take))?
+    }
+
+    /// File › Import Settings asks before it replaces the machines and materials (owner 2026-12-22).
+    fn ask_import_settings(&mut self, bytes: Vec<u8>) {
+        if Self::settings_file(&bytes).is_some() {
+            self.settings_ask = Some(bytes);
+        } else {
+            self.status = "Not a GBurn settings file".into();
+        }
+    }
+
+    fn settings_ask_dialog(&mut self, ctx: &egui::Context) {
+        if self.settings_ask.is_none() {
+            return;
+        }
+        let (mut keep, mut choice) = (true, None);
+        widgets::Dialog::new(tr("Replace your settings?")).open(&mut keep).width(400.0).show(ctx, |ui| {
+            ui.label(tr("The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first."));
+            ui.add_space(8.0);
+            choice = widgets::buttons(ui, &[(tr("Cancel"), false), (tr("Export Settings…"), false), (tr("Replace"), true)]);
+        });
+        self.settings_answer(ctx, if keep { choice } else { Some(0) });
+    }
+
+    /// 0 = Cancel, 1 = export mine first (the question stays), 2 = Replace
+    fn settings_answer(&mut self, ctx: &egui::Context, choice: Option<usize>) {
+        match choice {
+            Some(0) => self.settings_ask = None,
+            Some(1) => self.run(ctx, "settings-export"),
+            Some(_) => {
+                if let Some(b) = self.settings_ask.take() {
+                    self.import_settings(&b);
+                }
+            }
+            None => {}
+        }
+    }
+
+    /// machines, materials, templates, lens file, snap and units from an exported file (asked first: `ask_import_settings`)
     fn import_settings(&mut self, bytes: &[u8]) {
-        let v: serde_json::Value = serde_json::from_slice(bytes).unwrap_or_default();
-        let Some(keys) = v.get("keys").and_then(|k| k.as_object()).filter(|_| v["app"] == "GBurn settings") else {
+        let Some(keys) = Self::settings_file(bytes) else {
             self.status = "Not a GBurn settings file".into();
             return;
         };
@@ -7639,7 +7684,7 @@ impl App {
                 continue;
             }
             if name == "settings:" {
-                self.import_settings(&bytes);
+                self.ask_import_settings(bytes);
                 continue;
             }
             if let Some(n) = name.strip_prefix("rungcode:") {
@@ -13783,6 +13828,7 @@ impl App {
         }
         self.tour_card(ctx);
         self.confirm_dialog(ctx);
+        self.settings_ask_dialog(ctx);
         self.checklist_dialog(ctx);
         self.review_dialog(ctx);
         // closing the window: on a Mac it only hides GBurn, as Mac apps do (owner, 2026-11-14: "should not close out the
@@ -20907,6 +20953,20 @@ mod tests {
         a.prefs.skip_review = false;
         a.import_settings(file.as_bytes());
         assert!(!a.prefs.automation && !a.prefs.automation_start && !a.prefs.skip_review, "{}", a.status);
+        // Import Settings asks first: nothing changes until Replace, Cancel drops the file, another file is refused
+        let mut m = a.machine.clone();
+        m.bed = [123.0, 45.0];
+        let file = serde_json::json!({"app": "GBurn settings", "version": 1, "keys": {"machine": serde_json::to_string(&m).unwrap(), "materials": "[]"}}).to_string().into_bytes();
+        a.presets = vec![Preset { name: "t".into(), mode: Mode::Line, speed: 7.0, power: 55.0, passes: 1, interval: 0.1, material: "Ply".into(), thickness: "3".into(), layer: None }];
+        assert!(a.machine.bed != m.bed);
+        for (answer, asks, replaced) in [(None, true, false), (Some(0), false, false), (Some(2), false, true)] {
+            a.ask_import_settings(file.clone());
+            a.settings_answer(&ctx, answer);
+            assert_eq!((a.settings_ask.is_some(), a.machine.bed == m.bed, a.presets.is_empty()), (asks, replaced, replaced), "{answer:?}");
+        }
+        a.settings_answer(&ctx, Some(2)); // no file waiting: nothing happens
+        a.ask_import_settings(b"{\"app\":\"other\"}".to_vec());
+        assert!(a.settings_ask.is_none() && a.status.starts_with("Not a GBurn"), "{}", a.status);
         // a G-code file that ends with its laser on
         a.load_run_file("x.nc", b"G1 X5\nM3 S500\nG1 X9 F600\n");
         assert_eq!(a.run_file.take().unwrap().1.last().unwrap(), "M5");

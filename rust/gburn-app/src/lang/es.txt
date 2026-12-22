@@ -1257,3 +1257,6 @@ Run a program after exporting G-code	Ejecutar un programa tras exportar el G-cod
 Program	Programa
 Choose…	Elegir…
 Arguments	Argumentos
+Replace your settings?	¿Reemplazar tus ajustes?
+The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	El archivo reemplaza tus máquinas, materiales y demás ajustes. No se puede deshacer. Para guardar una copia, exporta antes los tuyos.
+Replace	Reemplazar

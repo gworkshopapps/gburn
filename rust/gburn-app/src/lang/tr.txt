@@ -1257,3 +1257,6 @@ Run a program after exporting G-code	G-code dışa aktarıldıktan sonra bir pro
 Program	Program
 Choose…	Seç…
 Arguments	Argümanlar
+Replace your settings?	Ayarlarınız değiştirilsin mi?
+The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Dosya; makinelerinizin, malzemelerinizin ve diğer ayarlarınızın yerine geçer. Bu geri alınamaz. Bir kopya saklamak için önce kendi ayarlarınızı dışa aktarın.
+Replace	Değiştir

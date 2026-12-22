@@ -1257,3 +1257,6 @@ Run a program after exporting G-code	G-code 내보내기 후 프로그램 실행
 Program	프로그램
 Choose…	선택…
 Arguments	인수
+Replace your settings?	설정을 바꿀까요?
+The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	파일의 내용이 기존 기계, 재료 및 기타 설정을 대체합니다. 되돌릴 수 없습니다. 사본을 보관하려면 먼저 현재 설정을 내보내세요.
+Replace	바꾸기

@@ -106,12 +106,14 @@ pub fn fonts(ctx: &eframe::egui::Context, code: &str) {
     if let Some((_, bytes)) = CJK.iter().find(|c| c.0 == code) {
         for (wght, family) in [(400.0, FontFamily::Proportional), (700.0, FontFamily::Name(gcarve_ui::fonts::BOLD.into()))] {
             let mut d = FontData::from_static(bytes);
-            d.tweak = FontTweak { coords: VariationCoords::new([(b"wght", wght)]), ..Default::default() };
+            d.tweak = FontTweak { coords: VariationCoords::new([(b"wght", wght)]), y_offset_factor: gcarve_ui::fonts::baseline_shift(bytes), ..Default::default() };
             add(format!("cjk-{code}-{wght}"), d, vec![family]);
         }
     }
     for (i, bytes) in NAMES.iter().enumerate() {
-        add(format!("langnames-{i}"), FontData::from_static(bytes), both());
+        let mut d = FontData::from_static(bytes);
+        d.tweak.y_offset_factor = gcarve_ui::fonts::baseline_shift(bytes);
+        add(format!("langnames-{i}"), d, both());
     }
 }
 

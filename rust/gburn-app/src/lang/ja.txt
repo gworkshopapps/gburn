@@ -1257,3 +1257,6 @@ Run a program after exporting G-code	G-code の書き出し後にプログラム
 Program	プログラム
 Choose…	選択…
 Arguments	引数
+Replace your settings?	設定を置き換えますか？
+The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	ファイルの内容で、マシン、材料、その他の設定が置き換えられます。元に戻すことはできません。コピーを残すには、先に現在の設定をエクスポートしてください。
+Replace	置き換える

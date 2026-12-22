@@ -1257,3 +1257,6 @@ Run a program after exporting G-code	导出 G-code 后运行程序
 Program	程序
 Choose…	选择…
 Arguments	参数
+Replace your settings?	要替换你的设置吗？
+The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	该文件将替换你的机器、材料和其他设置。此操作无法撤销。如需保留副本，请先导出你当前的设置。
+Replace	替换
