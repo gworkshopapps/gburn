@@ -2,6 +2,14 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.42
+
+- **Linux .deb files**: GBurn now also comes as a package for Debian, Ubuntu and Mint, for x86_64 and ARM64. It adds GBurn to the menu, `.gburn` files open in it, and it uninstalls like any other package. The `.tar.gz` files stay.
+- **Linux without a graphics driver**: on some systems, such as Ubuntu 24.04 in a virtual machine, GBurn's window did not open. Now it does.
+- **Linux docks and taskbars** match the window to GBurn's icon.
+
+If you have a version older than 0.4.40, please update: 0.4.40 fixed laser safety faults.
+
 ## 0.4.41
 
 - **Chinese, Japanese and Korean**: letters line up with the rest of the text. On the Mac, the tops of Chinese and Japanese letters were cut off.

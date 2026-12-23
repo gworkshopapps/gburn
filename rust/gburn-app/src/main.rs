@@ -35,20 +35,23 @@ fn main() -> eframe::Result {
         let (w, h) = v.split_once('x')?;
         Some([w.parse().ok()?, h.parse().ok()?])
     });
-    let viewport = eframe::egui::ViewportBuilder::default().with_title("GBurn").with_inner_size(size.unwrap_or([1440.0, 900.0])).with_min_inner_size(if std::env::var_os("GBURN_SHOT").is_some() {
+    let viewport = eframe::egui::ViewportBuilder::default().with_title("GBurn").with_app_id("gburn").with_inner_size(size.unwrap_or([1440.0, 900.0])).with_min_inner_size(if std::env::var_os("GBURN_SHOT").is_some() {
         [200.0, 200.0]
     } else {
         [720.0, 480.0]
     });
+    // app id = gburn.desktop's name: Linux docks and taskbars match the window to its icon by it
     // the rounded icon with clear corners (the web's square picture showed a white square in the Dock)
     let viewport = viewport.with_icon(window_icon());
-    let options = eframe::NativeOptions {
-        viewport,
-        // ponytail: no multisampling on Windows (software GL has no 4× config and eframe then opens no window)
-        multisampling: if cfg!(target_os = "windows") { 0 } else { 4 },
-        ..Default::default()
+    let run = |multisampling| {
+        let options = eframe::NativeOptions { viewport: viewport.clone(), multisampling, ..Default::default() };
+        eframe::run_native("GBurn", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))))
     };
-    let r = eframe::run_native("GBurn", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))));
+    // ponytail: no multisampling on Windows (software GL has no 4× config and eframe then opens no window)
+    let r = run(if cfg!(target_os = "windows") { 0 } else { 4 });
+    // Linux without a graphics driver: Mesa 25.2's software renderer has no 4× config either (Ubuntu 24.04)
+    #[cfg(target_os = "linux")]
+    let r = if matches!(r, Err(eframe::Error::NoGlutinConfigs(..))) { run(0) } else { r };
     #[cfg(windows)]
     if let Err(e) = &r {
         return software_gl(e);
