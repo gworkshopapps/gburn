@@ -684,7 +684,7 @@ Show Inches	Mostra pollici
 Show the Side Panel	Mostra il pannello laterale
 Hide the Side Panel	Nascondi il pannello laterale
 Select	Seleziona
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Clicca una forma; trascina per spostarla; trascina un angolo per ridimensionare, il punto tondo per ruotare (⇧ a passi di 15°); trascina sul vuoto per selezionare a riquadro
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Clicca una forma; trascina per spostarla; trascina un angolo per ridimensionare (⇧ inverte «Mantieni proporzioni»), il punto tondo per ruotare (⇧ a passi di 15°); trascina sul vuoto per selezionare a riquadro
 Nodes	Nodi
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Clicca una forma, trascina i suoi punti; doppio clic su un segmento per aggiungere un punto; ⌫ rimuove il punto scelto
 Rectangle	Rettangolo
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	Disegnare curve
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	Strumento Linea (L): clic = un angolo, clic e trascina = un punto morbido (il trascinamento ne tira fuori la curva). Fai clic sul primo punto per chiudere; Enter o doppio clic termina una linea aperta.
 Set the exact size or position	Impostare dimensioni o posizione esatte
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	Seleziona le forme: i campi X / Y / W / H nel pannello accettano misure digitate (12, 1/2in, 30mm). Enter le applica.
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	Seleziona le forme: i campi X / Y / W / H nel pannello accettano misure digitate (12, 1/2in, 30mm). Enter, Tab o un clic altrove le applica; Esc rimette il numero di prima. Con «Mantieni proporzioni» attivo, digitare W o H e trascinare un angolo mantengono le proporzioni; tieni premuto ⇧ mentre trascini per il contrario.
 See a shape's properties	Vedere le proprietà di una forma
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	Seleziona una forma: il pannello mostra tipo, numero di punti, lunghezza e area, un nome, Chiudi / Apri tracciato e Inverti (la direzione di taglio), oltre a X / Y / W / H e Ruota.
 Measure a distance	Misurare una distanza

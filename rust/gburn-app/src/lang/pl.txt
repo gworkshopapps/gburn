@@ -684,7 +684,7 @@ Show Inches	Pokaż cale
 Show the Side Panel	Pokaż panel boczny
 Hide the Side Panel	Ukryj panel boczny
 Select	Zaznacz
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Kliknij kształt; przeciągnij, by przesunąć; przeciągnij róg, by zmienić rozmiar, okrągłą kropkę, by obrócić (⇧ co 15°); przeciągnij po pustym, by zaznaczyć ramką
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Kliknij kształt; przeciągnij, by przesunąć; przeciągnij róg, by zmienić rozmiar (⇧ odwraca „Zachowaj proporcje”), okrągłą kropkę, by obrócić (⇧ co 15°); przeciągnij po pustym, by zaznaczyć ramką
 Nodes	Węzły
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Kliknij kształt, przeciągaj jego punkty; dwuklik na odcinku dodaje punkt; ⌫ usuwa wybrany punkt
 Rectangle	Prostokąt
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	Rysuj krzywe
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	Narzędzie Linia (L): kliknięcie = narożnik, kliknięcie i przeciągnięcie = gładki punkt (przeciąganie wyciąga krzywą). Kliknij pierwszy punkt, by zamknąć; Enter lub dwuklik kończy otwartą linię.
 Set the exact size or position	Ustaw dokładny rozmiar lub pozycję
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	Zaznacz kształty: pola X / Y / W / H w panelu przyjmują wpisane wymiary (12, 1/2in, 30mm). Enter zatwierdza.
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	Zaznacz kształty: pola X / Y / W / H w panelu przyjmują wpisane wymiary (12, 1/2in, 30mm). Enter, Tab lub kliknięcie obok zatwierdza; Esc przywraca poprzednią liczbę. Gdy „Zachowaj proporcje” jest zaznaczone, wpisanie W lub H i przeciąganie rogu zachowują proporcje; przytrzymaj ⇧ podczas przeciągania, by było odwrotnie.
 See a shape's properties	Zobacz właściwości kształtu
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	Zaznacz jeden kształt: panel pokazuje jego rodzaj, liczbę punktów, długość i pole, nazwę, Zamknięta / Otwarta ścieżka i Odwróć (kierunek cięcia), obok X / Y / W / H i Obróć.
 Measure a distance	Zmierz odległość

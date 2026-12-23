@@ -684,7 +684,7 @@ Show Inches	Zoll zeigen
 Show the Side Panel	Seitenleiste zeigen
 Hide the Side Panel	Seitenleiste ausblenden
 Select	Auswahl
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Form anklicken; ziehen zum Verschieben; Ecke ziehen zum Skalieren, runden Punkt zum Drehen (⇧ 15°-Schritte); auf leerer Fläche ziehen zum Aufziehen
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Form anklicken; ziehen zum Verschieben; Ecke ziehen zum Skalieren (⇧ schaltet „Seitenverhältnis halten“ um), runden Punkt zum Drehen (⇧ 15°-Schritte); auf leerer Fläche ziehen zum Aufziehen
 Nodes	Knoten
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Form anklicken, Punkte ziehen; Doppelklick auf ein Segment fügt einen Punkt hinzu; ⌫ entfernt den gewählten Punkt
 Rectangle	Rechteck
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	Kurven zeichnen
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	Linienwerkzeug (L): Klick = eine Ecke, Klicken und Ziehen = ein glatter Punkt (das Ziehen formt seine Kurve). Den ersten Punkt anklicken, um zu schließen; Enter oder Doppelklick beendet eine offene Linie.
 Set the exact size or position	Genaue Größe oder Position festlegen
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	Die Formen wählen: die Felder X / Y / W / H im Bereich nehmen getippte Größen an (12, 1/2in, 30mm). Enter übernimmt.
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	Die Formen wählen: die Felder X / Y / W / H im Bereich nehmen getippte Größen an (12, 1/2in, 30mm). Enter, Tab oder ein Klick daneben übernimmt; Esc stellt die alte Zahl wieder her. Mit dem Häkchen „Seitenverhältnis halten“ bleiben die Proportionen beim Tippen von W oder H und beim Ziehen einer Ecke erhalten; ⇧ beim Ziehen bewirkt das Gegenteil.
 See a shape's properties	Eigenschaften einer Form sehen
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	Eine Form wählen: der Bereich zeigt Art, Punktzahl, Länge und Fläche, einen Namen, Pfad schließen / Pfad öffnen und Umkehren (die Schnittrichtung), neben X / Y / W / H und Drehen.
 Measure a distance	Einen Abstand messen

@@ -2,6 +2,17 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.43
+
+**One habit changes:** dragging a corner now follows the "Keep ratio" box, which is ticked by default. Ticked, the picture or shape keeps its proportions; hold Shift while dragging to stretch it freely. Without the tick it is the other way round.
+
+- **Keep ratio when typing**: typing a width or height now always changes the other side to match. Before, the ratio was often lost when a side was not a round number, such as 33.333 mm.
+- **Typed numbers count when you leave the box**: with Enter, Tab or a click anywhere. This goes for position, size, scale, rotation, skew and a point's X / Y. Esc puts the old number back. Go to, the console and the controller's settings still need Enter or their button.
+- **Number boxes**: a slow click in a box also selects the old number, so typing replaces it.
+- **Linux**: `./install.sh remove` also takes GBurn out of the list of programs that open `.gburn` files.
+
+If you have a version older than 0.4.40, please update: 0.4.40 fixed laser safety faults.
+
 ## 0.4.42
 
 - **Linux .deb files**: GBurn now also comes as a package for Debian, Ubuntu and Mint, for x86_64 and ARM64. It adds GBurn to the menu, `.gburn` files open in it, and it uninstalls like any other package. The `.tar.gz` files stay.

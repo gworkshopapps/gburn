@@ -684,7 +684,7 @@ Show Inches	显示英寸
 Show the Side Panel	显示侧边栏
 Hide the Side Panel	隐藏侧边栏
 Select	选择
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	点击形状；拖动可移动；拖动角可调整大小，拖动圆点可旋转（⇧ 15° 步进）；在空白处拖动可框选
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	点击形状；拖动可移动；拖动角可调整大小（⇧ 切换“保持比例”），拖动圆点可旋转（⇧ 15° 步进）；在空白处拖动可框选
 Nodes	节点
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	点击形状，拖动其节点；双击线段添加节点；⌫ 删除选中的节点
 Rectangle	矩形
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	绘制曲线
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	直线工具（L）：点击 = 尖角，点击并拖动 = 平滑点（拖动拉出曲线）。点击第一个点闭合；Enter 或双击结束开放线条。
 Set the exact size or position	设置精确尺寸或位置
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	选择形状：面板中的 X / Y / W / H 框可输入尺寸（12、1/2in、30mm）。按 Enter 应用。
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	选择形状：面板中的 X / Y / W / H 框可输入尺寸（12、1/2in、30mm）。按 Enter、Tab 或点击其他位置即可应用；Esc 恢复原来的数值。勾选“保持比例”时，输入 W 或 H 以及拖动角都会保持比例；拖动时按住 ⇧ 则相反。
 See a shape's properties	查看形状属性
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	选择一个形状：面板显示其类型、节点数、长度和面积、名称、闭合 / 开放路径和反向（切割方向），以及 X / Y / W / H 和旋转。
 Measure a distance	测量距离

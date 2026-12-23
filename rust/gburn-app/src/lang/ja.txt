@@ -684,7 +684,7 @@ Show Inches	インチ表示
 Show the Side Panel	サイドパネルを表示
 Hide the Side Panel	サイドパネルを隠す
 Select	選択
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	図形をクリック、ドラッグで移動、角をドラッグでサイズ変更、丸い点で回転(⇧ 15° 刻み)、空白をドラッグで範囲選択
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	図形をクリック、ドラッグで移動、角をドラッグでサイズ変更(⇧ で「比率を固定」を切り替え)、丸い点で回転(⇧ 15° 刻み)、空白をドラッグで範囲選択
 Nodes	ノード
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	図形をクリックして点をドラッグ、セグメントをダブルクリックで点を追加、⌫ で選択した点を削除
 Rectangle	長方形
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	曲線を描く
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	ラインツール (L):クリック = 角、クリックしてドラッグ = 滑らかな点(ドラッグで曲線を引き出す)。最初の点をクリックで閉じ、Enter またはダブルクリックで開いた線を終了します。
 Set the exact size or position	正確なサイズや位置を設定する
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	図形を選択:パネルの X / Y / W / H 欄に寸法を入力できます(12、1/2in、30mm)。Enter で適用。
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	図形を選択:パネルの X / Y / W / H 欄に寸法を入力できます(12、1/2in、30mm)。Enter、Tab、または別の場所のクリックで適用、Esc で元の数値に戻ります。「比率を固定」がオンのときは、W / H の入力でも角のドラッグでも比率を保ちます。ドラッグ中に ⇧ を押すと逆になります。
 See a shape's properties	図形のプロパティを見る
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	図形を 1 つ選択:パネルに種類、点の数、長さと面積、名前、閉じたパス / 開いたパス、反転(カット方向)が、X / Y / W / H と回転とともに表示されます。
 Measure a distance	距離を測る

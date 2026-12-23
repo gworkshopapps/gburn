@@ -684,7 +684,7 @@ Show Inches	Hiện inch
 Show the Side Panel	Hiện bảng bên
 Hide the Side Panel	Ẩn bảng bên
 Select	Chọn
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Bấm vào hình; kéo để di chuyển; kéo góc để đổi cỡ, kéo chấm tròn để xoay (⇧ từng 15°); kéo trên vùng trống để chọn theo khung
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Bấm vào hình; kéo để di chuyển; kéo góc để đổi cỡ (⇧ đảo “Giữ tỉ lệ”), kéo chấm tròn để xoay (⇧ từng 15°); kéo trên vùng trống để chọn theo khung
 Nodes	Điểm nút
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Bấm vào hình, kéo các điểm của nó; nhấp đúp vào một đoạn để thêm điểm; ⌫ xóa điểm đang chọn
 Rectangle	Chữ nhật
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	Vẽ đường cong
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	Công cụ Đường (L): nhấp = một góc, nhấp và kéo = một điểm mượt (kéo để kéo đường cong ra). Nhấp điểm đầu để đóng; Enter hoặc nhấp đúp để kết thúc đường hở.
 Set the exact size or position	Đặt kích thước hoặc vị trí chính xác
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	Chọn các hình: các ô X / Y / W / H trong bảng nhận kích thước gõ vào (12, 1/2in, 30mm). Nhấn Enter để áp dụng.
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	Chọn các hình: các ô X / Y / W / H trong bảng nhận kích thước gõ vào (12, 1/2in, 30mm). Nhấn Enter, Tab hoặc bấm ra chỗ khác để áp dụng; Esc trả lại số cũ. Khi “Giữ tỉ lệ” được đánh dấu, gõ W hoặc H và kéo một góc đều giữ tỉ lệ; giữ ⇧ khi kéo để làm ngược lại.
 See a shape's properties	Xem thuộc tính của một hình
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	Chọn một hình: bảng hiện loại, số điểm, chiều dài và diện tích, tên, Đóng / Mở đường và Đảo chiều (hướng cắt), bên cạnh X / Y / W / H và Xoay.
 Measure a distance	Đo khoảng cách

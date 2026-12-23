@@ -52,7 +52,7 @@ pub const TOOLS: &[ToolDef] = &[
         name: "Select",
         icon: "select",
         key: "S",
-        hint: "Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select",
+        hint: "Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select",
     },
     ToolDef { tool: Tool::Nodes, name: "Nodes", icon: "dimension", key: "N", hint: "Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point" },
     ToolDef { tool: Tool::Rect, name: "Rectangle", icon: "rect", key: "R", hint: "Drag a rectangle (⇧ square, ⌥ from the centre)" },
@@ -1089,6 +1089,8 @@ pub struct App {
     node_xy: [String; 2],
     node_for: Option<(i32, usize)>,
     size_for: Vec<i32>,
+    /// a typed place / size / scale / turn / skew / point waiting to be applied: its box, and the shapes it was typed for
+    typed: Option<(egui::Id, Vec<i32>)>,
     /// W and H keep the selection's proportions when one is typed
     size_lock: bool,
     welcome: bool,
@@ -1847,6 +1849,7 @@ impl App {
             node_xy: Default::default(),
             node_for: None,
             size_for: Vec::new(),
+            typed: None,
             size_lock: true,
             welcome: get("welcomed").is_none(),
             tour: None,
@@ -2455,6 +2458,7 @@ impl App {
 
     pub fn run(&mut self, ctx: &egui::Context, cmd: &str) {
         let t = now(ctx);
+        self.commit_typed(); // a number typed and not entered counts before a Start, a save, a copy…
         self.finish_warp(); // any command ends a warp in progress
         self.finish_crop(); // or a crop
                             // replacing the design or closing with unsaved work (or a job running) asks first
@@ -8258,18 +8262,15 @@ impl App {
                     Tool::Select if !self.sel.is_empty() && ui.available_width() > 470.0 => {
                         let b = self.doc.bounds_of(&self.sel);
                         if !b.is_empty() {
-                            self.sync_size(ui, b);
-                            let mut apply = false;
+                            self.sync_size(b);
                             for (k, label) in ["X", "Y", "W", "H"].iter().enumerate() {
                                 ui.label(RichText::new(*label).color(theme::text_dim()));
-                                let r = ui.add_sized([64.0, 26.0], widgets::field(&mut self.size[k])).on_hover_text("Enter applies. Sums, units and your variables work: 1/2in, gap * 2");
-                                apply |= r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                                let r = ui.add_sized([64.0, 26.0], widgets::field(&mut self.size[k])).on_hover_text("Sums, units and your variables work: 1/2in, gap * 2. Esc puts the old number back");
+                                widgets::select_on_focus(ui, &r, &self.size[k]);
+                                self.note_typed(ui, &r);
                             }
                             ui.label(RichText::new(if self.doc.inches { "in" } else { "mm" }).color(theme::text_dim()));
-                            widgets::checkbox(ui, &mut self.size_lock, tr("Keep ratio"));
-                            if apply {
-                                self.apply_size();
-                            }
+                            widgets::checkbox(ui, &mut self.size_lock, tr("Keep ratio")).on_hover_text(KEEP_RATIO);
                             ui.separator();
                             // owner 2026-12-02: "where are my alignment tools? I need to center stuff"
                             if ui.available_width() > 250.0 {
@@ -8801,6 +8802,7 @@ impl App {
     }
 
     pub fn press(&mut self, s: Pos2, button: PointerButton, shift: bool) {
+        self.commit_typed(); // a number just typed belongs to what is selected now
         let w = self.to_world(s);
         self.action = match self.tool {
             Tool::Select => "Move".into(),
@@ -9121,8 +9123,11 @@ impl App {
                     return;
                 }
                 let (mut sx, mut sy) = (dx1 / dx0, dy1 / dy0);
-                if shift || !(sx.is_finite() && sy.is_finite()) {
-                    let k = sx.abs().max(sy.abs()).max(0.01);
+                // Keep ratio holds for the corners too; ⇧ does the opposite while it is down
+                if shift != self.size_lock || !(sx.is_finite() && sy.is_finite()) {
+                    // the pointer's place along the diagonal, so a drag inward along either side shrinks it (the larger of the
+                    // two factors grew a picture whose corner went far left and a hair up)
+                    let k = (((dx1 * dx0).abs() + (dy1 * dy0).abs()) / (dx0 * dx0 + dy0 * dy0)).max(0.01);
                     sx = k * sx.signum();
                     sy = k * sy.signum();
                 }
@@ -12376,7 +12381,13 @@ impl App {
         }
     }
 
-    /// X / Y / W / H of the selection, typed values apply on Enter
+    /// X / Y / W / H as the boxes show them (rounded); X / Y are the anchor's point (the 3 × 3 picker), as in LightBurn
+    fn size_shown(&self, b: gburn_core::Rect) -> [String; 4] {
+        let f = |mm: f64| if self.doc.inches { trim(mm / MM_PER_IN, 3) } else { trim(mm, 2) };
+        let (fx, fy) = ((self.size_anchor % 3) as f64 / 2.0, (self.size_anchor / 3) as f64 / 2.0);
+        [f(b.x0 + fx * b.w()), f(b.y0 + fy * b.h()), f(b.w()), f(b.h())]
+    }
+
     /// Properties' typed X / Y / W / H onto the selection (X / Y at the anchor's point)
     fn apply_size(&mut self) {
         self.finish_crop(); // a typed place or size would move the picture from under the crop frame
@@ -12384,46 +12395,133 @@ impl App {
         if b.is_empty() {
             return;
         }
-        let v: Vec<Option<f64>> = self.size.iter().map(|s| self.parse_mm(s)).collect();
+        // a box still showing its rounded number was not typed in: the exact value stays (ticket #465: 33.33 for a
+        // height of 33.333 counted as typed, and Keep ratio let go)
+        let (fx, fy) = ((self.size_anchor % 3) as f64 / 2.0, (self.size_anchor / 3) as f64 / 2.0);
+        let exact = [b.x0 + fx * b.w(), b.y0 + fy * b.h(), b.w(), b.h()];
+        let shown = self.size_shown(b);
+        let typed: [bool; 4] = std::array::from_fn(|k| self.size[k].trim() != shown[k]);
+        if typed == [false; 4] {
+            return;
+        }
+        let v: Vec<Option<f64>> = (0..4).map(|k| if typed[k] { self.parse_mm(&self.size[k]) } else { Some(exact[k]) }).collect();
         if let [Some(x), Some(y), Some(mut w), Some(mut h)] = v[..] {
             // locked: the one that was typed wins, the other follows the proportions
             if self.size_lock && b.w() > 1e-9 && b.h() > 1e-9 {
-                let (dw, dh) = ((w - b.w()).abs() > 1e-6, (h - b.h()).abs() > 1e-6);
-                if dw && !dh {
+                if typed[2] && !typed[3] {
                     h = w * b.h() / b.w();
-                } else if dh && !dw {
+                } else if typed[3] && !typed[2] {
                     w = h * b.w() / b.h();
                 }
             }
             if w > 0.01 && h > 0.01 {
                 // the anchor's point lands on X / Y with the new size round it
-                let (fx, fy) = ((self.size_anchor % 3) as f64 / 2.0, (self.size_anchor / 3) as f64 / 2.0);
                 let m = Affine::translate(x - fx * w, y - fy * h).then(&Affine::scale(w / b.w().max(1e-9), h / b.h().max(1e-9))).then(&Affine::translate(-b.x0, -b.y0));
                 self.edit(|d, sel| d.transform(sel, &m));
-                self.size_for.clear();
             }
         } else {
             self.status = "Sizes must be numbers (12, 1/2in, 30mm)".into();
         }
+        self.size_for.clear();
+    }
+
+    /// a box of `commit_typed`'s was drawn: remember that something was typed in it, and for which shapes
+    fn note_typed(&mut self, ui: &egui::Ui, r: &egui::Response) {
+        if r.changed() {
+            self.typed = Some((r.id, self.sel.clone()));
+        }
+        if r.lost_focus() {
+            ui.ctx().request_repaint(); // `check_typed` applies it on the next frame
+        }
+    }
+
+    /// a typed number counts once its box is left, by Enter, Tab or a click anywhere (ticket #465); Esc drops it
+    fn check_typed(&mut self, ctx: &egui::Context) {
+        let Some(id) = self.typed.as_ref().map(|t| t.0) else { return };
+        // taken here, so this Esc doesn't also drop the selection
+        if ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape)) {
+            self.typed = None;
+            self.idle_typed();
+        } else if ctx.memory(|m| m.focused()) != Some(id) {
+            self.commit_typed();
+        }
+    }
+
+    /// the boxes back to what the shapes say
+    fn idle_typed(&mut self) {
+        (self.scale_pct, self.angle, self.skew) = ("100".into(), "0".into(), ["0".into(), "0".into()]);
+        self.size_for.clear();
+        self.node_for = None;
+    }
+
+    /// Properties' and the top bar's typed numbers onto the shapes they were typed for, even if others are picked by now
+    fn commit_typed(&mut self) {
+        let Some((_, for_sel)) = self.typed.take() else { return };
+        let now_sel = std::mem::replace(&mut self.sel, for_sel);
+        let b = self.doc.bounds_of(&self.sel);
+        if !b.is_empty() {
+            let c = pt(b.x0 + (self.size_anchor % 3) as f64 / 2.0 * b.w(), b.y0 + (self.size_anchor / 3) as f64 / 2.0 * b.h()); // the anchor
+            let about = |m: Affine| Affine::translate(c.x, c.y).then(&m).then(&Affine::translate(-c.x, -c.y));
+            let num = |t: &str| t.trim().trim_end_matches(['%', '°']).trim().parse::<f64>().ok().filter(|v| v.is_finite());
+            let tan = |t: &str| num(t).filter(|a| a.abs() < 89.0).unwrap_or(0.0).to_radians().tan();
+            let (k, a, kx, ky) = (num(&self.scale_pct).unwrap_or(100.0), num(&self.angle).unwrap_or(0.0), tan(&self.skew[0]), tan(&self.skew[1]));
+            let g = self.gen;
+            if self.node_for.is_some() && self.node_for == self.node_sel {
+                self.apply_node();
+            }
+            // a moved point changes the outline's size: the size boxes still show the old one
+            if self.size_for == self.sel && self.gen == g {
+                self.apply_size();
+            }
+            if k > 0.1 && (k - 100.0).abs() > 1e-9 {
+                self.edit(|d, sel| d.transform(sel, &about(Affine::scale(k / 100.0, k / 100.0))));
+            }
+            if a.abs() > 1e-9 {
+                self.edit(|d, sel| d.transform(sel, &about(Affine::rotate(a.to_radians()))));
+            }
+            if kx != 0.0 || ky != 0.0 {
+                self.action = "Skew".into();
+                self.edit(|d, sel| d.transform(sel, &about(Affine { c: kx, b: ky, ..Default::default() })));
+            }
+        }
+        self.sel = now_sel;
+        self.idle_typed();
+    }
+
+    /// X / Y of the picked point as the boxes show them (rounded)
+    fn node_shown(&self, p: Pt) -> [String; 2] {
+        let f = |mm: f64| if self.doc.inches { trim(mm / MM_PER_IN, 4) } else { trim(mm, 3) };
+        [f(p.x), f(p.y)]
+    }
+
+    /// the typed X / Y onto the picked point
+    fn apply_node(&mut self) {
+        let Some((id, idx)) = self.node_sel else { return };
+        let Some(p) = self.doc.find(id).and_then(|s| s.contour.nodes.get(idx)).map(|n| n.p) else { return };
+        let shown = self.node_shown(p);
+        if self.node_xy == shown {
+            return;
+        }
+        let v = |k: usize, exact: f64| if self.node_xy[k].trim() == shown[k] { Some(exact) } else { self.parse_mm(&self.node_xy[k]) };
+        if let (Some(x), Some(y)) = (v(0, p.x), v(1, p.y)) {
+            let d = pt(x - p.x, y - p.y);
+            self.edit(|doc, _| {
+                if let Some(node) = doc.find_mut(id).and_then(|s| s.contour.nodes.get_mut(idx)) {
+                    node.p = pt(x, y);
+                    node.inh = pt(node.inh.x + d.x, node.inh.y + d.y);
+                    node.out = pt(node.out.x + d.x, node.out.y + d.y);
+                }
+            });
+        } else {
+            self.status = "X and Y must be numbers (12, 1/2in, 30mm)".into();
+        }
     }
 
     /// the X / Y / W / H boxes follow the selection unless one is being typed in
-    fn sync_size(&mut self, ui: &egui::Ui, b: gburn_core::Rect) {
-        if self.size_for != self.sel || !ui.memory(|m| m.focused().is_some()) {
-            let f = |mm: f64| {
-                if self.doc.inches {
-                    trim(mm / MM_PER_IN, 3)
-                } else {
-                    trim(mm, 2)
-                }
-            };
-            // X / Y are the anchor's point (the 3 × 3 picker), as in LightBurn
-            let (fx, fy) = ((self.size_anchor % 3) as f64 / 2.0, (self.size_anchor / 3) as f64 / 2.0);
-            let next = [f(b.x0 + fx * b.w()), f(b.y0 + fy * b.h()), f(b.w()), f(b.h())];
-            if self.size_for != self.sel || self.size != next && !ui.memory(|m| m.focused().is_some()) {
-                self.size = next;
-                self.size_for = self.sel.clone();
-            }
+    fn sync_size(&mut self, b: gburn_core::Rect) {
+        if self.typed.is_none() {
+            self.size = self.size_shown(b);
+            self.size_for = self.sel.clone();
         }
     }
 
@@ -12432,7 +12530,7 @@ impl App {
         if b.is_empty() {
             return;
         }
-        self.sync_size(ui, b);
+        self.sync_size(b);
         ui.label(RichText::new(format!("{} selected", self.sel.len())).font(widgets::bold(13.0)));
         // one shape: its properties
         if self.sel.len() == 1 {
@@ -12442,7 +12540,6 @@ impl App {
         if self.tool == Tool::Nodes {
             self.node_box(ui);
         }
-        let mut apply = false;
         ui.horizontal_wrapped(|ui| {
             let mut anchor = self.size_anchor;
             if origin_picker(ui, &mut anchor) {
@@ -12455,9 +12552,8 @@ impl App {
                     ui.label(*label);
                     // a fixed size: the grid otherwise squeezes the first column (X showed at half the width of Y)
                     let r = ui.add_sized([70.0, 28.0], widgets::field(&mut self.size[k])).on_hover_text(units);
-                    if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                        apply = true;
-                    }
+                    widgets::select_on_focus(ui, &r, &self.size[k]);
+                    self.note_typed(ui, &r);
                     if k == 1 {
                         ui.end_row();
                     }
@@ -12465,61 +12561,29 @@ impl App {
                 ui.end_row();
             });
         });
-        widgets::checkbox(ui, &mut self.size_lock, tr("Keep ratio")).on_hover_text("Typing W or H changes the other to keep the proportions");
+        widgets::checkbox(ui, &mut self.size_lock, tr("Keep ratio")).on_hover_text(KEEP_RATIO);
         ui.horizontal_wrapped(|ui| {
             row_label(ui, tr("Scale"));
-            let r = ui.add(widgets::field(&mut self.scale_pct).desired_width(50.0)).on_hover_text("Enter scales the selection about the anchor");
+            let r = ui.add(widgets::field(&mut self.scale_pct).desired_width(50.0)).on_hover_text("Scales the selection about the anchor");
+            widgets::select_on_focus(ui, &r, &self.scale_pct);
+            self.note_typed(ui, &r);
             ui.add(egui::Label::new(RichText::new(tr("%")).color(theme::text_dim())).truncate());
-            if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                if let Ok(k) = self.scale_pct.trim().trim_end_matches('%').parse::<f64>() {
-                    if k > 0.1 && (k - 100.0).abs() > 1e-9 {
-                        let f = k / 100.0;
-                        let c = pt(b.x0 + (self.size_anchor % 3) as f64 / 2.0 * b.w(), b.y0 + (self.size_anchor / 3) as f64 / 2.0 * b.h()); // the anchor
-                        let m = Affine::translate(c.x, c.y).then(&Affine::scale(f, f)).then(&Affine::translate(-c.x, -c.y));
-                        self.edit(|d, sel| d.transform(sel, &m));
-                        self.scale_pct = "100".into();
-                        self.size_for.clear();
-                    }
-                }
-            }
         });
         ui.horizontal_wrapped(|ui| {
             row_label(ui, tr("Rotate"));
-            let r = ui.add(widgets::field(&mut self.angle).desired_width(60.0)).on_hover_text("Enter turns the selection about the anchor");
+            let r = ui.add(widgets::field(&mut self.angle).desired_width(60.0)).on_hover_text("Turns the selection about the anchor");
+            widgets::select_on_focus(ui, &r, &self.angle);
+            self.note_typed(ui, &r);
             ui.add(egui::Label::new(RichText::new(tr("°")).color(theme::text_dim())).truncate());
-            if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                if let Ok(a) = self.angle.trim().parse::<f64>() {
-                    if a.abs() > 1e-9 {
-                        let c = pt(b.x0 + (self.size_anchor % 3) as f64 / 2.0 * b.w(), b.y0 + (self.size_anchor / 3) as f64 / 2.0 * b.h()); // the anchor
-                        let m = Affine::translate(c.x, c.y).then(&Affine::rotate(a.to_radians())).then(&Affine::translate(-c.x, -c.y));
-                        self.edit(|d, sel| d.transform(sel, &m));
-                        self.angle = "0".into();
-                    }
-                }
-            }
         });
-        let mut skew_go = false;
         for (k, label) in ["Skew across", "Skew up"].into_iter().enumerate() {
             ui.horizontal_wrapped(|ui| {
                 row_label(ui, tr(label));
-                let r = ui.add(widgets::field(&mut self.skew[k]).desired_width(60.0)).on_hover_text("Enter skews the selection about the anchor");
+                let r = ui.add(widgets::field(&mut self.skew[k]).desired_width(60.0)).on_hover_text("Skews the selection about the anchor");
+                widgets::select_on_focus(ui, &r, &self.skew[k]);
+                self.note_typed(ui, &r);
                 ui.add(egui::Label::new(RichText::new(tr("°")).color(theme::text_dim())).truncate());
-                skew_go |= r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
             });
-        }
-        {
-            if skew_go {
-                let deg = |t: &str| t.trim().parse::<f64>().ok().filter(|a| a.abs() < 89.0).unwrap_or(0.0).to_radians().tan();
-                let (kx, ky) = (deg(&self.skew[0]), deg(&self.skew[1]));
-                if kx != 0.0 || ky != 0.0 {
-                    let c = pt(b.x0 + (self.size_anchor % 3) as f64 / 2.0 * b.w(), b.y0 + (self.size_anchor / 3) as f64 / 2.0 * b.h()); // the anchor
-                    let m = Affine::translate(c.x, c.y).then(&Affine { c: kx, b: ky, ..Default::default() }).then(&Affine::translate(-c.x, -c.y));
-                    self.action = "Skew".into();
-                    self.edit(|d, sel| d.transform(sel, &m));
-                    self.size_for.clear();
-                }
-                self.skew = ["0".into(), "0".into()];
-            }
         }
         ui.horizontal_wrapped(|ui| {
             row_label(ui, tr("Power"));
@@ -12549,9 +12613,6 @@ impl App {
             }
             ui.add(egui::Label::new(RichText::new(tr("lower burns first")).color(theme::text_dim()).size(11.0)).truncate());
         });
-        if apply {
-            self.apply_size();
-        }
     }
 
     /// Name, layer, kind, point count, length and area of one shape; reverse / close / open.
@@ -12781,13 +12842,9 @@ impl App {
             return;
         };
         let count = self.doc.find(id).map_or(0, |s| s.contour.nodes.len());
-        let f = |mm: f64| if self.doc.inches { trim(mm / MM_PER_IN, 4) } else { trim(mm, 3) };
-        if self.node_for != Some((id, idx)) || !ui.memory(|m| m.focused().is_some()) {
-            let next = [f(n.p.x), f(n.p.y)];
-            if self.node_for != Some((id, idx)) || self.node_xy != next {
-                self.node_xy = next;
-                self.node_for = Some((id, idx));
-            }
+        if self.typed.is_none() {
+            self.node_xy = self.node_shown(n.p);
+            self.node_for = Some((id, idx));
         }
         let picked = self.node_set().len();
         ui.label(RichText::new(if picked > 1 { format!("Point {} of {count} · {picked} picked", idx + 1) } else { format!("Point {} of {count}", idx + 1) }).font(widgets::bold(13.0)));
@@ -12804,14 +12861,12 @@ impl App {
                 }
             });
         }
-        let mut apply = false;
         ui.horizontal_wrapped(|ui| {
             for (k, label) in ["X", "Y"].iter().enumerate() {
                 ui.label(*label);
                 let r = ui.add(widgets::field(&mut self.node_xy[k]).desired_width(70.0));
-                if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
-                    apply = true;
-                }
+                widgets::select_on_focus(ui, &r, &self.node_xy[k]);
+                self.note_typed(ui, &r);
             }
             ui.label(RichText::new(if self.doc.inches { "in" } else { "mm" }).color(theme::text_dim()));
         });
@@ -12855,23 +12910,6 @@ impl App {
                 self.node_sel = Some((id, (idx + 1) % count.max(1)));
             }
         });
-        if apply {
-            if let (Some(x), Some(y)) = (self.parse_mm(&self.node_xy[0]), self.parse_mm(&self.node_xy[1])) {
-                let d = pt(x - n.p.x, y - n.p.y);
-                self.edit(|doc, _| {
-                    if let Some(s) = doc.find_mut(id) {
-                        if let Some(node) = s.contour.nodes.get_mut(idx) {
-                            node.p = pt(x, y);
-                            node.inh = pt(node.inh.x + d.x, node.inh.y + d.y);
-                            node.out = pt(node.out.x + d.x, node.out.y + d.y);
-                        }
-                    }
-                });
-                self.node_for = None;
-            } else {
-                self.status = "X and Y must be numbers (12, 1/2in, 30mm)".into();
-            }
-        }
     }
 
     fn laser_ui(&mut self, ui: &mut egui::Ui, cmd: &mut Option<String>) {
@@ -16799,7 +16837,8 @@ impl App {
         // resize from the NE handle to twice the width
         let hs = self.handles().ok_or("no handles")?;
         self.press(hs[2], PointerButton::Primary, false);
-        let to = self.to_screen(pt(110.0, 40.0));
+        let r2 = self.doc.bounds_of(&self.sel);
+        let to = self.to_screen(pt(r2.x0 + 2.0 * r2.w(), r2.y0 + 2.0 * r2.h())); // along the diagonal: Keep ratio is on
         self.drag(to, false);
         self.release(to, false);
         let r3 = self.doc.bounds_of(&self.sel);
@@ -19518,7 +19557,7 @@ pub const TOPICS: &[guide::Topic] = &[
         "tool:Rectangle",
     ),
     ("Draw curves", "Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.", "tool:Line"),
-    ("Set the exact size or position", "Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.", "tool:Select"),
+    ("Set the exact size or position", "Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.", "tool:Select"),
     ("See a shape's properties", "Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.", "tool:Select"),
     ("Measure a distance", "M (Measure): drag between two points; the distance, Δx, Δy and angle show in the status bar.", "tool:Measure"),
     ("Snap to a grid", "The Snap menu in the status bar: off, 0.5 / 1 / 5 / 10 mm or 1/16 / 1/8 / 1/4 in. ⇧ while drawing always snaps to 5 mm.", ""),
@@ -19646,6 +19685,7 @@ impl eframe::App for App {
         let dt = (t - self.t_last).clamp(0.0, 0.25);
         self.t_last = t;
         self.t_now = t;
+        self.check_typed(&ctx);
         #[cfg(not(target_arch = "wasm32"))]
         self.automation_poll(&ctx);
         // `web_opening`: the browser's port chooser is up or the port is being opened; tick picks the result up (it only
@@ -19808,6 +19848,7 @@ fn relink_arrays(d: &mut Document, old: &[i32], new: &[i32]) {
 }
 
 /// how every message about the after-export program starts
+const KEEP_RATIO: &str = "Typing W or H, or dragging a corner, keeps the proportions (hold Shift while dragging for the opposite)";
 const AFTER_EXPORT: &str = "Your after-export program";
 
 /// Settings › Laser › Run a program after exporting G-code (desktop, ticket #427). It starts a program on this computer,
@@ -20392,6 +20433,200 @@ mod tests {
             frame(&mut a, vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
             frame(&mut a, vec![]);
         }
+    }
+
+    #[test]
+    fn a_typed_size_counts_when_its_box_is_left_and_the_ratio_holds() {
+        // ticket #465, with real clicks and keys through the top bar and the canvas: a picture whose height is no round
+        // number (33.333 mm shows as 33.33) kept its old height when a width was typed, and only Enter applied a number
+        fn find(shape: &egui::Shape, text: &str, out: &mut Vec<Pos2>) {
+            match shape {
+                egui::Shape::Vec(v) => v.iter().for_each(|s| find(s, text, out)),
+                egui::Shape::Text(t) if t.galley.text() == text => out.push(t.pos + t.galley.size() / 2.0),
+                _ => {}
+            }
+        }
+        gcarve_ui::store::freeze();
+        let mut a = App::headless();
+        let ctx = egui::Context::default();
+        gcarve_ui::fonts::install(&ctx);
+        gcarve_ui::icons::install(&ctx, ICONS);
+        theme::apply(&ctx);
+        (a.welcome, a.osnap, a.doc.inches, a.size_anchor) = (false, false, false, 0);
+        assert!(a.size_lock, "Keep ratio starts ticked");
+        a.doc.shapes.clear();
+        let id = a.doc.add(geom::make_rect(100.0, 100.0, 200.0, 100.0 + 100.0 / 3.0), 0);
+        a.doc.find_mut(id).unwrap().raster = Some(gburn_core::raster::Raster::from_gray(3, 1, &[0, 255, 0]));
+        a.set_tool(Tool::Select);
+        a.sel = vec![id];
+        let frame = |a: &mut App, events: Vec<egui::Event>| {
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+            let mut o = ctx.run_ui(raw, |ui| {
+                a.check_typed(ui.ctx());
+                a.tool_options(ui);
+                a.canvas(ui)
+            });
+            o.textures_delta.clear();
+            o.shapes
+        };
+        let button = |pos, pressed| egui::Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+        let click = |a: &mut App, p: Pos2| {
+            frame(a, vec![egui::Event::PointerMoved(p)]);
+            frame(a, vec![button(p, true)]);
+            frame(a, vec![button(p, false)]);
+            frame(a, vec![]);
+            frame(a, vec![]);
+        };
+        let field = |a: &mut App, text: &str| {
+            let mut at = Vec::new();
+            frame(a, vec![]).iter().for_each(|s| find(&s.shape, text, &mut at));
+            at.retain(|p| p.y < 36.0); // the bar, not the rulers under it
+            assert!(!at.is_empty(), "no box shows {text}: {:?}", a.size);
+            *at.last().unwrap()
+        };
+        let key = |key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+        let is = |a: &App, w: f64, what: &str| {
+            let b = a.doc.bounds_of(&[id]);
+            assert!((b.w() - w).abs() < 1e-6 && (b.h() - w / 3.0).abs() < 1e-6, "{what}: {} x {}, not {w} x {}", b.w(), b.h(), w / 3.0);
+        };
+        frame(&mut a, vec![]);
+        frame(&mut a, vec![]);
+        let steps = a.undo.len();
+        // a box clicked and left untouched changes nothing
+        let p = field(&mut a, "33.33");
+        click(&mut a, p);
+        let empty = a.view.right_bottom() - vec2(30.0, 30.0);
+        click(&mut a, empty);
+        is(&a, 100.0, "an untouched box");
+        assert_eq!(a.undo.len(), steps, "an untouched box makes no undo step");
+        // typed, then a click on the empty bed (which also drops the selection)
+        a.sel = vec![id];
+        frame(&mut a, vec![]);
+        // W and the X, Y boxes all read 100 here: W is the last of them
+        let p = field(&mut a, "100");
+        click(&mut a, p);
+        frame(&mut a, vec![egui::Event::Text("50".into())]);
+        click(&mut a, empty);
+        is(&a, 50.0, "W typed, then the bed clicked");
+        assert!(a.sel.is_empty(), "the click on the bed still drops the selection");
+        // H typed, on to W with the mouse, W typed, Enter
+        a.sel = vec![id];
+        frame(&mut a, vec![]);
+        let (h, w) = (field(&mut a, "16.67"), field(&mut a, "50"));
+        click(&mut a, h);
+        frame(&mut a, vec![egui::Event::Text("20".into())]);
+        click(&mut a, w);
+        is(&a, 60.0, "H typed, then the W box clicked");
+        frame(&mut a, vec![egui::Event::Text("30".into())]);
+        frame(&mut a, vec![key(Key::Enter)]);
+        frame(&mut a, vec![]);
+        is(&a, 30.0, "then W typed and Enter");
+        // Esc puts the old number back
+        let p = field(&mut a, "30");
+        click(&mut a, p);
+        frame(&mut a, vec![egui::Event::Text("999".into())]);
+        frame(&mut a, vec![key(Key::Escape)]);
+        frame(&mut a, vec![]);
+        is(&a, 30.0, "Esc");
+        // Tab applies too, as one undo step, and Undo brings the exact old size back
+        let (p, steps) = (field(&mut a, "30"), a.undo.len());
+        click(&mut a, p);
+        frame(&mut a, vec![egui::Event::Text("45".into())]);
+        frame(&mut a, vec![key(Key::Tab)]);
+        frame(&mut a, vec![]);
+        frame(&mut a, vec![]);
+        is(&a, 45.0, "Tab");
+        assert_eq!(a.undo.len(), steps + 1, "one typed number = one undo step");
+        a.undo();
+        is(&a, 30.0, "Undo");
+        // something that is no number changes nothing and says so
+        let p = field(&mut a, "30");
+        click(&mut a, p);
+        frame(&mut a, vec![egui::Event::Text("abc".into())]);
+        click(&mut a, empty);
+        is(&a, 30.0, "no number");
+        assert!(a.status.contains("must be numbers"), "{}", a.status);
+        // Keep ratio off: only the typed side changes
+        a.sel = vec![id];
+        a.size_lock = false;
+        let p = field(&mut a, "30");
+        click(&mut a, p);
+        frame(&mut a, vec![egui::Event::Text("60".into())]);
+        click(&mut a, empty);
+        let b = a.doc.bounds_of(&[id]);
+        assert!((b.w() - 60.0).abs() < 1e-6 && (b.h() - 10.0).abs() < 1e-6, "tick off: {} x {}", b.w(), b.h());
+        a.undo();
+        is(&a, 30.0, "Undo of that");
+        a.size_lock = true;
+        // several shapes, and a picture turned by 30 degrees: the box round them keeps its ratio
+        let second = a.doc.add(geom::make_ellipse(260.0, 150.0, 7.0, 11.0), 0);
+        for (sel, turn) in [(vec![id, second], 0.0), (vec![id], 30.0f64)] {
+            let kept = a.doc.clone();
+            if turn != 0.0 {
+                a.doc.transform(&sel, &Affine::rotate(turn.to_radians()));
+                let b = a.doc.bounds_of(&sel);
+                a.doc.transform(&sel, &Affine::translate(120.0 - b.x0, 120.0 - b.y0));
+            }
+            a.sel = sel.clone();
+            let was = a.doc.bounds_of(&sel);
+            frame(&mut a, vec![]);
+            let p = field(&mut a, &trim(was.w(), 2));
+            click(&mut a, p);
+            frame(&mut a, vec![egui::Event::Text("50".into())]);
+            click(&mut a, empty);
+            let b = a.doc.bounds_of(&sel);
+            assert!((b.w() - 50.0).abs() < 1e-6 && (b.w() / b.h() - was.w() / was.h()).abs() < 1e-6, "{} shapes, turned {turn}: {was:?} -> {b:?}", sel.len());
+            a.doc = kept;
+        }
+        a.doc.remove(&[second]);
+        // a corner dragged off the diagonal keeps the ratio as well; Shift lets it go
+        a.sel = vec![id];
+        let c = |a: &App| {
+            let b = a.doc.bounds_of(&[id]);
+            a.to_screen(pt(b.x1, b.y1))
+        };
+        for (lock, shift, keeps) in [(true, false, true), (true, true, false), (false, false, false), (false, true, true)] {
+            a.size_lock = lock;
+            let before = a.doc.bounds_of(&[id]);
+            let p = c(&a);
+            a.press(p, PointerButton::Primary, shift);
+            a.drag(p + vec2(60.0, -5.0), shift);
+            a.release(p + vec2(60.0, -5.0), shift);
+            let b = a.doc.bounds_of(&[id]);
+            assert!(b.w() > 30.5 && ((b.w() / b.h() - 3.0).abs() < 1e-6) == keeps, "corner, tick {lock}, shift {shift}: {} x {}", b.w(), b.h());
+            a.undo();
+            let b = a.doc.bounds_of(&[id]);
+            assert!((b.w() - before.w()).abs() < 1e-9 && (b.h() - before.h()).abs() < 1e-9, "Undo of a corner drag");
+            a.sel = vec![id];
+        }
+        a.size_lock = true;
+        // far inward along the long side and a hair up: smaller, not larger
+        let (p, was) = (c(&a), a.doc.bounds_of(&[id]));
+        let in_px = (was.w() * a.scale as f64 * 0.4) as f32;
+        a.press(p, PointerButton::Primary, false);
+        a.drag(p + vec2(-in_px, -2.0), false);
+        a.release(p + vec2(-in_px, -2.0), false);
+        let b = a.doc.bounds_of(&[id]);
+        assert!(b.w() < was.w() * 0.75 && (b.w() / b.h() - 3.0).abs() < 1e-6, "a corner dragged inward: {was:?} -> {b:?}");
+        // a typed turn lands on the shape it was typed for, though another one is picked by then
+        let other = a.doc.add(geom::make_rect(10.0, 10.0, 30.0, 20.0), 0);
+        let (was, first) = (a.doc.bounds_of(&[other]), a.doc.bounds_of(&[id]));
+        a.angle = "90".into();
+        a.typed = Some((egui::Id::new("test"), vec![id]));
+        a.sel = vec![other];
+        a.commit_typed();
+        let (now, turned) = (a.doc.bounds_of(&[other]), a.doc.bounds_of(&[id]));
+        assert!(a.sel == vec![other] && (now.w() - was.w()).abs() < 1e-9, "the other shape stays as it was");
+        assert!((turned.h() - first.w()).abs() < 0.5, "a quarter turn: {first:?} -> {turned:?}");
+        // a point's typed X moves that point alone: the size boxes beside it still show the old outline and must not count
+        let line = a.doc.add(geom::make_polyline(&[pt(0.0, 0.0), pt(10.0, 0.0), pt(10.0, 100.0 / 3.0)], false), 0);
+        (a.sel, a.node_sel) = (vec![line], Some((line, 0)));
+        a.sync_size(a.doc.bounds_of(&[line]));
+        (a.node_for, a.node_xy) = (Some((line, 0)), ["-5".into(), "0".into()]);
+        a.typed = Some((egui::Id::new("test"), vec![line]));
+        a.commit_typed();
+        let at: Vec<Pt> = a.doc.find(line).unwrap().contour.nodes.iter().map(|n| n.p).collect();
+        assert!((at[0].x + 5.0).abs() < 1e-9 && at[0].y.abs() < 1e-9 && (at[1].x - 10.0).abs() < 1e-9 && (at[2].y - 100.0 / 3.0).abs() < 1e-9, "a typed point: {:?}", at.iter().map(|p| (p.x, p.y)).collect::<Vec<_>>());
     }
 
     #[test]

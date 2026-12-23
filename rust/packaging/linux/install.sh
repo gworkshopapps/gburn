@@ -6,6 +6,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 BIN="$HOME/.local/bin"; APPS="$HOME/.local/share/applications"; ICONS="$HOME/.local/share/icons/hicolor/512x512/apps"
 if [ "${1:-}" = "remove" ]; then
   rm -f "$BIN/gburn" "$APPS/gburn.desktop" "$ICONS/gburn.png"
+  command -v update-desktop-database >/dev/null && update-desktop-database "$APPS" 2>/dev/null || true
   echo "GBurn removed from ~/.local"; exit 0
 fi
 mkdir -p "$BIN" "$APPS" "$ICONS"

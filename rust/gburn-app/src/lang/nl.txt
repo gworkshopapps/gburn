@@ -684,7 +684,7 @@ Show Inches	Inches tonen
 Show the Side Panel	Zijpaneel tonen
 Hide the Side Panel	Zijpaneel verbergen
 Select	Selecteren
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Klik een vorm; sleep om te verplaatsen; sleep een hoek om te schalen, de ronde stip om te draaien (⇧ stappen van 15°); sleep op een lege plek om met een kader te selecteren
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Klik een vorm; sleep om te verplaatsen; sleep een hoek om te schalen (⇧ keert ‘Verhouding behouden’ om), de ronde stip om te draaien (⇧ stappen van 15°); sleep op een lege plek om met een kader te selecteren
 Nodes	Knooppunten
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Klik een vorm, sleep de punten; dubbelklik een segment om een punt toe te voegen; ⌫ verwijdert het gekozen punt
 Rectangle	Rechthoek
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	Curven tekenen
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	Lijngereedschap (L): klik = een hoek, klikken en slepen = een glad punt (het slepen trekt de curve uit). Klik op het eerste punt om te sluiten; Enter of dubbelklikken beëindigt een open lijn.
 Set the exact size or position	De exacte maat of positie instellen
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	Selecteer de vormen: de vakken X / Y / W / H in het paneel nemen getypte maten aan (12, 1/2in, 30mm). Enter past toe.
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	Selecteer de vormen: de vakken X / Y / W / H in het paneel nemen getypte maten aan (12, 1/2in, 30mm). Enter, Tab of een klik ernaast past toe; Esc zet het oude getal terug. Staat ‘Verhouding behouden’ aan, dan blijven de verhoudingen gelijk als je W of H typt of een hoek sleept; houd ⇧ ingedrukt tijdens het slepen voor het omgekeerde.
 See a shape's properties	De eigenschappen van een vorm bekijken
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	Selecteer één vorm: het paneel toont het soort, aantal punten, lengte en oppervlakte, een naam, Sluiten / Pad openen en Omkeren (de snijrichting), naast X / Y / W / H en Draaien.
 Measure a distance	Een afstand meten

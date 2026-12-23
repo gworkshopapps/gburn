@@ -684,7 +684,7 @@ Show Inches	인치 표시
 Show the Side Panel	사이드 패널 표시
 Hide the Side Panel	사이드 패널 숨기기
 Select	선택
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	도형 클릭, 끌어서 이동, 모서리를 끌어 크기 변경, 둥근 점으로 회전(⇧ 15° 단위), 빈 곳을 끌어 영역 선택
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	도형 클릭, 끌어서 이동, 모서리를 끌어 크기 변경(⇧ 비율 유지 전환), 둥근 점으로 회전(⇧ 15° 단위), 빈 곳을 끌어 영역 선택
 Nodes	노드
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	도형을 클릭하고 점을 끌기, 선분을 더블클릭해 점 추가, ⌫로 선택한 점 삭제
 Rectangle	사각형
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	곡선 그리기
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	선 도구 (L): 클릭 = 모서리, 클릭 후 드래그 = 부드러운 점(드래그로 곡선을 끌어냄). 첫 점을 클릭하면 닫히고, Enter나 더블클릭으로 열린 선을 끝냅니다.
 Set the exact size or position	정확한 크기나 위치 지정하기
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	도형을 선택: 패널의 X / Y / W / H 칸에 크기를 입력합니다(12, 1/2in, 30mm). Enter로 적용.
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	도형을 선택: 패널의 X / Y / W / H 칸에 크기를 입력합니다(12, 1/2in, 30mm). Enter, Tab 또는 다른 곳을 클릭하면 적용되고, Esc는 이전 숫자로 되돌립니다. 비율 유지를 켜면 W나 H를 입력할 때와 모서리를 끌 때 비율이 유지됩니다. 끄는 동안 ⇧를 누르면 반대로 됩니다.
 See a shape's properties	도형 속성 보기
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	도형 하나를 선택: 패널에 종류, 점 개수, 길이와 면적, 이름, 닫힌 경로 / 열린 경로, 방향 반전(컷 방향)이 X / Y / W / H, 회전과 함께 표시됩니다.
 Measure a distance	거리 재기

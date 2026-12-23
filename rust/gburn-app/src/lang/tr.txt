@@ -684,7 +684,7 @@ Show Inches	İnç göster
 Show the Side Panel	Yan paneli göster
 Hide the Side Panel	Yan paneli gizle
 Select	Seç
-Click a shape; drag to move it; drag a corner to resize, the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Bir şekle tıklayın; taşımak için sürükleyin; boyutlandırmak için köşeyi, döndürmek için yuvarlak noktayı sürükleyin (⇧ 15° adım); kutu seçimi için boş alanda sürükleyin
+Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select	Bir şekle tıklayın; taşımak için sürükleyin; boyutlandırmak için köşeyi (⇧ “Oranı koru”yu tersine çevirir), döndürmek için yuvarlak noktayı sürükleyin (⇧ 15° adım); kutu seçimi için boş alanda sürükleyin
 Nodes	Düğümler
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Bir şekle tıklayın, noktalarını sürükleyin; nokta eklemek için bir parçaya çift tıklayın; ⌫ seçili noktayı siler
 Rectangle	Dikdörtgen
@@ -998,7 +998,7 @@ R, E and L pick the tools (or the tool bar); drag on the canvas. Hold ⇧ for a 
 Draw curves	Eğri çizin
 Line tool (L): click = a corner, click and drag = a smooth point (the drag pulls out its curve). Click the first point to close; Enter or double-click ends an open line.	Çizgi aracı (L): tıklama = köşe, tıklayıp sürükleme = yumuşak nokta (sürükleme eğrisini çeker). Kapatmak için ilk noktaya tıklayın; Enter veya çift tıklama açık çizgiyi bitirir.
 Set the exact size or position	Tam boyutu veya konumu ayarlayın
-Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter applies.	Şekilleri seçin: paneldeki X / Y / W / H kutuları yazılan ölçüleri alır (12, 1/2in, 30mm). Enter uygular.
+Select the shapes: the X / Y / W / H boxes in the panel take typed sizes (12, 1/2in, 30mm). Enter, Tab or a click elsewhere applies; Esc puts the old number back. While Keep ratio is ticked, typing W or H and dragging a corner keep the proportions; hold ⇧ while dragging for the opposite.	Şekilleri seçin: paneldeki X / Y / W / H kutuları yazılan ölçüleri alır (12, 1/2in, 30mm). Enter, Tab veya başka bir yere tıklamak uygular; Esc eski sayıyı geri getirir. “Oranı koru” işaretliyken W veya H yazmak ve bir köşeyi sürüklemek oranları korur; tersi için sürüklerken ⇧ tuşunu basılı tutun.
 See a shape's properties	Bir şeklin özelliklerini görün
 Select one shape: the panel shows its kind, point count, length and area, a name, Close / Open path and Reverse (the cut direction), besides X / Y / W / H and Rotate.	Tek bir şekil seçin: panel X / Y / W / H ve Döndür'ün yanında türünü, nokta sayısını, uzunluğunu ve alanını, bir adı, Kapalı / Açık yol ve Ters çevir'i (kesim yönü) gösterir.
 Measure a distance	Mesafe ölçün
