@@ -13,7 +13,7 @@ use std::collections::VecDeque;
 use std::time::Duration;
 
 /// The board's two bulk endpoints.
-pub trait Usb {
+pub trait Usb: crate::laser::Threads {
     fn write(&mut self, bytes: &[u8]) -> Result<(), String>;
     fn read8(&mut self) -> Result<[u8; 8], String>;
 }

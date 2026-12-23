@@ -1260,3 +1260,6 @@ Arguments	Argumenten
 Replace your settings?	Je instellingen vervangen?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Het bestand vervangt je machines, materialen en andere instellingen. Dit kan niet ongedaan worden gemaakt. Exporteer eerst die van jou als je een kopie wilt bewaren.
 Replace	Vervangen
+Unsaved changes	Niet-opgeslagen wijzigingen
+A job is running	Er loopt een taak
+Save the changes to “{name}” first?	De wijzigingen in “{name}” eerst opslaan?

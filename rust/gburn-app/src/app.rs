@@ -682,6 +682,8 @@ pub struct App {
     look_tex: HashMap<&'static str, egui::TextureHandle>,
     machine: MachineSettings,
     pub laser: Laser,
+    /// the window only: feeds the laser between frames
+    keeper: Option<laser::Keeper>,
     device: String,
     /// the saved machine in use (store key `profile`; the list is store key `profiles`), and the name typed for a new one
     #[cfg(target_os = "macos")]
@@ -1610,6 +1612,7 @@ impl App {
             look_tex: HashMap::new(),
             machine,
             laser: Laser::default(),
+            keeper: None,
             device: get("device").map(|d| if d == "USB serial (this browser)" { WEB_USB.into() } else { d }).unwrap_or_else(|| "Simulated laser".into()),
             #[cfg(target_os = "macos")]
             native_menu: None,
@@ -2151,6 +2154,10 @@ impl App {
             [1000.0, 1.0, 255.0, 255.0, 255.0, 255.0, 1000.0, 1000.0, 1000.0, 255.0][(self.machine.controller as usize).min(9)]
         }
     }
+    /// A GRBL laser whose $30 was never read, with no value set in Machine Settings: `s_max` would only be a guess
+    fn power_scale_unknown(&self) -> bool {
+        self.laser.is_grbl() && !self.laser.sim && self.machine.controller == 0 && self.machine.s_max <= 0.0 && self.laser.s_max <= 0.0
+    }
     /// Move the head to a bed point, beam off (refused while a job runs or with no laser).
     fn head_to(&mut self, p: Pt) {
         if !self.laser.connected() || matches!(self.laser.job_state(), Job::Running | Job::Paused) {
@@ -2485,6 +2492,13 @@ impl App {
             || ["macro:", "cfilerun:", "spot:"].iter().any(|p| cmd.starts_with(p));
         if drives && self.job_running() {
             self.status = "A job is running: Pause or Stop it first".into();
+            return;
+        }
+        // never a guessed power scale: on a $30=255 laser every power sent as "of 1000" burns far too strong
+        let beam = matches!(cmd, "start" | "starthere" | "frameburn" | "fire") || (cmd == "frame" && self.machine.frame_power > 0.0);
+        if beam && self.power_scale_unknown() {
+            self.laser.send_line("$$");
+            self.status = "Not started: the laser hasn't told GBurn its power scale ($30). GBurn asked again: try once more in a moment. If this stays, set S for 100 % in Machine Settings › Controller (often 1000 or 255)".into();
             return;
         }
         if cmd != "multitrace" {
@@ -7314,9 +7328,9 @@ impl App {
         let dirty = self.gen != self.saved_gen;
         let mut keep = true;
         let mut choice = None;
-        widgets::Dialog::new(if dirty { "Unsaved changes" } else { "A job is running" }).open(&mut keep).width(360.0).show(ctx, |ui| {
+        widgets::Dialog::new(if dirty { tr("Unsaved changes") } else { tr("A job is running") }).open(&mut keep).width(360.0).show(ctx, |ui| {
             if dirty {
-                ui.label(format!("Save the changes to “{}” first?", self.name));
+                ui.label(tr("Save the changes to “{name}” first?").replace("{name}", &self.name));
             }
             if quit && self.job_running() {
                 ui.label(RichText::new(tr("A job is running: closing stops the laser.")).color(theme::warning()));
@@ -13434,6 +13448,29 @@ impl App {
         for p in self.job_problems().iter().take(3) {
             ui.add(egui::Label::new(RichText::new(format!("⚠ {p}")).color(theme::warning()).size(11.0)).truncate()).on_hover_text(p.as_str());
         }
+        // above the buttons: the panel grows upwards, and a job's line below them pushed the row up when it came or went (a
+        // click meant for Start could land on Burn frame)
+        if job != Job::None {
+            let (done, total) = self.laser.progress();
+            let f = if total > 0 { done as f32 / total as f32 } else { 0.0 };
+            ui.add(egui::ProgressBar::new(f).text(match job {
+                Job::Running => {
+                    let el = self.laser.job_time();
+                    format!("{done} of {total} · {} · about {} left", fmt_time(el), fmt_time(time_left(f as f64, el, self.plan.as_ref().map_or(0.0, |p| p.1.seconds))))
+                }
+                Job::Paused => format!("Paused at {done} of {total}"),
+                Job::Done => format!("Done in {}", fmt_time(self.laser.job_time())),
+                Job::Failed => format!("Stopped: {}", self.laser.job_error()),
+                Job::None => String::new(),
+            }));
+            if job == Job::Running {
+                // the live job drives the preview head: streamed lines ≈ time; a galvo takes its lists in a few
+                // packets and then marks for minutes, so there the clock since Start is the better guess
+                let total = self.plan.as_ref().map_or(0.0, |p| p.1.seconds);
+                self.sim_t = if self.laser.is_galvo() { self.laser.job_time().min(total) } else { f as f64 * total };
+                self.sim_play = false;
+            }
+        }
         // Start, Pause, Stop, Frame: Stop never last in the row, and the row wraps rather than hiding it
         ui.horizontal_wrapped(|ui| {
             if connected && ui
@@ -13513,27 +13550,6 @@ impl App {
                     }
                 }
             });
-        }
-        if job != Job::None {
-            let (done, total) = self.laser.progress();
-            let f = if total > 0 { done as f32 / total as f32 } else { 0.0 };
-            ui.add(egui::ProgressBar::new(f).text(match job {
-                Job::Running => {
-                    let el = self.laser.job_time();
-                    format!("{done} of {total} · {} · about {} left", fmt_time(el), fmt_time(time_left(f as f64, el, self.plan.as_ref().map_or(0.0, |p| p.1.seconds))))
-                }
-                Job::Paused => format!("Paused at {done} of {total}"),
-                Job::Done => format!("Done in {}", fmt_time(self.laser.job_time())),
-                Job::Failed => format!("Stopped: {}", self.laser.job_error()),
-                Job::None => String::new(),
-            }));
-            if job == Job::Running {
-                // the live job drives the preview head: streamed lines ≈ time; a galvo takes its lists in a few
-                // packets and then marks for minutes, so there the clock since Start is the better guess
-                let total = self.plan.as_ref().map_or(0.0, |p| p.1.seconds);
-                self.sim_t = if self.laser.is_galvo() { self.laser.job_time().min(total) } else { f as f64 * total };
-                self.sim_play = false;
-            }
         }
     }
 
@@ -19662,6 +19678,9 @@ pub const TOPICS: &[guide::Topic] = &[
 impl eframe::App for App {
     #[cfg(not(target_arch = "wasm32"))]
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        if let Some(k) = &self.keeper {
+            k.take(&mut self.laser);
+        }
         self.laser.disconnect();
         if std::env::var_os("GBURN_SHOT").is_none() {
             // the Mac's Dock › Quit, log out and shut down end GBurn without asking: unsaved work is offered at the next start
@@ -19674,6 +19693,16 @@ impl eframe::App for App {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.keeper.get_or_insert_with(laser::Keeper::new).take(&mut self.laser);
+        self.window(ui);
+        if let Some(k) = &self.keeper {
+            k.give(&mut self.laser, now(ui.ctx()));
+        }
+    }
+}
+
+impl App {
+    fn window(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         crate::i18n::fonts(&ctx, &self.lang);
         gcarve_ui::cloud::set_reports(!self.prefs.no_reports); // Settings › Send problem reports (any change, an import)
@@ -19692,7 +19721,8 @@ impl eframe::App for App {
         self.automation_poll(&ctx);
         // `web_opening`: the browser's port chooser is up or the port is being opened; tick picks the result up (it only
         // ran once connected, so a Web Serial port that opened was never noticed, 2026-10-24)
-        if self.laser.connected() || self.laser.opening() {
+        // `alert`: a link lost between two frames (`Keeper`) is gone by now, its message still has to show
+        if self.laser.connected() || self.laser.opening() || self.laser.alert.is_some() {
             if self.laser.opening() {
                 ctx.request_repaint_after(std::time::Duration::from_millis(100));
             }
@@ -19743,12 +19773,6 @@ impl eframe::App for App {
                 self.laser.jog_cancel();
             }
             ctx.request_repaint_after(std::time::Duration::from_millis(50));
-            // a browser link without its own feeding (Marlin, xTool, the network through Link): feed it every screen frame
-            // while a job runs
-            #[cfg(target_arch = "wasm32")]
-            if matches!(self.laser.job_state(), laser::Job::Running) && !self.laser.paced() {
-                ctx.request_repaint();
-            }
             if self.home_at.is_some_and(|at| t >= at) {
                 self.home_at = None;
                 if !self.laser.is_galvo() && matches!(self.laser.job_state(), laser::Job::None) {
@@ -20249,6 +20273,44 @@ mod tests {
     }
 
     #[test]
+    fn start_stays_where_it_is_when_a_job_ends() {
+        // a finished job's line used to push the buttons up a row: a click meant for Start landed on Burn frame, which burns
+        gcarve_ui::store::freeze();
+        let mut a = App::headless();
+        let ctx = egui::Context::default();
+        gcarve_ui::fonts::install(&ctx);
+        gcarve_ui::icons::install(&ctx, ICONS);
+        theme::apply(&ctx);
+        a.welcome = false;
+        a.connect();
+        for hidden in [false, true] {
+            a.side_hidden = hidden;
+            let mut at = Vec::new();
+            for job in [Job::None, Job::Running, Job::Paused, Job::Done, Job::Failed] {
+                a.laser.set_job(job);
+                let mut found = [0.0; 2];
+                for _ in 0..4 {
+                    let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1372.0, 874.0))), ..Default::default() };
+                    let mut out = ctx.run_ui(raw, |ui| a.side_panel(ui));
+                    out.textures_delta.clear();
+                    for s in &out.shapes {
+                        if let egui::Shape::Text(t) = &s.shape {
+                            for (k, w) in ["Start", "Burn frame"].iter().enumerate() {
+                                if t.galley.text() == *w {
+                                    found[k] = t.visual_bounding_rect().center().y;
+                                }
+                            }
+                        }
+                    }
+                }
+                at.push(found);
+            }
+            assert!(at[0][0] > 0.0 && at[0][1] > 0.0, "buttons not found: {at:?}");
+            assert!(at.iter().all(|f| (f[0] - at[0][0]).abs() < 0.5 && (f[1] - at[0][1]).abs() < 0.5), "the buttons move with the job (panel hidden: {hidden}): {at:?}");
+        }
+    }
+
+    #[test]
     fn a_click_anywhere_on_a_layer_row_picks_it_and_a_right_click_opens_its_menu() {
         // real pointer events: over the name, the shape count and the mode · speed · power text, not just beside the swatch
         gcarve_ui::store::freeze();
@@ -20671,6 +20733,53 @@ mod tests {
             let (dx, dy) = ((b.x0 - was.x0) / px, (b.y0 - was.y0) / px);
             assert!((dx - by.x as f64).abs() < 1.5 && (dy + by.y as f64).abs() < 1.5, "{name}: moved by {dx:.1}, {dy:.1} px, not {by:?}");
         }
+    }
+
+    #[test]
+    fn nothing_burns_while_the_power_scale_is_unknown() {
+        // a laser that never answers $$: GBurn assumed 1000, full power on a $30=255 laser from 26 % on (0.4.44, browser)
+        use std::io::{Read, Write};
+        gcarve_ui::store::freeze();
+        let lis = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut a = App::headless();
+        let ctx = egui::Context::default();
+        a.laser.connect_tcp(&lis.local_addr().unwrap().to_string()).unwrap();
+        let mut c = lis.accept().unwrap().0;
+        c.set_nonblocking(true).unwrap();
+        (a.prefs.skip_review, a.machine.fire, a.machine.frame_power, a.machine.s_max) = (true, true, 2.0, 0.0);
+        let mut got = Vec::new();
+        let mut t = 0.0;
+        let mut turn = |a: &mut App, c: &mut std::net::TcpStream| {
+            for _ in 0..10 {
+                t += 0.05;
+                a.laser.tick(t, 0.05);
+                std::thread::sleep(std::time::Duration::from_millis(3));
+            }
+            let mut b = [0; 65536];
+            while let Ok(n @ 1..) = c.read(&mut b) {
+                got.extend_from_slice(&b[..n]);
+            }
+            String::from_utf8_lossy(&std::mem::take(&mut got)).into_owned()
+        };
+        turn(&mut a, &mut c);
+        for cmd in ["start", "starthere", "frameburn", "fire", "frame"] {
+            a.run(&ctx, cmd);
+            let sent = turn(&mut a, &mut c);
+            assert!(a.status.starts_with("Not started") && !a.show_review && a.laser.job_state() == Job::None, "{cmd}: {}", a.status);
+            assert!(sent.contains("$$") && !sent.contains('M') && !sent.contains("G1"), "{cmd} sent {sent:?}");
+        }
+        c.write_all(b"$30=255\r\n$32=1\r\nok\r\n").unwrap();
+        turn(&mut a, &mut c);
+        a.run(&ctx, "start");
+        assert_eq!((a.s_max(), a.laser.job_state()), (255.0, Job::Running), "{}", a.status);
+        let power = a.plan.as_ref().unwrap().2.iter().filter_map(|l| l.split('S').nth(1)?.split(|c: char| !c.is_ascii_digit() && c != '.').next()?.parse::<f64>().ok()).fold(0.0, f64::max);
+        assert!(power > 0.0 && power <= 255.0, "S{power}");
+        a.laser.stop();
+        // a value typed in Machine Settings is an answer too
+        a.laser.s_max = 0.0;
+        assert!(a.power_scale_unknown());
+        a.machine.s_max = 500.0;
+        assert!(!a.power_scale_unknown());
     }
 
     #[test]

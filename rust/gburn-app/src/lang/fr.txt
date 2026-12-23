@@ -1260,3 +1260,6 @@ Arguments	Arguments
 Replace your settings?	Remplacer vos réglages ?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Le fichier remplace vos machines, matériaux et autres réglages. Cette action est irréversible. Pour garder une copie, exportez d'abord les vôtres.
 Replace	Remplacer
+Unsaved changes	Modifications non enregistrées
+A job is running	Un travail est en cours
+Save the changes to “{name}” first?	Enregistrer d’abord les modifications de « {name} » ?

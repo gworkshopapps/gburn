@@ -14,7 +14,96 @@ use gburn_core::{Rect, MM_PER_IN};
 use gcarve_core::grbl::{self, GrblSim, GrblStreamer, MachineStatus, SimConfig};
 use std::collections::VecDeque;
 
-pub trait Link {
+/// What a link must be to be lent to `Keeper`: Send on the desktop (it has a thread), anything in the browser.
+#[cfg(not(target_arch = "wasm32"))]
+pub trait Threads: Send {}
+#[cfg(not(target_arch = "wasm32"))]
+impl<T: Send> Threads for T {}
+#[cfg(target_arch = "wasm32")]
+pub trait Threads {}
+#[cfg(target_arch = "wasm32")]
+impl<T> Threads for T {}
+
+/// Feeds a job between the app's frames when its link doesn't pace itself (`Paced`, a USB GRBL in the browser): GRBL
+/// through GBurn Link and Marlin in the browser, xTool everywhere. A frame comes every 17 – 50 ms, and those got one
+/// buffer full (the xTool S1: one line) a frame. Between frames the laser sits here and a thread (the browser: a page
+/// timer) calls the same `tick`, so every rule stays in one place; a frame takes it back while it draws (GCarve's Keeper).
+/// ponytail: in the browser a very long frame still delays the timer; a worker, as for USB GRBL, if that shows
+pub struct Keeper(std::sync::Arc<std::sync::Mutex<Lent>>);
+
+#[derive(Default)]
+struct Lent {
+    /// the laser, while no frame draws
+    laser: Option<Laser>,
+    /// the app's clock minus `clock()`
+    ahead: f64,
+}
+
+impl Keeper {
+    #[cfg_attr(target_arch = "wasm32", allow(clippy::arc_with_non_send_sync))] // one struct for both; the browser has one thread
+    pub fn new() -> Keeper {
+        let slot = std::sync::Arc::new(std::sync::Mutex::new(Lent::default()));
+        let weak = std::sync::Arc::downgrade(&slot);
+        #[cfg(not(target_arch = "wasm32"))]
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            let Some(slot) = weak.upgrade() else { return };
+            let mut g = slot.lock().unwrap_or_else(|e| e.into_inner());
+            let now = clock() + g.ahead;
+            if let Some(l) = &mut g.laser {
+                l.between(now);
+            }
+        });
+        #[cfg(target_arch = "wasm32")]
+        {
+            use wasm_bindgen::{closure::Closure, JsCast};
+            let step = Closure::<dyn FnMut()>::new(move || {
+                let Some(slot) = weak.upgrade() else { return };
+                let Ok(mut g) = slot.try_lock() else { return };
+                let now = clock() + g.ahead;
+                let hidden = web_sys::window().and_then(|w| w.document()).is_none_or(|d| d.hidden());
+                match &mut g.laser {
+                    Some(l) if hidden => l.page_hidden(now),
+                    Some(l) => l.between(now),
+                    None => {}
+                }
+            });
+            if let Some(w) = web_sys::window() {
+                let f = step.as_ref().unchecked_ref();
+                let _ = w.set_interval_with_callback_and_timeout_and_arguments_0(f, 5);
+                // the moment an answer arrives (Marlin and the xTool S1 wait for one after every line)
+                let _ = w.add_event_listener_with_callback("gc-link-data", f);
+                // at once when the tab is hidden: its timers only run once a second
+                let _ = w.document().map(|d| d.add_event_listener_with_callback("visibilitychange", f));
+            }
+            step.forget(); // lives as long as the page
+        }
+        Keeper(slot)
+    }
+    /// start of a frame
+    pub fn take(&self, laser: &mut Laser) {
+        if let Some(l) = self.0.lock().unwrap_or_else(|e| e.into_inner()).laser.take() {
+            *laser = l;
+        }
+    }
+    /// end of a frame; `now` = the app's clock
+    pub fn give(&self, laser: &mut Laser, now: f64) {
+        *self.0.lock().unwrap_or_else(|e| e.into_inner()) = Lent { laser: Some(std::mem::take(laser)), ahead: now - clock() };
+    }
+}
+
+/// seconds, for `Keeper`: the frame's time was read at its start, so `give` is a few ms behind; `between` never goes back
+fn clock() -> f64 {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        static T0: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+        T0.get_or_init(std::time::Instant::now).elapsed().as_secs_f64()
+    }
+    #[cfg(target_arch = "wasm32")]
+    web_sys::window().and_then(|w| w.performance()).map_or(0.0, |p| p.now() / 1000.0)
+}
+
+pub trait Link: Threads {
     fn send(&mut self, bytes: &[u8]);
     fn recv(&mut self) -> Vec<u8>;
     /// the link broke (network GRBL: the controller or GBurn Link went away)
@@ -367,16 +456,30 @@ impl Link for Tcp {
 pub struct WsTcp {
     ws: crate::ruida_link::Ws,
     addr: String,
+    /// sent while the socket was still opening: the reset and `$$` of a new connection, which got lost, so $30 (the power
+    /// scale) and $32 were never known (found 2026-12-23)
+    early: Vec<u8>,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl WsTcp {
+    fn flush(&mut self) {
+        use crate::ruida_link::Datagram;
+        if !self.early.is_empty() && self.ws.is_open() {
+            self.ws.send(&std::mem::take(&mut self.early));
+        }
+    }
 }
 
 #[cfg(target_arch = "wasm32")]
 impl Link for WsTcp {
     fn send(&mut self, bytes: &[u8]) {
-        use crate::ruida_link::Datagram;
-        self.ws.send(bytes);
+        self.early.extend_from_slice(bytes);
+        self.flush();
     }
     fn recv(&mut self) -> Vec<u8> {
         use crate::ruida_link::Datagram;
+        self.flush();
         let mut out = Vec::new();
         while let Some(b) = self.ws.recv() {
             out.extend_from_slice(&b);
@@ -549,6 +652,8 @@ pub struct Laser {
     pub swap: bool,
     /// LightBurn's synchronous transfer: one line at a time, the next after its ok (controllers that drop characters)
     pub sync: bool,
+    /// $32 = 0: this pause's beam-off byte is out (a second one would switch the beam on again)
+    hold_off: bool,
     /// lines the streamer gave out that wait to be sent one by one (sync), and how many were sent this job
     held: VecDeque<String>,
     sent: usize,
@@ -678,6 +783,7 @@ impl Default for Laser {
             job_started: 0.0,
             job_seconds: 0.0,
             sync: false,
+            hold_off: false,
             mirror: [None, None],
             swap: false,
             held: VecDeque::new(),
@@ -1022,7 +1128,7 @@ impl Laser {
         #[cfg(target_arch = "wasm32")]
         let link: Box<dyn Link> = {
             let (host, port) = addr.split_once(':').unwrap_or((addr, "23"));
-            Box::new(WsTcp { ws: crate::ruida_link::Ws::open(&format!("ws://127.0.0.1:7451/tcp?host={host}&port={port}"))?, addr: addr.to_string() })
+            Box::new(WsTcp { ws: crate::ruida_link::Ws::open(&format!("ws://127.0.0.1:7451/tcp?host={host}&port={port}"))?, addr: addr.to_string(), early: Vec::new() })
         };
         self.attach(link, false);
         Ok(())
@@ -1423,6 +1529,7 @@ impl Laser {
             } else {
                 self.realtime(grbl::HOLD);
             }
+            self.hold_off = false;
             self.streamer.pause();
             self.job = Job::Paused;
             self.note("Paused");
@@ -1456,10 +1563,14 @@ impl Laser {
                 }
             } else {
                 self.realtime(grbl::RESUME);
+                self.status.state = "Run".into(); // not the old hold, should Pause come again before the next report
             }
             self.streamer.start();
             self.job = Job::Running;
             self.note("Resumed");
+            if self.hold_off {
+                self.alert = Some("Resumed".into()); // the status bar still said "Paused, beam off"
+            }
         }
     }
     /// Stop everything: hold, then reset (the beam goes off, the buffer is dropped); the job can't continue.
@@ -1508,12 +1619,56 @@ impl Laser {
         if self.job != Job::None {
             self.job = Job::None;
             self.note("Stopped");
+            if std::mem::take(&mut self.hold_off) {
+                self.alert = Some("Stopped".into());
+            }
         }
     }
-    /// the link keeps the controller fed by itself: a running job needs no extra frames
+    #[cfg(test)]
+    pub fn set_job(&mut self, job: Job) {
+        self.job = job;
+    }
+    /// GRBL said $32=0: a feed hold leaves the beam on
+    fn beam_stays_on(&self) -> bool {
+        self.is_grbl() && self.settings.iter().any(|(k, v)| *k == 32 && *v == 0.0)
+    }
+    /// a job is running on a real link that waits for the app to feed it: `Keeper` does, between frames
+    fn wants_feeding(&self) -> bool {
+        self.job == Job::Running && !self.sim && self.link.as_ref().is_some_and(|l| !l.paced())
+    }
+    fn between(&mut self, now: f64) {
+        if self.wants_feeding() {
+            self.tick(now, 0.0); // dt belongs to the frames
+        }
+    }
+    /// The browser tab was hidden: nothing feeds the laser until it is in view again, so the job pauses. The page itself
+    /// has already told a USB laser (gcarve-ui webserial); one reached through GBurn Link is told here.
     #[cfg(target_arch = "wasm32")]
-    pub fn paced(&self) -> bool {
-        self.link.as_ref().is_some_and(|l| l.paced())
+    fn page_hidden(&mut self, now: f64) {
+        let running = self.job == Job::Running && !self.sim && self.link.is_some();
+        if running && gcarve_ui::webserial::held_on_hide() {
+            self.held_by_page();
+        } else if self.wants_feeding() {
+            self.pause();
+            self.hidden_alert();
+        } else if self.job == Job::Paused && !self.hold_off && self.beam_stays_on() {
+            self.tick(now, 0.0); // until the hold is reported and the beam is off
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    fn held_by_page(&mut self) {
+        if self.marlin {
+            self.side_oks += 2;
+        }
+        self.hold_off = false;
+        self.streamer.pause();
+        self.job = Job::Paused;
+        self.hidden_alert();
+    }
+    #[cfg(target_arch = "wasm32")]
+    fn hidden_alert(&mut self) {
+        self.note("Paused: the browser tab was hidden");
+        self.alert = Some("The job is paused: the browser tab was hidden, and a hidden tab can't feed the laser. Press Resume and keep this tab in view".into());
     }
     pub fn progress(&self) -> (usize, usize) {
         #[cfg(not(target_arch = "wasm32"))]
@@ -1652,13 +1807,7 @@ impl Laser {
                 _ => b"",
             };
             if gcarve_ui::webserial::held_on_hide() && self.job == Job::Running {
-                if self.marlin {
-                    self.side_oks += 2;
-                }
-                self.streamer.pause();
-                self.job = Job::Paused;
-                self.note("Paused: the browser tab was hidden");
-                self.alert = Some("The job is paused: the browser tab was hidden, and a hidden tab can't feed the laser. Press Resume and keep this tab in view".into());
+                self.held_by_page();
             } else if self.hide_bytes != bytes {
                 self.hide_bytes = bytes;
                 gcarve_ui::webserial::on_hide(bytes);
@@ -1802,6 +1951,15 @@ impl Laser {
                 self.rx.drain(..=i);
                 self.on_line(&line);
             }
+        }
+        // With $32 = 0 (CNC mode) GRBL holds still with the beam ON: a burnt spot, or a fire. Its spindle stop byte switches
+        // it off, only during a hold; the same byte again switches it on, so once a pause, and only when the controller itself
+        // said $32=0. Resume restores the beam (grbl protocol.c, SPINDLE_STOP_OVR). In laser mode GRBL does this itself.
+        if self.job == Job::Paused && !self.hold_off && self.beam_stays_on() && self.status.state == "Hold:0" {
+            self.hold_off = true;
+            self.realtime(0x9e);
+            self.note("Beam off while paused ($32=0)");
+            self.alert = Some("Paused, beam off. Laser mode is off on the controller ($32=0), so Resume can leave a mark: for the next job set $32 to 1 (Laser › Controller › GRBL Settings)".into());
         }
         if self.job == Job::Paused && self.xtool {
             self.x_ok_at = now - self.job_started; // a pause isn't a silence: the 5 s wait starts again at Resume
@@ -2481,6 +2639,108 @@ mod tests {
         assert!(frames <= 20, "{frames} frames for 3000 lines (fed a frame at a time it took hundreds)");
         let most = most.load(std::sync::atomic::Ordering::SeqCst);
         assert!(most <= 128, "{most} bytes waited unanswered: GRBL's buffer would overflow");
+    }
+
+    /// $32 = 0 leaves the beam on in a feed hold: the spindle stop byte goes out once per pause (twice = on again), only
+    /// after the hold is reported, never in laser mode
+    #[test]
+    fn a_pause_switches_the_beam_off_once_when_laser_mode_is_off() {
+        struct Tape(std::sync::Arc<std::sync::Mutex<(Vec<u8>, Vec<u8>)>>);
+        impl Link for Tape {
+            fn send(&mut self, b: &[u8]) {
+                self.0.lock().unwrap().0.extend(b);
+            }
+            fn recv(&mut self) -> Vec<u8> {
+                std::mem::take(&mut self.0.lock().unwrap().1)
+            }
+            fn name(&self) -> String {
+                "tape".into()
+            }
+        }
+        for (mode, want) in [("$32=0", 1), ("$32=1", 0), ("", 0)] {
+            let io = std::sync::Arc::new(std::sync::Mutex::new((Vec::new(), Vec::new())));
+            let mut l = Laser::default();
+            l.attach(Box::new(Tape(io.clone())), false);
+            let mut t = 0.0;
+            let mut say = |l: &mut Laser, s: &str| {
+                io.lock().unwrap().1.extend(format!("{s}\r\n").bytes());
+                t += 0.05;
+                l.tick(t, 0.05);
+            };
+            let stops = || io.lock().unwrap().0.iter().filter(|b| **b == 0x9e).count();
+            say(&mut l, mode);
+            l.start(&(0..500).map(|i| format!("G1 X{i} S500 F600")).collect::<Vec<_>>(), 0.05);
+            say(&mut l, "<Run|MPos:1,0,0>");
+            for pauses in 1..=2 {
+                l.pause();
+                say(&mut l, "<Hold:1|MPos:1,0,0>");
+                assert_eq!(stops(), (pauses - 1) * want, "{mode}: not before the hold is complete");
+                (0..5).for_each(|_| say(&mut l, "<Hold:0|MPos:1,0,0>"));
+                assert_eq!(stops(), pauses * want, "{mode}: once a pause");
+                l.resume();
+                (0..2).for_each(|_| say(&mut l, ""));
+                l.pause(); // again at once, the old hold report must not count
+                say(&mut l, "");
+                assert_eq!(stops(), pauses * want, "{mode}");
+                l.resume();
+                say(&mut l, "<Run|MPos:2,0,0>");
+            }
+        }
+    }
+
+    /// an xTool S1 takes one line at a time and its link doesn't pace itself: fed only by the frames it got 20 lines a
+    /// second. `Keeper` feeds it between them, still one line at a time, and Pause and Stop count from the frame they come in.
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn the_keeper_feeds_an_xtool_between_slow_frames() {
+        use std::io::{BufRead, Write};
+        let lis = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = lis.local_addr().unwrap().port();
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+        let seen2 = seen.clone();
+        std::thread::spawn(move || {
+            let (c, _) = lis.accept().unwrap();
+            let mut w = c.try_clone().unwrap();
+            for line in std::io::BufReader::new(c).split(b'\n').map_while(Result::ok) {
+                seen2.lock().unwrap().push(String::from_utf8_lossy(&line).trim().to_string());
+                let _ = w.write_all(b"ok\n");
+            }
+        });
+        let (keeper, t0) = (Keeper::new(), std::time::Instant::now());
+        let mut l = Laser { xtool: true, ..Laser::default() };
+        l.connect_tcp(&format!("127.0.0.1:{port}")).unwrap();
+        // a frame every 100 ms, the laser with the keeper in between
+        let frame = |l: &mut Laser, f: &mut dyn FnMut(&mut Laser, f64)| {
+            keeper.take(l);
+            let t = t0.elapsed().as_secs_f64();
+            l.tick(t, 0.1);
+            assert!(l.sent <= l.x_acked + 1, "one line in flight");
+            f(l, t);
+            keeper.give(l, t);
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        };
+        let job: Vec<String> = (0..300).map(|i| format!("G1 X{i} S200 F600")).collect();
+        frame(&mut l, &mut |l, t| l.start(&job, t));
+        let mut frames = 0;
+        let mut done = false;
+        while !done && frames < 100 {
+            frame(&mut l, &mut |l, _| done = l.job == Job::Done);
+            frames += 1;
+        }
+        assert!(done && frames < 60, "{frames} frames for 300 lines (a line a frame took 300)");
+        assert_eq!(seen.lock().unwrap().iter().filter(|s| s.starts_with("G1 X")).count(), 300, "every line once");
+        frame(&mut l, &mut |l, t| l.start(&job, t));
+        frame(&mut l, &mut |l, _| l.pause());
+        let at = seen.lock().unwrap().iter().rposition(|s| s.starts_with("G1 X")).unwrap();
+        (0..3).for_each(|_| frame(&mut l, &mut |_, _| {}));
+        assert!(seen.lock().unwrap()[at + 1..].iter().all(|s| s == "M22 S1"), "nothing burns after Pause");
+        frame(&mut l, &mut |l, _| l.resume());
+        frame(&mut l, &mut |l, _| l.stop());
+        (0..2).for_each(|_| frame(&mut l, &mut |_, _| {}));
+        let seen = seen.lock().unwrap();
+        let stop = seen.iter().position(|s| s == "M108").unwrap();
+        assert!(seen[stop..].iter().all(|s| !s.starts_with("G1")), "nothing burns after Stop");
+        assert!(seen[at + 1..stop].iter().any(|s| s.starts_with("G1")), "Resume went on");
     }
 
     /// the simulated laser runs a small job end to end through the same code a real GRBL would see

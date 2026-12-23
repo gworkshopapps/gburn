@@ -1260,3 +1260,6 @@ Arguments	Argumentos
 Replace your settings?	Substituir suas configurações?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	O arquivo substitui suas máquinas, materiais e outras configurações. Isso não pode ser desfeito. Para guardar uma cópia, exporte as suas antes.
 Replace	Substituir
+Unsaved changes	Alterações não salvas
+A job is running	Um trabalho está em andamento
+Save the changes to “{name}” first?	Salvar primeiro as alterações em “{name}”?

@@ -15,7 +15,7 @@ use std::collections::VecDeque;
 use std::time::Duration;
 
 /// The CH341's bulk pipe: write a packet, read the board's status byte.
-pub trait Ch341 {
+pub trait Ch341: crate::laser::Threads {
     fn write(&mut self, bytes: &[u8]) -> Result<(), String>;
     fn status(&mut self) -> Result<u8, String>;
 }
@@ -354,6 +354,7 @@ mod tests {
 
     /// the mock behind a shared handle, so the test can read what was written
     struct Shared(Rc<RefCell<MockK40>>);
+    unsafe impl Send for Shared {} // the test never lends it to another thread
     impl Ch341 for Shared {
         fn write(&mut self, b: &[u8]) -> Result<(), String> {
             self.0.borrow_mut().write(b)

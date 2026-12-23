@@ -1260,3 +1260,6 @@ Arguments	Argümanlar
 Replace your settings?	Ayarlarınız değiştirilsin mi?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Dosya; makinelerinizin, malzemelerinizin ve diğer ayarlarınızın yerine geçer. Bu geri alınamaz. Bir kopya saklamak için önce kendi ayarlarınızı dışa aktarın.
 Replace	Değiştir
+Unsaved changes	Kaydedilmemiş değişiklikler
+A job is running	Bir iş çalışıyor
+Save the changes to “{name}” first?	Önce “{name}” içindeki değişiklikler kaydedilsin mi?

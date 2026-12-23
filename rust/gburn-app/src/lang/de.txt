@@ -1260,3 +1260,6 @@ Arguments	Argumente
 Replace your settings?	Einstellungen ersetzen?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Die Datei ersetzt Ihre Maschinen, Materialien und übrigen Einstellungen. Das lässt sich nicht rückgängig machen. Exportieren Sie Ihre vorher, wenn Sie eine Kopie behalten möchten.
 Replace	Ersetzen
+Unsaved changes	Ungespeicherte Änderungen
+A job is running	Ein Auftrag läuft
+Save the changes to “{name}” first?	Zuerst die Änderungen an „{name}“ speichern?

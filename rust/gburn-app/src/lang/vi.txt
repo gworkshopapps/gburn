@@ -1260,3 +1260,6 @@ Arguments	Tham số
 Replace your settings?	Thay thế cài đặt của bạn?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Tệp này sẽ thay thế máy, vật liệu và các cài đặt khác của bạn. Không thể hoàn tác. Để giữ một bản sao, hãy xuất cài đặt của bạn trước.
 Replace	Thay thế
+Unsaved changes	Thay đổi chưa lưu
+A job is running	Đang chạy một công việc
+Save the changes to “{name}” first?	Lưu các thay đổi của “{name}” trước?

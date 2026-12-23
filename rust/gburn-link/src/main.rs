@@ -1,3 +1,4 @@
+// "As cold waters to a thirsty soul, so is good news from a far country." Proverbs 25:25 (KJV)
 //! GBurn Link: the browser can't send UDP, a Ruida controller only speaks UDP. This helper runs on a computer on
 //! the laser's network and relays a WebSocket from the browser to the controller, datagram for datagram
 //! (the same idea as LightBurn Bridge, in 200 lines):
@@ -140,8 +141,15 @@ fn send(ws: &mut WebSocket<TcpStream>, m: Message) -> Result<(), String> {
     }
 }
 
+/// Between two looks at the sockets: short while a job talks (a Marlin or xTool waits for each answer, and the nap is most
+/// of the round trip), longer once nothing has come for a while.
+fn nap(quiet: u32) {
+    std::thread::sleep(Duration::from_micros(if quiet < 4000 { 300 } else { 2000 }));
+}
+
 #[allow(clippy::result_large_err)] // tungstenite's handshake error type is what it is
 fn relay(stream: TcpStream, allow_any: bool) -> Result<(), String> {
+    let _ = stream.set_nodelay(true); // short answers ("ok") go out at once, not bundled
     let mut target: Option<Result<Target, String>> = None;
     let mut ws: WebSocket<TcpStream> = tungstenite::accept_hdr(stream, |req: &Request, resp: Response| {
         let origin = req.headers().get("origin").map(|v| v.to_str().unwrap_or("?"));
@@ -177,6 +185,7 @@ fn relay(stream: TcpStream, allow_any: bool) -> Result<(), String> {
     let _ = ws.send(Message::Text(format!("ok: relaying to {to} from port {}", t.from).into()));
     println!("relay → {to} from port {}", t.from);
     let mut buf = [0u8; 2048];
+    let mut quiet = 0;
     loop {
         let mut idle = true;
         match ws.read() {
@@ -195,8 +204,9 @@ fn relay(stream: TcpStream, allow_any: bool) -> Result<(), String> {
             idle = false;
             send(&mut ws, Message::Binary(buf[..n].to_vec().into()))?;
         }
+        quiet = if idle { quiet + 1 } else { 0 };
         if idle {
-            std::thread::sleep(Duration::from_millis(2));
+            nap(quiet);
         }
     }
 }
@@ -215,6 +225,7 @@ fn relay_tcp(mut ws: WebSocket<TcpStream>, to: SocketAddr) -> Result<(), String>
     let _ = ws.send(Message::Text(format!("ok: relaying to {to} (tcp)").into()));
     println!("relay → {to} (tcp)");
     let mut buf = [0u8; 4096];
+    let mut quiet = 0;
     loop {
         let mut idle = true;
         match ws.read() {
@@ -250,8 +261,9 @@ fn relay_tcp(mut ws: WebSocket<TcpStream>, to: SocketAddr) -> Result<(), String>
             Err(e) if e.kind() == ErrorKind::WouldBlock => {}
             Err(e) => return Err(e.to_string()),
         }
+        quiet = if idle { quiet + 1 } else { 0 };
         if idle {
-            std::thread::sleep(Duration::from_millis(2));
+            nap(quiet);
         }
     }
 }

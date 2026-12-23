@@ -1260,3 +1260,6 @@ Arguments	Argomenti
 Replace your settings?	Sostituire le impostazioni?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Il file sostituisce le tue macchine, i materiali e le altre impostazioni. L'operazione non si può annullare. Per tenerne una copia, esporta prima le tue.
 Replace	Sostituisci
+Unsaved changes	Modifiche non salvate
+A job is running	Un lavoro è in corso
+Save the changes to “{name}” first?	Salvare prima le modifiche a “{name}”?

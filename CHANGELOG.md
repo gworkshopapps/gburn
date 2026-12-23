@@ -2,6 +2,20 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.45
+
+**Important if you use the web version with a GRBL laser on your network (through GBurn Link): jobs could burn with too much power.** GBurn never got to read the laser's own power scale (`$30`) and assumed 1000. On a laser set to 255, for example, everything above about 25 % burned at full power. This is fixed: GBurn now reads the scale. If yours is not 1000, your jobs will burn differently from before, so please make a small test first. Lasers on USB, and the desktop app, read the scale correctly.
+
+- **No more guessing**: if a GRBL laser does not tell GBurn its power scale, GBurn no longer starts a job, fires or frames with the beam on. It asks the laser again and tells you what to set.
+- **Pause turns the beam off on GRBL lasers with laser mode off (`$32=0`)**. Before, the beam stayed on while the head stood still. Resume turns it back on. Tested with the real GRBL 1.1 and grblHAL firmware running as simulators, not yet on a laser. Laser mode (`$32=1`) is still the right setting: without it, corners and restarts can burn darker.
+- **Faster jobs from the browser**: network GRBL, Marlin and xTool lasers no longer wait for the next line. With simulated lasers, a network GRBL picture that takes 20 seconds at best went from about 110 seconds to 21, Marlin from 17 to about 300 lines a second, and xTool from 16 to about 230. For lasers reached through GBurn Link, please also update GBurn Link.
+- **xTool lasers in the desktop app** are no longer held back to about 20 lines a second.
+- **Start stays in place** when a job ends. Before, the buttons moved by a row, and a click meant for Start could land on Burn frame.
+- **Hidden browser tab**: jobs on network lasers now pause too, like those over USB (not Ruida).
+- The questions about unsaved changes and a running job are now in your language.
+
+From 0.4.25 to 0.4.43, "Start burning" on the review card did nothing. If you have one of those versions, please update.
+
 ## 0.4.44
 
 **Start works again.** From 0.4.25 to 0.4.43, "Start burning" on the review card closed the card but did not start the job, unless the review was turned off in Settings. Please update. If you turned the review off to get around this, you can turn it back on in Settings: "Review the job before it starts".

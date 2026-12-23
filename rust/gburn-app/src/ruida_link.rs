@@ -46,7 +46,7 @@ impl Datagram for WebSerialStream {
     }
 }
 
-pub trait Datagram {
+pub trait Datagram: crate::laser::Threads {
     fn send(&mut self, bytes: &[u8]);
     /// the next datagram that arrived, if any
     fn recv(&mut self) -> Option<Vec<u8>>;
@@ -211,6 +211,10 @@ impl Ws {
         let on_msg = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |e: web_sys::MessageEvent| {
             if let Ok(buf) = e.data().dyn_into::<js_sys::ArrayBuffer>() {
                 ib.borrow_mut().push_back(js_sys::Uint8Array::new(&buf).to_vec());
+                // laser.rs `Keeper` answers at once, as gcarve-ui's webserial has it do for USB
+                if let (Some(w), Ok(e)) = (web_sys::window(), web_sys::Event::new("gc-link-data")) {
+                    let _ = w.dispatch_event(&e);
+                }
             } else if let Some(t) = e.data().as_string() {
                 if let Some(m) = t.strip_prefix("error: ") {
                     *eb.borrow_mut() = Some(m.to_string());
@@ -228,9 +232,16 @@ impl Ws {
 }
 
 #[cfg(target_arch = "wasm32")]
+impl Ws {
+    pub fn is_open(&self) -> bool {
+        self.sock.ready_state() == web_sys::WebSocket::OPEN
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
 impl Datagram for Ws {
     fn send(&mut self, bytes: &[u8]) {
-        if self.sock.ready_state() == web_sys::WebSocket::OPEN {
+        if self.is_open() {
             let _ = self.sock.send_with_u8_array(bytes);
         }
     }
@@ -791,6 +802,7 @@ mod tests {
     /// (bytes the controller got, replies waiting, writes)
     type UsbState = std::rc::Rc<std::cell::RefCell<(Vec<u8>, VecDeque<Vec<u8>>, usize)>>;
     struct MockUsb(UsbState);
+    unsafe impl Send for MockUsb {} // the test never lends it to another thread
     impl Datagram for MockUsb {
         fn send(&mut self, bytes: &[u8]) {
             let mut st = self.0.borrow_mut();
@@ -1040,6 +1052,7 @@ mod tests {
     fn a_pause_mid_upload_sends_no_packet_twice() {
         type State = std::rc::Rc<std::cell::RefCell<(Vec<Vec<u8>>, VecDeque<Vec<u8>>)>>;
         struct Acks(State);
+        unsafe impl Send for Acks {} // the test never lends it to another thread
         impl Datagram for Acks {
             fn send(&mut self, b: &[u8]) {
                 let mut s = self.0.borrow_mut();

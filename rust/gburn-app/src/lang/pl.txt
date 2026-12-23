@@ -1260,3 +1260,6 @@ Arguments	Argumenty
 Replace your settings?	Zastąpić ustawienia?
 The file replaces your machines, materials and other settings. This can't be undone. To keep a copy, export yours first.	Plik zastąpi Twoje maszyny, materiały i pozostałe ustawienia. Tego nie można cofnąć. Aby zachować kopię, najpierw wyeksportuj swoje ustawienia.
 Replace	Zastąp
+Unsaved changes	Niezapisane zmiany
+A job is running	Trwa zadanie
+Save the changes to “{name}” first?	Najpierw zapisać zmiany w „{name}”?
