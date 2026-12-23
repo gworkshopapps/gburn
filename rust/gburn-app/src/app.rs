@@ -7261,7 +7261,9 @@ impl App {
                 choice = Some(0);
             }
         });
-        if choice.is_some() || !open {
+        // Start burning: `reviewgo` closes the card itself, and does nothing without one (closed here first, the button started
+        // nothing, 0.4.25 – 0.4.43)
+        if choice == Some(0) || !open {
             self.show_review = false;
         }
         if choice != Some(1) && !self.show_review {
@@ -19741,10 +19743,10 @@ impl eframe::App for App {
                 self.laser.jog_cancel();
             }
             ctx.request_repaint_after(std::time::Duration::from_millis(50));
-            // the browser has no thread to keep GRBL's buffer full (the desktop's `Paced` link does): feed it every
-            // screen frame while a job runs
+            // a browser link without its own feeding (Marlin, xTool, the network through Link): feed it every screen frame
+            // while a job runs
             #[cfg(target_arch = "wasm32")]
-            if matches!(self.laser.job_state(), laser::Job::Running) {
+            if matches!(self.laser.job_state(), laser::Job::Running) && !self.laser.paced() {
                 ctx.request_repaint();
             }
             if self.home_at.is_some_and(|at| t >= at) {
@@ -20669,6 +20671,53 @@ mod tests {
             let (dx, dy) = ((b.x0 - was.x0) / px, (b.y0 - was.y0) / px);
             assert!((dx - by.x as f64).abs() < 1.5 && (dy + by.y as f64).abs() < 1.5, "{name}: moved by {dx:.1}, {dy:.1} px, not {by:?}");
         }
+    }
+
+    #[test]
+    fn a_click_on_start_burning_starts_the_job() {
+        // the buttons themselves, with real pointer events: tests that run "reviewgo" never saw that the card's button did
+        // nothing (0.4.25 – 0.4.43)
+        gcarve_ui::store::freeze();
+        let mut a = App::for_window();
+        let ctx = egui::Context::default();
+        gcarve_ui::fonts::install(&ctx);
+        gcarve_ui::icons::install(&ctx, ICONS);
+        theme::apply(&ctx);
+        fn click(a: &mut App, ctx: &egui::Context, words: &str) {
+            let frame = |a: &mut App, events: Vec<egui::Event>| {
+                let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+                let mut out = ctx.run_ui(raw, |ui| {
+                    a.checklist_dialog(ui.ctx());
+                    a.review_dialog(ui.ctx());
+                });
+                out.textures_delta.clear();
+                out.shapes
+            };
+            frame(a, vec![]);
+            let at = frame(a, vec![]).iter().find_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == words => Some(t.visual_bounding_rect().center()),
+                _ => None,
+            });
+            let pos = at.unwrap_or_else(|| panic!("no {words} on screen"));
+            let button = |pressed| egui::Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+            frame(a, vec![egui::Event::PointerMoved(pos)]);
+            frame(a, vec![button(true)]);
+            frame(a, vec![button(false)]);
+        }
+        a.connect();
+        a.prefs.skip_review = false;
+        a.machine.checklist = "Glasses on".into();
+        a.run(&ctx, "start");
+        click(&mut a, &ctx, "Glasses on");
+        click(&mut a, &ctx, "Start");
+        assert!(a.show_review && a.laser.job_state() != Job::Running, "{}", a.status);
+        click(&mut a, &ctx, "Cancel");
+        assert!(!a.show_review && a.laser.job_state() != Job::Running, "Cancel burns nothing");
+        a.machine.checklist.clear();
+        a.run(&ctx, "start");
+        click(&mut a, &ctx, "Start burning");
+        assert!(!a.show_review && a.laser.job_state() == Job::Running, "{}", a.status);
+        a.laser.stop();
     }
 
     #[test]

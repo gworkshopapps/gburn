@@ -2,6 +2,14 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.44
+
+**Start works again.** From 0.4.25 to 0.4.43, "Start burning" on the review card closed the card but did not start the job, unless the review was turned off in Settings. Please update. If you turned the review off to get around this, you can turn it back on in Settings: "Review the job before it starts".
+
+- **Faster engraving from the browser**: over USB, a GRBL laser now runs pictures and other detailed work from the web version at full speed. Before, it kept stopping to wait for the next lines: a test picture that should take 78 seconds took 311, and now takes 79. This was measured with a simulated laser. Pause, Stop and the automatic pause when you switch to another browser tab work as before.
+
+If you have a version older than 0.4.40, that release also fixed laser safety faults.
+
 ## 0.4.43
 
 **One habit changes:** dragging a corner now follows the "Keep ratio" box, which is ticked by default. Ticked, the picture or shape keeps its proportions; hold Shift while dragging to stretch it freely. Without the tick it is the other way round.

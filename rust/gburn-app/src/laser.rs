@@ -2,7 +2,7 @@
 //! The machine side: a link (serial port, or the built-in simulated GRBL controller) and the GRBL conversation over
 //! it: status polling, jogging, homing, framing, streaming a job with buffer accounting. The app calls `tick` every
 //! frame and the link hands over whatever bytes arrived; on the desktop a USB / network GRBL link (`Paced`) keeps the
-//! controller's buffer full from its own thread between frames. Safety: nothing here fires the laser except a
+//! controller's buffer full from its own thread between frames, in the browser a USB one from a worker. Safety: nothing here fires the laser except a
 //! job started with `start`; `frame` moves with the beam off.
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -396,6 +396,8 @@ impl Link for WsTcp {
 #[cfg(target_arch = "wasm32")]
 pub struct WebSerial {
     pub desc: String,
+    /// see `Paced`: the browser's own version of it, in a worker (gcarve-ui webserial)
+    cap: usize,
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -405,6 +407,18 @@ impl Link for WebSerial {
     }
     fn recv(&mut self) -> Vec<u8> {
         gcarve_ui::webserial::take()
+    }
+    fn pace(&mut self, bytes: usize) {
+        if self.cap != bytes {
+            self.cap = bytes;
+            gcarve_ui::webserial::pace(bytes);
+        }
+    }
+    fn paced(&self) -> bool {
+        self.cap > 0
+    }
+    fn drop_queued(&mut self, answers: bool) {
+        gcarve_ui::webserial::drop_queued(answers);
     }
     fn name(&self) -> String {
         if self.desc.is_empty() {
@@ -1055,7 +1069,7 @@ impl Laser {
             return Err("this browser has no Web Serial: use Chrome or Edge on a computer, or the desktop app".into());
         }
         self.disconnect();
-        gcarve_ui::webserial::open(baud);
+        gcarve_ui::webserial::open_paced(baud);
         self.web_opening = true;
         self.web_retried = false;
         self.note("Pick the laser's USB port in the browser's list…");
@@ -1360,13 +1374,17 @@ impl Laser {
         // a link that waits for the controller's answers itself gets lines ahead, so none waits for the next frame: well
         // ahead for GRBL; a few for one line at a time (Marlin's Pause waits for what was handed over)
         let single = self.marlin || self.sync;
+        // the browser: Marlin stays fed from the frames (its Pause has no hold, so lines handed over would still burn)
+        let off = cfg!(target_arch = "wasm32") && self.marlin;
         let paced = self.link.as_mut().is_some_and(|l| {
-            l.pace(if single { 1 } else { grbl::RX_BUFFER - 1 });
+            l.pace(if off { 0 } else if single { 1 } else { grbl::RX_BUFFER - 1 });
             l.paced()
         });
         self.streamer.set_window(match (paced, single) {
             (false, _) => 0,
             (true, true) => 512,
+            // the browser: about a second of lines, so a page that hangs can't leave a long job running with no Stop
+            (true, false) if cfg!(target_arch = "wasm32") => 1 << 13,
             (true, false) => 1 << 16,
         });
         self.streamer.start();
@@ -1492,6 +1510,11 @@ impl Laser {
             self.note("Stopped");
         }
     }
+    /// the link keeps the controller fed by itself: a running job needs no extra frames
+    #[cfg(target_arch = "wasm32")]
+    pub fn paced(&self) -> bool {
+        self.link.as_ref().is_some_and(|l| l.paced())
+    }
     pub fn progress(&self) -> (usize, usize) {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(g) = &self.galvo {
@@ -1596,7 +1619,7 @@ impl Laser {
                         },
                         None => {
                             self.alert = Some(format!("Connected to {desc}"));
-                            self.attach(Box::new(WebSerial { desc }), false);
+                            self.attach(Box::new(WebSerial { desc, cap: 0 }), false);
                             self.web_age = 0.0;
                         }
                     }
