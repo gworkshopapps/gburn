@@ -2,6 +2,14 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.46
+
+- **Name your design when you save it to your account**: the first File › Save to Account now asks for the name. Before, a new design went up as "Untitled", with no clear way to change that.
+- **Rename**: File › Open from Account… now has a Rename button beside each design.
+- **A save your account can't take now tells you why**, for example when your plan is full or you are offline. Before, GBurn went on showing "Saving to your account…".
+
+If you have a version older than 0.4.45, please update: 0.4.45 fixed jobs that could burn with too much power on GRBL lasers on your network in the web version, and a beam that stayed on during Pause on GRBL lasers with laser mode off (`$32=0`). From 0.4.25 to 0.4.43, "Start burning" on the review card did nothing.
+
 ## 0.4.45
 
 **Important if you use the web version with a GRBL laser on your network (through GBurn Link): jobs could burn with too much power.** GBurn never got to read the laser's own power scale (`$30`) and assumed 1000. On a laser set to 255, for example, everything above about 25 % burned at full power. This is fixed: GBurn now reads the scale. If yours is not 1000, your jobs will burn differently from before, so please make a small test first. Lasers on USB, and the desktop app, read the scale correctly.

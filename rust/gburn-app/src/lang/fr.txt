@@ -1263,3 +1263,4 @@ Replace	Remplacer
 Unsaved changes	Modifications non enregistrées
 A job is running	Un travail est en cours
 Save the changes to “{name}” first?	Enregistrer d’abord les modifications de « {name} » ?
+Rename	Renommer

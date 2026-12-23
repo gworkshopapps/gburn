@@ -1263,3 +1263,4 @@ Replace	置き換える
 Unsaved changes	保存されていない変更
 A job is running	ジョブ実行中です
 Save the changes to “{name}” first?	先に「{name}」の変更を保存しますか？
+Rename	名前を変更

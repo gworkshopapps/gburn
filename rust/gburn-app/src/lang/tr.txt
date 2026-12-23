@@ -1263,3 +1263,4 @@ Replace	Değiştir
 Unsaved changes	Kaydedilmemiş değişiklikler
 A job is running	Bir iş çalışıyor
 Save the changes to “{name}” first?	Önce “{name}” içindeki değişiklikler kaydedilsin mi?
+Rename	Yeniden adlandır

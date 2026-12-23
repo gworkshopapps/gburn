@@ -1263,3 +1263,4 @@ Replace	Reemplazar
 Unsaved changes	Cambios sin guardar
 A job is running	Hay un trabajo en marcha
 Save the changes to “{name}” first?	¿Guardar primero los cambios de «{name}»?
+Rename	Cambiar nombre

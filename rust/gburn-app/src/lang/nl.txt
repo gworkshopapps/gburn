@@ -1263,3 +1263,4 @@ Replace	Vervangen
 Unsaved changes	Niet-opgeslagen wijzigingen
 A job is running	Er loopt een taak
 Save the changes to “{name}” first?	De wijzigingen in “{name}” eerst opslaan?
+Rename	Naam wijzigen

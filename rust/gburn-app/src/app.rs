@@ -1109,6 +1109,10 @@ pub struct App {
     cloud_sent: Option<u64>,
     /// the design list's Delete pressed once (its Sure? shows); a deleted design: read the list again
     design_del: Option<String>,
+    /// the name box: (account id, name); "" = the first save of this design to the account, else a rename there
+    ask_name: Option<(String, String)>,
+    /// a rename on its way to the account: (id, new name)
+    renaming: Option<(String, String)>,
     designs_stale: bool,
     /// the review card has stamped the variable text for the job it shows: (generation, next number, next row)
     stamped: Option<(u64, u32, usize)>,
@@ -1302,6 +1306,11 @@ impl App {
             }
         }
         match std::env::var("GBURN_DIALOG").as_deref() {
+            Ok("askname") => app.ask_name = Some((String::new(), String::new())),
+            Ok("designs") => {
+                app.cloud.projects = ["Oak sign", "A design with a really long name that has no room beside its three buttons"].map(|n| gcarve_ui::cloud::ProjectInfo { id: n.into(), name: n.into(), ..Default::default() }).into();
+                app.designs_open = true;
+            }
             Ok("account") => app.account.open = true,
             Ok(d) if d.starts_with("tab") => app.side_tab = d[3..].parse().unwrap_or(0),
             Ok("newer") => gcarve_ui::help::pretend_newest("0.2.0", "https://github.com/gworkshopapps/gburn/releases"), // dev: the Update ready button
@@ -1862,6 +1871,8 @@ impl App {
             cloud_saving: None,
             cloud_sent: None,
             design_del: None,
+            ask_name: None,
+            renaming: None,
             designs_stale: false,
             stamped: None,
             last_file: String::new(),
@@ -7757,6 +7768,16 @@ impl App {
             self.account.open = true;
             return;
         }
+        if self.cloud_id.is_empty() {
+            // the first save there asks for the name (#474: it went up as "Untitled" with nowhere to change it)
+            let name = if self.name == "Untitled" { String::new() } else { self.name.clone() };
+            self.ask_name = Some((String::new(), name));
+            return;
+        }
+        self.cloud_send(ctx);
+    }
+
+    fn cloud_send(&mut self, ctx: &egui::Context) {
         let folder = if self.cloud_id.is_empty() { Some("") } else { None };
         self.cloud.error.clear();
         self.cloud.save_project(ctx, &self.cloud_id.clone(), &self.name.clone(), folder, &self.doc.to_json());
@@ -7787,14 +7808,49 @@ impl App {
                 }
             }
             Some(_) => {
-                self.cloud_id = id;
-                self.name = name.clone();
+                self.cloud_id = id; // the name stays ours: it may have been changed while this save was on its way
                 self.saved(&format!("Saved to your account: {name}"));
                 if let Some(c) = self.after_cloud_save.take() {
                     self.confirmed = true;
                     self.run(ctx, &c);
                 }
             }
+        }
+    }
+
+    /// The name for the first save to the account, or a new name for a design kept there
+    fn name_dialog(&mut self, ctx: &egui::Context) {
+        let Some((id, mut name)) = self.ask_name.take() else { return };
+        let (mut open, mut choice) = (true, None);
+        let (title, ok) = if id.is_empty() { (tr("Save to Account"), tr("Save")) } else { (tr("Rename"), tr("Rename")) };
+        widgets::Dialog::new(title).id("ask-name").open(&mut open).width(320.0).show(ctx, |ui| {
+            ui.label(tr("Name"));
+            // 120 = the account's limit
+            let r = ui.add(widgets::field(&mut name).char_limit(120).desired_width(f32::INFINITY));
+            if r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+                choice = Some(1);
+            } else if ui.memory(|m| m.focused().is_none()) {
+                r.request_focus();
+            }
+            ui.add_space(8.0);
+            choice = choice.or(widgets::buttons(ui, &[(tr("Cancel"), false), (ok, true)]));
+        });
+        let clean: String = name.trim().chars().filter(|c| !c.is_control()).take(120).collect();
+        match choice {
+            Some(1) if clean.is_empty() => self.ask_name = Some((id, name)),
+            Some(1) if id.is_empty() => {
+                self.name = clean;
+                self.cloud_send(ctx);
+            }
+            Some(1) => {
+                self.cloud.error.clear();
+                self.cloud.update_project(ctx, &id, Some(&clean), None);
+                self.renaming = Some((id, clean));
+            }
+            None if open => self.ask_name = Some((id, name)),
+            // cancelled: a Quit or Open that waited for this save doesn't go ahead
+            _ if id.is_empty() => self.after_cloud_save = None,
+            _ => {}
         }
     }
 
@@ -7816,14 +7872,25 @@ impl App {
                     self.handover_doc = Some((name, data));
                     self.run(ctx, "handoveropen");
                 }
-                // signed out: the save didn't go, so nothing is on its way to wait for
-                Reply::Error(e) if e == "sign in required" => self.cloud_saving = None,
-                Reply::Error(e) if !e.is_empty() => {
-                    self.cloud_saving = None;
-                    self.after_cloud_save = None;
-                    self.status = e;
-                }
                 _ => {}
+            }
+        }
+        // poll() keeps a refusal in `error` and hands no event on: a refused save (plan full, offline) used to read
+        // "Saving…" for ever
+        if !self.cloud.error.is_empty() || self.cloud.expired {
+            if self.cloud_saving.take().is_some() {
+                (self.cloud_sent, self.after_cloud_save) = (None, None);
+                self.status = format!("Couldn't save to your account: {}", self.cloud.error);
+            }
+            if self.renaming.take().is_some() {
+                self.status = format!("Couldn't rename: {}", self.cloud.error);
+            }
+        } else if self.cloud.busy == 0 {
+            if let Some((id, name)) = self.renaming.take() {
+                self.status = format!("Renamed to {name}");
+                if id == self.cloud_id {
+                    self.name = name;
+                }
             }
         }
         // GCarve's Send to GBurn: fetch the drawing once the session is known (the server hands it over only once)
@@ -7884,7 +7951,6 @@ impl App {
                 egui::ScrollArea::vertical().max_height(widgets::list_height(ui, 120.0)).show(ui, |ui| {
                     for p in &self.designs {
                         ui.horizontal(|ui| {
-                            ui.label(&p.name);
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 // twice: the account has no bin to get it back from
                                 if self.design_del.as_ref() == Some(&p.id) {
@@ -7894,9 +7960,14 @@ impl App {
                                 } else if ui.add(widgets::Button::new(tr("Delete"))).clicked() {
                                     self.design_del = Some(p.id.clone());
                                 }
+                                if ui.add(widgets::Button::new(tr("Rename"))).clicked() {
+                                    self.ask_name = Some((p.id.clone(), p.name.clone()));
+                                }
                                 if ui.add(widgets::Button::new(tr("Open"))).clicked() {
                                     pick = Some((p.id.clone(), true));
                                 }
+                                // what the buttons leave; a long name is cut short, whole on hover
+                                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| ui.add(egui::Label::new(&p.name).truncate()));
                             });
                         });
                     }
@@ -7918,6 +7989,7 @@ impl App {
                 self.design_del = None;
             }
         }
+        self.name_dialog(ctx); // after the list, so it lies on top of it
     }
 
     // ---- view -----------------------------------------------------------------------------------------------------
@@ -9379,11 +9451,14 @@ impl App {
             &mut self.show_varray,
             &mut self.show_warp,
         ];
-        let any = open.iter().any(|b| **b) || self.show_testpat > 0 || self.run_file.is_some() || self.save_as.is_some();
+        let any = open.iter().any(|b| **b) || self.show_testpat > 0 || self.run_file.is_some() || self.save_as.is_some() || self.ask_name.is_some();
         for b in open {
             *b = false;
         }
         (self.show_testpat, self.run_file, self.save_as) = (0, None, None);
+        if self.ask_name.take().is_some_and(|(id, _)| id.is_empty()) {
+            self.after_cloud_save = None;
+        }
         any
     }
 
@@ -20827,6 +20902,138 @@ mod tests {
         click(&mut a, &ctx, "Start burning");
         assert!(!a.show_review && a.laser.job_state() == Job::Running, "{}", a.status);
         a.laser.stop();
+    }
+
+    #[test]
+    fn a_design_gets_its_name_on_the_first_save_to_the_account_and_can_be_renamed() {
+        // #474, against a pretend account server, with the dialogs' own buttons
+        use std::io::{Read, Write};
+        gcarve_ui::store::freeze();
+        let srv = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", srv.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel::<(String, serde_json::Value)>();
+        std::thread::spawn(move || {
+            let mut name = String::new();
+            for s in srv.incoming() {
+                let mut s = s.unwrap();
+                let (mut buf, mut part) = (Vec::new(), [0u8; 4096]);
+                let (head, body) = loop {
+                    let n = s.read(&mut part).unwrap_or(0);
+                    buf.extend_from_slice(&part[..n]);
+                    let text = String::from_utf8_lossy(&buf).into_owned();
+                    if let Some((h, b)) = text.split_once("\r\n\r\n") {
+                        let len = h.lines().find_map(|l| l.to_lowercase().strip_prefix("content-length:").and_then(|v| v.trim().parse::<usize>().ok())).unwrap_or(0);
+                        if b.len() >= len {
+                            break (h.lines().next().unwrap_or("").to_string(), b.to_string());
+                        }
+                    }
+                    if n == 0 {
+                        break (String::new(), String::new());
+                    }
+                };
+                let v: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
+                let (mut code, mut out) = ("200 OK", "{}".to_string());
+                if head.contains("/api/burns") {
+                    if v["name"] == "Full" {
+                        (code, out) = ("403 Forbidden", r#"{"error":"the plan is full"}"#.into());
+                    } else {
+                        if let Some(n) = v["name"].as_str() {
+                            name = n.into();
+                        }
+                        let one = serde_json::json!({"id": "d1", "name": name});
+                        out = if head.starts_with("GET") { serde_json::json!({"burns": [one]}).to_string() } else { one.to_string() };
+                    }
+                    let _ = tx.send((head, v));
+                }
+                let _ = write!(s, "HTTP/1.1 {code}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{out}", out.len());
+            }
+        });
+        let mut a = App::headless();
+        a.shot = true; // no update check
+        a.cloud.base = base;
+        a.cloud.user = Some(Default::default());
+        let ctx = egui::Context::default();
+        gcarve_ui::fonts::install(&ctx);
+        gcarve_ui::icons::install(&ctx, ICONS);
+        theme::apply(&ctx);
+        fn frame(a: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> Vec<egui::epaint::ClippedShape> {
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+            let mut out = ctx.run_ui(raw, |ui| a.account_tick(ui.ctx()));
+            out.textures_delta.clear();
+            out.shapes
+        }
+        // the lowest such words on screen: a dialog's button, not its title
+        fn click(a: &mut App, ctx: &egui::Context, words: &str) {
+            frame(a, ctx, vec![]);
+            let at = frame(a, ctx, vec![]).iter().filter_map(|s| match &s.shape {
+                egui::Shape::Text(t) if t.galley.text() == words => Some(t.visual_bounding_rect().center()),
+                _ => None,
+            }).max_by(|a, b| a.y.total_cmp(&b.y));
+            let pos = at.unwrap_or_else(|| panic!("no {words} on screen"));
+            let button = |pressed| egui::Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+            for e in [egui::Event::PointerMoved(pos), button(true), button(false)] {
+                frame(a, ctx, vec![e]);
+            }
+        }
+        fn settle(a: &mut App, ctx: &egui::Context) {
+            for _ in 0..500 {
+                frame(a, ctx, vec![]);
+                if a.cloud.busy == 0 && a.cloud_saving.is_none() && a.renaming.is_none() {
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            panic!("no answer: {}", a.status);
+        }
+        let typed = |s: &str| vec![egui::Event::Text(s.into())];
+        a.name = "Untitled".into();
+        a.changed();
+        // cancelled: nothing goes up, and a waiting Quit is dropped
+        a.run(&ctx, "cloudsave");
+        a.after_cloud_save = Some("quit".into());
+        click(&mut a, &ctx, "Cancel");
+        assert!(a.ask_name.is_none() && a.after_cloud_save.is_none() && rx.try_recv().is_err());
+        // a refusal is said, and the design stays unsaved
+        a.run(&ctx, "cloudsave");
+        frame(&mut a, &ctx, vec![]);
+        click(&mut a, &ctx, "Save"); // no name yet: the box stays
+        assert!(a.ask_name.is_some() && rx.try_recv().is_err());
+        a.ask_name = Some((String::new(), "Full".into()));
+        click(&mut a, &ctx, "Save");
+        settle(&mut a, &ctx);
+        assert!(a.status.contains("the plan is full") && a.gen != a.saved_gen && a.cloud_id.is_empty(), "{}", a.status);
+        assert_eq!(rx.try_iter().next().unwrap().1["name"], "Full");
+        // typed into the box, which has the keyboard already
+        a.name = "Untitled".into();
+        a.run(&ctx, "cloudsave");
+        frame(&mut a, &ctx, vec![]);
+        frame(&mut a, &ctx, vec![]);
+        frame(&mut a, &ctx, typed("Oak sign"));
+        click(&mut a, &ctx, "Save");
+        settle(&mut a, &ctx);
+        assert!(a.name == "Oak sign" && a.cloud_id == "d1" && a.gen == a.saved_gen, "{} {}", a.name, a.status);
+        let (head, v) = rx.try_iter().next().unwrap();
+        assert!(head.starts_with("POST") && v["name"] == "Oak sign", "{head}");
+        // the next save doesn't ask, and carries a name changed by Save As / Download a Copy
+        a.name = "Pine sign".into();
+        a.run(&ctx, "cloudsave");
+        assert!(a.ask_name.is_none());
+        settle(&mut a, &ctx);
+        let (head, v) = rx.try_iter().find(|(h, _)| !h.starts_with("GET")).unwrap();
+        assert!(head.starts_with("PUT /api/burns/d1") && v["name"] == "Pine sign", "{head}");
+        // renamed in the list: only the name goes up, and the open design follows
+        a.run(&ctx, "cloudopen");
+        settle(&mut a, &ctx);
+        click(&mut a, &ctx, "Rename");
+        assert_eq!(a.ask_name, Some(("d1".into(), "Pine sign".into())));
+        a.ask_name = Some(("d1".into(), "Elm sign".into()));
+        rx.try_iter().count();
+        click(&mut a, &ctx, "Rename");
+        assert!(a.renaming.is_some(), "still {:?}", a.ask_name);
+        settle(&mut a, &ctx);
+        let (head, v) = rx.try_iter().next().unwrap();
+        assert!(head.starts_with("PUT /api/burns/d1") && v["name"] == "Elm sign" && v["data"].is_null(), "{head}");
+        assert!(a.name == "Elm sign" && a.cloud.projects[0].name == "Elm sign", "{} {:?}", a.status, a.cloud.projects);
     }
 
     #[test]

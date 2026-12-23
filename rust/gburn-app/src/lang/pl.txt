@@ -1263,3 +1263,4 @@ Replace	Zastąp
 Unsaved changes	Niezapisane zmiany
 A job is running	Trwa zadanie
 Save the changes to “{name}” first?	Najpierw zapisać zmiany w „{name}”?
+Rename	Zmień nazwę

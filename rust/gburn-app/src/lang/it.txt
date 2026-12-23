@@ -1263,3 +1263,4 @@ Replace	Sostituisci
 Unsaved changes	Modifiche non salvate
 A job is running	Un lavoro è in corso
 Save the changes to “{name}” first?	Salvare prima le modifiche a “{name}”?
+Rename	Rinomina

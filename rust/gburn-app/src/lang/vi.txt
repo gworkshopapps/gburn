@@ -1263,3 +1263,4 @@ Replace	Thay thế
 Unsaved changes	Thay đổi chưa lưu
 A job is running	Đang chạy một công việc
 Save the changes to “{name}” first?	Lưu các thay đổi của “{name}” trước?
+Rename	Đổi tên

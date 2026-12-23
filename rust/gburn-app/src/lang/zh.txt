@@ -1263,3 +1263,4 @@ Replace	替换
 Unsaved changes	未保存的更改
 A job is running	正在加工
 Save the changes to “{name}” first?	先保存对“{name}”的更改吗？
+Rename	重命名

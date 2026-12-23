@@ -1263,3 +1263,4 @@ Replace	Substituir
 Unsaved changes	Alterações não salvas
 A job is running	Um trabalho está em andamento
 Save the changes to “{name}” first?	Salvar primeiro as alterações em “{name}”?
+Rename	Renomear
