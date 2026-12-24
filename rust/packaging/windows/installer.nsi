@@ -47,6 +47,11 @@ VIAddVersionKey "LegalCopyright" "GWorkshop"
 !insertmacro MUI_LANGUAGE "Korean"
 !insertmacro MUI_LANGUAGE "Vietnamese"
 
+; the uninstaller is made in here, so it is signed from here (installer.sh passes the signer when there is one)
+!ifdef SIGN
+  !uninstfinalize 'sh "${SIGN}" "%1"' = 0
+!endif
+
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\GBurn"
 
 Function DesktopShortcut

@@ -2,6 +2,30 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.49
+
+**In short:** GBurn no longer saves over a design that you changed on another computer, and updates now finish on slow connections.
+
+**One design, two computers**
+
+- **A design from your account that was saved somewhere else in the meantime is no longer overwritten without a question.** GBurn asks: keep both (yours is saved as a copy beside it), use the other one, or replace it. If you replace it, your account keeps the other version. The automatic save never decides this for you.
+- If the design was deleted on another computer, GBurn says so and offers to save it again.
+- A Quit that is waiting for a save also waits for your answer.
+- On a slow connection, a save that took longer than two minutes could be sent twice. GBurn now waits for the answer.
+- If a design from your account can't be opened, GBurn says why. Before, nothing happened.
+
+**Updates**
+
+- **A slow connection no longer ends an update.** The download carries on where it stopped if the connection drops, and it has a Cancel button.
+
+**In the browser**
+
+- **The safety copy of unsaved work now survives a browser crash, even for large designs.** Before, a copy made just before the crash could be lost, and a very large design got none.
+
+**Other changes**
+
+- Windows: the uninstaller is signed too.
+
 ## 0.4.48
 
 **In short:** a Stop is sent at once, GBurn warns you when it can't confirm that the laser stopped, and a job no longer goes on by itself after the computer slept.

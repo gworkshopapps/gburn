@@ -15,8 +15,8 @@ VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$RUST/Cargo.toml" | head -1)"
 if [ ! -f /.dockerenv ]; then
   export PATH="/opt/homebrew/bin:$PATH"
   docker build -q -t gcarve-rust-build -f "$GC/docker/Dockerfile.build" "$GC/docker" >/dev/null
-  exec docker run --rm -v "$PARENT:/src" -v gcarve-rust-registry:/opt/cargo/registry \
-    -e CARGO_TARGET_DIR=/src/gburn/rust/target/docker -w /src/gburn gcarve-rust-build sh rust/packaging/linux/build.sh
+  exec docker run --rm -e CARGO_BUILD_JOBS -v "$PARENT:/src" -v gcarve-rust-registry:/opt/cargo/registry -v gburn-target:/target \
+    -e CARGO_TARGET_DIR=/target -w /src/gburn gcarve-rust-build sh rust/packaging/linux/build.sh
 fi
 cd "$RUST"
 rustup target add aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu >/dev/null 2>&1 || true

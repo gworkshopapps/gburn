@@ -18,7 +18,7 @@ use gcarve_ui::guide;
 use gcarve_ui::icons::IconButton;
 use gcarve_ui::palette::{Command, Palette};
 use gcarve_ui::widgets;
-use gcarve_ui::{recover, store, theme};
+use gcarve_ui::{conflict, recover, store, theme};
 use std::collections::HashMap;
 use std::sync::mpsc::{channel, Receiver, Sender};
 
@@ -1119,8 +1119,8 @@ pub struct App {
     /// the design (its generation) an account save was sent with; None once another design took its place
     cloud_sent: Option<u64>,
     /// an account design on its way: what had been agreed to be replaced (its generation), and the design once it is here
-    opening: u64,
-    arrived: Option<(String, String, String)>,
+    opening: Option<u64>,
+    arrived: Option<(String, String, String, i64)>,
     /// Quit pressed while an update's files were being put in place
     quit_after_update: bool,
     /// said once that no recovery copy fits
@@ -1152,6 +1152,13 @@ pub struct App {
     account: Account,
     help: gcarve_ui::help::Help,
     cloud_id: String,
+    /// the account's version of it this design was made from (0 = not known): a save made from an older one is refused
+    cloud_rev: i64,
+    /// refused, because it was saved somewhere else meanwhile: the question on screen, and until it is settled no autosave
+    refused: Option<conflict::Conflict>,
+    cloud_held: bool,
+    /// "Keep both" on its way: the copy's name becomes this design's once it is there
+    cloud_copy: bool,
     designs_open: bool,
     /// web start `?import=<id>`: a drawing GCarve sent (File › Send to GBurn), fetched once signed in
     handover: Option<String>,
@@ -1895,7 +1902,7 @@ impl App {
             after_cloud_save: None,
             cloud_saving: None,
             cloud_sent: None,
-            opening: 0,
+            opening: None,
             arrived: None,
             quit_after_update: false,
             no_copy_told: false,
@@ -1916,6 +1923,10 @@ impl App {
             account: Account::default(),
             help: gcarve_ui::help::Help::default(),
             cloud_id: String::new(),
+            cloud_rev: 0,
+            refused: None,
+            cloud_held: false,
+            cloud_copy: false,
             designs_open: false,
             handover: handover_id(),
             handover_doc: None,
@@ -2796,8 +2807,8 @@ impl App {
                 self.doc.bed = self.machine.bed;
                 self.doc.inches = store::load("units").as_deref() == Some("in");
                 self.name = "Untitled".into();
-                self.cloud_id.clear();
-                (self.cloud_sent, self.job_shift) = (None, None);
+                self.leave_account();
+                self.job_shift = None;
                 self.sel.clear();
                 self.layer = 0;
                 #[cfg(not(target_arch = "wasm32"))]
@@ -2834,14 +2845,15 @@ impl App {
                 }
             }
             c if c.starts_with("designopen:") => {
-                self.opening = self.gen;
-                self.cloud.open_project(ctx, &c[11..]);
+                self.opening = Some(self.gen);
+                self.cloud.error.clear();
+                self.cloud.open_version(ctx, &c[11..]);
             }
             "designarrived" => {
-                if let Some((id, name, json)) = self.arrived.take() {
+                if let Some((id, name, json, rev)) = self.arrived.take() {
                     self.load(&format!("{name}.gburn"), json.as_bytes(), false);
                     if self.status.starts_with("Opened") {
-                        self.cloud_id = id;
+                        (self.cloud_id, self.cloud_rev) = (id, rev);
                         self.designs_open = false;
                     }
                 }
@@ -7274,8 +7286,8 @@ impl App {
                     d.inches = self.doc.inches;
                     self.doc = d;
                     self.name = name.trim_end_matches(".gburn").to_string();
-                    self.cloud_id.clear();
-                    (self.cloud_sent, self.job_shift) = (None, None);
+                    self.leave_account();
+                    self.job_shift = None;
                     // not the file that was open before (restored work, an account design): Save asks where; an opened
                     // file is remembered by open_path
                     #[cfg(not(target_arch = "wasm32"))]
@@ -7305,8 +7317,8 @@ impl App {
                 (self.sel, self.layer) = (Vec::new(), 0);
             }
             // not the .gburn or account design any more: Save asks where (it used to overwrite the last .gburn)
-            self.cloud_id.clear();
-            (self.cloud_sent, self.job_shift) = (None, None);
+            self.leave_account();
+            self.job_shift = None;
             #[cfg(not(target_arch = "wasm32"))]
             {
                 self.file = None;
@@ -7618,8 +7630,9 @@ impl App {
         match store::write_file(&p, json.as_bytes()) {
             Ok(()) => {
                 self.name = p.file_stem().map_or(self.name.clone(), |n| n.to_string_lossy().into_owned());
-                let left = !std::mem::take(&mut self.cloud_id).is_empty();
-                (self.cloud_sent, self.after_cloud_save) = (None, None); // an autosave still on its way is the original's
+                let left = !self.cloud_id.is_empty();
+                self.leave_account();
+                self.after_cloud_save = None; // an autosave still on its way is the original's
                 remember_file(&p);
                 self.saved(&if left { format!("Saved {}. Changes go to this file from now on; the design in your account stays as it is", p.display()) } else { format!("Saved {}", p.display()) });
                 self.file = Some(p);
@@ -7946,7 +7959,7 @@ impl App {
                     self.status = "This design is too big for the safety copy a crash would bring back: save it now and then".into();
                 }
                 self.changed_at = None;
-                if !self.cloud_id.is_empty() && self.cloud.signed_in() {
+                if !self.cloud_id.is_empty() && self.cloud.signed_in() && !self.cloud_held {
                     self.cloud_save(ctx);
                 }
             } else if self.t_now - c <= 3.0 {
@@ -7964,6 +7977,12 @@ impl App {
         gcarve_ui::help::installing()
     }
 
+    /// The design on screen is no design of the account any more; an answer still on its way isn't about it
+    fn leave_account(&mut self) {
+        self.cloud_id.clear();
+        (self.cloud_rev, self.cloud_sent, self.refused, self.cloud_held, self.cloud_copy) = (0, None, None, false, false);
+    }
+
     fn cloud_save(&mut self, ctx: &egui::Context) {
         if !self.cloud.signed_in() {
             self.account.reason = "Sign in (a free account is enough) to keep designs in your account.".into();
@@ -7971,8 +7990,11 @@ impl App {
             self.after_cloud_save = None; // a Quit that waited for this save must not come true after some later one
             return;
         }
-        if self.cloud_saving.is_some_and(|at| now(ctx) - at < 120.0) {
-            // one at a time: two on the way could arrive the wrong way round, and the first one's answer counted for both
+        if self.refused.is_some() {
+            return; // its question is on screen; the answer saves (and a waiting Quit goes on after that)
+        }
+        if self.cloud_saving.is_some() {
+            // one at a time, however long the answer takes: a second one would still carry the version before the first
             self.changed_at.get_or_insert(self.t_now);
             return;
         }
@@ -7987,11 +8009,18 @@ impl App {
 
     fn cloud_send(&mut self, ctx: &egui::Context) {
         let folder = if self.cloud_id.is_empty() { Some("") } else { None };
+        let (id, name, json, rev) = (self.cloud_id.clone(), self.name.clone(), self.doc.to_json(), self.cloud_rev);
         self.cloud.error.clear();
-        self.cloud.save_project(ctx, &self.cloud_id.clone(), &self.name.clone(), folder, &self.doc.to_json());
+        self.cloud.save_version(ctx, &id, &name, folder, &json, rev, false);
+        self.cloud_copy = false;
+        self.cloud_on_its_way(ctx);
+    }
+
+    /// after any kind of save was handed over
+    fn cloud_on_its_way(&mut self, ctx: &egui::Context) {
         if !self.cloud.error.is_empty() {
             // refused before it was sent: over the account's size limit
-            (self.cloud_saving, self.cloud_sent, self.after_cloud_save) = (None, None, None);
+            (self.cloud_saving, self.cloud_sent, self.after_cloud_save, self.cloud_copy) = (None, None, None, false);
             self.status = "Couldn't save to your account: the design is too big for it (big pictures?). File › Save As… or Download a Copy keeps it on this computer".into();
             return;
         }
@@ -8001,13 +8030,19 @@ impl App {
     }
 
     /// the account's answer to a save: about the design as it was sent, which may have changed or been replaced since
-    fn cloud_saved(&mut self, ctx: &egui::Context, id: String, name: String) {
+    fn cloud_saved(&mut self, ctx: &egui::Context, id: String, name: String, rev: i64) {
         self.cloud_saving = None;
+        if self.cloud_sent.is_some() {
+            (self.cloud_id, self.cloud_rev, self.cloud_held) = (id, rev, false);
+            // the name stays ours (it may have been changed while this save was on its way), except a new copy's
+            if std::mem::take(&mut self.cloud_copy) {
+                self.name = name.clone();
+            }
+        }
         match self.cloud_sent.take() {
             None => self.status = format!("Saved to your account: {name}"), // another design is open by now
             Some(sent) if sent != self.gen => {
                 // changed on the way: still unsaved, so the autosave (or the waiting Quit) saves it again
-                self.cloud_id = id;
                 self.saved_gen = sent;
                 self.changed_at.get_or_insert(self.t_now);
                 self.status = format!("Saved to your account: {name}");
@@ -8016,12 +8051,66 @@ impl App {
                 }
             }
             Some(_) => {
-                self.cloud_id = id; // the name stays ours: it may have been changed while this save was on its way
                 self.saved(&format!("Saved to your account: {name}"));
                 if let Some(c) = self.after_cloud_save.take() {
                     self.confirmed = true;
                     self.run(ctx, &c);
                 }
+            }
+        }
+    }
+
+    /// The account refused a save: the design was saved from another window or computer, or deleted. Nothing was written: ask.
+    fn cloud_refused(&mut self, id: String, rev: i64, updated: i64, gone: bool) {
+        self.cloud_saving = None;
+        self.cloud_copy = false;
+        if self.cloud_sent.take().is_none() || id != self.cloud_id {
+            return; // another design is open by now
+        }
+        self.cloud_held = true;
+        self.changed_at.get_or_insert(self.t_now); // the safety copy
+        self.status = "Not saved yet: this design was changed somewhere else".into();
+        self.refused = Some(conflict::Conflict { id, name: self.name.clone(), rev, updated, gone });
+    }
+
+    fn refused_dialog(&mut self, ctx: &egui::Context) {
+        use conflict::Choice;
+        let Some(choice) = self.refused.as_ref().and_then(|c| conflict::ask(ctx, c)) else { return };
+        let Some(c) = self.refused.take() else { return };
+        if choice != Choice::NotNow && !self.cloud.signed_in() {
+            return self.cloud_save(ctx); // signed out meanwhile: says so; still held, so the next Save asks again
+        }
+        match choice {
+            Choice::KeepBoth if c.gone => {
+                self.leave_account();
+                self.cloud_send(ctx);
+            }
+            Choice::KeepBoth => {
+                let folder = self.cloud.projects.iter().find(|p| p.id == c.id).map_or(String::new(), |p| p.folder.clone());
+                let (name, json, base) = (conflict::copy_name(&self.name, &self.cloud.projects), self.doc.to_json(), self.cloud_rev);
+                self.cloud.error.clear();
+                self.cloud.save_copy(ctx, &c.id, base, &name, &folder, &json);
+                self.cloud_copy = true;
+                self.cloud_on_its_way(ctx);
+            }
+            Choice::Replace => {
+                let (name, json) = (self.name.clone(), self.doc.to_json());
+                self.cloud.error.clear();
+                self.cloud.save_version(ctx, &c.id, &name, None, &json, c.rev, true);
+                self.cloud_on_its_way(ctx);
+            }
+            Choice::UseStored => {
+                self.confirmed = true; // dropping this one is what was chosen
+                // a waiting Quit or Open goes ahead: the other version is safe in the account
+                let next = self.after_cloud_save.take().unwrap_or(format!("designopen:{}", c.id));
+                self.run(ctx, &next);
+            }
+            Choice::NotNow => {
+                self.after_cloud_save = None;
+                if c.gone {
+                    self.leave_account();
+                }
+                self.status = "Not saved to your account. File › Save to Account asks again".into();
             }
         }
     }
@@ -8065,13 +8154,12 @@ impl App {
     fn account_tick(&mut self, ctx: &egui::Context) {
         for ev in self.cloud.poll(ctx) {
             match ev {
-                Reply::Saved { id, name } => {
-                    self.cloud_saved(ctx, id, name);
-                }
-                Reply::Opened { id, name, json } => {
-                    self.arrived = Some((id, name, json));
+                Reply::SavedAt { id, name, rev } => self.cloud_saved(ctx, id, name, rev),
+                Reply::Stale { id, rev, updated, gone } => self.cloud_refused(id, rev, updated, gone),
+                Reply::OpenedAt { id, name, json, rev } => {
+                    self.arrived = Some((id, name, json, rev));
                     // drawn on meanwhile: ask first, that work isn't what was agreed to be replaced
-                    self.confirmed = self.gen == self.opening;
+                    self.confirmed = self.opening.take() == Some(self.gen);
                     self.run(ctx, "designarrived");
                 }
                 Reply::RequestSent(r) => self.help.on_reply(r),
@@ -8083,26 +8171,24 @@ impl App {
             }
         }
         // poll() keeps a refusal in `error` and hands no event on: a refused save (plan full, offline) used to read
-        // "Saving…" for ever
-        if !self.cloud.error.is_empty() || self.cloud.expired {
+        // "Saving…" for ever. Only once nothing is on its way: an error can be another request's, and a save given up too
+        // early would be sent twice, the second one from an old version.
+        if self.cloud.busy == 0 {
             if self.cloud_saving.take().is_some() {
-                (self.cloud_sent, self.after_cloud_save) = (None, None);
-                self.status = if self.cloud.error.ends_with("not found") {
-                    // deleted on another computer, or another account is signed in: the next save makes a new one
-                    self.cloud_id.clear();
-                    "Not saved: this design is no longer in your account. File › Save to Account keeps it there as a new one".into()
-                } else {
-                    format!("Couldn't save to your account: {}", self.cloud.error)
-                };
+                (self.cloud_sent, self.after_cloud_save, self.cloud_copy) = (None, None, false);
+                self.status = format!("Couldn't save to your account: {}", self.cloud.error);
             }
-            if self.renaming.take().is_some() {
-                self.status = format!("Couldn't rename: {}", self.cloud.error);
+            if self.opening.take().is_some() {
+                self.status = format!("Couldn't open the design from your account: {}", self.cloud.error);
             }
-        } else if self.cloud.busy == 0 {
             if let Some((id, name)) = self.renaming.take() {
-                self.status = format!("Renamed to {name}");
-                if id == self.cloud_id {
-                    self.name = name;
+                if !self.cloud.error.is_empty() || self.cloud.expired {
+                    self.status = format!("Couldn't rename: {}", self.cloud.error);
+                } else {
+                    self.status = format!("Renamed to {name}");
+                    if id == self.cloud_id {
+                        self.name = name;
+                    }
                 }
             }
         }
@@ -8197,8 +8283,8 @@ impl App {
                     (self.design_del, self.designs_stale) = (None, true);
                     if id == self.cloud_id {
                         // the open design's only copy is on the screen now: unsaved, and kept for a crash
-                        self.cloud_id.clear();
-                        (self.cloud_sent, self.saved_gen, self.changed_at) = (None, u64::MAX, Some(self.t_now));
+                        self.leave_account();
+                        (self.saved_gen, self.changed_at) = (u64::MAX, Some(self.t_now));
                         recover::set_dirty(true);
                     }
                 }
@@ -8210,6 +8296,7 @@ impl App {
             }
         }
         self.name_dialog(ctx); // after the list, so it lies on top of it
+        self.refused_dialog(ctx);
     }
 
     // ---- view -----------------------------------------------------------------------------------------------------
@@ -21276,25 +21363,6 @@ mod tests {
         gcarve_ui::fonts::install(&ctx);
         gcarve_ui::icons::install(&ctx, ICONS);
         theme::apply(&ctx);
-        fn frame(a: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> Vec<egui::epaint::ClippedShape> {
-            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
-            let mut out = ctx.run_ui(raw, |ui| a.account_tick(ui.ctx()));
-            out.textures_delta.clear();
-            out.shapes
-        }
-        // the lowest such words on screen: a dialog's button, not its title
-        fn click(a: &mut App, ctx: &egui::Context, words: &str) {
-            frame(a, ctx, vec![]);
-            let at = frame(a, ctx, vec![]).iter().filter_map(|s| match &s.shape {
-                egui::Shape::Text(t) if t.galley.text() == words => Some(t.visual_bounding_rect().center()),
-                _ => None,
-            }).max_by(|a, b| a.y.total_cmp(&b.y));
-            let pos = at.unwrap_or_else(|| panic!("no {words} on screen"));
-            let button = |pressed| egui::Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
-            for e in [egui::Event::PointerMoved(pos), button(true), button(false)] {
-                frame(a, ctx, vec![e]);
-            }
-        }
         fn settle(a: &mut App, ctx: &egui::Context) {
             for _ in 0..500 {
                 frame(a, ctx, vec![]);
@@ -21841,15 +21909,15 @@ mod tests {
         a.doc.add(geom::make_rect(0.0, 0.0, 9.0, 9.0), 0);
         a.changed();
         a.changed_at = None;
-        a.cloud_saved(&ctx, "id1".into(), "A".into());
+        a.cloud_saved(&ctx, "id1".into(), "A".into(), 1);
         assert!(a.gen != a.saved_gen && a.changed_at.is_some() && a.cloud_id == "id1");
         a.cloud_sent = Some(a.gen);
-        a.cloud_saved(&ctx, "id1".into(), "A".into());
+        a.cloud_saved(&ctx, "id1".into(), "A".into(), 1);
         assert_eq!(a.gen, a.saved_gen);
         // … or after another design was opened: that one keeps its own identity
         a.cloud_sent = Some(a.gen);
         a.load("b.gburn", gburn_core::sample().to_json().as_bytes(), false);
-        a.cloud_saved(&ctx, "id1".into(), "A".into());
+        a.cloud_saved(&ctx, "id1".into(), "A".into(), 1);
         assert!(a.cloud_id.is_empty() && a.name == "b", "{} {}", a.cloud_id, a.name);
         // restored work is not the file that was open before
         a.file = Some("/tmp/other.gburn".into());
@@ -22214,12 +22282,21 @@ mod tests {
                     let v: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
                     let (mut code, mut out) = ("200 OK", "{}".to_string());
                     if head.contains("/api/burns") {
-                        if head.contains("/gone") {
+                        let kept = v["replace"] == true && v["base"] == 5;
+                        if head.starts_with("PUT /api/burns/moved") && !kept {
+                            // version 5 is stored by now, from another computer
+                            (code, out) = ("409 Conflict", r#"{"stale":true,"rev":5,"updated":1766000000,"error":"saved in the meantime"}"#.into());
+                        } else if head.contains("/gone") {
                             (code, out) = ("404 Not Found", r#"{"error":"design not found"}"#.into());
                         } else {
                             let mut d = Document::default();
                             d.add(geom::make_rect(0.0, 0.0, 7.0, 7.0), 0);
-                            out = serde_json::json!({"id": "d1", "name": "Sign", "data": d.to_json()}).to_string();
+                            let (id, name, rev) = match (head.contains("/moved"), head.starts_with("POST")) {
+                                (true, _) => ("moved", "Sign", if kept { 6 } else { 5 }),
+                                (_, true) => ("new", v["name"].as_str().unwrap_or(""), 1),
+                                _ => ("d1", "Sign", 3),
+                            };
+                            out = serde_json::json!({"id": id, "name": name, "rev": rev, "data": d.to_json()}).to_string();
                         }
                         let _ = tx.send((head, v));
                         std::thread::sleep(std::time::Duration::from_millis(slow));
@@ -22237,6 +22314,25 @@ mod tests {
         gcarve_ui::icons::install(&ctx, ICONS);
         theme::apply(&ctx);
         (a, ctx, rx)
+    }
+    fn frame(a: &mut App, ctx: &egui::Context, events: Vec<egui::Event>) -> Vec<egui::epaint::ClippedShape> {
+        let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1200.0, 800.0))), events, ..Default::default() };
+        let mut out = ctx.run_ui(raw, |ui| a.account_tick(ui.ctx()));
+        out.textures_delta.clear();
+        out.shapes
+    }
+    // the lowest such words on screen: a dialog's button, not its title
+    fn click(a: &mut App, ctx: &egui::Context, words: &str) {
+        frame(a, ctx, vec![]);
+        let at = frame(a, ctx, vec![]).iter().filter_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == words => Some(t.visual_bounding_rect().center()),
+            _ => None,
+        }).max_by(|a, b| a.y.total_cmp(&b.y));
+        let pos = at.unwrap_or_else(|| panic!("no {words} on screen"));
+        let button = |pressed| egui::Event::PointerButton { pos, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+        for e in [egui::Event::PointerMoved(pos), button(true), button(false)] {
+            frame(a, ctx, vec![e]);
+        }
     }
     /// frames until the account has answered everything
     fn answered(a: &mut App, ctx: &egui::Context) {
@@ -22290,6 +22386,84 @@ mod tests {
         assert!(a.gen == a.saved_gen && rx.try_iter().any(|(h, v)| h.starts_with("PUT") && v["data"].as_str().is_some_and(|d| d.len() > 100)));
     }
 
+    /// the design "moved": opened here at version 3, then changed here, while version 5 was saved on another computer
+    fn moved() -> (App, egui::Context, Asked) {
+        let (mut a, ctx, rx) = account_box(0);
+        (a.cloud_id, a.cloud_rev, a.name) = ("moved".into(), 3, "Sign".into());
+        a.changed();
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        let (h, v) = rx.try_iter().find(|(h, _)| h.starts_with("PUT")).unwrap();
+        assert!(v["base"] == 3 && v["replace"].is_null(), "{h} {v}");
+        assert!(a.refused.as_ref().is_some_and(|c| c.rev == 5 && !c.gone) && a.gen != a.saved_gen, "{}", a.status);
+        (a, ctx, rx)
+    }
+
+    #[test]
+    fn a_design_saved_on_another_computer_is_never_written_over_unasked() {
+        type Sent = Vec<(String, serde_json::Value)>;
+        let writes = |rx: &Asked| -> Sent { rx.try_iter().filter(|(h, _)| !h.starts_with("GET")).collect() };
+        // while the question is up, and after Not now, nothing goes out by itself; Save by hand asks again
+        let (mut a, ctx, rx) = moved();
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        assert!(writes(&rx).is_empty());
+        a.after_cloud_save = Some("quit".into());
+        frame(&mut a, &ctx, vec![]);
+        frame(&mut a, &ctx, vec![egui::Event::Key { key: Key::Escape, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]);
+        frame(&mut a, &ctx, vec![]);
+        assert!(a.refused.is_none() && a.after_cloud_save.is_none() && !a.quitting, "Not now");
+        a.changed();
+        a.t_now += 10.0;
+        let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
+        ctx.run_ui(raw, |ui| a.files_in(ui.ctx())).textures_delta.clear();
+        assert!(a.changed_at.is_none() && a.cloud_saving.is_none() && writes(&rx).is_empty(), "the autosave chose");
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        assert!(a.refused.is_some() && a.cloud_rev == 3);
+        // Keep both: a copy beside it, and work goes on in the copy
+        click(&mut a, &ctx, "Keep both");
+        answered(&mut a, &ctx);
+        let w = writes(&rx);
+        let (h, v) = w.last().unwrap();
+        assert!(h.starts_with("POST") && v["copy_of"] == "moved" && v["base"] == 3 && v["name"] == "Sign (2)", "{h} {v}");
+        assert!(a.cloud_id == "new" && a.cloud_rev == 1 && a.name == "Sign (2)" && !a.cloud_held && a.gen == a.saved_gen, "{}", a.status);
+        // Replace it: with the version that was told; a Quit that waited goes ahead then, not before
+        let (mut a, ctx, rx) = moved();
+        a.run(&ctx, "quit");
+        assert!(!a.quitting && a.confirm.take().is_some());
+        a.after_cloud_save = Some("quit".into());
+        click(&mut a, &ctx, "Replace it");
+        assert!(!a.quitting);
+        answered(&mut a, &ctx);
+        let w = writes(&rx);
+        assert!(w.len() == 1 && w[0].0.starts_with("PUT /api/burns/moved") && w[0].1["base"] == 5 && w[0].1["replace"] == true, "{w:?}");
+        assert!(a.quitting && a.cloud_id == "moved" && a.cloud_rev == 6 && a.gen == a.saved_gen, "{}", a.status);
+        // Use that one: the stored version opens, and nothing is written
+        let (mut a, ctx, rx) = moved();
+        click(&mut a, &ctx, "Use that one");
+        answered(&mut a, &ctx);
+        assert!(writes(&rx).is_empty() && a.doc.shapes.len() == 1 && a.cloud_id == "moved" && a.cloud_rev == 5 && !a.cloud_held && a.gen == a.saved_gen, "{}", a.status);
+    }
+
+    #[test]
+    fn an_error_of_another_request_is_not_the_saves() {
+        let (mut a, ctx, rx) = account_box(150);
+        (a.cloud_id, a.cloud_rev) = ("d1".into(), 2);
+        a.changed();
+        a.run(&ctx, "cloudsave");
+        a.cloud.error = "offline".into(); // of the list, say
+        frame(&mut a, &ctx, vec![]);
+        assert!(a.cloud_saving.is_some(), "given up while still on its way");
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        assert!(a.cloud_rev == 3 && rx.try_iter().filter(|(h, _)| h.starts_with("PUT")).count() == 1, "{}", a.status);
+        // a design that can't be opened says so
+        a.run(&ctx, "designopen:gone");
+        answered(&mut a, &ctx);
+        assert!(a.status.contains("Couldn't open") && a.cloud_id == "d1", "{}", a.status);
+    }
+
     #[test]
     fn a_design_gone_from_the_account_is_unsaved_and_can_be_kept_again() {
         // deleted on another computer
@@ -22298,10 +22472,19 @@ mod tests {
         a.changed();
         a.run(&ctx, "cloudsave");
         answered(&mut a, &ctx);
-        assert!(a.gen != a.saved_gen);
+        assert!(a.gen != a.saved_gen && a.refused.as_ref().is_some_and(|c| c.gone), "{}", a.status);
+        click(&mut a, &ctx, "Cancel");
+        assert!(a.cloud_id.is_empty() && a.refused.is_none());
         a.run(&ctx, "cloudsave");
         assert!(a.ask_name.is_some(), "a new design in the account: {}", a.status);
         a.ask_name = None;
+        // or saved again right away, as a new one
+        a.cloud_id = "gone".into();
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        click(&mut a, &ctx, "Save it again");
+        answered(&mut a, &ctx);
+        assert!(a.cloud_id == "new" && a.cloud_rev == 1 && a.gen == a.saved_gen, "{} {}", a.cloud_id, a.status);
         // "Don't save" while a save is on its way: the answer doesn't wait for the next New
         a.changed();
         (a.cloud_saving, a.confirmed) = (Some(now(&ctx)), true);

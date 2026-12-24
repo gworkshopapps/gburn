@@ -27,8 +27,8 @@ case "$VARIANT" in
 esac
 if [ $TC = nightly ] && [ ! -f /.dockerenv ]; then
   docker build -q -t gcarve-rust-build -f "$GC/docker/Dockerfile.build" "$GC/docker" >/dev/null
-  exec docker run --rm -v "$PARENT:/src" -v gcarve-rust-registry:/opt/cargo/registry \
-    -e CARGO_TARGET_DIR=/src/gburn/rust/target/docker -w /src/gburn gcarve-rust-build sh rust/packaging/windows/build.sh "$VARIANT"
+  exec docker run --rm -e CARGO_BUILD_JOBS -v "$PARENT:/src" -v gcarve-rust-registry:/opt/cargo/registry -v gburn-target:/target \
+    -e CARGO_TARGET_DIR=/target -w /src/gburn gcarve-rust-build sh rust/packaging/windows/build.sh "$VARIANT"
 fi
 command -v $CC-gcc >/dev/null || { echo "needs mingw-w64: brew install mingw-w64"; exit 1; }
 TARGET_DIR="${CARGO_TARGET_DIR:-$RUST/target}"

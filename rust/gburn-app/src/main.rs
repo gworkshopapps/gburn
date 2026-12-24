@@ -107,6 +107,7 @@ fn main() {
     wasm_bindgen_futures::spawn_local(async {
         let document = web_sys::window().unwrap().document().unwrap();
         let canvas = document.get_element_by_id("gburn").unwrap().dyn_into::<web_sys::HtmlCanvasElement>().unwrap();
+        gcarve_ui::recover::ready().await; // the safety copy is read from the browser's database before the app asks for it
         let result = eframe::WebRunner::new().start(canvas, eframe::WebOptions::default(), Box::new(|cc| Ok(Box::new(app::App::new(cc))))).await;
         if let Some(loading) = document.get_element_by_id("loading") {
             match result {
