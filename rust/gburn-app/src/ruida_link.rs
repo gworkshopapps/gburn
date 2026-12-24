@@ -90,11 +90,12 @@ impl SerialStream {
     pub fn open(path: &str) -> Result<SerialStream, String> {
         let mut port = serialport::new(path, 115_200)
             .flow_control(serialport::FlowControl::Hardware)
-            .timeout(std::time::Duration::from_millis(0))
-            .open()
+            .timeout(std::time::Duration::from_millis(5)) // 0 = a write waits for ever on Windows
+            .open_native()
             .map_err(|e| crate::laser::access_hint(format!("{path}: {e}")))?;
-        let _ = port.write_data_terminal_ready(true);
-        Ok(SerialStream { port, out: Vec::new(), err: None })
+        let _ = serialport::SerialPort::write_data_terminal_ready(&mut port, true);
+        crate::laser::never_block(&port);
+        Ok(SerialStream { port: Box::new(port), out: Vec::new(), err: None })
     }
     /// the first FTDI serial port (the Ruida's USB chip)
     pub fn find() -> Option<String> {
@@ -112,6 +113,22 @@ impl SerialStream {
             Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted) => {}
             Err(e) => self.err = Some(format!("USB: {e}")),
         }
+    }
+}
+
+/// a Stop written just before still goes out; a port that takes nothing gets half a second, and closing doesn't wait for it
+#[cfg(not(target_arch = "wasm32"))]
+impl Drop for SerialStream {
+    fn drop(&mut self) {
+        let t0 = std::time::Instant::now();
+        while t0.elapsed().as_millis() < 500 {
+            self.flush();
+            if self.err.is_some() || (self.out.is_empty() && self.port.bytes_to_write().unwrap_or(0) == 0) {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        let _ = self.port.clear(serialport::ClearBuffer::Output);
     }
 }
 
@@ -308,6 +325,12 @@ pub struct Ruida {
     /// the DA 00 query whose data reply is still due, and since when
     reply_due: Option<u16>,
     reply_at: f64,
+    /// USB: questions in a row that got no answer before the first one that did
+    silent: u8,
+    /// answers since the last Stop (`Laser::leave`: the second one is to a question sent after it)
+    pub replies: u32,
+    /// after a sleep: the Pause goes out, nothing of the job does until Resume (a plain Pause goes on uploading)
+    hold: bool,
     /// USB: bytes received that don't make a whole reply yet
     rx: Vec<u8>,
     /// machine position, µm (from MEM_CURRENT_X / Y), and the status word
@@ -357,6 +380,8 @@ const TRIES: u8 = 8;
 /// A controller that answers at all may be busy for a moment, and a packet sent again because its ACK was late runs twice
 /// (relative cuts: in the wrong place). So those wait longer; questions, Stop, Pause and Resume are harmless twice.
 const TIMEOUT_JOB: f64 = 3.0;
+/// a USB port that opened but says nothing: often a GRBL board connected as a Ruida
+const SILENT_USB: &str = "No answer. Is it on, and really a Ruida? For a diode laser: Disconnect, then pick GRBL over USB";
 
 impl Ruida {
     /// The controller's USB port (the first FTDI port when `path` is empty).
@@ -390,6 +415,9 @@ impl Ruida {
             flight: None,
             reply_due: None,
             reply_at: 0.0,
+            silent: 0,
+            replies: 0,
+            hold: false,
             rx: Vec::new(),
             pos: (0, 0),
             target: None,
@@ -520,6 +548,8 @@ impl Ruida {
         self.reply_due = None;
         self.link.clear();
         self.target = None;
+        self.replies = 0;
+        self.hold = false;
         for _ in 0..3 {
             self.send_now(&ruida::cmd_stop()); // three times: a lost datagram mustn't lose the Stop (repeats are harmless)
         }
@@ -527,6 +557,11 @@ impl Ruida {
             self.note("Stopped");
         }
         self.phase = Phase::Idle;
+    }
+    /// the computer slept during the upload
+    pub fn pause_all(&mut self) {
+        self.hold = true;
+        self.pause();
     }
     pub fn pause(&mut self) {
         if matches!(self.phase, Phase::Sending | Phase::Running) {
@@ -538,6 +573,7 @@ impl Ruida {
     pub fn resume(&mut self) {
         if self.phase == Phase::Paused {
             self.send_now(&ruida::cmd_resume());
+            self.hold = false;
             self.phase = if self.acked < self.total { Phase::Sending } else { Phase::Running };
             self.note("Resumed");
         }
@@ -676,6 +712,9 @@ impl Ruida {
             if let Some((mem, v)) = ruida::parse_reply(data) {
                 self.rx.drain(..9);
                 self.seen = true;
+                if self.error == SILENT_USB {
+                    self.error.clear(); // switched on after connecting
+                }
                 self.on_reply(mem, v, now);
             } else {
                 self.rx.remove(0);
@@ -686,10 +725,17 @@ impl Ruida {
         }
         if self.reply_due.is_some() && now - self.reply_at > 2.0 {
             self.reply_due = None; // the data never came: carry on
+            if self.link.stream() && !self.seen {
+                self.silent = self.silent.saturating_add(1);
+                if self.silent == 2 {
+                    self.error = SILENT_USB.into();
+                    self.note(SILENT_USB);
+                }
+            }
         }
         if self.link.stream() {
             // no ACKs: write while the port takes it, stopping at a query until its reply
-            while self.reply_due.is_none() && !self.link.busy() {
+            while self.reply_due.is_none() && !self.link.busy() && !(self.hold && self.ctrl_front == 0) {
                 let Some(p) = self.queue.front() else { break };
                 let p = p[2..].to_vec();
                 self.link.send(&p);
@@ -743,6 +789,7 @@ impl Ruida {
     }
 
     fn on_reply(&mut self, mem: u16, v: i64, now: f64) {
+        self.replies += 1;
         self.reply_due = None;
         if ruida::MACHINE_SETTINGS.iter().any(|m| m.0 == mem) {
             self.settings.retain(|(a, _)| *a != mem);
@@ -813,6 +860,20 @@ impl Ruida {
 
     /// UDP: the packet in flight: send, or resend after a timeout
     fn send_front(&mut self, now: f64) {
+        if self.hold && self.ctrl_front == 0 {
+            match self.flight {
+                // the packet that was on its way when the computer slept: its answer may still be here; if not, the Pause
+                // goes first and the packet waits for Resume
+                Some((t, _)) if self.ctrl_next > 0 && now - t > TIMEOUT => {
+                    if let Some(p) = self.queue.pop_front() {
+                        self.queue.insert(self.ctrl_next.min(self.queue.len()), p);
+                    }
+                    self.ctrl_front = std::mem::take(&mut self.ctrl_next);
+                    self.flight = None;
+                }
+                _ => return,
+            }
+        }
         match self.flight {
             None => {
                 if let Some(p) = self.queue.front() {
@@ -892,6 +953,43 @@ mod tests {
         fn hint(&self) -> Option<String> {
             self.1.clone()
         }
+    }
+
+    #[test]
+    fn a_silent_usb_port_says_it_may_not_be_a_ruida_until_one_answers() {
+        // takes everything, says nothing until `on`
+        struct Mute(std::rc::Rc<std::cell::Cell<bool>>, VecDeque<Vec<u8>>);
+        unsafe impl Send for Mute {} // the test never lends it to another thread
+        impl Datagram for Mute {
+            fn send(&mut self, b: &[u8]) {
+                let u = ruida::unswizzle(b, 0x88);
+                if self.0.get() && u.starts_with(&[0xDA, 0x00]) {
+                    self.1.push_back(ruida::swizzle(&[0xDA, 0x01, u[2], u[3], 0, 0, 0, 0, 0], 0x88));
+                }
+            }
+            fn recv(&mut self) -> Option<Vec<u8>> {
+                self.1.pop_front()
+            }
+            fn stream(&self) -> bool {
+                true
+            }
+        }
+        let on = std::rc::Rc::new(std::cell::Cell::new(false));
+        let mut r = Ruida::with_link(Box::new(Mute(on.clone(), VecDeque::new())), "USB", RdOptions::default()).unwrap();
+        let run = |r: &mut Ruida, from: f64, to: f64| {
+            let mut t = from;
+            while t < to {
+                r.tick(t);
+                t += 0.05;
+            }
+        };
+        run(&mut r, 10.0, 11.5);
+        assert!(r.error.is_empty(), "too early: {}", r.error);
+        run(&mut r, 11.5, 16.0);
+        assert!(r.error.contains("GRBL over USB"), "{}", r.error);
+        on.set(true);
+        run(&mut r, 16.0, 20.0);
+        assert!(r.error.is_empty() && r.state_text() == "Idle", "{} {}", r.error, r.state_text());
     }
 
     #[test]

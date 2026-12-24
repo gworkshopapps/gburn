@@ -34,6 +34,9 @@ png = "0.17"   # a picture for the script check (also runs in the web smoke)
 serialport = { version = "4", default-features = false }   # GRBL over USB serial (MPL-2.0: linked, not copied)
 nusb = "0.2"   # EZCAD2 galvo boards over USB (pure Rust; WebUSB later)
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"   # a serial port that never blocks a write (MIT / Apache-2.0; serialport uses it too)
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.5"   # Finder double-click: the app delegate's open-files method (MIT / Apache-2.0; the version winit uses)
 muda = { version = "0.17", default-features = false }   # the menus in the Mac menu bar (MIT / Apache-2.0)

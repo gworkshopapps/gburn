@@ -2,6 +2,30 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.48
+
+**In short:** a Stop is sent at once, GBurn warns you when it can't confirm that the laser stopped, and a job no longer goes on by itself after the computer slept.
+
+It was tested with simulated lasers and a simulated sleep, not yet on real machines, so please make a small test first.
+
+**Stop and Disconnect**
+
+- **Disconnect during a job now stops the laser first** and waits for a sign that the Stop arrived. Before, a Marlin laser could finish the moves it already held, and a Ruida on the network got a single Stop message that could be lost.
+- **If the laser gives no sign that it stopped, GBurn says so**: "Couldn't confirm the Stop: check that the laser has stopped." This works for the Stop button too, and when you quit during a job. It covers GRBL, Marlin, Ruida and xTool S1 lasers. An xTool F1 can't confirm a Stop, so with an F1 you see the message whenever you disconnect during a job.
+- **A Stop no longer waits behind lines that haven't been sent yet** on GRBL lasers. On Mac and Linux, a USB port that took no more data could hold the Stop back completely.
+- **Stop stays on top.** An open window could cover the Stop button, and a pop-up question blocked it. While the laser works, Stop now shows over everything.
+
+**When the computer sleeps during a job**
+
+- **The job no longer goes on by itself when the computer wakes up.** GBurn tells the laser to pause or switch its beam off, sends nothing more of the job, asks you to check the laser, and waits for Resume or Stop. The desktop app already keeps the computer awake during a job, but closing a laptop's lid can still put it to sleep. A controller that already has the whole job, such as a Ruida after the upload, runs it without the computer: then only the laser's own stop button (or its lid switch, if it has one) stops it.
+- In the browser, a job that is still being sent to a Ruida now pauses when you switch to another tab, as GRBL jobs already did.
+
+**Connecting over USB in the browser**
+
+- After a try as "Ruida over USB" that got no answer, connecting as GRBL could fail with "The port is already open". GBurn now lets go of the port properly.
+- If a Ruida over USB doesn't answer, GBurn asks whether it really is one and suggests GRBL. The desktop app does this too.
+- After a Ruida connection that failed or was cancelled, the next GRBL connection was treated as a Ruida. Fixed.
+
 ## 0.4.47
 
 **Please update.** A full safety review of GBurn found several faults in how it stops, starts and places jobs. All of them are fixed here, each with a test that failed before the fix. They were tested with simulated lasers, not yet on real machines, so please make a small test first.

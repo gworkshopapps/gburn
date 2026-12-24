@@ -1496,7 +1496,7 @@ dependencies = [
 
 [[package]]
 name = "gburn-app"
-version = "0.4.47"
+version = "0.4.48"
 dependencies = [
  "chrono",
  "eframe",
@@ -1506,6 +1506,7 @@ dependencies = [
  "gcarve-ui",
  "getrandom 0.3.4",
  "js-sys",
+ "libc",
  "muda",
  "nokhwa",
  "nusb",
@@ -1523,7 +1524,7 @@ dependencies = [
 
 [[package]]
 name = "gburn-core"
-version = "0.4.47"
+version = "0.4.48"
 dependencies = [
  "barcoders",
  "datamatrix",
@@ -1537,14 +1538,14 @@ dependencies = [
 
 [[package]]
 name = "gburn-link"
-version = "0.4.47"
+version = "0.4.48"
 dependencies = [
  "tungstenite",
 ]
 
 [[package]]
 name = "gcarve-core"
-version = "0.1.81"
+version = "0.1.83"
 dependencies = [
  "boostvoronoi",
  "clipper2-rust",
@@ -1555,7 +1556,7 @@ dependencies = [
 
 [[package]]
 name = "gcarve-ui"
-version = "0.1.81"
+version = "0.1.83"
 dependencies = [
  "chrono",
  "eframe",

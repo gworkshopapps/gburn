@@ -804,6 +804,8 @@ pub struct App {
     show_review: bool,
     /// the first frame has chosen the phone layout (canvas first, panel on request)
     phone_init: bool,
+    /// where the laser panel's Stop button is this frame (`stop_on_top`)
+    stop_rect: Option<(Rect, egui::LayerId)>,
     /// the window is phone width (under 600 px)
     phone: bool,
     review_ok: bool,
@@ -1617,6 +1619,7 @@ impl App {
             check_ok: false,
             show_review: false,
             phone_init: false,
+            stop_rect: None,
             phone: false,
             review_ok: false,
             sim_t: f64::MAX,
@@ -2577,6 +2580,10 @@ impl App {
         // while a job runs; only Pause / Resume / Stop reach the laser then
         let drives = matches!(cmd, "start" | "starthere" | "frameburn" | "fire" | "frame" | "home" | "unlock" | "runfile" | "goto" | "movehere" | "headorigin" | "headsel" | "rotarytest" | "findlight" | "settings-import" | "cfilesend")
             || ["macro:", "cfilerun:", "cfiledel:", "csetwrite:", "spot:"].iter().any(|p| cmd.starts_with(p));
+        if drives && self.laser.leaving() {
+            self.status = "The laser is stopping: wait a moment".into();
+            return;
+        }
         if drives && self.job_running() {
             self.status = "A job is running: Pause or Stop it first".into();
             return;
@@ -2803,10 +2810,13 @@ impl App {
             }
             "open" | "import" => self.open(ctx, cmd == "import"),
             "quit" => {
-                // laser safety: closing mid-job stops the laser first
-                if self.job_running() {
-                    self.laser.stop();
+                // laser safety: closing mid-job stops the laser first; without a sign that it did, GBurn stays open to say so
+                #[cfg(not(target_arch = "wasm32"))]
+                if !self.laser.leave_now(t) {
+                    return;
                 }
+                #[cfg(target_arch = "wasm32")]
+                self.laser.leave();
                 self.quitting = true;
                 gcarve_ui::help::relaunch(); // after an update: the new version starts as this one goes
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -4905,7 +4915,10 @@ impl App {
                     self.home_at = Some(self.t_now + 1.5);
                 }
             }
-            "disconnect" => self.laser.disconnect(),
+            "disconnect" => {
+                self.frame_next = None;
+                self.laser.leave();
+            }
             "closedialogs" => drop(self.close_dialogs()), // what Esc does with nothing in progress
             // the device by name (automation and the end-to-end test: "device:Simulated laser"); not while connected
             c if c.starts_with("device:") && !self.laser.connected() => self.device = c["device:".len()..].to_string(),
@@ -5413,7 +5426,7 @@ impl App {
                     }
                     self.status = format!("Red pointer pin {pin} saved (Machine Settings › Galvo)");
                 }
-                self.laser.stop(); // always: a job may be running beside the pin search
+                self.laser.stop_checked(); // always: a job may be running beside the pin search
             }
             "account" => self.account.open = true,
             "cloudsave" => self.cloud_save(ctx),
@@ -11092,7 +11105,7 @@ impl App {
         let model = self.menu_model();
         let mut search = false;
         // a Mac shows the menus at the top of the screen (native.rs); the bar then holds only the search box
-        let native = cfg!(target_os = "macos") && menu_shot.is_none() && ui.ctx().content_rect().width() >= 600.0;
+        let native = cfg!(all(target_os = "macos", not(test))) && menu_shot.is_none() && ui.ctx().content_rect().width() >= 600.0;
         #[cfg(target_os = "macos")]
         {
             if native {
@@ -13795,8 +13808,12 @@ impl App {
                 *cmd = Some("pause".into());
             }
             // solid red whenever a laser is connected (idle or running), grey without one
-            if connected && ui.add(widgets::Button::new(tr("Stop")).icon("stop", false).tone(theme::danger(), true)).on_hover_text("Stop the laser now").clicked() {
-                *cmd = Some("stop".into());
+            if connected {
+                let r = ui.add(stop_button()).on_hover_text("Stop the laser now");
+                if r.clicked() {
+                    *cmd = Some("stop".into());
+                }
+                self.stop_rect = Some((r.rect, r.layer_id));
             }
             if connected && ui
                 .add_enabled(!running, mover(tr("Frame")).icon("frame", false))
@@ -19988,7 +20005,7 @@ impl eframe::App for App {
         if let Some(k) = &self.keeper {
             k.take(&mut self.laser);
         }
-        self.laser.disconnect();
+        self.laser.leave_now(self.t_now);
         if std::env::var_os("GBURN_SHOT").is_none() {
             // the Mac's Dock › Quit, log out and shut down end GBurn without asking: unsaved work is offered at the next start
             if self.restore.is_some() {
@@ -20010,7 +20027,38 @@ impl eframe::App for App {
     }
 }
 
+/// solid red, on the laser panel and over whatever covers it
+fn stop_button() -> widgets::Button {
+    widgets::Button::new(tr("Stop")).icon("stop", false).tone(theme::danger(), true)
+}
+
 impl App {
+    /// While the laser works, Stop is on top of everything: a window over the laser panel hid it, and a pop-up with a dark
+    /// background blocked it
+    fn stop_on_top(&mut self, ctx: &egui::Context) {
+        if !self.job_running() && !self.laser.moving() {
+            return;
+        }
+        let id = egui::Id::new("stop on top");
+        // the whole button, not a corner of it; without a laser panel in view, the bottom right corner
+        let (at, own) = self.stop_rect.map_or((ctx.content_rect().right_bottom() - vec2(110.0, 80.0), None), |(r, l)| (r.min, Some(l)));
+        let covered = self.stop_rect.is_none_or(|(r, _)| {
+            ctx.memory(|m| {
+                m.areas()
+                    .visible_layer_ids()
+                    .into_iter()
+                    .any(|l| l.id != id && Some(l) != own && matches!(l.order, egui::Order::Middle | egui::Order::Foreground) && m.area_rect(l.id).is_some_and(|a| a.intersects(r)))
+                    || m.top_modal_layer().is_some()
+            })
+        });
+        if covered {
+            let hit = egui::Area::new(id).order(egui::Order::Debug).fixed_pos(at).constrain(true).show(ctx, |ui| ui.add(stop_button()).clicked()).inner;
+            if hit {
+                self.run(ctx, "stop");
+            }
+        }
+    }
+
     fn window(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         crate::i18n::fonts(&ctx, &self.lang);
@@ -20102,6 +20150,7 @@ impl App {
         if !std::mem::replace(&mut self.phone_init, true) && ui.ctx().content_rect().width() < 600.0 && store::load("sidehidden").is_none() {
             self.side_hidden = true;
         }
+        self.stop_rect = None;
         self.menu_bar(ui);
         self.mode_bar(ui);
         self.status_bar(ui);
@@ -20128,6 +20177,7 @@ impl App {
             }
         }
         self.account_tick(&ctx);
+        self.stop_on_top(&ctx);
         #[cfg(all(feature = "screenshot", not(target_arch = "wasm32")))]
         gcarve_ui::shot::tick(&ctx, self.frame);
         #[cfg(target_arch = "wasm32")]
@@ -21038,6 +21088,45 @@ mod tests {
             assert!(a.sel == vec![id], "{name}: the square lost its selection");
             let (dx, dy) = ((b.x0 - was.x0) / px, (b.y0 - was.y0) / px);
             assert!((dx - by.x as f64).abs() < 1.5 && (dy + by.y as f64).abs() < 1.5, "{name}: moved by {dx:.1}, {dy:.1} px, not {by:?}");
+        }
+    }
+
+    /// a window over the laser panel, or a pop-up that darkens the rest: Stop is still there, and a click on it stops
+    #[test]
+    fn stop_stays_on_top_of_every_window_while_a_job_runs() {
+        gcarve_ui::store::freeze();
+        for (name, hidden) in [("Machine Settings over the floating panel", true), ("a pop-up question", false), ("a pop-up question, side panel hidden", true)] {
+            let mut a = App::headless();
+            let ctx = egui::Context::default();
+            gcarve_ui::fonts::install(&ctx);
+            gcarve_ui::icons::install(&ctx, ICONS);
+            theme::apply(&ctx);
+            (a.welcome, a.side_hidden, a.prefs.data_seen, a.phone_init) = (false, hidden, true, true);
+            let mut time = 0.0;
+            let mut frame = |a: &mut App, events: Vec<egui::Event>| {
+                time += 0.05;
+                let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1000.0, 640.0))), time: Some(time), events, ..Default::default() };
+                ctx.run_ui(raw, |ui| a.window(ui)).textures_delta.clear();
+            };
+            a.laser.connect_sim([400.0, 300.0], 100.0);
+            (0..10).for_each(|_| frame(&mut a, vec![]));
+            a.run(&ctx, "start");
+            (0..3).for_each(|_| frame(&mut a, vec![]));
+            assert!(a.job_running(), "{name}: {}", a.status);
+            if name.starts_with("Machine") {
+                a.show_machine = true;
+            } else {
+                a.confirm = Some("quit".into());
+            }
+            (0..4).for_each(|_| frame(&mut a, vec![]));
+            let p = a.stop_rect.expect("the button is drawn").0.center();
+            let top = ctx.layer_id_at(p).unwrap();
+            assert_eq!(top.order, egui::Order::Debug, "{name}: Stop is covered by {top:?}");
+            let button = |pressed| egui::Event::PointerButton { pos: p, button: PointerButton::Primary, pressed, modifiers: Default::default() };
+            frame(&mut a, vec![egui::Event::PointerMoved(p)]);
+            frame(&mut a, vec![button(true)]);
+            frame(&mut a, vec![button(false)]);
+            assert!(!a.job_running(), "{name}: the click didn't stop the job");
         }
     }
 

@@ -121,6 +121,54 @@ pub trait Link: Threads {
     fn paced(&self) -> bool {
         false
     }
+    /// true: the job's lines wait, only what comes from now on goes out, ahead of them (the pause after a sleep; a board
+    /// that stands idle may ignore the hold, and Marlin has none). false: Resume
+    fn hold(&mut self, _on: bool) {}
+    /// throw away what the port hasn't sent yet: a reset must not wait behind it
+    #[cfg(not(target_arch = "wasm32"))]
+    fn clear(&mut self) {}
+    /// something written isn't out yet
+    #[cfg(not(target_arch = "wasm32"))]
+    fn unsent(&mut self) -> bool {
+        false
+    }
+    /// see `asleep` (the tests put the computer to sleep here)
+    #[cfg(not(target_arch = "wasm32"))]
+    fn asleep(&mut self) -> f64 {
+        asleep()
+    }
+}
+
+/// Seconds this computer has slept since it started (a clock that counts sleep less one that doesn't): no slow frame, busy
+/// computer or corrected wall clock looks like a sleep.
+#[cfg(not(target_arch = "wasm32"))]
+pub fn asleep() -> f64 {
+    #[cfg(unix)]
+    {
+        let read = |id| {
+            let mut t = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+            unsafe { libc::clock_gettime(id, &mut t) };
+            t.tv_sec as f64 + t.tv_nsec as f64 / 1e9
+        };
+        #[cfg(target_os = "macos")]
+        let (all, awake) = (libc::CLOCK_MONOTONIC_RAW, libc::CLOCK_UPTIME_RAW);
+        #[cfg(not(target_os = "macos"))]
+        let (all, awake) = (libc::CLOCK_BOOTTIME, libc::CLOCK_MONOTONIC);
+        read(all) - read(awake)
+    }
+    #[cfg(windows)]
+    {
+        let mut t = 0u64;
+        unsafe {
+            QueryUnbiasedInterruptTime(&mut t);
+            GetTickCount64() as f64 / 1000.0 - t as f64 / 1e7
+        }
+    }
+}
+/// The computer slept since the last look
+#[cfg(not(target_arch = "wasm32"))]
+fn slept(last: &mut Option<f64>, now: f64) -> bool {
+    last.replace(now).is_some_and(|l| now - l > 2.0)
 }
 
 /// A desktop link run on its own thread that keeps GRBL's 128-byte buffer full by itself, answer by answer. The app
@@ -130,7 +178,8 @@ pub trait Link: Threads {
 /// at a time, the next as soon as its ok is in. Off (xTool) = bytes pass straight on.
 #[cfg(not(target_arch = "wasm32"))]
 pub struct Paced {
-    tx: std::sync::mpsc::Sender<PaceMsg>,
+    tx: Option<std::sync::mpsc::Sender<PaceMsg>>,
+    thread: Option<std::thread::JoinHandle<()>>,
     rx: std::sync::mpsc::Receiver<Result<Vec<u8>, String>>,
     name: String,
     cap: usize,
@@ -142,6 +191,7 @@ enum PaceMsg {
     Bytes(Vec<u8>),
     Pace(usize),
     Drop(bool),
+    Hold(bool),
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -151,26 +201,37 @@ impl Paced {
         let name = link.name();
         let (tx, wrx) = channel::<PaceMsg>();
         let (wtx, rx) = channel();
-        std::thread::spawn(move || {
+        let thread = std::thread::spawn(move || {
             let (mut q, mut fly) = (VecDeque::<Vec<u8>>::new(), VecDeque::<usize>::new());
             let (mut used, mut cap, mut pend, mut part) = (0usize, 0usize, Vec::new(), Vec::new());
             // a refused line: nothing more goes out until the app has seen it (`Drop` / `Pace`), however slow its frames
             let mut halt = false;
+            // the computer slept: no line goes out until the app has paused the job (it sees the same clock)
+            // (`told`: it has; its lines now go ahead of the job's, `pri`)
+            let (mut nap, mut held, mut told, mut pri) = (None, false, false, VecDeque::<Vec<u8>>::new());
             let realtime = |c: u8| matches!(c, b'?' | b'!' | b'~' | 0x18) || c >= 0x80;
             loop {
+                held |= slept(&mut nap, link.asleep()) && cap > 0;
                 let mut busy = false;
                 loop {
                     match wrx.try_recv() {
                         Ok(PaceMsg::Pace(p)) => {
-                            (cap, used, halt) = (p, 0, false);
+                            (cap, used, halt, held, told) = (p, 0, false, false, false);
                             fly.clear();
                         }
                         Ok(PaceMsg::Drop(answers)) => {
                             q.clear();
-                            halt = false;
+                            pri.clear();
+                            (halt, held, told) = (false, false, false);
                             if answers {
                                 used = 0;
                                 fly.clear();
+                            }
+                        }
+                        Ok(PaceMsg::Hold(on)) => {
+                            (held, told) = (on, on);
+                            if !on {
+                                pri.drain(..).rev().for_each(|l| q.push_front(l));
                             }
                         }
                         Ok(PaceMsg::Bytes(b)) if cap == 0 => {
@@ -180,8 +241,15 @@ impl Paced {
                         Ok(PaceMsg::Bytes(b)) => {
                             for c in b {
                                 if pend.is_empty() && realtime(c) {
-                                    link.send(&[c]);
                                     if c == 0x18 {
+                                        link.clear();
+                                    }
+                                    link.send(&[c]);
+                                    if c == b'~' || c == 0x18 {
+                                        (held, told) = (false, false);
+                                    }
+                                    if c == 0x18 {
+                                        pri.clear();
                                         used = 0;
                                         q.clear();
                                         fly.clear();
@@ -191,26 +259,40 @@ impl Paced {
                                     if c == b'\n' {
                                         let l = std::mem::take(&mut pend);
                                         if !halt {
-                                            q.push_back(l);
+                                            if told { &mut pri } else { &mut q }.push_back(l);
                                         }
                                     }
                                 }
                             }
                         }
                         Err(TryRecvError::Empty) => break,
-                        Err(TryRecvError::Disconnected) => return,
+                        Err(TryRecvError::Disconnected) => {
+                            // Disconnect, quit: the reset or beam-off written just before still goes out (half a second at
+                            // most), then the port closes without waiting for the rest
+                            let t0 = std::time::Instant::now();
+                            while t0.elapsed().as_millis() < 500 {
+                                if !link.unsent() || link.error().is_some() {
+                                    return;
+                                }
+                                std::thread::sleep(std::time::Duration::from_millis(5));
+                                link.recv(); // writes on
+                            }
+                            return link.clear();
+                        }
                     }
                     busy = true;
                 }
                 // as many whole lines as the controller holds (GRBL: 127 bytes; a longer line goes alone)
-                while let Some(l) = q.front() {
+                loop {
+                    let from = if pri.is_empty() && !held { &mut q } else { &mut pri };
+                    let Some(l) = from.front() else { break };
                     if !fly.is_empty() && used + l.len() > cap {
                         break;
                     }
                     link.send(l);
                     (used, busy) = (used + l.len(), true);
                     fly.push_back(l.len());
-                    q.pop_front();
+                    from.pop_front();
                 }
                 let got = link.recv();
                 for &c in &got {
@@ -255,14 +337,40 @@ impl Paced {
                 }
             }
         });
-        Paced { tx, rx, name, cap: 0, err: None }
+        Paced { tx: Some(tx), thread: Some(thread), rx, name, cap: 0, err: None }
+    }
+    fn tell(&self, m: PaceMsg) {
+        if let Some(tx) = &self.tx {
+            let _ = tx.send(m);
+        }
+    }
+}
+
+/// A link that is closing gets this long to send its last bytes and close. A full port on a Mac holds `close` for 15 s:
+/// its thread sits that out, not the window.
+#[cfg(not(target_arch = "wasm32"))]
+fn wait_a_little(t: std::thread::JoinHandle<()>) {
+    let t0 = std::time::Instant::now();
+    while !t.is_finished() && t0.elapsed().as_millis() < 700 {
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+}
+
+/// waits for the thread, or a quit would end it with the reset still unsent
+#[cfg(not(target_arch = "wasm32"))]
+impl Drop for Paced {
+    fn drop(&mut self) {
+        self.tx = None;
+        if let Some(t) = self.thread.take() {
+            wait_a_little(t);
+        }
     }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 impl Link for Paced {
     fn send(&mut self, bytes: &[u8]) {
-        let _ = self.tx.send(PaceMsg::Bytes(bytes.to_vec()));
+        self.tell(PaceMsg::Bytes(bytes.to_vec()));
     }
     fn recv(&mut self) -> Vec<u8> {
         let mut out = Vec::new();
@@ -285,14 +393,17 @@ impl Link for Paced {
     fn pace(&mut self, bytes: usize) {
         if self.cap != bytes {
             self.cap = bytes;
-            let _ = self.tx.send(PaceMsg::Pace(bytes));
+            self.tell(PaceMsg::Pace(bytes));
         }
     }
     fn paced(&self) -> bool {
         self.cap > 0
     }
     fn drop_queued(&mut self, answers: bool) {
-        let _ = self.tx.send(PaceMsg::Drop(answers));
+        self.tell(PaceMsg::Drop(answers));
+    }
+    fn hold(&mut self, on: bool) {
+        self.tell(PaceMsg::Hold(on));
     }
 }
 
@@ -354,11 +465,28 @@ fn pump(w: &mut dyn std::io::Write, out: &mut Vec<u8>, err: &mut Option<String>)
     }
 }
 
+/// Mac and Linux: a write to a full port waits until every byte has found room, however long that takes, and a Stop
+/// waits with it. From here on the port takes what fits and `pump` keeps the rest (Windows: the port's timeout does that).
+#[cfg(not(target_arch = "wasm32"))]
+#[cfg_attr(windows, allow(unused_variables))]
+pub fn never_block<P: PortHandle>(port: &P) {
+    #[cfg(unix)]
+    unsafe {
+        let fd = port.as_raw_fd();
+        libc::fcntl(fd, libc::F_SETFL, libc::fcntl(fd, libc::F_GETFL) | libc::O_NONBLOCK);
+    }
+}
+#[cfg(unix)]
+use std::os::fd::AsRawFd as PortHandle;
+#[cfg(windows)]
+use std::os::windows::io::AsRawHandle as PortHandle;
+
 #[cfg(not(target_arch = "wasm32"))]
 impl Serial {
     pub fn open(path: &str, baud: u32, dtr: bool) -> Result<Serial, String> {
-        let port = serialport::new(path, baud).dtr_on_open(dtr).timeout(std::time::Duration::from_millis(5)).open().map_err(|e| access_hint(format!("{path}: {e}")))?;
-        Ok(Serial { port, path: path.to_string(), err: None, out: Vec::new() })
+        let port = serialport::new(path, baud).dtr_on_open(dtr).timeout(std::time::Duration::from_millis(5)).open_native().map_err(|e| access_hint(format!("{path}: {e}")))?;
+        never_block(&port);
+        Ok(Serial { port: Box::new(port), path: path.to_string(), err: None, out: Vec::new() })
     }
 }
 
@@ -395,6 +523,13 @@ impl Link for Serial {
     }
     fn name(&self) -> String {
         self.path.clone()
+    }
+    fn clear(&mut self) {
+        self.out.clear();
+        let _ = self.port.clear(serialport::ClearBuffer::Output);
+    }
+    fn unsent(&mut self) -> bool {
+        !self.out.is_empty() || self.port.bytes_to_write().unwrap_or(0) > 0
     }
 }
 
@@ -453,6 +588,12 @@ impl Link for Tcp {
     }
     fn name(&self) -> String {
         format!("GRBL at {}", self.addr)
+    }
+    fn clear(&mut self) {
+        self.out.clear();
+    }
+    fn unsent(&mut self) -> bool {
+        !self.out.is_empty()
     }
 }
 
@@ -527,6 +668,11 @@ impl Link for WebSerial {
     }
     fn drop_queued(&mut self, answers: bool) {
         gcarve_ui::webserial::drop_queued(answers);
+    }
+    fn hold(&mut self, on: bool) {
+        if !on {
+            gcarve_ui::webserial::go_on(); // (it holds by itself)
+        }
     }
     fn name(&self) -> String {
         if self.desc.is_empty() {
@@ -675,6 +821,10 @@ pub struct Laser {
     /// laser on (sent again on resume, after the pause's M5)
     side_oks: usize,
     last_on: String,
+    /// every line of the job that switched the laser, with its number: which one the machine had reached (`lit`)
+    switches: Vec<(usize, String)>,
+    /// paused by a sleep: the beam went off with a line of its own, and Resume switches it back
+    dark: bool,
     /// the controller speaks Marlin (Machine Settings › Controller): no reset / $$ / ? status; one line per ok,
     /// M114 for the position, G91 G0 jogs, G28 home, M410 stop
     pub marlin: bool,
@@ -695,7 +845,21 @@ pub struct Laser {
     /// the F1's lines in flight (their lengths) and the job time of its last ok
     x_fly: VecDeque<usize>,
     x_ok_at: f64,
+    /// Disconnect pressed while the laser was busy: seconds since the Stop went out, waiting for a sign that it arrived
+    leaving: Option<f64>,
+    /// when `tick` last looked whether the computer had slept (`asleep`; the browser: the wall clock)
+    nap: Option<f64>,
+    #[cfg(test)]
+    nap_test: f64,
+    /// (it was only Stop: the connection stays)
+    stay: bool,
+    stop_ok: bool,
 }
+
+/// seconds a controller has to show that it got the Stop
+const LEAVE: f64 = 1.5;
+const SLEPT: &str = "The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop";
+const STOP_UNSURE: &str = "Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off";
 
 /// A port or USB device the user may not open: on Linux that is the dialout group (serial) or a udev rule (galvo).
 #[cfg(not(target_arch = "wasm32"))]
@@ -711,6 +875,8 @@ pub fn access_hint(e: String) -> String {
 #[link(name = "kernel32")]
 extern "system" {
     fn SetThreadExecutionState(flags: u32) -> u32;
+    fn QueryUnbiasedInterruptTime(t: *mut u64) -> i32;
+    fn GetTickCount64() -> u64;
 }
 
 /// While a job runs the computer mustn't sleep: a sleeping PC or Mac drops the USB link mid-burn (a common forum
@@ -803,6 +969,8 @@ impl Default for Laser {
             hide_bytes: b"",
             side_oks: 0,
             last_on: String::new(),
+            switches: Vec::new(),
+            dark: false,
             sent: 0,
             marlin: false,
             xtool: false,
@@ -814,6 +982,12 @@ impl Default for Laser {
             f1_host: String::new(),
             x_fly: VecDeque::new(),
             x_ok_at: 0.0,
+            leaving: None,
+            nap: None,
+            #[cfg(test)]
+            nap_test: 0.0,
+            stay: false,
+            stop_ok: true,
         }
     }
 }
@@ -1202,7 +1376,7 @@ impl Laser {
         #[cfg(not(target_arch = "wasm32"))]
         keep_awake(false);
         #[cfg(target_arch = "wasm32")]
-        let web_port = std::mem::take(&mut self.web_opening) || self.link.is_some() || self.ruida.is_some();
+        let web_port = self.web_ruida.take().is_some() | std::mem::take(&mut self.web_opening) || self.link.is_some() || self.ruida.is_some();
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(mut g) = self.galvo.take() {
             g.stop();
@@ -1230,6 +1404,8 @@ impl Laser {
             r.stop();
             r.tick(f64::MAX); // the stop goes out
             self.log.extend(r.log.drain(..));
+            #[cfg(not(target_arch = "wasm32"))]
+            wait_a_little(std::thread::spawn(move || drop(r)));
             self.note("Disconnected from the Ruida");
         }
         if self.link.is_some() {
@@ -1243,6 +1419,9 @@ impl Laser {
                 if let Some(l) = &mut self.link {
                     l.drop_queued(true);
                     l.pace(0);
+                }
+                if !self.stop_ok || self.busy() {
+                    self.send_line("M410"); // the moves it already holds
                 }
                 self.send_lines(&["M5".into(), "M107".into(), "G90".into()]);
             } else {
@@ -1268,6 +1447,118 @@ impl Laser {
             self.serial = None;
             self.reopen_in = None;
         }
+        if self.leaving.take().is_some() && !std::mem::replace(&mut self.stop_ok, true) {
+            self.note("No sign from the laser that the Stop arrived");
+            self.alert = Some(STOP_UNSURE.into());
+        }
+    }
+    fn busy(&self) -> bool {
+        matches!(self.job_state(), Job::Running | Job::Paused) || self.moving()
+    }
+    /// The app still has part of the job to send: nothing goes on by itself after a sleep or a hidden tab. (A controller
+    /// that has the whole job runs it without the computer.)
+    fn sending(&self) -> bool {
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.galvo.is_some() || self.k40.is_some() || self.m1.is_some() {
+            return self.galvo.as_ref().is_some_and(|g| g.phase == GPhase::Sending) || self.k40.as_ref().is_some_and(|k| k.phase == Phase::Sending);
+        }
+        match &self.ruida {
+            Some(r) => r.phase == Phase::Sending,
+            None => self.job == Job::Running && !self.sim,
+        }
+    }
+    /// The computer slept in the middle of a job (a closed lid; `keep_awake` stops the rest): hold it, whoever comes back
+    /// must look at the laser first
+    fn wake(&mut self) {
+        #[cfg(not(target_arch = "wasm32"))]
+        let woke = {
+            #[allow(unused_mut)]
+            let mut t = asleep();
+            #[cfg(test)]
+            {
+                t += self.nap_test;
+            }
+            slept(&mut self.nap, t)
+        };
+        // the browser has no such clock: 5 s without a tick in a tab that is in view
+        #[cfg(target_arch = "wasm32")]
+        let woke = {
+            let t = js_sys::Date::now() / 1000.0;
+            self.nap.replace(t).is_some_and(|l| t - l > 5.0) && !self.link.as_ref().is_some_and(|l| l.paced()) // that one looks for itself
+        };
+        if !woke {
+            return;
+        }
+        if self.sending() {
+            if let Some(l) = &mut self.link {
+                l.hold(true);
+            }
+            match &mut self.ruida {
+                Some(r) => r.pause_all(),
+                None => self.pause(),
+            }
+            self.go_dark();
+            self.note("Paused: the computer was asleep");
+            self.alert = Some(SLEPT.into());
+        } else if !self.frame_q.is_empty() {
+            self.stop();
+            self.alert = Some("Frame stopped: the computer was asleep".into());
+        } else if let Some(l) = &mut self.link {
+            l.hold(self.job == Job::Paused); // nothing was going on, or it waits for Resume already
+        }
+    }
+    /// After a sleep the beam goes off by a line of its own as well: a board that stood idle may take no notice of the hold
+    fn go_dark(&mut self) {
+        self.dark = !self.xtool && self.link.is_some();
+        if self.dark && self.is_grbl() {
+            self.send_line("M5");
+            self.side_oks += 1;
+        }
+    }
+    /// The line that switched the laser on, as far as the machine has got (None = off there). GRBL: without its S, which
+    /// the board still knows (the job's lines repeat it only when it changes).
+    fn lit(&self) -> Option<String> {
+        let (_, l) = self.switches.iter().rev().find(|(n, _)| *n < self.streamer.acked())?;
+        let m: String = l.chars().skip(1).take_while(char::is_ascii_digit).collect();
+        (m != "5" && m != "107").then(|| if self.is_grbl() { format!("M{m}") } else { l.clone() })
+    }
+    pub fn leaving(&self) -> bool {
+        self.leaving.is_some()
+    }
+    /// Disconnect: a busy laser is stopped first and has `LEAVE` seconds to show that the Stop arrived (`tick` goes on
+    /// from there). The galvo, K40 and M1 stop as they disconnect.
+    pub fn leave(&mut self) {
+        if self.leaving() {
+            self.stay = false; // Stop, then Disconnect
+            return;
+        }
+        if !(self.is_gcode() || self.is_ruida()) || !self.busy() {
+            return self.disconnect();
+        }
+        self.stop();
+        (self.leaving, self.stop_ok, self.stay) = (Some(0.0), false, false);
+        self.alert = Some("Stopping the laser, then disconnecting…".into());
+    }
+    /// The Stop button: the same check, and the connection stays. (The F1 never says whether it stopped.)
+    pub fn stop_checked(&mut self) {
+        let check = (self.is_gcode() || self.is_ruida()) && !self.f1 && self.busy();
+        self.stop();
+        if check && !self.leaving() {
+            (self.leaving, self.stop_ok, self.stay) = (Some(0.0), false, true);
+        }
+    }
+    /// `leave` for a quit, which has no frames to come: waits; false = no sign that the laser stopped (`alert` says so)
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn leave_now(&mut self, now: f64) -> bool {
+        self.leave();
+        let t0 = std::time::Instant::now();
+        let mut last = 0.0;
+        while self.leaving() {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            let t = t0.elapsed().as_secs_f64();
+            self.tick(now + t, t - std::mem::replace(&mut last, t));
+        }
+        self.alert.as_deref() != Some(STOP_UNSURE)
     }
 
     fn note(&mut self, s: &str) {
@@ -1394,7 +1685,7 @@ impl Laser {
         }
         if let Some(r) = &mut self.ruida {
             if !r.pos_known() {
-                self.alert = Some("The controller hasn't said where the head is yet: try again in a moment".into());
+                self.alert = Some(if r.error.is_empty() { "The controller hasn't said where the head is yet: try again in a moment".into() } else { r.error.clone() });
             }
             return r.jog(dx, dy);
         }
@@ -1550,6 +1841,7 @@ impl Laser {
             (true, false) => 1 << 16,
         });
         self.streamer.start();
+        (self.switches, self.dark) = (Vec::new(), false);
         (self.held, self.sent, self.side_oks, self.last_on) = (VecDeque::new(), 0, if self.marlin { owed.len() } else { 0 }, String::new());
         self.job = Job::Running;
         self.job_started = now;
@@ -1612,15 +1904,23 @@ impl Laser {
             } else if self.xtool {
                 self.send_line("M22 S2");
             } else if self.marlin {
-                if !self.last_on.is_empty() {
-                    let on = self.last_on.clone();
+                let on = if self.dark { self.lit().unwrap_or_default() } else { self.last_on.clone() };
+                if !on.is_empty() {
                     self.send_line(&on);
                     self.side_oks += 1;
                 }
             } else {
+                if let Some(on) = self.lit().filter(|_| self.dark) {
+                    self.send_line(&on); // ahead of the lines that wait
+                    self.side_oks += 1;
+                }
                 self.realtime(grbl::RESUME);
                 self.status.state = "Run".into(); // not the old hold, should Pause come again before the next report
             }
+            if let Some(l) = &mut self.link {
+                l.hold(false); // the lines held since the computer slept
+            }
+            self.dark = false;
             self.streamer.start();
             self.job = Job::Running;
             self.note("Resumed");
@@ -1668,6 +1968,7 @@ impl Laser {
         } else {
             self.realtime(grbl::HOLD);
             self.realtime(grbl::RESET);
+            self.side_oks = 0;
         }
         self.streamer.stop();
         self.frame_q.clear();
@@ -1701,6 +2002,11 @@ impl Laser {
     /// has already told a USB laser (gcarve-ui webserial); one reached through GBurn Link is told here.
     #[cfg(target_arch = "wasm32")]
     fn page_hidden(&mut self, now: f64) {
+        if self.ruida.is_some() && self.sending() {
+            self.pause();
+            self.tick(now, 0.0); // the Pause goes out
+            return self.hidden_alert();
+        }
         let running = self.job == Job::Running && !self.sim && self.link.is_some();
         if running && gcarve_ui::webserial::held_on_hide() {
             self.held_by_page();
@@ -1719,12 +2025,15 @@ impl Laser {
         self.hold_off = false;
         self.streamer.pause();
         self.job = Job::Paused;
+        if gcarve_ui::webserial::slept() {
+            self.go_dark();
+        }
         self.hidden_alert();
     }
     #[cfg(target_arch = "wasm32")]
     fn hidden_alert(&mut self) {
-        self.note("Paused: the browser tab was hidden");
-        self.alert = Some("The job is paused: the browser tab was hidden, and a hidden tab can't feed the laser. Press Resume and keep this tab in view".into());
+        self.note("Paused: the browser tab was hidden, or the computer slept");
+        self.alert = Some("The job is paused: the browser tab was hidden or the computer slept, and then it can't feed the laser. Check the laser, then press Resume and keep this tab in view".into());
     }
     pub fn progress(&self) -> (usize, usize) {
         #[cfg(not(target_arch = "wasm32"))]
@@ -1814,7 +2123,30 @@ impl Laser {
     /// Every frame: move the simulator's clock, read what came in, answer it, feed the streamer, poll the status.
     pub fn tick(&mut self, now: f64, dt: f64) {
         #[cfg(not(target_arch = "wasm32"))]
-        keep_awake(matches!(self.job_state(), Job::Running | Job::Paused));
+        if dt > 0.0 {
+            // from the window's thread only (`between` has another): on Windows each thread keeps its own request
+            keep_awake(matches!(self.job_state(), Job::Running | Job::Paused));
+        }
+        self.wake();
+        if let Some(t) = &mut self.leaving {
+            *t += dt;
+            let late = *t > LEAVE;
+            self.stop_ok |= self.ruida.as_ref().is_some_and(|r| r.replies >= 2);
+            if self.stay && (self.stop_ok || late) {
+                self.leaving = None;
+                if !std::mem::replace(&mut self.stop_ok, true) {
+                    self.note("No sign from the laser that the Stop arrived");
+                    self.alert = Some(STOP_UNSURE.into());
+                }
+            } else if self.stop_ok || late {
+                let ok = self.stop_ok;
+                self.disconnect();
+                if ok {
+                    self.alert = Some("Stopped and disconnected".into());
+                }
+                return;
+            }
+        }
         #[cfg(target_arch = "wasm32")]
         if self.web_opening {
             use gcarve_ui::webserial::State;
@@ -1850,7 +2182,8 @@ impl Laser {
                     self.note(&format!("Couldn't open the port: {e}"));
                     // Linux: the usual cause is permissions or brltty holding a CH340 board, not another tab (ticket #335)
                     let linux = web_sys::window().and_then(|w| w.navigator().user_agent().ok()).is_some_and(|ua| ua.contains("Linux") && !ua.contains("Android") && !ua.contains("CrOS"));
-                    let why = if linux { LINUX_SERIAL_HINT } else { OPEN_FAILED_HINT };
+                    // our own page still has it (the browser never finished closing it)
+                    let why = if e.contains("already open") { "This page still has it: save your work, then reload the page" } else if linux { LINUX_SERIAL_HINT } else { OPEN_FAILED_HINT };
                     self.alert = Some(format!("Couldn't open the port: {}. {why}", e.trim_end_matches('.')));
                 }
                 State::Opening => {}
@@ -1878,7 +2211,7 @@ impl Laser {
             self.web_age += dt;
             if let gcarve_ui::webserial::State::Failed(e) = gcarve_ui::webserial::state() {
                 // lost before the board said anything: it restarted as its port opened; open it again once, no chooser
-                if self.web_age < 6.0 && !self.status.valid && !self.web_retried && gcarve_ui::webserial::reopen() {
+                if self.leaving.is_none() && self.web_age < 6.0 && !self.status.valid && !self.web_retried && gcarve_ui::webserial::reopen() {
                     self.note(&format!("The port went away right after opening ({e}): the board probably restarted; opening it again"));
                     self.alert = Some("The laser's board restarted when its port opened: connecting again…".into());
                     self.link = None;
@@ -1975,7 +2308,7 @@ impl Laser {
         }
         if let Some(e) = link.error() {
             #[cfg(not(target_arch = "wasm32"))]
-            if self.serial.is_some() && self.link_age < 6.0 && !self.status.valid && !matches!(self.job, Job::Running | Job::Paused) {
+            if self.leaving.is_none() && self.serial.is_some() && self.link_age < 6.0 && !self.status.valid && !matches!(self.job, Job::Running | Job::Paused) {
                 self.note(&format!("The port went away right after opening ({e}): the board probably restarted; opening it again"));
                 self.alert = Some("The laser's board restarted when its port opened: connecting again…".into());
                 let keep = self.serial.clone();
@@ -2067,6 +2400,9 @@ impl Laser {
                 }
                 // the M code's number alone (M410 isn't M4; the streamer drops spaces: "M4IS0")
                 let m: String = line.strip_prefix('M').map_or(String::new(), |r| r.chars().take_while(char::is_ascii_digit).collect());
+                if matches!(m.as_str(), "3" | "4" | "5" | "106" | "107") {
+                    self.switches.push((self.sent, line.trim_end().to_string()));
+                }
                 match m.as_str() {
                     "3" | "4" | "106" => self.last_on = line.trim_end().to_string(),
                     "5" | "107" => self.last_on.clear(),
@@ -2127,6 +2463,8 @@ impl Laser {
             return;
         }
         if grbl::parse_status(line, &mut self.status, 1.0) {
+            // a busy laser that says Idle or Alarm after the Stop got it (some boards print no banner)
+            self.stop_ok |= self.leaving.is_some_and(|t| t > 0.3) && ["Idle", "Alarm", "Sleep"].iter().any(|s| self.status.state.starts_with(s));
             return; // status reports are not logged (5 a second)
         }
         if (line == "ok" || line.starts_with("error")) && !matches!(self.job, Job::Running | Job::Paused) {
@@ -2140,6 +2478,7 @@ impl Laser {
         // the board restarted by itself (E-stop, a dip in the supply) or stopped with an alarm: the job is over, nothing
         // more of it goes out, and no answer comes for what waited
         let restarted = line.starts_with("Grbl");
+        self.stop_ok |= restarted || (self.xtool && !self.f1 && line.starts_with("M108")); // each after the Stop only
         if self.is_grbl() && (restarted || line.starts_with("ALARM")) {
             if let Some(l) = &mut self.link {
                 l.drop_queued(true);
@@ -2221,6 +2560,7 @@ impl Laser {
         if self.marlin {
             // M114: "X:10.00 Y:20.00 Z:0.00 E:0.00 Count X:…": the position (mm), no state word
             if let Some(p) = marlin_pos(line) {
+                self.stop_ok |= self.leaving.is_some_and(|t| t > 0.3); // asked for after the Stop: never during a job
                 (self.status.mpos.x, self.status.mpos.y) = p;
                 self.status.valid = true;
                 self.status.state = if self.job == Job::Running { "Run".into() } else { "Idle".into() };
@@ -2249,6 +2589,10 @@ impl Laser {
                 Some(s) => s.1 = v,
                 None => self.settings.push((k, v)),
             }
+            return;
+        }
+        if line == "ok" && self.side_oks > 0 && self.is_grbl() {
+            self.side_oks -= 1; // the beam-off's or -on's own (`go_dark`)
             return;
         }
         if !self.streamer.on_response(line) || line.starts_with("error") {
@@ -3071,6 +3415,382 @@ mod tests {
             // what was in the controller's 128 bytes already may still be read, nothing after it
             let cuts = seen.lock().unwrap().0.iter().filter(|s| s.starts_with("G1")).count();
             assert!(cuts < 75, "{reply:?}: {cuts} lines went out");
+        }
+    }
+
+    /// a USB port whose bytes leave slowly (`rate` a call) or not at all (0), with a GRBL (or Marlin) at the far end
+    struct Wire {
+        out: Vec<u8>,
+        rate: usize,
+        got: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
+        say: Vec<u8>,
+        line: String,
+        nap: std::sync::Arc<std::sync::Mutex<f64>>,
+        /// the board answers, but later
+        late: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    }
+    impl Link for Wire {
+        fn asleep(&mut self) -> f64 {
+            *self.nap.lock().unwrap()
+        }
+        fn send(&mut self, b: &[u8]) {
+            self.out.extend_from_slice(b);
+        }
+        fn recv(&mut self) -> Vec<u8> {
+            for c in self.out.drain(..self.rate.min(self.out.len())).collect::<Vec<_>>() {
+                self.got.lock().unwrap().push(c);
+                match c {
+                    0x18 => {
+                        self.line.clear();
+                        self.say.extend(b"\r\nGrbl 1.1h ['$' for help]\r\n");
+                    }
+                    b'?' => self.say.extend(b"<Run|MPos:1.000,1.000,0.000|FS:600,500>\r\n"),
+                    b'!' => {}
+                    b'\n' => {
+                        if self.line.starts_with("M114") {
+                            self.say.extend(b"X:1.00 Y:1.00 Z:0.00 E:0.00 Count X:80 Y:80 Z:0\n");
+                        }
+                        self.line.clear();
+                        self.say.extend(b"ok\n");
+                    }
+                    c => self.line.push(c as char),
+                }
+            }
+            if self.late.load(std::sync::atomic::Ordering::Relaxed) {
+                return Vec::new();
+            }
+            std::mem::take(&mut self.say)
+        }
+        fn name(&self) -> String {
+            "Wire".into()
+        }
+        fn clear(&mut self) {
+            self.out.clear();
+        }
+        fn unsent(&mut self) -> bool {
+            !self.out.is_empty()
+        }
+    }
+
+    /// the computer slept mid-job: the beam goes off and no line goes out until Resume, with a board that takes no notice
+    /// of the hold as with one that answers late; then the job goes on, every line once
+    #[test]
+    fn a_job_waits_for_a_person_after_the_computer_slept() {
+        use std::sync::{atomic::Ordering, Arc, Mutex};
+        for (marlin, late) in [(false, false), (false, true), (true, false), (true, true)] {
+            let what = format!("marlin {marlin} late {late}");
+            let (got, nap, mute) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(0.0)), Arc::new(std::sync::atomic::AtomicBool::new(false)));
+            let mut l = Laser { marlin, ..Default::default() };
+            l.attach(Box::new(Paced::new(Box::new(Wire { out: vec![], rate: 3, got: got.clone(), say: vec![], line: String::new(), nap: nap.clone(), late: mute.clone() }))), false);
+            let mut t = 0.0;
+            frames(&mut l, &mut t, 5, 30);
+            const N: usize = 1500;
+            let job: Vec<String> = std::iter::once("M4 S500".to_string()).chain((0..N).map(|i| format!("G1 X{i} F6000"))).chain(["M5".to_string()]).collect();
+            l.start(&job, t);
+            frames(&mut l, &mut t, 6, 10);
+            assert_eq!(l.job, Job::Running, "{what}");
+            let text = || String::from_utf8_lossy(&got.lock().unwrap()).replace(['?', '!', '~', '\u{18}'], "");
+            let cuts = || text().lines().filter(|l| l.starts_with("G1")).count();
+            mute.store(late, Ordering::Relaxed);
+            // the link's thread wakes first and holds by itself, before the app has looked
+            *nap.lock().unwrap() = 600.0;
+            std::thread::sleep(std::time::Duration::from_millis(300)); // what the port had already goes out
+            let held = cuts();
+            assert!(held > 0 && held < N / 2, "{what}: {held}");
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            assert_eq!(cuts(), held, "{what}: lines went out by themselves");
+            l.nap_test = 600.0;
+            frames(&mut l, &mut t, 1, 10);
+            assert_eq!((l.job, l.alert.as_deref()), (Job::Paused, Some(SLEPT)), "{what}");
+            frames(&mut l, &mut t, 6, 30);
+            mute.store(false, Ordering::Relaxed); // now the late answers come
+            frames(&mut l, &mut t, 10, 30);
+            assert_eq!(cuts(), held, "{what}: lines went out before Resume");
+            let last = text().trim_end().to_string();
+            assert!(last.ends_with(if marlin { "M5\nM107" } else { "M5" }), "{what}: beam off, {:?}", &last[last.len() - 40..]);
+            assert!(marlin || got.lock().unwrap().contains(&b'!'), "{what}: the hold");
+            l.resume();
+            for _ in 0..200 {
+                frames(&mut l, &mut t, 1, 30);
+                if l.job == Job::Done {
+                    break;
+                }
+            }
+            assert_eq!(l.job, Job::Done, "{what}: {:?}", l.progress());
+            // the laser is on again before the next cut, and every line went out once, in order
+            let all = text();
+            let rest = &all[all.find("\nM5\n").expect("the beam-off") + 4..];
+            let on = rest.lines().find(|l| l.starts_with("M4") || l.starts_with("G1")).unwrap();
+            assert_eq!(on.replace(' ', ""), if marlin { "M4S500" } else { "M4" }, "{what}");
+            let xs: Vec<usize> = all.lines().filter_map(|l| l.strip_prefix("G1X")?.split('F').next()?.parse().ok()).collect();
+            assert!(xs.iter().copied().eq(0..N), "{what}: {} cuts", xs.len());
+        }
+        // a sleep with nothing going on holds nothing back
+        let (got, nap) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(0.0)));
+        let mut l = Laser::default();
+        l.attach(Box::new(Paced::new(Box::new(Wire { out: vec![], rate: 9, got: got.clone(), say: vec![], line: String::new(), nap: nap.clone(), late: Default::default() }))), false);
+        let mut t = 0.0;
+        frames(&mut l, &mut t, 3, 30);
+        (*nap.lock().unwrap(), l.nap_test) = (600.0, 600.0);
+        frames(&mut l, &mut t, 3, 30);
+        l.send_line("$J=G91 X1 F100");
+        frames(&mut l, &mut t, 5, 30);
+        assert!(String::from_utf8_lossy(&got.lock().unwrap()).contains("$J=G91"), "a jog after the sleep");
+        assert!(asleep() >= -0.1);
+    }
+
+    /// Disconnect in the middle of a job: the reset overtakes what a slow port still holds; when nothing shows that the
+    /// Stop arrived (a port that takes nothing), the screen says to check the laser
+    #[test]
+    fn disconnect_mid_job_stops_the_laser_or_says_to_check_it() {
+        for (marlin, rate, quit) in [(false, 1, false), (false, 0, false), (true, 4, false), (true, 0, false), (false, 1, true), (false, 0, true)] {
+            let got = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+            let mut l = Laser { marlin, ..Default::default() };
+            l.attach(Box::new(Paced::new(Box::new(Wire { out: vec![], rate, got: got.clone(), say: vec![], line: String::new(), nap: Default::default(), late: Default::default() }))), false);
+            l.sync = marlin;
+            if marlin {
+                l.link.as_mut().unwrap().pace(1);
+            }
+            let mut t = 0.0;
+            frames(&mut l, &mut t, 5, 40);
+            l.start(&(0..3000).map(|i| format!("G1 X{i} Y{i} S500 F6000")).collect::<Vec<_>>(), t);
+            frames(&mut l, &mut t, 3, 30);
+            let before = got.lock().unwrap().len();
+            let what = format!("marlin {marlin} rate {rate} quit {quit}");
+            if quit {
+                assert_eq!(l.leave_now(t), rate > 0, "{what}");
+            } else {
+                l.leave();
+                assert!(l.leaving(), "{what}");
+                frames(&mut l, &mut t, 34, 50);
+            }
+            assert!(!l.connected() && !l.leaving(), "{what}");
+            assert_eq!(l.alert.as_deref(), Some(if rate > 0 { "Stopped and disconnected" } else { STOP_UNSURE }), "{what}");
+            let g = got.lock().unwrap();
+            let after = String::from_utf8_lossy(&g[before..]).to_string();
+            if marlin && rate > 0 {
+                assert!(after.contains("M410") && after.contains("M5"), "{what}: {after:?}");
+            } else if rate > 0 {
+                let at = g[before..].iter().position(|&c| c == 0x18).expect("the reset went out");
+                assert!(at < 60, "{what}: {at} bytes went before the reset");
+                assert!(!after[at..].contains("G1"), "{what}: {after:?}");
+            }
+        }
+        // Stop alone: the same warning, the connection stays
+        for rate in [1, 0] {
+            let mut l = Laser::default();
+            l.attach(Box::new(Paced::new(Box::new(Wire { out: vec![], rate, got: Default::default(), say: vec![], line: String::new(), nap: Default::default(), late: Default::default() }))), false);
+            let mut t = 0.0;
+            frames(&mut l, &mut t, 5, 40);
+            l.start(&(0..3000).map(|i| format!("G1 X{i} S500 F6000")).collect::<Vec<_>>(), t);
+            frames(&mut l, &mut t, 3, 30);
+            l.alert = None;
+            l.stop_checked();
+            frames(&mut l, &mut t, 34, 50);
+            assert!(l.connected() && !l.leaving());
+            assert_eq!(l.alert.as_deref(), (rate == 0).then_some(STOP_UNSURE), "Stop, rate {rate}");
+        }
+        // an idle laser disconnects at once, without a warning
+        let mut l = Laser::default();
+        l.connect_sim([400.0, 300.0], 100.0);
+        frames(&mut l, &mut 0.0, 5, 1);
+        l.alert = None;
+        l.leave();
+        assert!(!l.connected() && l.alert.is_none(), "{:?}", l.alert);
+    }
+
+    /// how long a Stop takes on a real system port (`cargo test stop_times -- --ignored --nocapture`)
+    #[cfg(unix)]
+    #[test]
+    #[ignore]
+    fn stop_times() {
+        use std::io::{Read, Write};
+        for (name, leave) in [("slow", false), ("full", false), ("vanished", false), ("slow", true), ("full", true), ("vanished", true)] {
+            let (mut board, mut port) = serialport::TTYPort::pair().unwrap();
+            let _ = serialport::SerialPort::set_timeout(&mut port, std::time::Duration::from_millis(5)); // as `Serial::open`
+            never_block(&port);
+            let mut l = Laser::default();
+            l.attach(Box::new(Paced::new(Box::new(Serial { port: Box::new(port), path: "pty".into(), err: None, out: Vec::new() }))), false);
+            let reset: std::sync::Arc<std::sync::Mutex<Option<std::time::Instant>>> = Default::default();
+            let seen = reset.clone();
+            let quit = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let (q, slow) = (quit.clone(), name == "slow");
+            let th = std::thread::spawn(move || {
+                // slow: a byte a millisecond, about 9600 baud, a GRBL that never answers a line but says Hello after a reset
+                while !q.load(std::sync::atomic::Ordering::Relaxed) {
+                    let mut b = [0u8; 1];
+                    if slow && board.read(&mut b).unwrap_or(0) == 1 && b[0] == 0x18 {
+                        seen.lock().unwrap().get_or_insert_with(std::time::Instant::now);
+                        let _ = board.write_all(b"Grbl 1.1h\r\n");
+                    }
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+            });
+            let mut t = 0.0;
+            frames(&mut l, &mut t, 20, 16);
+            l.start(&(0..3000).map(|i| format!("G1 X{i} S500 F6000")).collect::<Vec<_>>(), t);
+            frames(&mut l, &mut t, 1, 16);
+            if name == "full" {
+                let k = l.link.as_mut().unwrap();
+                k.pace(0);
+                k.send(&[b'G'; 200_000]); // more than the port takes
+                k.pace(127);
+                frames(&mut l, &mut t, 10, 16);
+            }
+            if name == "vanished" {
+                quit.store(true, std::sync::atomic::Ordering::Relaxed);
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            (l.alert, *reset.lock().unwrap()) = (None, None);
+            let t0 = std::time::Instant::now();
+            if leave { l.leave() } else { l.stop_checked() }
+            let call = t0.elapsed();
+            let (mut said, mut worst) = (None, 0.0f64);
+            let mut last = t0;
+            while t0.elapsed().as_secs_f64() < 3.0 {
+                std::thread::sleep(std::time::Duration::from_millis(16));
+                let n = std::time::Instant::now();
+                l.tick(t + t0.elapsed().as_secs_f64(), (n - last).as_secs_f64());
+                last = n;
+                worst = worst.max(n.elapsed().as_secs_f64());
+                if let Some(a) = l.alert.take().filter(|a| !a.starts_with("Stopping")) {
+                    said.get_or_insert((t0.elapsed(), a));
+                }
+            }
+            let out = reset.lock().unwrap().map(|r| r - t0);
+            println!("{name:9}{} click {call:?}, reset at the board {out:?}, longest frame {:.0} ms, said {said:?}", if leave { "Disconnect" } else { "Stop      " }, worst * 1000.0);
+            quit.store(true, std::sync::atomic::Ordering::Relaxed);
+            th.join().unwrap();
+        }
+    }
+
+    /// the operating system's own port, its buffer full because nobody reads: closing it ends within a second or so
+    #[cfg(unix)]
+    #[test]
+    fn a_full_system_port_closes_without_hanging() {
+        let (_board, port) = serialport::TTYPort::pair().unwrap();
+        never_block(&port);
+        let mut s = Serial { port: Box::new(port), path: "pty".into(), err: None, out: Vec::new() };
+        s.send(&vec![b'G'; 200_000]);
+        assert!(s.unsent() && s.err.is_none(), "{:?}", s.err);
+        let p = Paced::new(Box::new(s));
+        let t0 = std::time::Instant::now();
+        drop(p);
+        let took = t0.elapsed().as_secs_f64();
+        assert!(took < 3.0, "{took} s");
+    }
+
+    /// the same for a Ruida: answers to questions sent after the Stop show that it arrived
+    #[test]
+    fn disconnect_mid_job_on_a_ruida_waits_for_an_answer() {
+        use gburn_core::ruida;
+        struct Port(std::rc::Rc<std::cell::RefCell<Vec<u8>>>, bool, bool, VecDeque<Vec<u8>>);
+        unsafe impl Send for Port {} // the test never lends it to another thread
+        impl crate::ruida_link::Datagram for Port {
+            fn send(&mut self, b: &[u8]) {
+                if !self.1 {
+                    return;
+                }
+                let u = ruida::unswizzle(if self.2 { b } else { &b[2..] }, 0x88);
+                self.0.borrow_mut().extend(&u);
+                if !self.2 {
+                    self.3.push_back(ruida::swizzle(&[0xCC], 0x88));
+                }
+                if u.starts_with(&[0xDA, 0x00]) {
+                    self.3.push_back(ruida::swizzle(&[0xDA, 0x01, u[2], u[3], 0, 0, 0, 0, 0], 0x88));
+                }
+            }
+            fn recv(&mut self) -> Option<Vec<u8>> {
+                self.3.pop_front()
+            }
+            fn stream(&self) -> bool {
+                self.2
+            }
+        }
+        for (alive, usb) in [(true, true), (true, false), (false, true), (false, false)] {
+            let got = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+            let mut l = Laser { ruida: Some(Ruida::with_link(Box::new(Port(got.clone(), alive, usb, VecDeque::new())), "test", Default::default()).unwrap()), ..Default::default() };
+            let mut t = 100.0;
+            let mut run = |l: &mut Laser, n: usize| {
+                for _ in 0..n {
+                    t += 0.02;
+                    l.tick(t, 0.02);
+                }
+            };
+            run(&mut l, 30);
+            l.start_rd(&[0xD8, 0x10, 0xE7, 0x00].repeat(2000), 100.6);
+            run(&mut l, 2);
+            got.borrow_mut().clear();
+            l.leave();
+            run(&mut l, 90);
+            assert!(!l.connected());
+            assert_eq!(l.alert.as_deref(), Some(if alive { "Stopped and disconnected" } else { STOP_UNSURE }), "alive {alive} usb {usb}");
+            if alive {
+                let stop = ruida::cmd_stop();
+                assert!(got.borrow().windows(stop.len()).filter(|w| *w == &stop[..]).count() >= 3, "usb {usb}: the Stop, three times");
+            }
+        }
+    }
+
+    /// a Ruida still being sent when the computer slept: the Pause goes out, and not one packet of the job before Resume
+    #[test]
+    fn a_ruida_upload_waits_after_a_sleep() {
+        use gburn_core::ruida;
+        type Got = std::rc::Rc<std::cell::RefCell<Vec<Vec<u8>>>>;
+        /// what arrived, USB?, answers held back?, answers
+        struct Port(Got, bool, std::rc::Rc<std::cell::Cell<bool>>, VecDeque<Vec<u8>>);
+        unsafe impl Send for Port {} // the test never lends it to another thread
+        impl crate::ruida_link::Datagram for Port {
+            fn send(&mut self, b: &[u8]) {
+                let u = ruida::unswizzle(if self.1 { b } else { &b[2..] }, 0x88);
+                if !self.1 {
+                    self.3.push_back(ruida::swizzle(&[0xCC], 0x88));
+                }
+                if u.starts_with(&[0xDA, 0x00]) {
+                    self.3.push_back(ruida::swizzle(&[0xDA, 0x01, u[2], u[3], 0, 0, 0, 0, 0], 0x88));
+                }
+                self.0.borrow_mut().push(u);
+            }
+            fn recv(&mut self) -> Option<Vec<u8>> {
+                if self.2.get() { None } else { self.3.pop_front() }
+            }
+            fn stream(&self) -> bool {
+                self.1
+            }
+            fn busy(&self) -> bool {
+                self.1 && self.0.borrow().len() % 3 == 2 // takes a few packets a frame
+            }
+        }
+        for (usb, late) in [(true, false), (false, false), (false, true)] {
+            let what = format!("usb {usb} late {late}");
+            let (got, mute): (Got, _) = (Default::default(), std::rc::Rc::new(std::cell::Cell::new(false)));
+            let mut l = Laser { ruida: Some(Ruida::with_link(Box::new(Port(got.clone(), usb, mute.clone(), VecDeque::new())), "test", Default::default()).unwrap()), ..Default::default() };
+            let mut t = 100.0;
+            let run = |l: &mut Laser, t: &mut f64, n: usize| {
+                for _ in 0..n {
+                    *t += 0.02;
+                    l.tick(*t, 0.02);
+                    got.borrow_mut().push(vec![]); // the port has room again
+                }
+            };
+            let job = |got: &Got| got.borrow().iter().filter(|u| u.starts_with(&[0x88])).count();
+            run(&mut l, &mut t, 60);
+            let one: Vec<u8> = [vec![0x88], vec![1u8; 10]].concat();
+            l.start_rd(&one.repeat(30_000), t);
+            run(&mut l, &mut t, 8);
+            assert!(job(&got) > 0 && l.sending(), "{what}: {} of the job", job(&got));
+            mute.set(late);
+            l.nap_test = 600.0;
+            let before = job(&got);
+            run(&mut l, &mut t, 60);
+            mute.set(false);
+            run(&mut l, &mut t, 60);
+            assert_eq!(l.alert.as_deref(), Some(SLEPT), "{what}");
+            assert!(got.borrow().iter().any(|u| *u == ruida::cmd_pause()), "{what}: the Pause");
+            assert_eq!(job(&got), before, "{what}: job packets went out before Resume");
+            l.resume();
+            run(&mut l, &mut t, 60);
+            assert!(job(&got) > before + 3 && l.job_state() == Job::Running, "{what}: goes on");
         }
     }
 
