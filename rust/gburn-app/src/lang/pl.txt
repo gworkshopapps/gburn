@@ -1264,3 +1264,6 @@ Unsaved changes	Niezapisane zmiany
 A job is running	Trwa zadanie
 Save the changes to “{name}” first?	Najpierw zapisać zmiany w „{name}”?
 Rename	Zmień nazwę
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	„Pełna moc S” w ustawieniach maszyny przekracza własną wartość lasera: wszystko wypala się mocniej, niż podano
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Moc zmieniona na żywo: to zadanie wypala z {n} % swoich ustawień (karta Laser › 100 przywraca)
+in your account	na Twoim koncie

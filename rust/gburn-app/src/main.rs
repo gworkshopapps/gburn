@@ -59,43 +59,13 @@ fn main() -> eframe::Result {
     r
 }
 
-/// No usable OpenGL (a PC or VM without a graphics driver, Remote Desktop: Windows' own GL is 1.1): start again on
-/// the bundled Mesa software renderer. glutin links wgl* to opengl32.dll at load, so Mesa's opengl32.dll must sit
-/// beside the exe: copy gburn.exe and software\*.dll into %LOCALAPPDATA%\GBurn\software-gl and run that copy on Mesa
-/// (the unzipped folder may be read-only, and a GPU driver must win everywhere else; Mesa's own D3D12 path hung in a
-/// VM like Microsoft's GL-on-D3D12 pack). If that fails too, say so in a box
-/// instead of closing silently (a GUI exe has no console for the error).
+/// No usable OpenGL (a PC or VM without a graphics driver, Remote Desktop: Windows' own GL is 1.1): start again on the
+/// bundled Mesa software renderer (gcarve-ui's softgl, as GCarve does). GBurn's own copy of that code didn't tell the
+/// updater where the real program lives, so an update replaced only the running copy and was gone at the next start.
+/// If that fails too, say so in a box instead of closing silently (a GUI exe has no console for the error).
 #[cfg(windows)]
 fn software_gl(e: &eframe::Error) -> eframe::Result {
-    const ONCE: &str = "GBURN_SOFTWARE_GL";
-    let relaunch = || -> Option<()> {
-        if std::env::var_os(ONCE).is_some() {
-            return None;
-        }
-        let exe = std::env::current_exe().ok()?;
-        let soft = exe.parent()?.join("software");
-        let dir = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("GBurn").join("software-gl");
-        std::fs::create_dir_all(&dir).ok()?;
-        for (src, name) in [(exe.clone(), "gburn.exe"), (soft.join("opengl32.dll"), "opengl32.dll"), (soft.join("libgallium_wgl.dll"), "libgallium_wgl.dll")] {
-            let (a, to) = (std::fs::metadata(&src).ok()?, dir.join(name));
-            let same = std::fs::metadata(&to).is_ok_and(|b| b.len() == a.len() && b.modified().ok() >= a.modified().ok());
-            if !same {
-                std::fs::copy(&src, &to).ok()?;
-            }
-        }
-        // llvmpipe (fast, makes CPU code as it goes); if that dies at once (x64 emulation on ARM PCs refuses its
-        // code: illegal instruction), softpipe (slow, plain code). This process waits, windowless, for the copy.
-        let run = |driver: &str| {
-            let t = std::time::Instant::now();
-            let ok = std::process::Command::new(dir.join("gburn.exe")).args(std::env::args_os().skip(1)).env(ONCE, "1").env("GALLIUM_DRIVER", driver).status().ok()?.success();
-            Some(ok || t.elapsed().as_secs() > 10)
-        };
-        if run("llvmpipe")? {
-            return Some(());
-        }
-        run("softpipe").map(|_| ())
-    };
-    if relaunch().is_some() {
+    if gcarve_ui::softgl::relaunch() {
         return Ok(());
     }
     #[link(name = "user32")]

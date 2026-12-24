@@ -10,7 +10,7 @@ use crate::galvo_link::{Galvo, Phase as GPhase};
 #[cfg(not(target_arch = "wasm32"))]
 use crate::k40_link::K40;
 use crate::ruida_link::{Phase, Ruida};
-use gburn_core::{Rect, MM_PER_IN};
+use gburn_core::MM_PER_IN;
 use gcarve_core::grbl::{self, GrblSim, GrblStreamer, MachineStatus, SimConfig};
 use std::collections::VecDeque;
 
@@ -228,10 +228,15 @@ impl Paced {
                             halt = true;
                             q.clear();
                         }
-                    } else if line.starts_with("Grbl") {
-                        // a restart answers nothing that was waiting
-                        (used, halt) = (0, false);
+                    } else if cap > 0 && line.starts_with("Grbl") {
+                        // a restart answers nothing that was waiting, and the rest of a job must not follow: after an
+                        // E-stop or a dip in the supply the head would start moving again from wherever it stood
+                        (used, halt) = (0, true);
                         fly.clear();
+                        q.clear();
+                    } else if cap > 0 && line.starts_with("ALARM") {
+                        halt = true;
+                        q.clear();
                     }
                     part.clear();
                 }
@@ -652,6 +657,9 @@ pub struct Laser {
     pub swap: bool,
     /// LightBurn's synchronous transfer: one line at a time, the next after its ok (controllers that drop characters)
     pub sync: bool,
+    /// GRBL: Z when the running (or stopped) job began, and the way back the next one starts with (`z_left`)
+    z_from: Option<f64>,
+    z_back: f64,
     /// $32 = 0: this pause's beam-off byte is out (a second one would switch the beam on again)
     hold_off: bool,
     /// lines the streamer gave out that wait to be sent one by one (sync), and how many were sent this job
@@ -784,6 +792,8 @@ impl Default for Laser {
             job_seconds: 0.0,
             sync: false,
             hold_off: false,
+            z_from: None,
+            z_back: 0.0,
             mirror: [None, None],
             swap: false,
             held: VecDeque::new(),
@@ -1150,6 +1160,7 @@ impl Laser {
         // the last machine's $30 and settings aren't this one's
         self.s_max = 0.0;
         self.settings.clear();
+        self.z_from = None;
         self.note(&format!("Connected to {}", self.name()));
         if self.marlin {
             self.send_line("M115"); // the firmware's name and features
@@ -1162,6 +1173,11 @@ impl Laser {
         if self.xtool {
             self.send_line("?"); // the position; nothing that resets or homes
             return;
+        }
+        // its answers are counted from the first line on: counted from the first Start, a frame still going round filled
+        // the controller's buffer and the job was sent on top
+        if let Some(l) = &mut self.link {
+            l.pace(grbl::RX_BUFFER - 1);
         }
         // GRBL answers a soft reset with its banner; then ask for the settings ($30 = full power S value)
         self.realtime(grbl::RESET);
@@ -1268,8 +1284,18 @@ impl Laser {
             self.note(&format!("> {line}"));
         }
     }
+    /// a line from the console or a macro
+    pub fn typed_line(&mut self, line: &str) {
+        if line.to_uppercase().contains(['Z', 'H']) {
+            self.z_moved(); // Z, or homing: the user's own doing
+        }
+        self.send_line(line);
+    }
     /// GRBL: jog one other axis (Z focus, A rotary) by `d` (mm or degrees)
     pub fn jog_axis(&mut self, axis: char, d: f64, feed: f64) {
+        if axis == 'Z' {
+            self.z_moved();
+        }
         if self.marlin {
             return self.send_lines(&["G91".into(), format!("G0 {axis}{d:.3} F{feed:.0}"), "G90".into()]);
         }
@@ -1287,6 +1313,29 @@ impl Laser {
         for l in lines {
             self.send_line(l);
         }
+    }
+    /// how much the live Power override changes a job (100 = not at all), as last reported
+    pub fn power_override(&self) -> i32 {
+        if self.is_grbl() && self.status.valid {
+            self.status.spindle_ov
+        } else {
+            100
+        }
+    }
+    /// the head is on its way somewhere, as far as the controller has said
+    pub fn moving(&self) -> bool {
+        !self.frame_q.is_empty() || !self.frame_fly.is_empty() || matches!(self.state_text().0.as_str(), "Run" | "Jog" | "Hold:0" | "Hold:1")
+    }
+    /// How far (mm) Z stands from where the last job began, when that job was stopped part way through its Z steps and Z
+    /// hasn't been moved since: the next one starts by going back, or its steps would add up.
+    pub fn z_left(&mut self) -> Option<f64> {
+        let d = self.z_from.filter(|_| self.is_grbl() && self.status.valid)? - self.status.wpos().z;
+        self.z_back = if d.abs() > 0.01 { d } else { 0.0 };
+        (self.z_back != 0.0).then_some(self.z_back)
+    }
+    /// Z is somewhere else on purpose, or no longer known
+    pub fn z_moved(&mut self) {
+        self.z_from = None;
     }
     pub fn realtime(&mut self, b: u8) {
         if let Some(l) = &mut self.link {
@@ -1317,6 +1366,7 @@ impl Laser {
             let c = format!("G0 X{:.3} Y{:.3}", self.bed[0] / 2.0, self.bed[1] / 2.0);
             return self.send_lines(&self.f1_session(vec![c]));
         }
+        self.z_moved(); // $H takes Z along
         self.send_line(if self.xtool {
             "M111 S3" // X / Y (ha-xtool, MIT; UNVERIFIED over USB)
         } else if self.marlin {
@@ -1343,6 +1393,9 @@ impl Laser {
             return;
         }
         if let Some(r) = &mut self.ruida {
+            if !r.pos_known() {
+                self.alert = Some("The controller hasn't said where the head is yet: try again in a moment".into());
+            }
             return r.jog(dx, dy);
         }
         let (dx, dy) = (if self.mirror[0].is_some() { -dx } else { dx }, if self.mirror[1].is_some() { -dy } else { dy });
@@ -1359,16 +1412,9 @@ impl Laser {
         }
         self.send_line(&format!("$J=G91 G21 X{dx:.3} Y{dy:.3} F{feed:.0}"));
     }
-    /// run the outline of `r` with the beam off (M5 first, rapids only)
-    /// `s`: GRBL S to frame with the beam on (0 = off)
-    pub fn frame(&mut self, r: Rect, feed: f64, s: f64) {
-        if r.is_empty() {
-            return;
-        }
-        self.frame_path(&[gburn_core::pt(r.x0, r.y0), gburn_core::pt(r.x1, r.y0), gburn_core::pt(r.x1, r.y1), gburn_core::pt(r.x0, r.y1), gburn_core::pt(r.x0, r.y0)], feed, s);
-    }
-    /// run `pts` (a box or the design's hull) with the beam off
-    pub fn frame_path(&mut self, pts: &[gburn_core::Pt], feed: f64, s: f64) {
+    /// run `pts` (a box or the design's hull) with the beam off, or at S `s` on a G-code laser; then `back` (beam off
+    /// for sure): a job from the current position starts where the head stands
+    pub fn frame_path(&mut self, pts: &[gburn_core::Pt], feed: f64, s: f64, back: Option<gburn_core::Pt>) {
         if pts.len() < 2 {
             return;
         }
@@ -1389,14 +1435,17 @@ impl Laser {
             return;
         }
         if let Some(rd) = &mut self.ruida {
-            return rd.frame_path(pts);
+            let pts: Vec<_> = pts.iter().copied().chain(back).collect(); // the beam is off all the way
+            return rd.frame_path(&pts);
         }
         if self.f1 {
             // the box in M4 at the frame power (Machine Settings › % beam while framing; 0 = beam off, nothing shows)
             let (mx, my) = (self.mirror[0], self.mirror[1]);
             let body = pts
                 .iter()
-                .map(|p| {
+                .map(|p| (p, s))
+                .chain(back.iter().map(|p| (p, 0.0)))
+                .map(|(p, s)| {
                     let (a, b) = (mx.map_or(p.x, |w| w - p.x), my.map_or(p.y, |h| h - p.y));
                     let (a, b) = if self.swap { (b, a) } else { (a, b) };
                     format!("G1 X{a:.3} Y{b:.3} S{} F{feed:.0}", s.round())
@@ -1408,7 +1457,7 @@ impl Laser {
             // LightBurn's S1 frame: motors on, the red cross on, S0 moves, motors released (no M4: beam off)
             self.send_lines(&["M17 S1".into(), "M106 S1".into(), "G21 G90".into()]);
             let (mx, my) = (self.mirror[0], self.mirror[1]);
-            for p in pts {
+            for p in pts.iter().chain(back.iter()) {
                 let (a, b) = (mx.map_or(p.x, |w| w - p.x), my.map_or(p.y, |h| h - p.y));
                 let (a, b) = if self.swap { (b, a) } else { (a, b) };
                 self.send_line(&format!("G1 X{a:.3} Y{b:.3} S0 F6000"));
@@ -1420,10 +1469,15 @@ impl Laser {
         self.frame_q.push_back("M5".into());
         self.frame_q.extend(["G21".into(), "G90".into()]); // Marlin reads one command a line
         let (mx, my) = (self.mirror[0], self.mirror[1]);
-        for (i, p) in pts.iter().enumerate() {
+        let to = |p: &gburn_core::Pt| {
             let (a, b) = (mx.map_or(p.x, |w| w - p.x), my.map_or(p.y, |h| h - p.y));
             let (a, b) = if self.swap { (b, a) } else { (a, b) };
-            self.frame_q.push_back(format!("G1 X{a:.3} Y{b:.3} F{feed:.0}"));
+            format!("G1 X{a:.3} Y{b:.3} F{feed:.0}")
+        };
+        let back = back.map(|p| to(&p));
+        for (i, p) in pts.iter().enumerate() {
+            let line = to(p);
+            self.frame_q.push_back(line);
             if i == 0 && s > 0.0 {
                 self.frame_q.push_back(format!("M3 S{s}")); // on at the first corner, constant power
             }
@@ -1431,6 +1485,7 @@ impl Laser {
         if s > 0.0 {
             self.frame_q.push_back("M5 S0".into());
         }
+        self.frame_q.extend(back);
         self.feed_frame();
     }
 
@@ -1477,6 +1532,7 @@ impl Laser {
             owed.iter().for_each(|n| self.streamer.foreign_line(*n));
         }
         self.streamer.load(lines);
+        self.z_from = (self.is_grbl() && self.status.valid).then(|| self.status.wpos().z + std::mem::take(&mut self.z_back));
         // a link that waits for the controller's answers itself gets lines ahead, so none waits for the next frame: well
         // ahead for GRBL; a few for one line at a time (Marlin's Pause waits for what was handed over)
         let single = self.marlin || self.sync;
@@ -1729,6 +1785,10 @@ impl Laser {
     }
 
     /// machine position, mm
+    /// the machine has said where its head is
+    pub fn pos_known(&self) -> bool {
+        self.ruida.as_ref().map_or(self.state_text().1, |r| r.pos_known())
+    }
     pub fn pos_mm(&self) -> (f64, f64) {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(g) = &self.galvo {
@@ -1852,7 +1912,8 @@ impl Laser {
             // the set-up's end and a failure reach the status bar (the owner saw Idle in the panel only)
             if was == GPhase::Init && g.phase == GPhase::Idle {
                 self.alert = Some("Galvo ready".into());
-            } else if was != GPhase::Failed && g.phase == GPhase::Failed {
+            } else if std::mem::take(&mut g.untold) {
+                // (also when Start or Pause itself failed, between two ticks)
                 self.alert = Some(format!("Galvo failed: {}", g.error));
             }
             return;
@@ -2019,6 +2080,7 @@ impl Laser {
             }
             if self.streamer.done() {
                 self.job = Job::Done;
+                self.z_from = None;
                 self.note(&format!("Job done in {:.0} s", self.job_seconds));
             } else if !self.streamer.running() && !self.streamer.error().is_empty() {
                 let e = self.streamer.error().to_string();
@@ -2073,6 +2135,29 @@ impl Laser {
         if line.starts_with("error") {
             if let Some(l) = &mut self.link {
                 l.drop_queued(false); // seen: the link's thread may send again
+            }
+        }
+        // the board restarted by itself (E-stop, a dip in the supply) or stopped with an alarm: the job is over, nothing
+        // more of it goes out, and no answer comes for what waited
+        let restarted = line.starts_with("Grbl");
+        if self.is_grbl() && (restarted || line.starts_with("ALARM")) {
+            if let Some(l) = &mut self.link {
+                l.drop_queued(true);
+            }
+            self.frame_q.clear();
+            self.frame_fly.clear();
+            if matches!(self.job, Job::Running | Job::Paused) {
+                self.z_from = None;
+                self.held.clear();
+                self.streamer.stop();
+                self.job = Job::Failed;
+                self.alert = Some(if restarted {
+                    "Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its power). Home it, or check where the head is, before the next Start".into()
+                } else {
+                    let n = line.strip_prefix("ALARM:").and_then(|n| n.trim().parse().ok()).unwrap_or(0);
+                    format!("Job stopped by the laser ({line} {}). Press Stop to reset it, then Home or Unlock", grbl::alarm_text(n))
+                });
+                self.note("Job stopped");
             }
         }
         // a board that restarted as its port opened never saw the first $$ (its $30 is the power scale): ask again
@@ -2383,7 +2468,7 @@ mod tests {
         assert!(most > 1, "several lines in flight");
         l.home();
         l.jog(3.0, 0.0, 1200.0);
-        l.frame_path(&[gburn_core::pt(0.0, 0.0), gburn_core::pt(10.0, 0.0)], 6000.0, 0.0);
+        l.frame_path(&[gburn_core::pt(0.0, 0.0), gburn_core::pt(10.0, 0.0)], 6000.0, 0.0, None);
         run(&mut l, &mut t, 10);
         mute.store(true, std::sync::atomic::Ordering::SeqCst);
         l.start(&job, t);
@@ -2451,7 +2536,7 @@ mod tests {
         }
         assert_eq!(l.job, Job::Done, "{:?}", l.log);
         assert_eq!(l.progress(), (9, 9));
-        l.frame_path(&[gburn_core::pt(0.0, 0.0), gburn_core::pt(10.0, 0.0)], 6000.0, 0.0);
+        l.frame_path(&[gburn_core::pt(0.0, 0.0), gburn_core::pt(10.0, 0.0)], 6000.0, 0.0, None);
         l.jog(3.0, 0.0, 1200.0);
         l.job = Job::Running; // as if mid-job
         l.stop();
@@ -2534,7 +2619,7 @@ mod tests {
         run(&mut l, &mut t, 10); // (a Stop drops what still waits)
         l.stop();
         run(&mut l, &mut t, 10);
-        l.frame_path(&[gburn_core::pt(0.0, 0.0), gburn_core::pt(5.0, 0.0)], 1200.0, 0.0);
+        l.frame_path(&[gburn_core::pt(0.0, 0.0), gburn_core::pt(5.0, 0.0)], 1200.0, 0.0, None);
         run(&mut l, &mut t, 10);
         let seen = seen.lock().unwrap().clone();
         assert!(seen.windows(3).any(|w| w[0] == "G21" && w[1] == "G90" && w[2].starts_with("G1 X0.000")), "absolute before a frame: {seen:?}");
@@ -2899,7 +2984,7 @@ mod tests {
             l.connect_tcp(&addr).unwrap();
             let mut t = 0.0;
             frames(&mut l, &mut t, 5, 10);
-            l.frame_path(&pts, 6000.0, 5.0);
+            l.frame_path(&pts, 6000.0, 5.0, None);
             frames(&mut l, &mut t, 120, 10);
             let (lines, most) = seen.lock().unwrap().clone();
             assert!(most <= 128, "marlin {marlin}: {most} bytes waited");
@@ -2959,5 +3044,54 @@ mod tests {
         frames(&mut l, &mut t, 20, 10);
         assert_eq!(l.job, Job::Done, "{:?}", l.progress());
         assert_eq!(seen.lock().unwrap().0.last().map(String::as_str), Some("M5"));
+    }
+
+    /// an E-stop or a dip in the supply restarts the board while its USB chip stays on: the rest of the job must not
+    /// follow. An alarm ends the job as well (after a hard limit GRBL answers nothing, and the job showed Running for ever)
+    #[test]
+    fn a_board_that_restarts_or_alarms_mid_job_gets_no_more_of_it() {
+        for reply in ["\r\nGrbl 1.1h ['$' for help]\r\n", "ALARM:1\r\n"] {
+            let quiet = std::sync::atomic::AtomicBool::new(false);
+            let (addr, seen) = stand_in(100, move |_, l| {
+                if l.starts_with("G1X50S") {
+                    quiet.store(reply.starts_with("ALARM"), std::sync::atomic::Ordering::Relaxed);
+                    return reply.into();
+                }
+                if quiet.load(std::sync::atomic::Ordering::Relaxed) { String::new() } else { "ok\n".into() }
+            });
+            let mut l = Laser::default();
+            l.connect_tcp(&addr).unwrap();
+            let mut t = 0.0;
+            frames(&mut l, &mut t, 5, 10);
+            let job: Vec<String> = (0..3000).map(|i| format!("G1 X{i} S500")).collect();
+            l.start(&job, t);
+            frames(&mut l, &mut t, 40, 20);
+            assert_eq!(l.job, Job::Failed, "{reply:?} {:?}", l.log);
+            assert!(l.alert.is_some(), "{reply:?}: said in the status bar");
+            // what was in the controller's 128 bytes already may still be read, nothing after it
+            let cuts = seen.lock().unwrap().0.iter().filter(|s| s.starts_with("G1")).count();
+            assert!(cuts < 75, "{reply:?}: {cuts} lines went out");
+        }
+    }
+
+    /// Start while an outline frame is still going round, on the first job after connecting: the frame's lines fill the
+    /// controller's buffer already
+    #[test]
+    fn a_job_started_during_a_frame_does_not_overflow_the_buffer() {
+        let pts: Vec<gburn_core::Pt> = (0..80).map(|i| gburn_core::pt(150.0 + 50.0 * (i as f64 * 0.08).cos(), 150.0 + 50.0 * (i as f64 * 0.08).sin())).collect();
+        let (addr, seen) = stand_in(4000, |_, _| "ok\n".into());
+        let mut l = Laser::default();
+        l.connect_tcp(&addr).unwrap();
+        let mut t = 0.0;
+        frames(&mut l, &mut t, 5, 20);
+        l.frame_path(&pts, 6000.0, 0.0, None);
+        frames(&mut l, &mut t, 2, 10);
+        let job: Vec<String> = (0..60).map(|i| format!("G1 X{i}.5 Y{i}.5 S500")).collect();
+        l.start(&job, t);
+        frames(&mut l, &mut t, 60, 20);
+        let (lines, most) = seen.lock().unwrap().clone();
+        assert!(most <= 128, "{most} bytes waited");
+        assert_eq!(lines.iter().filter(|s| s.starts_with("G1X")).count(), 60, "every job line, whole");
+        assert_eq!(l.job, Job::Done);
     }
 }

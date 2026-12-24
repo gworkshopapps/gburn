@@ -213,12 +213,19 @@ fn relay(stream: TcpStream, allow_any: bool) -> Result<(), String> {
 
 /// WebSocket ↔ TCP stream: GRBL over the network (FluidNC / grblHAL Telnet, port 23)
 fn relay_tcp(mut ws: WebSocket<TcpStream>, to: SocketAddr) -> Result<(), String> {
+    let r = pump_tcp(&mut ws, to);
+    if let Err(e) = &r {
+        // the page must hear it: its job would show Running for ever
+        let _ = ws.get_mut().set_nonblocking(false);
+        let _ = ws.get_mut().set_write_timeout(Some(Duration::from_secs(2)));
+        let _ = ws.send(Message::Text(format!("error: {e}").into()));
+    }
+    r
+}
+
+fn pump_tcp(ws: &mut WebSocket<TcpStream>, to: SocketAddr) -> Result<(), String> {
     use std::io::{Read, Write};
-    let mut tcp = TcpStream::connect_timeout(&to, Duration::from_secs(4)).map_err(|e| {
-        let m = format!("{to}: {e} (is the controller on and on this network?)");
-        let _ = ws.send(Message::Text(format!("error: {m}").into()));
-        m
-    })?;
+    let mut tcp = TcpStream::connect_timeout(&to, Duration::from_secs(4)).map_err(|e| format!("{to}: {e} (is the controller on and on this network?)"))?;
     tcp.set_nonblocking(true).map_err(|e| e.to_string())?;
     let _ = tcp.set_nodelay(true);
     ws.get_mut().set_nonblocking(true).map_err(|e| e.to_string())?;
@@ -243,20 +250,17 @@ fn relay_tcp(mut ws: WebSocket<TcpStream>, to: SocketAddr) -> Result<(), String>
                 }
             }
             Ok(Message::Close(_)) => return Ok(()),
-            Ok(Message::Ping(p)) => send(&mut ws, Message::Pong(p))?,
+            Ok(Message::Ping(p)) => send(ws, Message::Pong(p))?,
             Ok(_) => {}
             Err(tungstenite::Error::Io(e)) if e.kind() == ErrorKind::WouldBlock => {}
             Err(tungstenite::Error::ConnectionClosed | tungstenite::Error::AlreadyClosed) => return Ok(()),
             Err(e) => return Err(e.to_string()),
         }
         match tcp.read(&mut buf) {
-            Ok(0) => {
-                let _ = ws.send(Message::Text("error: the controller closed the connection".into()));
-                return Ok(());
-            }
+            Ok(0) => return Err("the controller closed the connection".into()),
             Ok(n) => {
                 idle = false;
-                send(&mut ws, Message::Binary(buf[..n].to_vec().into()))?;
+                send(ws, Message::Binary(buf[..n].to_vec().into()))?;
             }
             Err(e) if e.kind() == ErrorKind::WouldBlock => {}
             Err(e) => return Err(e.to_string()),
@@ -379,6 +383,29 @@ mod tests {
         let (mut ws2, _) = tungstenite::connect(format!("ws://127.0.0.1:{port}/udp?host=1.1.1.1")).unwrap();
         let m = ws2.read().unwrap();
         assert!(m.to_text().unwrap().starts_with("error:"), "{m:?}");
+        stop.store(true, Ordering::Relaxed);
+    }
+
+    /// the controller's connection breaks (a reset, not a goodbye): the page hears it, or its job shows Running for ever
+    #[test]
+    fn a_broken_controller_connection_is_told_to_the_page() {
+        let lis = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let tcp_port = lis.local_addr().unwrap().port();
+        std::thread::spawn(move || {
+            let (c, _) = lis.accept().unwrap();
+            std::thread::sleep(Duration::from_millis(200));
+            drop(c); // bytes unread: the system answers with a reset
+        });
+        let port = 17454;
+        let stop = Arc::new(AtomicBool::new(false));
+        let s2 = stop.clone();
+        std::thread::spawn(move || serve(port, true, Some(s2)).unwrap());
+        std::thread::sleep(Duration::from_millis(100));
+        let (mut ws, _) = tungstenite::connect(format!("ws://127.0.0.1:{port}/tcp?host=127.0.0.1&port={tcp_port}")).unwrap();
+        ws.read().unwrap();
+        ws.send(Message::Binary(b"G1 X1\n".to_vec().into())).unwrap();
+        let m = ws.read().unwrap();
+        assert!(m.to_text().is_ok_and(|t| t.starts_with("error:")), "{m:?}");
         stop.store(true, Ordering::Relaxed);
     }
 }

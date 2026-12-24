@@ -1264,3 +1264,6 @@ Unsaved changes	Alterações não salvas
 A job is running	Um trabalho está em andamento
 Save the changes to “{name}” first?	Salvar primeiro as alterações em “{name}”?
 Rename	Renomear
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	“S de potência total” nas configurações da máquina está acima do valor do próprio laser: tudo queima mais forte do que o indicado
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Potência alterada ao vivo: este trabalho queima a {n} % das suas configurações (aba Laser › 100 a restaura)
+in your account	na sua conta

@@ -1264,3 +1264,6 @@ Unsaved changes	Modifications non enregistrées
 A job is running	Un travail est en cours
 Save the changes to “{name}” first?	Enregistrer d’abord les modifications de « {name} » ?
 Rename	Renommer
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	« S pleine puissance » dans les réglages de la machine dépasse la valeur propre du laser : tout brûle plus fort qu'indiqué
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Puissance modifiée en direct : ce travail brûle à {n} % de ses réglages (onglet Laser › 100 la rétablit)
+in your account	dans votre compte

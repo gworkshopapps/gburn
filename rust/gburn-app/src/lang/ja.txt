@@ -1264,3 +1264,6 @@ Unsaved changes	保存されていない変更
 A job is running	ジョブ実行中です
 Save the changes to “{name}” first?	先に「{name}」の変更を保存しますか？
 Rename	名前を変更
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	マシン設定の「最大出力 S」がレーザー本体の値より大きいため、すべて表示より濃く焼けます
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	出力をライブ調整中：この作業は設定の {n} % で焼きます（レーザータブ › 100 で元に戻ります）
+in your account	アカウント内

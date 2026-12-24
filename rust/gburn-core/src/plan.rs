@@ -256,7 +256,8 @@ fn job_strokes(doc: &Document, m: Machine, keep: &dyn Fn(&crate::Shape) -> bool)
         }
         let shapes: Vec<&crate::Shape> = doc.shapes.iter().filter(|s| s.layer == li && s.contour.nodes.len() >= 2 && keep(s)).collect();
         let layer_strokes = layer_strokes(&shapes, li, layer, m, layer.angle);
-        if layer_strokes.is_empty() {
+        // (3D slices look at the picture anew each pass: a light one shows nothing here)
+        if layer_strokes.is_empty() && !(layer.mode == Mode::Image && layer.dither == crate::raster::Dither::Slices) {
             continue;
         }
         for k in 0..layer.passes.clamp(1, MAX_PASSES) {
@@ -2449,5 +2450,15 @@ mod tests {
             }
             assert_eq!(p.strokes.len(), 2);
         }
+    }
+
+    #[test]
+    fn slices_of_a_light_picture_still_burn() {
+        // nothing darker than mid grey: the first look at the picture (one pass, half way) saw nothing and skipped them all
+        let mut d = Document { layers: vec![Layer::new("Img", [0, 0, 0], Mode::Image, 100.0, 50.0)], ..Default::default() };
+        (d.layers[0].dither, d.layers[0].passes, d.layers[0].interval) = (crate::raster::Dither::Slices, 3, 1.0);
+        let id = d.add(geom::make_rect(0.0, 0.0, 4.0, 1.0), 0);
+        d.find_mut(id).unwrap().raster = Some(crate::raster::Raster::from_gray(4, 1, &[170, 170, 255, 255]));
+        assert!((plan(&d, Machine::default()).cut_mm - 2.0).abs() < 1e-6);
     }
 }

@@ -2,6 +2,40 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.47
+
+**Please update.** A full safety review of GBurn found several faults in how it stops, starts and places jobs. All of them are fixed here, each with a test that failed before the fix. They were tested with simulated lasers, not yet on real machines, so please make a small test first.
+
+**Stopping**
+
+- **A GRBL laser that restarts in the middle of a job gets no more of that job.** After an emergency stop, a reset or a dip in its power, a GRBL laser whose USB stayed connected could start moving again with the rest of the job. An alarm now ends the job too; before, GBurn went on showing it as running.
+- **Stop and Pause act at once on a Ruida laser over USB in the browser.** Before, they waited until the whole job had been sent. Quick presses of Resume and Pause now reach a Ruida in the order you made them.
+- **Fibre, CO2 and UV galvos**: if the board stops answering while a job starts or pauses, GBurn no longer leaves the laser armed: it sends the beam-off commands and reports the job as failed.
+
+**Starting in the right place**
+
+- **Frame shows where the job will really burn.** With Start from set to Current position or User origin, Frame traced the place where the design sits on the canvas. From the current position it also left the head at the wrong spot, so the job then burned there. Now it traces the right place and goes back to where the head stood. A rotary's scale counts as well.
+- **Start here carries on in the right place** after a stopped job that began at the current position, and at the cut the laser had reached. If the stopped job had lowered Z, Z goes back first.
+- **User origin**: with none set, Start now says so instead of burning at 0,0. With a rotary, the job lands on the origin.
+- **The checks before a job** (bed size, checklist, review card) can no longer be skipped by a Start that failed because the cable was out.
+- **Choosing another machine** no longer keeps the last one's full-power value, which could make everything burn too strongly. GBurn also warns when a live power override is still on.
+
+**Cuts and dots**
+
+- **Dots, and burning through at the start of a cut, now fire on GRBL lasers in laser mode (`$32=1`).** Before, they left no mark. If you use them, test the power again.
+- 3D slices of a light picture burn, long dots on a galvo keep their full time, and dots on a K40 with pulse power use their own layer's power.
+- Ruida over the network: a slow answer no longer makes GBurn send part of a job twice.
+
+**Your work**
+
+- **Save As on a design from your account now leaves the account's copy as it was.** Later changes go to the new file. The top bar shows where a design is saved.
+- Work you draw while another design is loading from your account is no longer lost without a question.
+- "Restore unsaved work?" stays until you answer it. Before, Esc or quitting threw the work away.
+- Account saves go one at a time and say "Saved" only when the latest change is saved. A design deleted from your account counts as unsaved, and you can save it there again.
+- Quitting waits while an update is being installed. On Windows PCs that use GBurn's software graphics, updates should now stay installed (not yet tried on such a PC).
+
+**Windows**: the installer and the programs are now signed by Fill in the Blank, LLC. Windows may still show a warning for a while.
+
 ## 0.4.46
 
 - **Name your design when you save it to your account**: the first File › Save to Account now asks for the name. Before, a new design went up as "Untitled", with no clear way to change that.

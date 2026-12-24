@@ -1651,6 +1651,7 @@ impl Document {
             shapes.retain(|s| s.contour.nodes.iter().all(|n| n.p.x.abs() < 1e6 && n.p.y.abs() < 1e6));
             for s in shapes {
                 s.layer = s.layer.min(top_layer);
+                s.power = s.power.map(|p| p.clamp(0.0, 100.0));
             }
         }
         // counts and powers past what the app itself offers: a damaged file, which filled the memory at every start
@@ -1658,6 +1659,12 @@ impl Document {
             (l.tabs, l.passes, l.global_passes) = (l.tabs.min(1000), l.passes.min(plan::MAX_PASSES), l.global_passes.min(100));
             (l.power, l.power_min) = (l.power.clamp(0.0, 100.0), l.power_min.clamp(0.0, 100.0));
             l.speed = l.speed.max(0.0);
+            for ms in [&mut l.pause_before, &mut l.pause_after, &mut l.pause_start, &mut l.pause_end, &mut l.dot_ms] {
+                *ms = ms.clamp(0.0, 60_000.0);
+            }
+            for mm in [&mut l.perf_cut, &mut l.perf_skip].into_iter().filter(|mm| **mm > 0.0) {
+                *mm = mm.max(0.01);
+            }
             l.subs.iter_mut().for_each(tame);
         }
         d.layers.iter_mut().for_each(tame);
@@ -2402,5 +2409,22 @@ mod tests {
             }
             let _ = Document::from_json(&String::from_utf8_lossy(&b));
         }
+    }
+
+    /// numbers no box in the app offers: they hung the app or filled its memory at every start (the last design reopens)
+    #[test]
+    fn hostile_numbers_in_a_file_are_tamed() {
+        let mut d = Document::default();
+        d.add(geom::make_rect(0.0, 0.0, 10.0, 10.0), 0);
+        let l = &mut d.layers[0];
+        (l.mode, l.perf_cut, l.perf_skip, l.pause_before, l.pause_after, l.pause_start, l.dot_ms) = (Mode::Line, 1e-17, 1e-17, 1e300, 1e300, -5.0, 0.0);
+        d.shapes[0].power = Some(1000.0);
+        let back = Document::from_json(&d.to_json()).unwrap();
+        let l = &back.layers[0];
+        assert!(l.perf_cut >= 0.01 && l.perf_skip >= 0.01 && l.pause_before <= 60_000.0 && l.pause_after <= 60_000.0 && l.pause_start >= 0.0);
+        assert!(back.shapes[0].power.is_some_and(|p| p <= 100.0));
+        let job = back.for_job();
+        assert!(job.layers.iter().all(|l| l.power <= 100.0));
+        assert!(plan::plan(&job, plan::Machine::default()).strokes.len() < 2100); // 40 mm round / 0.02
     }
 }

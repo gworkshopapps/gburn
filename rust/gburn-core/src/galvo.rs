@@ -174,6 +174,11 @@ pub struct Cylinder {
 }
 
 impl Cylinder {
+    /// past the half turn: no beam gets there (it all landed on the edge, burnt over and over)
+    fn beyond(&self, x: f64, y: f64) -> bool {
+        let r = self.diameter / 2.0;
+        self.on && r > 0.0 && self.mirror_mm > 0.0 && (if self.curve_x { x } else { y }).abs() > r * std::f64::consts::FRAC_PI_2 + 1e-9
+    }
     /// unrolled mm from the top line → flat-field mm (the half turn's edge is as far as it goes)
     fn map(&self, s: f64) -> f64 {
         let r = self.diameter / 2.0;
@@ -306,6 +311,9 @@ impl GalvoOptions {
     /// design mm (the field centred on the bed's centre) → galvo units (0x8000 = centre); None when outside the field
     pub fn to_galvo(&self, p: Pt, bed: [f64; 2]) -> Option<(u16, u16)> {
         let g = self.galvos_per_mm();
+        if self.fix.cyl.beyond(p.x - bed[0] / 2.0, p.y - bed[1] / 2.0) {
+            return None;
+        }
         let (cx, cy) = self.fix.apply(p.x - bed[0] / 2.0, p.y - bed[1] / 2.0, self.field_mm.max(1.0) / 2.0);
         let (mut x, mut y) = if self.swap_xy { (cy * g, cx * g) } else { (cx * g, cy * g) };
         if self.flip_x {
@@ -508,7 +516,12 @@ pub fn job_list(doc: &Document, plan: &Plan, o: &GalvoOptions, per_layer: &dyn F
         let (x0, y0) = pts[0].unwrap();
         l.jump(x0, y0);
         if s.dwell_ms > 0.0 {
-            l.push(LIST_LASER_ON_POINT, [((s.dwell_ms as f64) * 100.0).min(60000.0) as u16, 0, 0, 0, 0]); // 10 µs units
+            let mut left = s.dwell_ms as f64;
+            while left > 0.0 {
+                let now = left.min(600.0); // one command holds 655 ms at most
+                l.push(LIST_LASER_ON_POINT, [(now * 100.0).round() as u16, 0, 0, 0, 0]); // 10 µs units
+                left -= now;
+            }
             continue;
         }
         let layer = &doc.layers[s.layer];
@@ -802,5 +815,26 @@ mod tests {
         let to: Vec<u16> = t.packets()[0].chunks(12).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
         assert_eq!(to.iter().filter(|o| **o == LIST_JUMP_TO).count(), 1 + 3 * 2);
         assert_eq!(reply_words(&[1, 0, 2, 0, 3, 0, 0x24, 0]), Some([1, 2, 3, 0x24]));
+    }
+
+    /// past the half turn no beam reaches the surface: those lines all landed on the edge and burnt it over and over
+    #[test]
+    fn a_cylinder_takes_nothing_past_its_half_turn() {
+        let cyl = Cylinder { on: true, diameter: 30.0, mirror_mm: 200.0, curve_x: false, concave: false };
+        let o = GalvoOptions { field_mm: 110.0, fix: LensFix { cyl, ..Default::default() }, ..Default::default() };
+        let at = |y: f64| o.to_galvo(crate::pt(55.0, 55.0 + y), [110.0, 110.0]);
+        assert!(at(23.0).is_some() && at(-23.0).is_some());
+        assert!(at(25.0).is_none() && at(-25.0).is_none());
+    }
+
+    #[test]
+    fn a_long_dot_keeps_its_time() {
+        let mut d = Document { layers: vec![Layer::new("Dot", [255, 0, 0], Mode::Line, 10.0, 50.0)], bed: [110.0, 110.0], ..Default::default() };
+        (d.layers[0].dot_ms, d.layers[0].dot_mm) = (2000.0, 50.0);
+        d.add(geom::make_polyline(&[crate::pt(50.0, 50.0), crate::pt(60.0, 50.0)], false), 0);
+        let p = plan(&d, Machine::default());
+        let (l, _) = job_list(&d, &p, &GalvoOptions { field_mm: 110.0, ..Default::default() }, &|_| LayerGalvo { freq_khz: 30.0, pulse_width: 0 });
+        let on: u32 = l.packets().concat().chunks(12).filter(|c| u16::from_le_bytes([c[0], c[1]]) == LIST_LASER_ON_POINT).map(|c| u16::from_le_bytes([c[2], c[3]]) as u32).sum();
+        assert_eq!(on, p.strokes.len() as u32 * 200_000, "10 µs units");
     }
 }

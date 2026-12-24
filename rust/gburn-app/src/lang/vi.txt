@@ -1264,3 +1264,6 @@ Unsaved changes	Thay đổi chưa lưu
 A job is running	Đang chạy một công việc
 Save the changes to “{name}” first?	Lưu các thay đổi của “{name}” trước?
 Rename	Đổi tên
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	“S ở công suất tối đa” trong cài đặt máy cao hơn giá trị của chính máy laser: mọi thứ cháy mạnh hơn mức ghi
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Công suất đang được chỉnh trực tiếp: công việc này đốt ở {n} % cài đặt của nó (thẻ Laser › 100 để trả lại)
+in your account	trong tài khoản của bạn

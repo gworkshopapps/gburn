@@ -1264,3 +1264,6 @@ Unsaved changes	未保存的更改
 A job is running	正在加工
 Save the changes to “{name}” first?	先保存对“{name}”的更改吗？
 Rename	重命名
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	机器设置中的“满功率 S”高于激光器自身的值：所有内容的烧制功率都会高于显示值
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	功率正在实时调整：此作业按其设置的 {n} % 烧制（激光选项卡 › 100 可恢复）
+in your account	在账户中

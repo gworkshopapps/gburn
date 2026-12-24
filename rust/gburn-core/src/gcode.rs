@@ -187,9 +187,50 @@ fn n(v: f64) -> String {
     }
 }
 
+impl GcodeOptions {
+    /// design Y → the bed Y the machine goes to (mirrored and rotary-scaled as in the file)
+    fn bed_y(&self, y: f64) -> f64 {
+        let fy = |y: f64| self.mirror[1].map_or(y, |h| h - y);
+        fy(fy(y) * if self.y_scale > 0.0 { self.y_scale } else { 1.0 })
+    }
+    /// The `shift` that puts design point `a` on bed point `to`, a rotary's Y scale included.
+    pub fn shift_onto(&self, a: Pt, to: Pt) -> Pt {
+        let fy = |y: f64| self.mirror[1].map_or(y, |h| h - y);
+        let ys = if self.y_scale > 0.0 && self.y_axis == 'Y' { self.y_scale } else { 1.0 };
+        crate::pt(to.x - a.x, fy(fy(to.y) / ys) - a.y)
+    }
+    /// Where the head stands on the bed for design point `p` (what Frame has to trace).
+    pub fn on_bed(&self, p: Pt) -> Pt {
+        crate::pt(p.x + self.shift.x, self.bed_y(p.y + self.shift.y))
+    }
+}
+
 /// The whole job. Every stroke: travel there with the laser off, then feed through its points at the layer's speed
 /// and power. Feed is mm/min.
 pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
+    gcode_marked(doc, plan, o).0
+}
+
+/// `gcode`, and for each stroke how many lines a sender has sent before it (comments and empty lines are never sent).
+pub fn gcode_marked(doc: &Document, plan: &Plan, o: GcodeOptions) -> (String, Vec<usize>) {
+    let marked = written(doc, plan, o);
+    let (mut out, mut starts, mut sent) = (String::with_capacity(marked.len()), Vec::with_capacity(plan.strokes.len()), 0);
+    for l in marked.lines() {
+        if l == MARK {
+            starts.push(sent);
+            continue;
+        }
+        sent += !(l.is_empty() || l.starts_with(';')) as usize;
+        out += l;
+        out.push('\n');
+    }
+    (out, starts)
+}
+
+/// a stroke starts here (taken out again by `gcode_marked`)
+const MARK: &str = ";@";
+
+fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
     let mut g = String::with_capacity(plan.strokes.len() * 64);
     g += &format!("; GBurn {} — {}\n; {} strokes, {:.0} mm cut, {:.0} mm travel, ~{:.0} s\n", env!("CARGO_PKG_VERSION"), doc.name, plan.strokes.len(), plan.cut_mm, plan.travel_mm, plan.seconds);
     let fl = o.flavor;
@@ -282,6 +323,8 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
     let total = plan.times.last().map_or(0.0, |t| t[2]);
     let mut pct_now = -1.0;
     for (i, st) in plan.strokes.iter().enumerate() {
+        g += MARK;
+        g.push('\n');
         if o.progress && total > 0.0 {
             let done = plan.times.get(i).map_or(0.0, |t| t[0]) / total;
             let pct = (done * 100.0).floor();
@@ -358,6 +401,13 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
             (feed, s_now) = (l.speed.max(1.0) * 60.0, sv(full));
             continue;
         }
+        // GRBL's laser mode gives no light while the motion mode in force is the travel's G0 (grbl gcode.c,
+        // GC_PARSER_LASER_DISABLE): a G1 that goes nowhere, beam off, before the beam is switched on standing still
+        let line = l.mode == crate::Mode::Line;
+        if (grbl || f1) && (st.dwell_ms > 0.0 || line && l.pause_start > 0.0 && l.pierce > 0.0) {
+            g += &format!("G1 {} F{} S0\n", xy(p0.x + sx, p0.y + sy), n(f));
+            (feed, s_now) = (f, 0.0);
+        }
         if st.dwell_ms > 0.0 {
             // a dot: constant power while standing still (M4 fires only in motion), then off
             g += &format!("{fire}{}\n{}{off}{}", n(sv(full)), dwell(st.dwell_ms as f64), ready(dynamic));
@@ -372,7 +422,6 @@ pub fn gcode(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
                 (true, true) => format!("{fire}{}\n{}{off}{}", n(sv(l.pierce.min(100.0) / 100.0 * o.s_max)), dwell(ms), ready(dynamic)),
             }
         };
-        let line = l.mode == crate::Mode::Line;
         if line && l.pause_start > 0.0 {
             g += &pause(l.pause_start);
             s_now = 0.0;
@@ -958,7 +1007,7 @@ mod tests {
         let p = plan(&d, Machine::default());
         let g = gcode(&d, &p, GcodeOptions { shift: crate::pt(100.0, 50.0), home_after: false, ..Default::default() });
         assert_eq!(g.matches("G4 P0.02").count(), 3, "{g}");
-        assert!(g.contains("G0 X100 Y50\nM3 S500\n"), "{g}");
+        assert!(g.contains("G0 X100 Y50\nG1 X100 F600 S0\nM3 S500\n"), "{g}");
         assert!(g.contains("G0 X110\n"), "the unchanged Y is left out: {g}");
         let prog = gcarve_core::parse_program(&g, 1000.0);
         assert!(prog.errors.is_empty(), "{:?}", prog.errors);
@@ -995,5 +1044,41 @@ mod tests {
         assert_eq!(n(1.0), "1");
         assert_eq!(n(1.2345), "1.234");
         assert_eq!(n(-0.0001), "0");
+    }
+
+    /// GRBL's laser mode ($32=1) lets no beam out unless the motion mode in force is G1 – G3 (gcode.c,
+    /// GC_PARSER_LASER_DISABLE): a dot or a cut-through right after the G0 that went there marked nothing
+    #[test]
+    fn a_beam_switched_on_standing_still_comes_after_a_g1() {
+        let mut dots = Document { layers: vec![crate::Layer::new("Dot", [255, 0, 0], crate::Mode::Line, 10.0, 50.0)], ..Default::default() };
+        (dots.layers[0].dot_ms, dots.layers[0].dot_mm) = (20.0, 5.0);
+        dots.add(crate::geom::make_polyline(&[crate::pt(0.0, 0.0), crate::pt(10.0, 0.0)], false), 0);
+        let mut pierce = Document { layers: vec![crate::Layer::new("Cut", [255, 0, 0], crate::Mode::Line, 10.0, 80.0)], ..Default::default() };
+        (pierce.layers[0].pause_start, pierce.layers[0].pierce) = (300.0, 50.0);
+        pierce.add(crate::geom::make_rect(0.0, 0.0, 10.0, 10.0), 0);
+        pierce.add(crate::geom::make_rect(20.0, 0.0, 30.0, 10.0), 0);
+        for (d, fires) in [(&dots, 3), (&pierce, 2)] {
+            for flavor in [Flavor::Grbl, Flavor::XToolF1 { ir: false }] {
+                for constant in [false, true] {
+                    let mut d = d.clone();
+                    d.layers[0].constant_power = constant;
+                    let g = gcode(&d, &plan(&d, Machine::default()), GcodeOptions { flavor, ..Default::default() });
+                    let (mut mode, mut on) = ("", 0);
+                    for l in g.lines() {
+                        let w = l.split(' ').next().unwrap();
+                        if matches!(w, "G0" | "G1") {
+                            mode = w;
+                        }
+                        if w == "M3" && !l.ends_with("S0") {
+                            on += 1;
+                            assert_eq!(mode, "G1", "{flavor:?}: {l} after a G0 gives no light:\n{g}");
+                        }
+                    }
+                    assert_eq!(on, fires, "{flavor:?}:\n{g}");
+                    let errors = gcarve_core::parse_program(&g, 1000.0).errors;
+                    assert!(errors.is_empty() || flavor != Flavor::Grbl, "{errors:?}\n{g}"); // (the F1 has $ lines of its own)
+                }
+            }
+        }
     }
 }

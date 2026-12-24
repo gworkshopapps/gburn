@@ -7,7 +7,7 @@ use crate::i18n::tr;
 use crate::laser::{self, Job, Laser};
 use crate::menu::{self, Node};
 use eframe::egui::{self, pos2, vec2, Color32, Key, PointerButton, Pos2, Rect, RichText, Sense, Stroke};
-use gburn_core::gcode::{gcode, GcodeOptions};
+use gburn_core::gcode::{gcode, gcode_marked, GcodeOptions};
 use gburn_core::plan::{plan, Machine, Plan};
 use gburn_core::raster::Dither;
 use gburn_core::{bounds, flatten, geom, pt, transformed, Affine, Contour, Document, Mode, Pt, MM_PER_IN};
@@ -713,6 +713,15 @@ pub struct App {
     t_now: f64,
     /// Frame again at this time (Machine Settings › Frame › until Stop)
     frame_next: Option<f64>,
+    /// Frame from the current position: where the head stood before it, and until when (at the latest) it is on its way back
+    frame_home: Option<(Pt, f64)>,
+    /// the last whole job from the current position: how far its design lay from where it burnt (Start here goes on there)
+    job_shift: Option<Pt>,
+    /// the running job's place in the plan: seconds and stroke it began at, the lines sent before each of its strokes
+    /// (empty = its progress counts as time). None = not the plan's own job (a frame outline, a G-code file)
+    job_map: Option<(f64, usize, Vec<usize>)>,
+    /// lines sent before each stroke of `plan` (G-code)
+    plan_marks: Vec<usize>,
     /// the support line (apps standard §13) shows while the status still reads this, the job it follows
     support: Option<String>,
     /// Settings › Laser › Run a program after exporting G-code (store `afterexport`)
@@ -1107,6 +1116,15 @@ pub struct App {
     cloud_saving: Option<f64>,
     /// the design (its generation) an account save was sent with; None once another design took its place
     cloud_sent: Option<u64>,
+    /// an account design on its way: what had been agreed to be replaced (its generation), and the design once it is here
+    opening: u64,
+    arrived: Option<(String, String, String)>,
+    /// Quit pressed while an update's files were being put in place
+    quit_after_update: bool,
+    /// said once that no recovery copy fits
+    no_copy_told: bool,
+    #[cfg(test)]
+    updating_now: bool,
     /// the design list's Delete pressed once (its Sure? shows); a deleted design: read the list again
     design_del: Option<String>,
     /// the name box: (account id, name); "" = the first save of this design to the account, else a rename there
@@ -1645,6 +1663,10 @@ impl App {
             frame: 0,
             t_now: 0.0,
             frame_next: None,
+            frame_home: None,
+            job_shift: None,
+            job_map: None,
+            plan_marks: Vec::new(),
             support: None,
             after_export: get("afterexport").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default(),
             exported: None,
@@ -1870,6 +1892,12 @@ impl App {
             after_cloud_save: None,
             cloud_saving: None,
             cloud_sent: None,
+            opening: 0,
+            arrived: None,
+            quit_after_update: false,
+            no_copy_told: false,
+            #[cfg(test)]
+            updating_now: false,
             design_del: None,
             ask_name: None,
             renaming: None,
@@ -2014,7 +2042,7 @@ impl App {
     /// scales by the rotary's set diameter over the object's diameter at that X (linear between the two ends).
     fn taper_warped(&self, mut job: Document) -> Document {
         let [d0, d1] = self.machine.taper;
-        if !self.machine.rotary || d0 <= 0.0 || d1 <= 0.0 || self.machine.diameter <= 0.0 {
+        if !self.rotary_on() || d0 <= 0.0 || d1 <= 0.0 || self.machine.diameter <= 0.0 {
             return job;
         }
         let b = job.bounds();
@@ -2076,7 +2104,9 @@ impl App {
         let tf = self.machine.time_factor.clamp(0.1, 10.0);
         p.seconds *= tf;
         p.layer_seconds.iter_mut().for_each(|s| *s *= tf);
-        let g = gcode(&job, &p, self.gcode_options());
+        p.times.iter_mut().flatten().for_each(|t| *t *= tf); // Start here looks its stroke up in these
+        let (g, marks) = gcode_marked(&job, &p, self.gcode_options());
+        self.plan_marks = marks;
         // the preview head keeps its share of the job when an edit changes the plan's length (owner 2026-12-15:
         // picture sliders moved the simulation's slider)
         if let Some(old) = self.plan.as_ref().map(|pl| pl.1.seconds).filter(|o| *o > 0.0 && self.sim_t < *o) {
@@ -2084,9 +2114,9 @@ impl App {
         }
         self.plan = Some((key, p, g.lines().map(str::to_string).collect(), job));
     }
-    /// Start from as the job really runs: the K40 and the xTool M1 burn where the design sits on the bed, whatever is picked
+    /// Start from as the job really runs: the K40, a galvo and the xTool M1 burn where the design sits on the bed, whatever is picked
     fn start_from(&self) -> u8 {
-        if matches!(self.device.as_str(), M1_NET | K40 | K40_SIM) {
+        if matches!(self.device.as_str(), M1_NET | K40 | K40_SIM) || self.is_galvo_device() {
             0
         } else {
             self.machine.start_from
@@ -2096,20 +2126,14 @@ impl App {
     fn gcode_options(&self) -> GcodeOptions {
         let origin = (self.start_from() == 1).then(|| self.origin_point());
         // user origin: the job's origin point lands on the saved head position
-        let shift = if self.start_from() == 2 {
-            let (a, u) = (self.origin_point(), self.user_origin.unwrap_or(pt(0.0, 0.0)));
-            pt(u.x - a.x, u.y - a.y)
-        } else {
-            pt(0.0, 0.0)
-        };
-        GcodeOptions {
+        let mut o = GcodeOptions {
             s_max: self.s_max(),
             dynamic: self.machine.dynamic,
             home_after: self.machine.home_after,
             finish: pt(self.machine.finish[0], self.machine.finish[1]),
             origin,
             y_scale: self.y_scale(),
-            shift,
+            shift: pt(0.0, 0.0),
             scan_offsets: self.machine.scan_offsets.clone(),
             start: self.gcode_block(&self.machine.gcode_start),
             end: self.gcode_block(&self.machine.gcode_end),
@@ -2122,7 +2146,11 @@ impl App {
             mirror: self.grbl_mirror(),
             flavor: if self.device == M1_NET { gburn_core::gcode::Flavor::XToolM1 } else { FLAVORS[(self.machine.controller as usize).min(FLAVORS.len() - 1)] },
             thickness: self.machine.thickness,
+        };
+        if self.start_from() == 2 {
+            o.shift = o.shift_onto(self.origin_point(), self.user_origin.unwrap_or(pt(0.0, 0.0)));
         }
+        o
     }
     /// The machine's own start / end lines with their tags filled: {diameter} (rotary, mm), {bed_w} {bed_h} (mm),
     /// {name}, {date} {time} {n}; gcode() fills {seconds} {minutes} from the plan.
@@ -2289,6 +2317,14 @@ impl App {
                 }
             }
         }
+        // the laser's own full-power value, when Machine Settings overrides it with a bigger one
+        if self.laser.is_grbl() && self.machine.controller == 0 && self.laser.s_max > 0.0 && self.machine.s_max > self.laser.s_max * 1.01 {
+            out.push(format!("{} (S {} · $30 = {})", tr("Full power S in Machine Settings is above the laser's own: everything burns stronger than it says"), trim(self.machine.s_max, 0), trim(self.laser.s_max, 0)));
+        }
+        let ov = self.laser.power_override();
+        if ov != 100 {
+            out.push(tr("Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)").replace("{n}", &ov.to_string()));
+        }
         let over = self.job_overhang();
         if over > 0.5 {
             out.push(format!("{} {} {}", tr("The job reaches"), self.fmt(over), tr("past the bed")));
@@ -2370,24 +2406,56 @@ impl App {
         }
         let a = self.origin_point();
         let to = match self.start_from() {
-            1 if self.laser.connected() => Some(self.laser.pos_mm()).map(|(x, y)| pt(x, y)),
+            1 if self.laser.connected() => Some(self.head_start()),
+            2 if self.laser.is_ruida() => None, // set on the laser's own panel: GBurn can't read it
             2 => self.user_origin,
             _ => None,
         };
-        let (dx, dy) = to.filter(|_| moved).map_or((0.0, 0.0), |u| (u.x - a.x, u.y - a.y));
+        let by = if self.resume_from.is_some() && self.start_from() == 1 { self.job_shift } else { to.map(|u| pt(u.x - a.x, u.y - a.y)) };
+        let (dx, dy) = by.filter(|_| moved).map_or((0.0, 0.0), |d| (d.x, d.y));
         // the connected machine's own bed: a design from a bigger machine carries that one's (a galvo's bed is its lens field)
         let bed = if self.laser.connected() && !self.is_galvo_device() { self.machine.bed } else { self.doc.bed };
         let over_x = (-(b.x0 + dx)).max(b.x1 + dx - bed[0]);
-        let over_y = if self.machine.rotary { 0.0 } else { (-(b.y0 + dy)).max(b.y1 + dy - bed[1]) };
+        let over_y = if self.rotary_on() { 0.0 } else { (-(b.y0 + dy)).max(b.y1 + dy - bed[1]) };
         over_x.max(over_y).max(0.0)
+    }
+
+    /// Where the head stands, or stood before a frame that is still on its way back there.
+    fn head_start(&self) -> Pt {
+        let (x, y) = self.laser.pos_mm();
+        self.frame_home.filter(|(_, until)| self.t_now < *until || self.laser.moving()).map_or(pt(x, y), |h| h.0)
+    }
+
+    /// `frame_points` where the job will put them on the bed: moved by Start from, a rotary's Y scaled, less the pointer's
+    /// offset. (Frame used to trace the design where it sits on the canvas, whatever Start from said, and left the head at
+    /// its corner: a job from the current position then burnt there, not where the head had been put.)
+    fn frame_spots(&self) -> Vec<Pt> {
+        let a = self.origin_point();
+        let to = match self.start_from() {
+            1 if self.laser.connected() => Some(self.head_start()),
+            2 => self.user_origin,
+            _ => None,
+        };
+        // with a pointer offset the head runs that much the other way, so the red dot traces the design
+        let [ox, oy] = if self.laser.is_galvo() { [0.0, 0.0] } else { self.machine.pointer_offset };
+        let pts = self.frame_points();
+        if !self.laser.is_gcode() {
+            // (a Ruida's own mapping scales a rotary's Y)
+            let d = to.map_or(pt(0.0, 0.0), |u| pt(u.x - a.x, u.y - a.y));
+            return pts.iter().map(|p| pt(p.x + d.x - ox, p.y + d.y - oy)).collect();
+        }
+        let mut o = self.gcode_options();
+        o.shift = to.map_or(pt(0.0, 0.0), |u| o.shift_onto(a, u));
+        // a chuck on its own axis turns the object: the head itself stays where it is in Y
+        let still = (o.y_axis == 'A' && self.laser.connected()).then(|| self.head_start().y);
+        pts.iter().map(|p| o.on_bed(*p)).map(|p| pt(p.x - ox, still.unwrap_or(p.y - oy))).collect()
     }
 
     /// LightBurn's Check bounds when framing: the frame box past the bed is refused once (a second Frame within 5 s runs)
     fn frame_blocked(&mut self, t: f64) -> bool {
         let mut b = gburn_core::Rect::default();
-        self.frame_points().iter().for_each(|p| b.add(*p));
-        let [ox, oy] = self.machine.pointer_offset;
-        let over = self.overhang(gburn_core::Rect { x0: b.x0 - ox, y0: b.y0 - oy, x1: b.x1 - ox, y1: b.y1 - oy }, false);
+        self.frame_spots().iter().for_each(|p| b.add(*p));
+        let over = self.overhang(b, false); // they are bed points already
         if over <= 0.05 || t <= std::mem::replace(&mut self.frame_oob_until, 0.0) {
             return false;
         }
@@ -2480,10 +2548,18 @@ impl App {
         self.finish_warp(); // any command ends a warp in progress
         self.finish_crop(); // or a crop
                             // replacing the design or closing with unsaved work (or a job running) asks first
-        let replaces = matches!(cmd, "new" | "open" | "quit" | "handoveropen") || ["recent:", "template:", "designopen:", "openpath:"].iter().any(|p| cmd.starts_with(p));
+        // the files of a new version are being put in place: a quit now would leave half a program
+        if cmd == "quit" && self.updating() {
+            self.quit_after_update = true;
+            self.status = "Finishing the update, then GBurn quits…".into();
+            return;
+        }
+        let replaces = matches!(cmd, "new" | "open" | "quit" | "handoveropen" | "designarrived") || ["recent:", "template:", "designopen:", "openpath:"].iter().any(|p| cmd.starts_with(p));
         // a save to the account is on its way: nothing quits or replaces the design until it lands (owner 2026-12-02:
         // "if I am saving I should not be able to quit"). Quit then goes ahead by itself; a failed save keeps GBurn open.
         // ponytail: a save with no answer holds for 30 s, then quit works again
+        // (an answer to "Unsaved changes" counts for this command only: left behind, it let the next New or Open drop work)
+        let agreed = replaces && std::mem::take(&mut self.confirmed);
         if replaces && self.cloud_saving.is_some_and(|at| t - at < 30.0) {
             if cmd == "quit" {
                 self.after_cloud_save = Some("quit".into());
@@ -2493,14 +2569,14 @@ impl App {
             }
             return;
         }
-        if replaces && !std::mem::take(&mut self.confirmed) && (self.gen != self.saved_gen || (cmd == "quit" && self.job_running())) {
+        if replaces && !agreed && (self.gen != self.saved_gen || (cmd == "quit" && self.job_running())) {
             self.confirm = Some(cmd.to_string());
             return;
         }
         // one gate for every way in (menus, palette, shortcuts, automation, dialogs): nothing that fires or moves the head
         // while a job runs; only Pause / Resume / Stop reach the laser then
-        let drives = matches!(cmd, "start" | "starthere" | "frameburn" | "fire" | "frame" | "home" | "unlock" | "runfile" | "goto" | "movehere" | "headorigin" | "headsel" | "rotarytest" | "findlight" | "settings-import")
-            || ["macro:", "cfilerun:", "spot:"].iter().any(|p| cmd.starts_with(p));
+        let drives = matches!(cmd, "start" | "starthere" | "frameburn" | "fire" | "frame" | "home" | "unlock" | "runfile" | "goto" | "movehere" | "headorigin" | "headsel" | "rotarytest" | "findlight" | "settings-import" | "cfilesend")
+            || ["macro:", "cfilerun:", "cfiledel:", "csetwrite:", "spot:"].iter().any(|p| cmd.starts_with(p));
         if drives && self.job_running() {
             self.status = "A job is running: Pause or Stop it first".into();
             return;
@@ -2714,7 +2790,7 @@ impl App {
                 self.doc.inches = store::load("units").as_deref() == Some("in");
                 self.name = "Untitled".into();
                 self.cloud_id.clear();
-                self.cloud_sent = None;
+                (self.cloud_sent, self.job_shift) = (None, None);
                 self.sel.clear();
                 self.layer = 0;
                 #[cfg(not(target_arch = "wasm32"))]
@@ -2747,7 +2823,19 @@ impl App {
                     self.show_tpl = false;
                 }
             }
-            c if c.starts_with("designopen:") => self.cloud.open_project(ctx, &c[11..]),
+            c if c.starts_with("designopen:") => {
+                self.opening = self.gen;
+                self.cloud.open_project(ctx, &c[11..]);
+            }
+            "designarrived" => {
+                if let Some((id, name, json)) = self.arrived.take() {
+                    self.load(&format!("{name}.gburn"), json.as_bytes(), false);
+                    if self.status.starts_with("Opened") {
+                        self.cloud_id = id;
+                        self.designs_open = false;
+                    }
+                }
+            }
             "handoveropen" => {
                 if let Some((name, svg)) = self.handover_doc.take() {
                     let name = if name.trim().is_empty() { "GCarve drawing".to_string() } else { name };
@@ -3600,6 +3688,8 @@ impl App {
                 if let Some((name, lines)) = self.run_file.take() {
                     if self.laser.is_gcode() && !matches!(self.laser.job_state(), Job::Running | Job::Paused) {
                         self.laser.sync = self.machine.sync_stream || self.machine.controller != 0;
+                        self.job_map = None; // not the design's own job
+                        self.laser.z_moved();
                         self.laser.start(&lines, t);
                         self.status = format!("Running {name}");
                     } else {
@@ -4166,7 +4256,7 @@ impl App {
                         _ => (format!("M3 S{s}"), "M5"),
                     };
                     for l in [on, "G91".into(), format!("G1 X0.02 F6 S{s}"), format!("G1 X-0.02 F6 S{s}"), "G90".into(), off.into()] {
-                        self.laser.send_line(&l);
+                        self.laser.typed_line(&l);
                     }
                     self.status = format!("Fired a short pulse at {}%", trim(self.machine.fire_power, 0));
                 } else {
@@ -4821,25 +4911,35 @@ impl App {
             c if c.starts_with("device:") && !self.laser.connected() => self.device = c["device:".len()..].to_string(),
             "home" => self.laser.home(),
             "unlock" => self.laser.unlock(),
+            "frame" if self.start_from() == 2 && self.laser.is_ruida() => {
+                self.status = "Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position".into();
+            }
+            "frame" if self.laser.connected() && self.start_from() == 1 && !self.laser.pos_known() => {
+                self.status = "The laser hasn't said where its head is yet: try again in a moment".into();
+            }
             "frame" if !self.laser.is_galvo() && self.frame_blocked(t) => {}
             "frame" => {
                 let feed = (self.machine.rapid * 60.0).min(6000.0);
                 // diode lasers without a pointer frame with the beam on at a glimmer (GRBL; 0 = off)
                 let s = if self.laser.is_gcode() { sv(self.machine.frame_power.clamp(0.0, 5.0) / 100.0 * self.s_max(), self.s_max()) } else { 0.0 };
-                let fp = self.frame_points();
+                let fp = self.frame_spots();
                 let mut b = gburn_core::Rect::default();
                 fp.iter().for_each(|p| b.add(*p));
-                // with a pointer offset the head runs that much the other way, so the red dot traces the design
-                let [ox, oy] = if self.laser.is_galvo() { [0.0, 0.0] } else { self.machine.pointer_offset };
-                if self.machine.frame_hull {
-                    let pts: Vec<Pt> = fp.iter().map(|p| pt(p.x - ox, p.y - oy)).collect();
-                    let hull = gburn_core::plan::convex_hull(&pts);
-                    self.laser.frame_path(&hull, feed, s);
+                // a job from the current position starts where the head stands: it goes back there after the lap
+                let back = (self.start_from() == 1 && self.laser.connected()).then(|| self.head_start());
+                let path = if self.machine.frame_hull {
+                    gburn_core::plan::convex_hull(&fp)
+                } else if b.is_empty() {
+                    Vec::new()
                 } else {
-                    self.laser.frame(gburn_core::Rect { x0: b.x0 - ox, y0: b.y0 - oy, x1: b.x1 - ox, y1: b.y1 - oy }, feed, s);
-                }
+                    vec![pt(b.x0, b.y0), pt(b.x1, b.y0), pt(b.x1, b.y1), pt(b.x0, b.y1), pt(b.x0, b.y0)]
+                };
+                self.laser.frame_path(&path, feed, s, back);
                 // ponytail: the next lap is timed from the box's perimeter at the frame feed (+ 1 s), not from the controller saying it stopped
-                self.frame_next = (self.machine.frame_loop && self.laser.connected() && !self.laser.is_galvo() && !b.is_empty()).then(|| self.t_now + 2.0 * (b.w() + b.h()) / (feed / 60.0) + 1.0);
+                let far = back.map_or(0.0, |h| [b.x0 - h.x, b.x1 - h.x].into_iter().map(f64::abs).fold(0.0, f64::max) + [b.y0 - h.y, b.y1 - h.y].into_iter().map(f64::abs).fold(0.0, f64::max));
+                let until = self.t_now + 2.0 * (b.w() + b.h() + far) / (feed / 60.0) + 1.0;
+                self.frame_home = back.filter(|_| !b.is_empty()).map(|h| (h, until));
+                self.frame_next = (self.machine.frame_loop && self.laser.connected() && !self.laser.is_galvo() && !b.is_empty()).then_some(until);
             }
             "startpoint" => {
                 // the selected closed shape starts at its outline point nearest the right-click spot
@@ -5084,6 +5184,14 @@ impl App {
             }
             #[cfg(not(target_arch = "wasm32"))]
             c if c.starts_with("openpath:") => self.open_path(std::path::PathBuf::from(&c[9..]), false),
+            "start" if self.laser.connected() && self.start_from() == 2 && self.user_origin.is_none() && !self.laser.is_ruida() => {
+                self.status = "Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed".into();
+            }
+            // the job begins where the head stands: not in the middle of a frame or a jog
+            "start" if self.laser.connected() && self.start_from() == 1 && self.resume_from.is_none() && (!self.laser.pos_known() || self.laser.moving() || !self.laser.is_grbl() && self.frame_home.is_some_and(|(_, until)| t < until)) => {
+                self.frame_next = None; // no further lap
+                self.status = "Not started: the head is still moving, and the job starts where it stands. Press Start again when it has stopped".into();
+            }
             "start" if self.laser.connected() && !self.doc.shapes.is_empty() && self.out_of_bounds_blocked(t) => {}
             // the job checklist: every item ticked first (its Start comes back here with check_ok)
             "start" if self.laser.connected() && !self.doc.shapes.is_empty() && !std::mem::take(&mut self.check_ok) && self.machine.checklist.lines().any(|l| !l.trim().is_empty()) => {
@@ -5095,6 +5203,7 @@ impl App {
                 self.show_review = false;
                 (self.review_ok, self.check_ok, self.oob_until) = (true, true, self.t_now + 5.0);
                 self.run(ctx, "start");
+                self.disarm();
             }
             "reviewgo" => {}
             "start" if self.laser.connected() && !self.doc.shapes.is_empty() && !std::mem::take(&mut self.review_ok) && !self.prefs.skip_review => {
@@ -5111,12 +5220,29 @@ impl App {
                         self.stamped = None; // used: the next job gets the next number
                         self.ensure_plan();
                         // Start Here: this one run uses the rest of the plan from the slider's stroke
-                        let full = self.resume_from.take().and_then(|k| {
+                        let resumed = self.resume_from.take();
+                        // from the current position: the whole job starts at the head, the rest of a stopped one goes
+                        // where the job was (the head stands somewhere in the middle of it by now)
+                        let from_head = self.start_from() == 1;
+                        let moved = resumed.and(self.job_shift).filter(|_| from_head);
+                        if from_head && resumed.is_none() && !self.frame_burn {
+                            let (a, h) = (self.origin_point(), self.head_start());
+                            self.job_shift = Some(if self.laser.is_gcode() { self.gcode_options().shift_onto(a, h) } else { pt(h.x - a.x, h.y - a.y) });
+                        }
+                        self.job_map = (!self.frame_burn || resumed.is_some()).then(|| (0.0, 0, if self.laser.is_gcode() { self.plan_marks.clone() } else { Vec::new() }));
+                        let full = resumed.and_then(|k| {
                             let pl = self.plan.as_ref()?;
-                            let rest = gburn_core::plan::plan_from(&pl.1, k);
-                            let lines = gcode(&pl.3, &rest, self.gcode_options()).lines().map(str::to_string).collect();
+                            let mut rest = gburn_core::plan::plan_from(&pl.1, k);
+                            let mut o = self.gcode_options();
+                            if let Some(d) = moved {
+                                rest.strokes.iter_mut().flat_map(|s| &mut s.pts).for_each(|p| *p = pt(p.x + d.x, p.y + d.y));
+                                let a = self.origin_point();
+                                (o.origin, o.finish) = (None, pt(a.x + d.x, a.y + d.y)); // and back to where the job began
+                            }
+                            let (g, marks) = gcode_marked(&pl.3, &rest, o);
+                            self.job_map = Some((pl.1.times.get(k).map_or(0.0, |t| t[0]), k, if self.laser.is_gcode() { marks } else { Vec::new() }));
                             let (key, job) = (pl.0, pl.3.clone());
-                            self.plan.replace((key, rest, lines, job))
+                            self.plan.replace((key, rest, g.lines().map(str::to_string).collect(), job))
                         });
                         let full = full.or_else(|| {
                             if !std::mem::take(&mut self.frame_burn) {
@@ -5164,12 +5290,24 @@ impl App {
                         } else if self.laser.is_ruida() {
                             let cmds = {
                                 let pl = self.plan.as_ref().unwrap();
-                                gburn_core::ruida::rd_commands(&pl.3, &pl.1, &self.rd_options())
+                                let mut o = self.rd_options();
+                                if moved.is_some() {
+                                    (o.current, o.anchor) = (None, false); // bed positions already
+                                }
+                                gburn_core::ruida::rd_commands(&pl.3, &pl.1, &o)
                             };
                             self.laser.start_rd(&cmds, t);
                         } else {
-                            let lines = self.plan.as_ref().map(|p| p.2.clone()).unwrap_or_default();
+                            let mut lines = self.plan.as_ref().map(|p| p.2.clone()).unwrap_or_default();
                             self.laser.sync = self.machine.sync_stream || self.machine.controller != 0;
+                            if let Some(d) = self.laser.z_left() {
+                                // the last job was stopped lower (or higher) than it began: its own last lines, now
+                                lines.splice(0..0, ["G91".to_string(), format!("G0 Z{d:.3}"), "G90".into()]);
+                                if let Some(m) = &mut self.job_map {
+                                    m.2.iter_mut().for_each(|n| *n += 3);
+                                }
+                                self.status = format!("Z goes back by {} first: the stopped job had moved it", self.fmt(d));
+                            }
                             self.laser.start(&lines, t);
                         }
                         if let Some(f) = full {
@@ -5218,6 +5356,11 @@ impl App {
                 }
                 self.status = "Burning the frame outline".into();
             }
+            "starthere" if self.start_from() == 1 && (self.job_shift.is_none() || self.laser.is_gcode() && matches!(self.machine.controller, 1 | 3)) => {
+                // the head stands in the middle of the job by now, not where it began
+                // (Smoothieware and RepRapFirmware keep the stopped job's G92, so positions there are off)
+                self.status = "Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job".into();
+            }
             "starthere" => {
                 // resume a stopped job: from the stroke under the preview slider
                 self.ensure_plan();
@@ -5256,6 +5399,9 @@ impl App {
             }
             "stop" => {
                 self.frame_next = None;
+                if let Some((h, _)) = self.frame_home.take().filter(|(_, until)| (t < *until || self.laser.moving()) && !self.job_running()) {
+                    self.status = format!("Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start", self.fmt(h.x), self.fmt(h.y));
+                }
                 // Stop during the pin search keeps the pin that was on: that one lit the pointer
                 if let Some((pin, _)) = self.light_probe.take() {
                     self.machine.galvo.light_pin = pin;
@@ -5305,10 +5451,14 @@ impl App {
         }
     }
 
+    /// the rotary counts for this machine's jobs (GBurn's K40 output has no rotary: its Y goes out as drawn)
+    fn rotary_on(&self) -> bool {
+        self.machine.rotary && !matches!(self.device.as_str(), K40 | K40_SIM)
+    }
     /// rotary: Y travel per mm on the object's surface
     /// G-code's Y: the rotary's Y travel per mm round the object, or degrees per mm on an A axis
     fn y_scale(&self) -> f64 {
-        if self.machine.rotary && self.machine.rotary_a && self.machine.diameter > 0.0 {
+        if self.rotary_on() && self.machine.rotary_a && self.machine.diameter > 0.0 {
             360.0 / (std::f64::consts::PI * self.machine.diameter)
         } else {
             self.y_travel_scale()
@@ -5316,7 +5466,7 @@ impl App {
     }
     /// the rotary standing in for Y (how the Ruida always runs it)
     fn y_travel_scale(&self) -> f64 {
-        if self.machine.rotary && self.machine.diameter > 0.0 {
+        if self.rotary_on() && self.machine.diameter > 0.0 {
             self.machine.mm_per_rot / (std::f64::consts::PI * self.machine.diameter)
         } else {
             1.0
@@ -5335,6 +5485,12 @@ impl App {
     }
 
     fn connect(&mut self) {
+        // which language the laser is spoken to in: fixed for the connection. It used to follow Machine Settings every
+        // frame, so a Stop after a change there went out in the wrong one, and a first connect used the last machine's
+        if !self.laser.connected() {
+            let c = self.machine.controller;
+            (self.laser.marlin, self.laser.xtool, self.laser.f1, self.laser.f1_ir) = ((2..XTOOL).contains(&c), (XTOOL..KLIPPER).contains(&c), (XTOOL_F1..KLIPPER).contains(&c), c == XTOOL_F1 + 1);
+        }
         let other = self.is_galvo_device() || self.device.starts_with("Simulated") || matches!(self.device.as_str(), M1_NET | RUIDA | RUIDA_USB | K40 | K40_SIM);
         if self.machine.controller == KLIPPER && !other {
             self.status = "Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd".into();
@@ -5745,6 +5901,15 @@ impl App {
         self.sel = ids;
     }
 
+    /// Start burning let one Start past the bounds, the checklist and the card. If that Start didn't happen (the cable came
+    /// out meanwhile), the next one must stop at all of them again, and burn the whole job.
+    fn disarm(&mut self) {
+        (self.review_ok, self.check_ok, self.oob_until) = (false, false, 0.0);
+        if !self.show_review && self.show_check.is_none() {
+            (self.resume_from, self.frame_burn) = (None, false);
+        }
+    }
+
     /// The job's variable text, stamped once: the review card's number is the one that burns, and Cancel uses none up.
     /// Start here and the frame outline carry on with the text as it stands.
     fn stamp_for_job(&mut self) {
@@ -6101,6 +6266,7 @@ impl App {
             return;
         }
         let ms = &mut self.machine;
+        ms.s_max = 0.0; // the last machine's full-power S: on another one everything could burn at full power
         if m.kind == "k40" {
             ms.bed = if m.bed[0] > 0.0 { m.bed } else { [300.0, 200.0] };
             self.device = K40.into();
@@ -7096,7 +7262,7 @@ impl App {
                     self.doc = d;
                     self.name = name.trim_end_matches(".gburn").to_string();
                     self.cloud_id.clear();
-                    self.cloud_sent = None;
+                    (self.cloud_sent, self.job_shift) = (None, None);
                     // not the file that was open before (restored work, an account design): Save asks where; an opened
                     // file is remembered by open_path
                     #[cfg(not(target_arch = "wasm32"))]
@@ -7127,7 +7293,7 @@ impl App {
             }
             // not the .gburn or account design any more: Save asks where (it used to overwrite the last .gburn)
             self.cloud_id.clear();
-            self.cloud_sent = None;
+            (self.cloud_sent, self.job_shift) = (None, None);
             #[cfg(not(target_arch = "wasm32"))]
             {
                 self.file = None;
@@ -7327,6 +7493,7 @@ impl App {
                 // the bounds check already passed for this Start
                 (self.check_ok, self.oob_until) = (true, self.t_now + 5.0);
                 self.run(ctx, "start");
+                self.disarm();
             }
             None if open => self.show_check = Some(ticks),
             _ => (self.resume_from, self.frame_burn, self.review_ok) = (None, false, false),
@@ -7362,9 +7529,9 @@ impl App {
             }
             (Some(_), _) if !self.cloud_id.is_empty() || cfg!(target_arch = "wasm32") => {
                 // a design from the account (or any design in the browser): saved there, then the command goes on when the save comes back
-                self.cloud_save(ctx);
                 self.confirm = None;
-                self.after_cloud_save = Some(cmd);
+                self.after_cloud_save = Some(cmd); // before the save, which clears it when it can't go
+                self.cloud_save(ctx);
             }
             (Some(_), _) => {
                 self.save(false);
@@ -7429,6 +7596,25 @@ impl App {
         self.status = what.to_string();
     }
 
+    /// The design into file `p`, where later changes go from now on. A design from the account stays there as it was: the
+    /// autosave used to go on writing to it, under the file's name, so the original was gone (decided 2026-12-23).
+    #[cfg(not(target_arch = "wasm32"))]
+    fn save_to(&mut self, p: std::path::PathBuf, json: &str) {
+        // written beside the file, then swapped in (a link stays a link): a crash or a full disk mid-save leaves the
+        // old file whole
+        match store::write_file(&p, json.as_bytes()) {
+            Ok(()) => {
+                self.name = p.file_stem().map_or(self.name.clone(), |n| n.to_string_lossy().into_owned());
+                let left = !std::mem::take(&mut self.cloud_id).is_empty();
+                (self.cloud_sent, self.after_cloud_save) = (None, None); // an autosave still on its way is the original's
+                remember_file(&p);
+                self.saved(&if left { format!("Saved {}. Changes go to this file from now on; the design in your account stays as it is", p.display()) } else { format!("Saved {}", p.display()) });
+                self.file = Some(p);
+            }
+            Err(e) => self.status = format!("Couldn't save: {e}"),
+        }
+    }
+
     fn save(&mut self, ask: bool) {
         let title = self.machine_title();
         if !title.is_empty() {
@@ -7446,17 +7632,7 @@ impl App {
                 _ => rfd::FileDialog::new().add_filter("GBurn design", &["gburn"]).set_file_name(format!("{}.gburn", self.name)).save_file(),
             };
             if let Some(p) = path {
-                // written beside the file, then swapped in (a link stays a link): a crash or a full disk mid-save leaves the
-                // old file whole
-                match store::write_file(&p, json.as_bytes()) {
-                    Ok(()) => {
-                        self.name = p.file_stem().map_or(self.name.clone(), |n| n.to_string_lossy().into_owned());
-                        self.file = Some(p.clone());
-                        remember_file(&p);
-                        self.saved(&format!("Saved {}", p.display()));
-                    }
-                    Err(e) => self.status = format!("Couldn't save: {e}"),
-                }
+                self.save_to(p, &json);
             }
         }
         #[cfg(target_arch = "wasm32")]
@@ -7557,6 +7733,7 @@ impl App {
         match choice {
             Some(0) => self.settings_ask = None,
             Some(1) => self.run(ctx, "settings-export"),
+            Some(_) if self.laser.connected() => self.status = "Disconnect the laser first: the file replaces its machine settings".into(),
             Some(_) => {
                 if let Some(b) = self.settings_ask.take() {
                     self.import_settings(&b);
@@ -7752,6 +7929,9 @@ impl App {
         if let Some(c) = self.changed_at {
             if self.gen != self.saved_gen && self.t_now - c > 3.0 {
                 recover::save(&self.name, &self.doc.to_json());
+                if !recover::kept() && self.cloud_id.is_empty() && !std::mem::replace(&mut self.no_copy_told, true) {
+                    self.status = "This design is too big for the safety copy a crash would bring back: save it now and then".into();
+                }
                 self.changed_at = None;
                 if !self.cloud_id.is_empty() && self.cloud.signed_in() {
                     self.cloud_save(ctx);
@@ -7762,10 +7942,25 @@ impl App {
         }
     }
 
+    /// a new version's files are being put in place
+    fn updating(&self) -> bool {
+        #[cfg(test)]
+        if self.updating_now {
+            return true;
+        }
+        gcarve_ui::help::installing()
+    }
+
     fn cloud_save(&mut self, ctx: &egui::Context) {
         if !self.cloud.signed_in() {
             self.account.reason = "Sign in (a free account is enough) to keep designs in your account.".into();
             self.account.open = true;
+            self.after_cloud_save = None; // a Quit that waited for this save must not come true after some later one
+            return;
+        }
+        if self.cloud_saving.is_some_and(|at| now(ctx) - at < 120.0) {
+            // one at a time: two on the way could arrive the wrong way round, and the first one's answer counted for both
+            self.changed_at.get_or_insert(self.t_now);
             return;
         }
         if self.cloud_id.is_empty() {
@@ -7861,11 +8056,10 @@ impl App {
                     self.cloud_saved(ctx, id, name);
                 }
                 Reply::Opened { id, name, json } => {
-                    self.load(&format!("{name}.gburn"), json.as_bytes(), false);
-                    if self.status.starts_with("Opened") {
-                        self.cloud_id = id;
-                        self.designs_open = false;
-                    }
+                    self.arrived = Some((id, name, json));
+                    // drawn on meanwhile: ask first, that work isn't what was agreed to be replaced
+                    self.confirmed = self.gen == self.opening;
+                    self.run(ctx, "designarrived");
                 }
                 Reply::RequestSent(r) => self.help.on_reply(r),
                 Reply::HandoverData { name, data } => {
@@ -7880,7 +8074,13 @@ impl App {
         if !self.cloud.error.is_empty() || self.cloud.expired {
             if self.cloud_saving.take().is_some() {
                 (self.cloud_sent, self.after_cloud_save) = (None, None);
-                self.status = format!("Couldn't save to your account: {}", self.cloud.error);
+                self.status = if self.cloud.error.ends_with("not found") {
+                    // deleted on another computer, or another account is signed in: the next save makes a new one
+                    self.cloud_id.clear();
+                    "Not saved: this design is no longer in your account. File › Save to Account keeps it there as a new one".into()
+                } else {
+                    format!("Couldn't save to your account: {}", self.cloud.error)
+                };
             }
             if self.renaming.take().is_some() {
                 self.status = format!("Couldn't rename: {}", self.cloud.error);
@@ -7911,6 +8111,10 @@ impl App {
         }
         self.account.show(ctx, &mut self.cloud);
         let quiet = self.shot || self.cloud.local();
+        if self.quit_after_update && !self.updating() {
+            self.quit_after_update = false;
+            self.pending_cmd = Some("quit".into());
+        }
         // an update was put in place: quit (asking about unsaved work as usual) so the new version starts. Never
         // mid-job: then it starts whenever GBurn is next quit.
         if gcarve_ui::help::restart_wanted() {
@@ -7979,7 +8183,10 @@ impl App {
                     self.cloud.delete_project(ctx, &id);
                     (self.design_del, self.designs_stale) = (None, true);
                     if id == self.cloud_id {
+                        // the open design's only copy is on the screen now: unsaved, and kept for a crash
                         self.cloud_id.clear();
+                        (self.cloud_sent, self.saved_gen, self.changed_at) = (None, u64::MAX, Some(self.t_now));
+                        recover::set_dirty(true);
                     }
                 }
                 None => {}
@@ -10573,12 +10780,12 @@ impl App {
             #[cfg(not(target_arch = "wasm32"))]
             m.enabled(!recent.is_empty(), |m| {
                 m.sub("Open Recent", |m| {
-                    for (i, r) in recent.iter().enumerate() {
+                    for r in recent.iter() {
                         // "name — folder" (a full path makes the submenu as wide as the screen)
                         let p = std::path::Path::new(r);
                         let name = p.file_name().map_or(r.clone(), |n| n.to_string_lossy().into_owned());
                         let dir = p.parent().and_then(|d| d.file_name()).map(|d| format!(" — {}", d.to_string_lossy())).unwrap_or_default();
-                        m.item(&format!("{name}{dir}"), "", true, &format!("recent:{i}"));
+                        m.item(&format!("{name}{dir}"), "", true, &format!("openpath:{r}")); // by its path: the list moves when the open design is saved first
                     }
                 });
             });
@@ -10949,7 +11156,20 @@ impl App {
                     ui.label(RichText::new(tr("GBurn")).family(widgets::bold_family()).size(14.0).color(theme::text_strong()));
                     ui.add_space(4.0);
                     let dirty = self.gen != self.saved_gen;
-                    ui.add(egui::Label::new(RichText::new(format!("{}{}", self.name, if dirty { " •" } else { "" })).color(theme::text().gamma_multiply(0.6))).truncate());
+                    // where its changes are saved: Sign.gburn = a file, "Sign · in your account", the name alone = nowhere yet
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let file = self.file.as_ref();
+                    #[cfg(target_arch = "wasm32")]
+                    let file = None::<&std::path::PathBuf>; // the browser keeps designs in the account
+                    let (place, tip) = match file {
+                        _ if !self.cloud_id.is_empty() => (format!(" · {}", tr("in your account")), None),
+                        Some(p) => (".gburn".into(), Some(p.display().to_string())),
+                        None => (String::new(), None),
+                    };
+                    let r = ui.add(egui::Label::new(RichText::new(format!("{}{place}{}", self.name, if dirty { " •" } else { "" })).color(theme::text().gamma_multiply(0.6))).truncate());
+                    if let Some(t) = tip {
+                        r.on_hover_text(t);
+                    }
                     let lt = self.machine_title();
                     if !lt.is_empty() {
                         ui.label(RichText::new(format!("· {lt}")).color(theme::orange()));
@@ -13260,7 +13480,7 @@ impl App {
                 );
                 if can && r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) && !self.console.trim().is_empty() {
                     let line = std::mem::take(&mut self.console);
-                    self.laser.send_line(line.trim());
+                    self.laser.typed_line(line.trim());
                     if self.console_hist.last() != Some(&line.trim().to_string()) {
                         self.console_hist.push(line.trim().to_string());
                     }
@@ -13541,8 +13761,20 @@ impl App {
             if job == Job::Running {
                 // the live job drives the preview head: streamed lines ≈ time; a galvo takes its lists in a few
                 // packets and then marks for minutes, so there the clock since Start is the better guess
-                let total = self.plan.as_ref().map_or(0.0, |p| p.1.seconds);
-                self.sim_t = if self.laser.is_galvo() { self.laser.job_time().min(total) } else { f as f64 * total };
+                if let (Some((t0, first, starts)), Some((_, p, _, _))) = (&self.job_map, &self.plan) {
+                    let left = p.seconds - t0;
+                    // the stroke the lines have reached (a picture's thousands of short lines and one long cut are no
+                    // measure of time: Start here skipped half of that cut)
+                    let k = starts.partition_point(|s| *s <= done).saturating_sub(1);
+                    self.sim_t = match p.times.get(first + k).filter(|_| !starts.is_empty()) {
+                        Some(tm) => {
+                            let (a, b) = (starts[k], starts.get(k + 1).copied().unwrap_or(total));
+                            tm[0] + (tm[2] - tm[0]) * (done.saturating_sub(a) as f64 / b.saturating_sub(a).max(1) as f64).min(1.0)
+                        }
+                        None if self.laser.is_galvo() => t0 + self.laser.job_time().min(left),
+                        None => t0 + f as f64 * left,
+                    };
+                }
                 self.sim_play = false;
             }
         }
@@ -13976,7 +14208,7 @@ impl App {
                 }
             }
             #[cfg(not(target_os = "macos"))]
-            if self.cloud_saving.is_some() {
+            if self.cloud_saving.is_some() || self.updating() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.pending_cmd = Some("quit".into()); // waits for the save, then closes
             } else if self.gen != self.saved_gen || self.job_running() {
@@ -13985,24 +14217,24 @@ impl App {
             }
         }
         if let Some(r) = &self.restore {
-            let mut keep = true;
+            // no × and no Esc: closing it that way threw the work away
             let mut choice = None;
-            widgets::Dialog::new(tr("Restore unsaved work?")).open(&mut keep).width(360.0).show(ctx, |ui| {
+            widgets::Dialog::new(tr("Restore unsaved work?")).width(360.0).show(ctx, |ui| {
                 ui.label(format!("“{}” had changes that weren't saved ({}).", r.name, recover::when(r.time_ms)));
                 ui.add_space(8.0);
                 choice = widgets::buttons(ui, &[(tr("Discard"), false), (tr("Restore"), true)]);
             });
-            match (choice, keep) {
-                (Some(1), _) => {
+            match choice {
+                Some(1) => {
                     let r = self.restore.take().unwrap();
                     self.load(&format!("{}.gburn", r.name), r.json.as_bytes(), false);
                     self.saved_gen = u64::MAX;
                 }
-                (Some(_), _) | (None, false) => {
+                Some(_) => {
                     self.restore = None;
                     recover::clear();
                 }
-                _ => {}
+                None => {}
             }
         }
         if self.show_text {
@@ -14928,8 +15160,7 @@ impl App {
             if let (Some(g), [Some(a), Some(b), Some(c)]) = (go, self.cf_pts) {
                 if let Some((o, _)) = gburn_core::plan::circle_through(a, b, c) {
                     if g == "move" {
-                        let feed = (self.machine.rapid * 60.0).min(6000.0);
-                        self.laser.jog(o.x - here.0, o.y - here.1, feed);
+                        self.head_to(o); // refused while a job runs
                     } else {
                         self.user_origin = Some(o);
                         store::save("user_origin", &format!("{},{}", o.x, o.y));
@@ -15936,7 +16167,7 @@ impl App {
                         }
                         if self.machine_tab == 3 && gcode_rows {
                             ui.label(tr("Firmware"));
-                            widgets::combo_box("controller")
+                            ui.add_enabled_ui(!self.laser.connected(), |ui| widgets::combo_box("controller")
                                 .selected_text(CONTROLLERS[(m.controller as usize).min(CONTROLLERS.len() - 1)])
                                 .width(220.0)
                                 .show_ui(ui, |ui| {
@@ -15945,7 +16176,8 @@ impl App {
                                     }
                                 })
                                 .response
-                                .on_hover_text("Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd");
+                                .on_disabled_hover_text("Disconnect to change it")
+                                .on_hover_text("Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd"));
                             ui.end_row();
                             ui.label(tr("Full power S"));
                             ui.horizontal(|ui| {
@@ -19759,7 +19991,9 @@ impl eframe::App for App {
         self.laser.disconnect();
         if std::env::var_os("GBURN_SHOT").is_none() {
             // the Mac's Dock › Quit, log out and shut down end GBurn without asking: unsaved work is offered at the next start
-            if self.quitting || self.gen == self.saved_gen {
+            if self.restore.is_some() {
+                // "Restore unsaved work?" wasn't answered: asked again at the next start
+            } else if self.quitting || self.gen == self.saved_gen {
                 recover::clear();
             } else {
                 recover::save(&self.name, &self.doc.to_json());
@@ -19801,15 +20035,12 @@ impl App {
             if self.laser.opening() {
                 ctx.request_repaint_after(std::time::Duration::from_millis(100));
             }
-            self.laser.marlin = (2..XTOOL).contains(&self.machine.controller);
-            self.laser.xtool = (XTOOL..KLIPPER).contains(&self.machine.controller);
-            self.laser.f1 = (XTOOL_F1..KLIPPER).contains(&self.machine.controller);
-            self.laser.f1_ir = self.machine.controller == XTOOL_F1 + 1;
             self.laser.mirror = if self.laser.is_gcode() { self.grbl_mirror() } else { [None, None] };
             // the Ruida link maps jogs and frames with the machine's current bed and home corner (Use it, Machine Settings)
-            let (bed, home, rapid) = (self.machine.bed, self.machine.home, self.machine.rapid);
+            let (bed, home, rapid, ys) = (self.machine.bed, self.machine.home, self.machine.rapid, self.y_travel_scale());
             if let Some(r) = self.laser.ruida.as_mut() {
                 (r.opts.bed, r.opts.home, r.move_speed) = (bed, home, rapid.clamp(10.0, 300.0));
+                r.opts.y_scale = ys; // frames on a rotary, as its jobs
             }
             self.laser.swap = self.laser.is_gcode() && self.machine.swap_xy && !self.machine.rotary_a;
             self.laser.tick(t, dt);
@@ -21559,6 +21790,12 @@ mod tests {
         let file = serde_json::json!({"app": "GBurn settings", "version": 1, "keys": {"machine": serde_json::to_string(&m).unwrap(), "materials": "[]"}}).to_string().into_bytes();
         a.presets = vec![Preset { name: "t".into(), mode: Mode::Line, speed: 7.0, power: 55.0, passes: 1, interval: 0.1, material: "Ply".into(), thickness: "3".into(), layer: None }];
         assert!(a.machine.bed != m.bed);
+        // never while a laser is connected: its limits and power scale would change under it
+        a.connect();
+        a.ask_import_settings(file.clone());
+        a.settings_answer(&ctx, Some(2));
+        assert!(a.settings_ask.is_some() && a.machine.bed != m.bed && a.status.starts_with("Disconnect"), "{}", a.status);
+        a.laser.disconnect();
         for (answer, asks, replaced) in [(None, true, false), (Some(0), false, false), (Some(2), false, true)] {
             a.ask_import_settings(file.clone());
             a.settings_answer(&ctx, answer);
@@ -21579,5 +21816,469 @@ mod tests {
         }
         a.load("Smith Family Crest.svg", b"nothing", true);
         assert!(!a.without_names(&a.status).contains("Family"), "{}", a.status);
+    }
+
+    /// a pretend GRBL on the network: where its head stands (the test moves it), the lines it took, and after how many job
+    /// lines it stops answering
+    type Grbl = std::sync::Arc<std::sync::Mutex<(Vec<String>, [f64; 3], usize)>>;
+    fn grbl_box() -> (String, Grbl) {
+        use std::io::{Read, Write};
+        let lis = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = lis.local_addr().unwrap().to_string();
+        let st: Grbl = std::sync::Arc::new(std::sync::Mutex::new((Vec::new(), [0.0; 3], usize::MAX)));
+        let s2 = st.clone();
+        std::thread::spawn(move || {
+            for c in lis.incoming() {
+                let (mut c, mut held, mut buf) = (c.unwrap(), Vec::new(), [0u8; 4096]);
+                while let Ok(n @ 1..) = c.read(&mut buf) {
+                    for &b in &buf[..n] {
+                        let mut s = s2.lock().unwrap();
+                        match b {
+                            b'?' => {
+                                let [x, y, z] = s.1;
+                                let _ = write!(c, "<Idle|MPos:{x:.3},{y:.3},{z:.3}|FS:0,0|WCO:0.000,0.000,0.000>\r\n");
+                            }
+                            b'!' | b'~' | 0x18 | 0x80.. => {}
+                            b'\n' => {
+                                let line = String::from_utf8_lossy(&std::mem::take(&mut held)).trim().to_string();
+                                let _ = match line.as_str() {
+                                    "$$" => c.write_all(b"$30=1000\r\n$32=1\r\nok\r\n"),
+                                    _ if s.0.len() < s.2 => c.write_all(b"ok\r\n"),
+                                    _ => Ok(()),
+                                };
+                                s.0.push(line);
+                            }
+                            b => held.push(b),
+                        }
+                    }
+                }
+            }
+        });
+        (addr, st)
+    }
+    fn beside(addr: &str) -> App {
+        gcarve_ui::store::freeze();
+        let mut a = App::headless();
+        (a.shot, a.prefs.skip_review, a.welcome) = (true, true, false);
+        (a.device, a.machine.grbl_net, a.machine.bed) = (GRBL_NET.into(), addr.into(), [400.0, 300.0]);
+        a.doc = Document::default();
+        a.doc.bed = [400.0, 300.0];
+        a.machine.origin = 0;
+        a
+    }
+    fn ticks(a: &mut App, n: usize) {
+        for _ in 0..n {
+            a.t_now += 0.05;
+            let t = a.t_now;
+            a.laser.tick(t, 0.05);
+            std::thread::sleep(std::time::Duration::from_millis(4));
+        }
+    }
+    /// X / Y words of the G0 / G1 lines, whole positions
+    fn path(lines: &[String]) -> Vec<(char, f64, f64)> {
+        let (mut x, mut y, mut out) = (f64::NAN, f64::NAN, Vec::new());
+        for l in lines {
+            let Some(kind) = ["G0", "G1"].iter().position(|g| l.starts_with(g)) else { continue };
+            for (k, v) in [('X', &mut x), ('Y', &mut y)] {
+                if let Some(i) = l.find(k) {
+                    *v = l[i + 1..].chars().take_while(|c| c.is_ascii_digit() || matches!(c, '.' | '-')).collect::<String>().parse().unwrap();
+                }
+            }
+            out.push((['0', '1'][kind], x, y));
+        }
+        out
+    }
+
+    #[test]
+    fn frame_and_the_job_go_where_start_from_says() {
+        let (addr, st) = grbl_box();
+        let mut a = beside(&addr);
+        let ctx = egui::Context::default();
+        a.doc.add(geom::make_rect(100.0, 100.0, 140.0, 130.0), 0);
+        a.doc.layers[0].mode = Mode::Line;
+        a.changed();
+        a.connect();
+        ticks(&mut a, 20);
+        st.lock().unwrap().1 = [300.0, 200.0, 0.0];
+        ticks(&mut a, 20);
+        let framed = |a: &mut App| {
+            st.lock().unwrap().0.clear();
+            a.run(&ctx, "frame");
+            ticks(a, 30);
+            path(&st.lock().unwrap().0)
+        };
+        let corners = |p: &[(char, f64, f64)]| (p.iter().map(|q| q.1).fold(f64::MAX, f64::min), p.iter().map(|q| q.2).fold(f64::MAX, f64::min), p.iter().map(|q| q.1).fold(f64::MIN, f64::max), p.iter().map(|q| q.2).fold(f64::MIN, f64::max));
+        // from the current position: round the place the job will burn, and back to where the head stood
+        a.machine.start_from = 1;
+        let p = framed(&mut a);
+        assert_eq!((corners(&p), p.last().map(|q| (q.1, q.2))), ((300.0, 200.0, 340.0, 230.0), Some((300.0, 200.0))), "{} {p:?}", a.status);
+        // with the job's origin in the design's middle the box lies round the head
+        a.machine.origin = 4;
+        let p = framed(&mut a);
+        assert_eq!((corners(&p), p.last().map(|q| (q.1, q.2))), ((280.0, 185.0, 320.0, 215.0), Some((300.0, 200.0))), "{p:?}");
+        a.machine.origin = 0;
+        // from a user origin
+        (a.machine.start_from, a.user_origin) = (2, Some(pt(20.0, 30.0)));
+        let p = framed(&mut a);
+        assert_eq!(corners(&p), (20.0, 30.0, 60.0, 60.0), "{p:?}");
+        // … with a rotary at half the travel: 30 mm of design = 15 mm, from the same spot; the job agrees
+        (a.machine.rotary, a.machine.mm_per_rot, a.machine.diameter) = (true, 100.0, 200.0 / std::f64::consts::PI);
+        let p = framed(&mut a);
+        assert_eq!(corners(&p), (20.0, 30.0, 60.0, 45.0), "{p:?}");
+        a.changed();
+        let job = path(&a.job_gcode().lines().map(|l| l.replace(' ', "")).collect::<Vec<_>>());
+        assert_eq!(corners(&job[..job.len() - 1]), (20.0, 30.0, 60.0, 45.0), "{job:?}");
+        a.machine.rotary = false;
+        // no origin set: the job used to go to 0,0 while the check looked at the design's own place
+        a.user_origin = None;
+        a.run(&ctx, "start");
+        assert!(a.laser.job_state() != Job::Running && a.status.contains("no user origin"), "{}", a.status);
+        // from the bed, as ever
+        a.machine.start_from = 0;
+        let p = framed(&mut a);
+        assert_eq!(corners(&p), (100.0, 100.0, 140.0, 130.0), "{p:?}");
+    }
+
+    #[test]
+    fn start_here_goes_on_where_the_job_was_and_z_does_not_add_up() {
+        let (addr, st) = grbl_box();
+        let mut a = beside(&addr);
+        let ctx = egui::Context::default();
+        for k in 0..6 {
+            a.doc.add(geom::make_rect(100.0 + 20.0 * k as f64, 100.0, 110.0 + 20.0 * k as f64, 110.0), 0);
+        }
+        (a.doc.layers[0].z_step, a.doc.layers[0].passes) = (-1.0, 3);
+        a.changed();
+        a.machine.start_from = 1;
+        a.connect();
+        ticks(&mut a, 20);
+        st.lock().unwrap().1 = [50.0, 40.0, 0.0];
+        ticks(&mut a, 20);
+        // nothing burnt yet: where the job began isn't known
+        a.ensure_plan();
+        a.sim_t = 1.0;
+        a.run(&ctx, "starthere");
+        assert!(a.laser.job_state() != Job::Running, "{}", a.status);
+        st.lock().unwrap().2 = 0; // the controller holds what it got: the job stays part way
+        a.run(&ctx, "start");
+        assert_eq!(a.laser.job_state(), Job::Running, "{}", a.status);
+        ticks(&mut a, 5);
+        a.run(&ctx, "stop");
+        // it stopped somewhere in the middle, on the third pass
+        {
+            let mut s = st.lock().unwrap();
+            (s.1, s.2) = ([97.0, 46.0, -2.0], usize::MAX);
+            s.0.clear();
+        }
+        ticks(&mut a, 20);
+        let (k, want) = {
+            let p = &a.plan.as_ref().unwrap().1;
+            let k = p.strokes.len() - 3;
+            (k, pt(p.strokes[k].pts[0].x - 100.0 + 50.0, p.strokes[k].pts[0].y - 100.0 + 40.0))
+        };
+        a.sim_t = a.plan.as_ref().unwrap().1.times[k][0] + 1e-6;
+        a.run(&ctx, "starthere");
+        ticks(&mut a, 60);
+        let lines = st.lock().unwrap().0.clone();
+        let p = path(&lines).into_iter().find(|p| p.1.is_finite() && p.2.is_finite()).unwrap();
+        assert!((p.1 - want.x).abs() < 0.002 && (p.2 - want.y).abs() < 0.002, "{} the rest starts at {p:?}, not {want:?}", a.status);
+        assert!(!lines.iter().any(|l| l.starts_with("G92")), "{lines:?}");
+        // Z back to where the job began, then down to the third pass once
+        let z: Vec<&str> = lines.iter().filter_map(|l| l.strip_prefix("G0Z")).collect();
+        assert_eq!(z.iter().map(|z| z.parse::<f64>().unwrap()).collect::<Vec<_>>(), [2.0, -2.0, 2.0], "{lines:?}");
+    }
+
+    #[test]
+    fn the_preview_slider_stops_at_the_stroke_the_lines_reached() {
+        let (addr, st) = grbl_box();
+        let mut a = beside(&addr);
+        let ctx = egui::Context::default();
+        gcarve_ui::fonts::install(&ctx);
+        gcarve_ui::icons::install(&ctx, ICONS);
+        theme::apply(&ctx);
+        // many short lines that take no time, then two long slow cuts
+        let zig: Vec<Pt> = (0..400).map(|k| pt(10.0 + k as f64 * 0.1, 10.0 + (k % 2) as f64 * 0.1)).collect();
+        a.doc.layers.push(gburn_core::default_layer(1));
+        (a.doc.layers[0].mode, a.doc.layers[0].speed, a.doc.layers[1].mode, a.doc.layers[1].speed) = (Mode::Line, 400.0, Mode::Line, 1.0);
+        a.doc.add(geom::make_polyline(&zig, false), 0);
+        a.doc.add(geom::make_polyline(&[pt(10.0, 50.0), pt(110.0, 50.0)], false), 1);
+        a.doc.add(geom::make_polyline(&[pt(110.0, 60.0), pt(10.0, 60.0)], false), 1);
+        a.changed();
+        a.connect();
+        ticks(&mut a, 20);
+        a.ensure_plan();
+        let first = a.plan.as_ref().unwrap().2.iter().rposition(|l| l.starts_with("G0")).unwrap();
+        let cut2 = a.plan.as_ref().unwrap().2[..first].iter().rposition(|l| l.starts_with("G0")).unwrap();
+        let had = st.lock().unwrap().0.len();
+        // it answers up to the start of the second long cut (the file has two comment lines a sender drops)
+        st.lock().unwrap().2 = had + cut2 - 2 + 1;
+        a.run(&ctx, "start");
+        ticks(&mut a, 150);
+        let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1372.0, 874.0))), ..Default::default() };
+        ctx.run_ui(raw, |ui| a.side_panel(ui)).textures_delta.clear();
+        assert_eq!(a.laser.job_state(), Job::Running, "{}", a.status);
+        let p = &a.plan.as_ref().unwrap().1;
+        assert_eq!(p.head_at(a.sim_t).unwrap().stroke, 2, "of {} at {:.1} of {:.1} s, {:?}", p.strokes.len(), a.sim_t, p.seconds, a.laser.progress());
+        a.laser.stop();
+        // a time estimate factor stretches the strokes' times as well
+        let at = |a: &mut App, tf: f64| {
+            (a.machine.time_factor, a.plan_gen_key) = (tf, a.plan_gen_key + 1);
+            a.ensure_plan();
+            let p = &a.plan.as_ref().unwrap().1;
+            assert!((p.times.last().unwrap()[2] - p.seconds).abs() < 1e-6, "× {tf}");
+            p.head_at(p.seconds * 0.4).unwrap().stroke
+        };
+        assert_eq!(at(&mut a, 1.0), at(&mut a, 0.5));
+    }
+
+    #[test]
+    fn a_start_that_did_not_happen_leaves_the_checks_in_place() {
+        gcarve_ui::store::freeze();
+        let mut a = App::headless();
+        let ctx = egui::Context::default();
+        a.connect();
+        a.prefs.skip_review = false;
+        a.ensure_plan();
+        a.sim_t = a.plan.as_ref().unwrap().1.seconds / 2.0;
+        a.run(&ctx, "starthere");
+        assert!(a.show_review);
+        a.laser.disconnect(); // the cable
+        a.run(&ctx, "reviewgo");
+        assert!(a.laser.job_state() != Job::Running);
+        a.connect();
+        a.run(&ctx, "start");
+        assert!(a.show_review && a.laser.job_state() != Job::Running, "the card again: {}", a.status);
+        assert!(a.resume_from.is_none(), "and the whole job, not the rest of the one before");
+    }
+
+    #[test]
+    fn the_laser_keeps_its_language_for_the_whole_connection() {
+        // a Marlin laser, the first connect after the start: nothing of GRBL's may reach it
+        let (addr, st) = grbl_box();
+        let mut a = beside(&addr);
+        a.machine.controller = 2;
+        a.connect();
+        ticks(&mut a, 10);
+        let got = st.lock().unwrap().0.clone();
+        assert!(got.iter().any(|l| l == "M115") && !got.iter().any(|l| l == "$$"), "{got:?}");
+        a.laser.disconnect();
+        // (and while connected nothing changes it: only `connect` sets it, and the Firmware list is greyed)
+    }
+
+    #[test]
+    fn nothing_reaches_the_controller_mid_job_from_its_file_and_settings_boxes() {
+        gcarve_ui::store::freeze();
+        let mut a = App::headless();
+        let ctx = egui::Context::default();
+        a.connect();
+        a.laser.set_job(Job::Running);
+        for c in ["cfilesend", "cfiledel:1", "csetwrite:0023:1000", "cfilerun:1"] {
+            a.status.clear();
+            a.run(&ctx, c);
+            assert!(a.status.starts_with("A job is running"), "{c}: {}", a.status);
+        }
+        // another machine's full-power S doesn't stay behind
+        let mut a = App::headless();
+        a.machine.s_max = 1000.0;
+        let m = crate::machines::all().iter().find(|m| m.kind == "grbl").unwrap().clone();
+        a.apply_machine(&m);
+        a.laser.s_max = 255.0;
+        assert_eq!(a.s_max(), 255.0);
+        // a K40 job has no rotary: past the bed is past the bed
+        let mut a = App::headless();
+        (a.device, a.machine.rotary, a.machine.bed) = (K40_SIM.into(), true, [300.0, 200.0]);
+        a.doc = Document::default();
+        a.doc.bed = [300.0, 200.0];
+        a.doc.add(geom::make_rect(10.0, 150.0, 50.0, 230.0), 0);
+        a.changed();
+        a.ensure_plan();
+        assert!((a.job_overhang() - 30.0).abs() < 0.1, "{}", a.job_overhang());
+    }
+
+    /// a pretend account: (method and path, body) of each request on designs; `slow` = how long each answer takes
+    type Asked = std::sync::mpsc::Receiver<(String, serde_json::Value)>;
+    fn account_box(slow: u64) -> (App, egui::Context, Asked) {
+        use std::io::{Read, Write};
+        gcarve_ui::store::freeze();
+        let srv = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", srv.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for s in srv.incoming() {
+                let (mut s, tx) = (s.unwrap(), tx.clone());
+                std::thread::spawn(move || {
+                    let (mut buf, mut part) = (Vec::new(), [0u8; 65536]);
+                    let (head, body) = loop {
+                        let n = s.read(&mut part).unwrap_or(0);
+                        buf.extend_from_slice(&part[..n]);
+                        let text = String::from_utf8_lossy(&buf).into_owned();
+                        if let Some((h, b)) = text.split_once("\r\n\r\n") {
+                            let len = h.lines().find_map(|l| l.to_lowercase().strip_prefix("content-length:").and_then(|v| v.trim().parse::<usize>().ok())).unwrap_or(0);
+                            if b.len() >= len {
+                                break (h.lines().next().unwrap_or("").to_string(), b.to_string());
+                            }
+                        }
+                        if n == 0 {
+                            return;
+                        }
+                    };
+                    let v: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
+                    let (mut code, mut out) = ("200 OK", "{}".to_string());
+                    if head.contains("/api/burns") {
+                        if head.contains("/gone") {
+                            (code, out) = ("404 Not Found", r#"{"error":"design not found"}"#.into());
+                        } else {
+                            let mut d = Document::default();
+                            d.add(geom::make_rect(0.0, 0.0, 7.0, 7.0), 0);
+                            out = serde_json::json!({"id": "d1", "name": "Sign", "data": d.to_json()}).to_string();
+                        }
+                        let _ = tx.send((head, v));
+                        std::thread::sleep(std::time::Duration::from_millis(slow));
+                    }
+                    let _ = write!(s, "HTTP/1.1 {code}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{out}", out.len());
+                });
+            }
+        });
+        let mut a = App::headless();
+        a.shot = true;
+        a.cloud.base = base;
+        a.cloud.user = Some(Default::default());
+        let ctx = egui::Context::default();
+        gcarve_ui::fonts::install(&ctx);
+        gcarve_ui::icons::install(&ctx, ICONS);
+        theme::apply(&ctx);
+        (a, ctx, rx)
+    }
+    /// frames until the account has answered everything
+    fn answered(a: &mut App, ctx: &egui::Context) {
+        for _ in 0..600 {
+            let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1200.0, 800.0))), ..Default::default() };
+            ctx.run_ui(raw, |ui| a.account_tick(ui.ctx())).textures_delta.clear();
+            if a.cloud.busy == 0 {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        panic!("no answer: {}", a.status);
+    }
+
+    #[test]
+    fn work_drawn_while_an_account_design_loads_is_asked_about() {
+        let (mut a, ctx, _rx) = account_box(100);
+        a.saved_gen = a.gen;
+        a.run(&ctx, "designopen:d1");
+        a.doc.add(geom::make_rect(1.0, 1.0, 99.0, 99.0), 0);
+        a.changed();
+        let n = a.doc.shapes.len();
+        answered(&mut a, &ctx);
+        assert!(a.doc.shapes.len() == n && a.confirm.is_some(), "the new work was thrown away: {}", a.status);
+        // Don't save: the design from the account opens
+        a.confirmed = true;
+        let cmd = a.confirm.take().unwrap();
+        a.run(&ctx, &cmd);
+        assert!(a.doc.shapes.len() == 1 && a.name == "Sign" && a.cloud_id == "d1", "{}", a.status);
+        // nothing drawn meanwhile: it opens without a question
+        a.run(&ctx, "designopen:d1");
+        answered(&mut a, &ctx);
+        assert!(a.confirm.is_none() && a.cloud_id == "d1");
+    }
+
+    #[test]
+    fn one_account_save_at_a_time_and_saved_only_when_it_is() {
+        let (mut a, ctx, rx) = account_box(150);
+        a.cloud_id = "d1".into();
+        a.changed();
+        a.run(&ctx, "cloudsave");
+        a.doc.add(geom::make_rect(1.0, 1.0, 99.0, 99.0), 0);
+        a.changed();
+        a.run(&ctx, "cloudsave"); // the autosave, 3 s after the change, on a slow line
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        assert_eq!(rx.try_iter().count(), 1, "two saves on the way can arrive the wrong way round");
+        answered(&mut a, &ctx);
+        assert!(a.gen != a.saved_gen && a.changed_at.is_some(), "the first save's answer is not the second one's");
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        assert!(a.gen == a.saved_gen && rx.try_iter().any(|(h, v)| h.starts_with("PUT") && v["data"].as_str().is_some_and(|d| d.len() > 100)));
+    }
+
+    #[test]
+    fn a_design_gone_from_the_account_is_unsaved_and_can_be_kept_again() {
+        // deleted on another computer
+        let (mut a, ctx, _rx) = account_box(0);
+        a.cloud_id = "gone".into();
+        a.changed();
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        assert!(a.gen != a.saved_gen);
+        a.run(&ctx, "cloudsave");
+        assert!(a.ask_name.is_some(), "a new design in the account: {}", a.status);
+        a.ask_name = None;
+        // "Don't save" while a save is on its way: the answer doesn't wait for the next New
+        a.changed();
+        (a.cloud_saving, a.confirmed) = (Some(now(&ctx)), true);
+        a.run(&ctx, "new");
+        a.cloud_saving = None;
+        a.run(&ctx, "new");
+        assert!(a.confirm.take().is_some(), "New dropped unsaved work without asking");
+        // signed out: "Save, then quit" can't save, and must not quit after some later save
+        a.cloud.user = None;
+        a.after_cloud_save = Some("quit".into());
+        a.cloud_save(&ctx);
+        assert!(a.after_cloud_save.is_none());
+    }
+
+    #[test]
+    fn a_quit_waits_for_an_update_being_put_in_place() {
+        let (mut a, ctx, _rx) = account_box(0);
+        (a.saved_gen, a.updating_now) = (a.gen, true);
+        a.run(&ctx, "quit");
+        assert!(!a.quitting, "half a program would be left");
+        answered(&mut a, &ctx);
+        assert!(!a.quitting && a.pending_cmd.is_none());
+        a.updating_now = false;
+        answered(&mut a, &ctx);
+        assert_eq!(a.pending_cmd.take().as_deref(), Some("quit"), "then it quits by itself");
+        // the two warnings before a Start: a power scale above the laser's own, a live override left on
+        let (addr, _st) = grbl_box();
+        let mut a = beside(&addr);
+        a.doc.add(geom::make_rect(10.0, 10.0, 50.0, 50.0), 0);
+        a.changed();
+        a.connect();
+        ticks(&mut a, 20);
+        assert!(a.job_problems().is_empty(), "{:?}", a.job_problems());
+        a.machine.s_max = 5000.0;
+        a.laser.status.spindle_ov = 150;
+        let p = a.job_problems().join("\n");
+        assert!(p.contains("S 5000 · $30 = 1000") && p.contains("150 %"), "{p}");
+    }
+
+    #[test]
+    fn save_as_leaves_the_account_design_as_it_was() {
+        let (mut a, ctx, rx) = account_box(0);
+        a.saved_gen = a.gen;
+        a.run(&ctx, "designopen:d1");
+        answered(&mut a, &ctx);
+        assert_eq!((a.cloud_id.as_str(), a.name.as_str()), ("d1", "Sign"));
+        // Save As, the way `save` does once the file is picked
+        let dir = std::env::temp_dir().join(format!("gburn-saveas-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let p = dir.join("Sign v2.gburn");
+        let json = a.doc.to_json();
+        a.save_to(p.clone(), &json);
+        assert!(a.name == "Sign v2" && a.gen == a.saved_gen && a.status.contains("stays as it is"), "{}", a.status);
+        // changed, the 3 s autosave, then ⌘S
+        a.doc.add(geom::make_rect(1.0, 1.0, 99.0, 99.0), 0);
+        a.changed();
+        a.t_now += 10.0;
+        a.files_in(&ctx);
+        answered(&mut a, &ctx);
+        a.run(&ctx, "save");
+        answered(&mut a, &ctx);
+        let kept = Document::from_json(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        assert!(kept.shapes.len() == a.doc.shapes.len() && a.gen == a.saved_gen, "the file has the change: {}", a.status);
+        // the account was only ever read: its copy is the old one, byte for byte
+        let writes: Vec<String> = rx.try_iter().map(|r| r.0).filter(|h| !h.starts_with("GET")).collect();
+        assert!(writes.is_empty(), "{writes:?}");
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

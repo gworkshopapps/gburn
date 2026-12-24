@@ -44,6 +44,13 @@ impl Datagram for WebSerialStream {
     fn stream(&self) -> bool {
         true
     }
+    // as on the desktop: the job goes over bit by bit and a Stop throws away what waits (it came after the whole job)
+    fn busy(&self) -> bool {
+        gcarve_ui::webserial::waiting() >= 1024
+    }
+    fn clear(&mut self) {
+        gcarve_ui::webserial::clear();
+    }
 }
 
 pub trait Datagram: crate::laser::Threads {
@@ -193,6 +200,8 @@ pub struct Ws {
     sock: web_sys::WebSocket,
     inbox: std::rc::Rc<std::cell::RefCell<VecDeque<Vec<u8>>>>,
     err: std::rc::Rc<std::cell::RefCell<Option<String>>>,
+    /// its end was reported
+    gone: bool,
     // the closures must outlive the socket
     _keep: Vec<wasm_bindgen::closure::Closure<dyn FnMut(web_sys::MessageEvent)>>,
     _keep2: Vec<wasm_bindgen::closure::Closure<dyn FnMut(web_sys::Event)>>,
@@ -227,7 +236,7 @@ impl Ws {
             *e2.borrow_mut() = Some("GBurn Link isn't running on this computer (download it from gburn.app/download/ and start it), or it refused the address".to_string());
         });
         sock.set_onerror(Some(on_err.as_ref().unchecked_ref()));
-        Ok(Ws { sock, inbox, err, _keep: vec![on_msg], _keep2: vec![on_err] })
+        Ok(Ws { sock, inbox, err, gone: false, _keep: vec![on_msg], _keep2: vec![on_err] })
     }
 }
 
@@ -249,7 +258,12 @@ impl Datagram for Ws {
         self.inbox.borrow_mut().pop_front()
     }
     fn error(&mut self) -> Option<String> {
-        self.err.borrow_mut().take()
+        let e = self.err.borrow_mut().take();
+        // a Link that is quit or crashes only closes the socket: without this a job showed Running for ever
+        let closed = self.sock.ready_state() >= web_sys::WebSocket::CLOSING;
+        let e = e.or_else(|| (closed && !self.gone).then(|| "the connection to GBurn Link closed: is it still running on this computer?".to_string()));
+        self.gone |= e.is_some() || closed;
+        e
     }
     // GBurn Link was up and sent (a refused port or a missing Link says so itself): the replies never reached it
     fn hint(&self) -> Option<String> {
@@ -329,6 +343,10 @@ pub struct Ruida {
     poll_step: u8,
     pub log: VecDeque<String>,
     pub error: String,
+    /// Ok = the controller said it runs since the job was sent; Err = not yet, sent at that time
+    run_seen: Result<(), f64>,
+    /// X and Y read from the controller since connect
+    pos_read: [bool; 2],
     /// seconds the job has run
     job_started: f64,
     pub job_seconds: f64,
@@ -336,6 +354,9 @@ pub struct Ruida {
 
 const TIMEOUT: f64 = 0.25;
 const TRIES: u8 = 8;
+/// A controller that answers at all may be busy for a moment, and a packet sent again because its ACK was late runs twice
+/// (relative cuts: in the wrong place). So those wait longer; questions, Stop, Pause and Resume are harmless twice.
+const TIMEOUT_JOB: f64 = 3.0;
 
 impl Ruida {
     /// The controller's USB port (the first FTDI port when `path` is empty).
@@ -391,11 +412,16 @@ impl Ruida {
             poll_step: 0,
             log: VecDeque::new(),
             error: String::new(),
+            run_seen: Err(0.0),
+            pos_read: [false; 2],
             job_started: 0.0,
             job_seconds: 0.0,
         };
         r.note(&format!("Ruida at {to}: asking who is there"));
         r.query(ruida::MEM_CARD_ID);
+        // where the head is: jogs and frames start from it
+        r.query(ruida::MEM_CURRENT_X);
+        r.query(ruida::MEM_CURRENT_Y);
         // the bed the controller is set up for (MeerK40t's axis range 1 / 2)
         r.query(ruida::MEM_BED_X);
         r.query(ruida::MEM_BED_Y);
@@ -417,10 +443,11 @@ impl Ruida {
         if self.flight.is_some() && !self.queue.is_empty() {
             // right after the packet waiting for its ACK: put in front of it, that packet went out a second time, and
             // its cuts were burnt twice (relative moves: in the wrong place)
-            self.queue.insert(1, p);
+            // (and after the commands already there: a quick Resume and Pause arrived the other way round)
+            self.queue.insert(self.ctrl_front.max(1) + self.ctrl_next, p);
             self.ctrl_next += 1;
         } else {
-            self.queue.push_front(p);
+            self.queue.insert(self.ctrl_front, p);
             self.ctrl_front += 1;
         }
     }
@@ -470,6 +497,7 @@ impl Ruida {
     pub fn run_file(&mut self, n: u16, now: f64) {
         self.enqueue(&ruida::cmd_run_doc(n));
         (self.total, self.acked, self.phase, self.job_started, self.job_seconds) = (0, 0, Phase::Running, now, 0.0);
+        self.run_seen = Err(now);
         self.error.clear();
         self.note(&format!("Running file {n} from the controller"));
     }
@@ -519,6 +547,10 @@ impl Ruida {
     /// Quick clicks add up: each jog starts from where the last one was going (`target`), not from the reported position,
     /// which lags a poll (0.3 s) behind and made a second click repeat the first (the owner, 2026-10-24).
     pub fn jog(&mut self, dx: f64, dy: f64) {
+        if self.target.is_none() && !self.pos_known() {
+            // absolute moves: from a guessed 0,0 the head crossed the bed to its home corner
+            return self.note("Not moved: the controller hasn't said where the head is yet");
+        }
         let (px, py) = self.target.unwrap_or(self.pos);
         let here = self.opts.to_design(px, py);
         let (x, y) = self.on_bed(self.opts.to_machine(gburn_core::pt(here.x + dx, here.y + dy)));
@@ -543,10 +575,11 @@ impl Ruida {
     /// send a job (unswizzled command stream from `ruida::rd_commands`)
     pub fn start(&mut self, commands: &[u8], now: f64) {
         self.target = None;
-        self.queue.clear();
-        (self.ctrl_front, self.ctrl_next) = (0, 0);
-        self.flight = None;
-        self.reply_due = None;
+        // a question still on its way keeps its place: its answer would otherwise count for the job's first packet
+        let asked = self.flight.is_some() && !self.queue.is_empty();
+        self.queue.truncate(asked as usize);
+        (self.ctrl_front, self.ctrl_next) = (asked as usize, 0);
+        self.run_seen = Err(now);
         let packets = ruida::udp_packets(commands, self.opts.magic);
         self.total = packets.len();
         self.acked = 0;
@@ -557,6 +590,10 @@ impl Ruida {
         self.job_started = now;
         self.job_seconds = 0.0;
         self.note(&format!("Job: {} packets, {} bytes", self.total, commands.len()));
+    }
+    /// the controller has said where the head is
+    pub fn pos_known(&self) -> bool {
+        self.pos_read == [true; 2]
     }
     pub fn pos_mm(&self) -> Pt {
         self.opts.to_design(self.pos.0, self.pos.1)
@@ -692,6 +729,7 @@ impl Ruida {
                     self.list_files();
                 } else if self.acked >= self.total {
                     self.phase = Phase::Running;
+                    self.run_seen = self.run_seen.or(Err(now));
                     self.note("Job sent; the machine is running it");
                 }
             }
@@ -711,11 +749,16 @@ impl Ruida {
             self.settings.push((mem, v));
         }
         match mem {
-            ruida::MEM_CURRENT_X => self.pos.0 = v,
-            ruida::MEM_CURRENT_Y => self.pos.1 = v,
+            ruida::MEM_CURRENT_X => (self.pos.0, self.pos_read[0]) = (v, true),
+            ruida::MEM_CURRENT_Y => (self.pos.1, self.pos_read[1]) = (v, true),
             ruida::MEM_MACHINE_STATUS => {
                 self.status = v;
-                if self.phase == Phase::Running && v & ruida::STATUS_JOB_RUNNING == 0 {
+                if v & ruida::STATUS_JOB_RUNNING != 0 {
+                    self.run_seen = Ok(());
+                }
+                // "not running" may still be the answer from before the job began: believed once it was seen running, or
+                // after 3 s (a job too short to be seen)
+                if self.phase == Phase::Running && v & ruida::STATUS_JOB_RUNNING == 0 && self.run_seen.map_or_else(|sent| now - sent > 3.0, |()| true) {
                     self.phase = Phase::Done;
                     self.note(&format!("Job done in {:.0} s", now - self.job_started));
                 }
@@ -762,6 +805,12 @@ impl Ruida {
         }
     }
 
+    /// the packet in flight does something each time it arrives (a cut, a jog)
+    fn once_only(&self) -> bool {
+        let question = |p: &Vec<u8>| ruida::unswizzle(&p[2..], self.opts.magic).starts_with(&[0xDA, 0x00]);
+        self.answered && self.ctrl_front == 0 && !self.queue.front().is_some_and(question)
+    }
+
     /// UDP: the packet in flight: send, or resend after a timeout
     fn send_front(&mut self, now: f64) {
         match self.flight {
@@ -772,7 +821,7 @@ impl Ruida {
                     self.flight = Some((now, TRIES));
                 }
             }
-            Some((t, tries)) if now - t > TIMEOUT => {
+            Some((t, tries)) if now - t > if self.once_only() { TIMEOUT_JOB } else { TIMEOUT } => {
                 if tries == 0 {
                     // which silence: never answered (address, network, port), or stopped answering (busy, an error on its screen)
                     let why = if self.answered {
@@ -990,6 +1039,10 @@ mod tests {
             r.log
         );
         assert_eq!(got, cmds);
+        for _ in 0..60 {
+            pump(&mut r, &mut got, &mut running); // seen running first
+        }
+        assert_eq!(r.phase, Phase::Running);
         running = false;
         for _ in 0..60 {
             pump(&mut r, &mut got, &mut running);
@@ -1087,5 +1140,146 @@ mod tests {
         let sent: Vec<Vec<u8>> = st.borrow().0.iter().filter(|p| want.contains(p)).cloned().collect();
         assert!(want.len() > 5 && sent == want, "{} packets went out, {} in the job", sent.len(), want.len());
         assert!(matches!(r.phase, Phase::Running | Phase::Done), "{:?} {} of {}", r.phase, r.acked, r.total);
+    }
+
+    type Io = std::rc::Rc<std::cell::RefCell<(Vec<Vec<u8>>, VecDeque<Vec<u8>>)>>;
+    /// records what goes out; the test puts the answers in
+    struct ByHand(Io);
+    unsafe impl Send for ByHand {} // the test never lends it to another thread
+    impl Datagram for ByHand {
+        fn send(&mut self, b: &[u8]) {
+            self.0.borrow_mut().0.push(ruida::unswizzle(&b[2..], 0x88));
+        }
+        fn recv(&mut self) -> Option<Vec<u8>> {
+            self.0.borrow_mut().1.pop_front()
+        }
+    }
+    fn by_hand() -> (Ruida, Io) {
+        let io = Io::default();
+        let r = Ruida::with_link(Box::new(ByHand(io.clone())), "test", RdOptions::default()).unwrap();
+        (r, io)
+    }
+    fn ack(io: &Io) {
+        io.borrow_mut().1.push_back(ruida::swizzle(&[ACK], 0x88));
+    }
+    fn answer(io: &Io, mem: u16, v: i64) {
+        let mut rep = vec![0xDA, 0x01, (mem >> 8) as u8, mem as u8];
+        rep.extend(ruida::encode35(v));
+        io.borrow_mut().1.push_back(ruida::swizzle(&rep, 0x88));
+    }
+    /// connected, every set-up question answered
+    fn ready() -> (Ruida, Io, f64) {
+        let (mut r, io) = by_hand();
+        let mut t = 0.0;
+        for _ in 0..200 {
+            t += 0.05;
+            r.tick(t);
+            let out = std::mem::take(&mut io.borrow_mut().0);
+            for p in out {
+                ack(&io);
+                if p[0] == 0xDA && p[1] == 0 {
+                    answer(&io, (p[2] as u16) << 8 | p[3] as u16, 0);
+                }
+            }
+        }
+        (r, io, t)
+    }
+
+    /// Resume and Pause pressed before the first of them went out arrived the other way round: the laser burnt on while
+    /// the app said Paused
+    #[test]
+    fn quick_resume_and_pause_arrive_in_the_order_pressed() {
+        let (mut r, io, mut t) = ready();
+        let cmds: Vec<u8> = (0..900i64).flat_map(|i| [&[0xA8u8][..], &ruida::encode35(i * 1000), &ruida::encode35(i * 500)].concat()).collect();
+        r.start(&cmds, t);
+        let mut step = |r: &mut Ruida| {
+            t += 0.01;
+            r.tick(t);
+        };
+        step(&mut r); // a job packet is out
+        r.pause();
+        ack(&io);
+        step(&mut r);
+        ack(&io); // the pause is taken, the next job packet goes out
+        step(&mut r);
+        step(&mut r);
+        io.borrow_mut().0.clear();
+        r.resume();
+        r.pause();
+        r.resume();
+        r.pause();
+        for _ in 0..12 {
+            ack(&io);
+            step(&mut r);
+        }
+        let ctl: Vec<bool> = io.borrow().0.iter().filter_map(|p| if *p == ruida::cmd_pause() { Some(true) } else { (*p == ruida::cmd_resume()).then_some(false) }).collect();
+        assert_eq!(ctl, [false, true, false, true], "true = Pause");
+        assert_eq!(r.phase, Phase::Paused);
+    }
+
+    /// a controller busy for a moment answers late: the packet must not go out again (its relative cuts would run twice)
+    #[test]
+    fn a_late_ack_does_not_send_a_job_packet_twice() {
+        let (mut r, io, mut t) = ready();
+        let cmds: Vec<u8> = (0..900i64).flat_map(|i| [&[0xA8u8][..], &ruida::encode35(i * 1000), &ruida::encode35(i * 500)].concat()).collect();
+        r.start(&cmds, t);
+        let mut due = VecDeque::new();
+        let mut sent = Vec::new();
+        for _ in 0..800 {
+            t += 0.05;
+            r.tick(t);
+            for p in std::mem::take(&mut io.borrow_mut().0) {
+                due.push_back(t + 0.6);
+                sent.push(p);
+            }
+            while due.front().is_some_and(|d| *d <= t) {
+                due.pop_front();
+                ack(&io);
+            }
+        }
+        let want: Vec<Vec<u8>> = ruida::udp_packets(&cmds, 0x88).iter().map(|p| ruida::unswizzle(&p[2..], 0x88)).collect();
+        sent.retain(|p| want.contains(p));
+        assert!(sent == want, "{} packets out, {} in the job", sent.len(), want.len());
+    }
+
+    /// the answer to a status question asked before the Start ("not running") must not end the job
+    #[test]
+    fn an_old_status_answer_does_not_end_a_job_that_just_began() {
+        let (mut r, io, mut t) = ready();
+        r.run_file(1, t);
+        answer(&io, ruida::MEM_MACHINE_STATUS, 0);
+        t += 0.05;
+        r.tick(t);
+        assert_eq!(r.phase, Phase::Running, "{:?}", r.log);
+        answer(&io, ruida::MEM_MACHINE_STATUS, ruida::STATUS_JOB_RUNNING);
+        r.tick(t + 0.05);
+        answer(&io, ruida::MEM_MACHINE_STATUS, 0);
+        r.tick(t + 0.1);
+        assert_eq!(r.phase, Phase::Done);
+        // a job too short to be seen running still ends
+        r.run_file(1, t + 1.0);
+        answer(&io, ruida::MEM_MACHINE_STATUS, 0);
+        r.tick(t + 6.0);
+        assert_eq!(r.phase, Phase::Done);
+    }
+
+    /// jogs are absolute moves: before the head's place is known one would send it to the home corner
+    #[test]
+    fn no_jog_before_the_position_is_known() {
+        let (mut r, io) = by_hand();
+        let moves = |io: &Io| io.borrow().0.iter().filter(|p| p.starts_with(&[0xD9, 0x10])).count();
+        r.jog(10.0, 0.0);
+        for k in 0..40 {
+            ack(&io);
+            r.tick(k as f64 * 0.05);
+        }
+        assert_eq!(moves(&io), 0);
+        let (mut r, io, t) = ready();
+        r.jog(10.0, 0.0);
+        for k in 0..4 {
+            r.tick(t + k as f64 * 0.05);
+            ack(&io);
+        }
+        assert_eq!(moves(&io), 1);
     }
 }

@@ -1264,3 +1264,6 @@ Unsaved changes	Kaydedilmemiş değişiklikler
 A job is running	Bir iş çalışıyor
 Save the changes to “{name}” first?	Önce “{name}” içindeki değişiklikler kaydedilsin mi?
 Rename	Yeniden adlandır
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	Makine ayarlarındaki “Tam güç S” lazerin kendi değerinin üstünde: her şey belirtilenden daha güçlü yakar
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Güç canlı olarak değiştirilmiş: bu iş ayarlarının % {n} değerinde yakar (Lazer sekmesi › 100 geri alır)
+in your account	hesabınızda

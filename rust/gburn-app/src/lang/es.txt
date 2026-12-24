@@ -1264,3 +1264,6 @@ Unsaved changes	Cambios sin guardar
 A job is running	Hay un trabajo en marcha
 Save the changes to “{name}” first?	¿Guardar primero los cambios de «{name}»?
 Rename	Cambiar nombre
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	«S a potencia máxima» en los ajustes de la máquina supera el valor propio del láser: todo quema más fuerte de lo indicado
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Potencia modificada en vivo: este trabajo quema al {n} % de sus ajustes (pestaña Láser › 100 la restablece)
+in your account	en tu cuenta

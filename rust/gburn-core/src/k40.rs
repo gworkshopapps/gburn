@@ -359,6 +359,10 @@ pub fn job_egv(doc: &Document, plan: &Plan, o: &K40Options, from: (i64, i64)) ->
         }
         if st.dwell_ms > 0.0 {
             // ponytail: a dot is a 2-mil burn (the board's dwell needs host-timed waits)
+            if o.ppi {
+                e.ppi = (l.power * 10.0).clamp(0.0, 1000.0);
+                e.ppi_acc = e.ppi_acc.max(1000.0 - e.ppi); // at least one pulse
+            }
             e.line_to(x0 + 2, y0, speed, true);
             continue;
         }
@@ -635,5 +639,34 @@ mod tests {
             assert_eq!(on, burnt, "{ppi}: {}", e.out);
             assert_eq!(e.x, 100);
         }
+    }
+
+    /// with power by pulses a dot took over the last stroke's power: none after a blank run, full as the first thing
+    #[test]
+    fn dots_have_their_own_pulse_power() {
+        let layer = |power: f64, dots: bool| {
+            let mut l = crate::Layer::new("L", [0, 0, 0], crate::Mode::Line, 10.0, power);
+            if dots {
+                (l.dot_ms, l.dot_mm) = (20.0, 5.0);
+            }
+            l
+        };
+        let run = |layers: Vec<crate::Layer>| {
+            let mut d = Document { layers, ..Default::default() };
+            let last = d.layers.len() - 1;
+            if last > 0 {
+                (d.layers[0].mode, d.layers[0].interval, d.layers[0].overscan) = (crate::Mode::Fill, 2.0, 3.0);
+                d.add(crate::geom::make_rect(50.0, 50.0, 60.0, 60.0), 0);
+            }
+            d.add(crate::geom::make_polyline(&[crate::pt(100.0, 100.0), crate::pt(110.0, 100.0)], false), last);
+            let p = crate::plan::plan(&d, crate::plan::Machine::default());
+            let (egv, _) = job_egv(&d, &p, &K40Options { bed: d.bed, home_after: false, ppi: true }, (0, 0));
+            // the dots' part of the job, in burnt mils
+            decode(&egv).burns.iter().filter(|b| b[0].0 > 3900).map(|[a, b]| (b.0 - a.0).abs() + (b.1 - a.1).abs()).sum::<i64>()
+        };
+        assert_eq!(run(vec![layer(100.0, true)]), 6, "three dots of two mils");
+        assert_eq!(run(vec![layer(50.0, true)]), 3, "half power: half the pulses");
+        assert_eq!(run(vec![layer(80.0, false), layer(100.0, true)]), 6, "after a fill that ends on a blank run");
+        assert_eq!(run(vec![layer(10.0, true)]), 3, "a weak dot still gets one pulse");
     }
 }

@@ -146,6 +146,8 @@ pub struct Galvo {
     pub status: u16,
     pub log: VecDeque<String>,
     pub error: String,
+    /// the failure in `error` hasn't been shown yet
+    pub untold: bool,
     job_started: f64,
     pub job_seconds: f64,
     last_poll: f64,
@@ -170,6 +172,7 @@ impl Galvo {
             status: 0,
             log: VecDeque::new(),
             error: String::new(),
+            untold: false,
             job_started: 0.0,
             job_seconds: 0.0,
             last_poll: 0.0,
@@ -188,12 +191,14 @@ impl Galvo {
     fn fail(&mut self, e: String) {
         if self.phase != Phase::Failed {
             // one try at leaving the beam safe (the source's MO closed, every pin off), answers ignored, no recursion
-            for c in [galvo::cmd(galvo::FIBER_SET_MO, [0; 5]), galvo::cmd(galvo::WRITE_PORT, [0; 5])] {
+            // (the list the board already holds is stopped first: a CO2 source has no MO to close)
+            for c in [galvo::STOP_EXECUTE, galvo::FIBER_SET_MO, galvo::WRITE_PORT, galvo::RESET_LIST].map(|op| galvo::cmd(op, [0; 5])) {
                 if self.usb.write(&c).is_ok() {
                     let _ = self.usb.read8();
                 }
             }
         }
+        self.untold |= self.phase != Phase::Failed;
         self.error = e.clone();
         self.note(&e);
         self.phase = Phase::Failed;
@@ -244,17 +249,22 @@ impl Galvo {
         self.error.clear();
         self.job_started = now;
         self.job_seconds = 0.0;
-        self.single(galvo::RESET_LIST, [0; 5]);
+        // a failed command has switched everything off again (`fail`): the next one must not arm the laser
+        if self.single(galvo::RESET_LIST, [0; 5]).is_none() {
+            return;
+        }
         // galvoplotter's marking_configuration / lighting_configuration: the pins and the fibre's main oscillator are
         // set with direct commands before the list runs (inside the list alone, the owner's Aurora sat busy with the
         // source's ON light flashing and marked nothing, 2026-10-24)
         if framing {
-            if self.opts.source == galvo::Source::Fiber {
-                self.single(galvo::FIBER_SET_MO, [0; 5]);
+            if self.opts.source == galvo::Source::Fiber && self.single(galvo::FIBER_SET_MO, [0; 5]).is_none() {
+                return;
             }
             self.single(galvo::WRITE_PORT, [1 << self.opts.light_pin.min(15), 0, 0, 0, 0]);
         } else {
-            self.single(galvo::WRITE_PORT, [1 << galvo::LASER_PIN, 0, 0, 0, 0]);
+            if self.single(galvo::WRITE_PORT, [1 << galvo::LASER_PIN, 0, 0, 0, 0]).is_none() {
+                return;
+            }
             if self.opts.source == galvo::Source::Fiber {
                 self.single(galvo::FIBER_SET_MO, [1, 0, 0, 0, 0]);
             }
@@ -320,14 +330,18 @@ impl Galvo {
     }
     pub fn pause(&mut self) {
         if matches!(self.phase, Phase::Sending | Phase::Running) {
-            self.single(galvo::STOP_LIST, [0; 5]);
+            if self.single(galvo::STOP_LIST, [0; 5]).is_none() {
+                return; // failed, and everything is off
+            }
             self.phase = Phase::Paused;
             self.note("Paused");
         }
     }
     pub fn resume(&mut self) {
         if self.phase == Phase::Paused {
-            self.single(galvo::RESTART_LIST, [0; 5]);
+            if self.single(galvo::RESTART_LIST, [0; 5]).is_none() {
+                return;
+            }
             self.phase = if self.sent < self.total { Phase::Sending } else { Phase::Running };
             self.note("Resumed");
         }
@@ -419,7 +433,9 @@ impl Galvo {
                         return;
                     }
                     self.note(&format!("> list packet {} of {} ({} bytes)", self.sent + 1, self.total, p.len()));
-                    self.single(galvo::SET_END_OF_LIST, [0; 5]);
+                    if self.single(galvo::SET_END_OF_LIST, [0; 5]).is_none() {
+                        return;
+                    }
                     self.sent += 1;
                     if !self.executing && (self.sent > 2 || self.packets.is_empty()) {
                         self.single(galvo::EXECUTE_LIST, [0; 5]);
@@ -448,8 +464,11 @@ impl Galvo {
                         }
                         self.single(galvo::WRITE_PORT, [0; 5]);
                         let t = self.single(galvo::GET_MARK_TIME, [3, 0, 0, 0, 0]).map(|w| w[0] as u32 | (w[1] as u32) << 16).unwrap_or(0);
-                        self.phase = Phase::Done;
                         self.executing = false;
+                        if self.phase == Phase::Failed {
+                            return; // the board stopped answering while the beam was being switched off
+                        }
+                        self.phase = Phase::Done;
                         self.note(&format!("Job done in {:.0} s (board: {} ms)", self.job_seconds, t));
                     }
                 }
@@ -516,5 +535,73 @@ mod tests {
         g.jog(10.0, 0.0, d.bed);
         let p = g.pos_mm(d.bed);
         assert!((p.x - (d.bed[0] / 2.0 + 10.0)).abs() < 0.1 && (p.y - d.bed[1] / 2.0).abs() < 0.1, "{p:?}");
+    }
+
+    /// a board whose nth answer never comes, and what the last pin and source commands were
+    type Pins = std::sync::Arc<std::sync::Mutex<(usize, usize, [u16; 2], Vec<u16>)>>;
+    struct Flaky(Pins);
+    impl Usb for Flaky {
+        fn write(&mut self, b: &[u8]) -> Result<(), String> {
+            let (op, v) = (u16::from_le_bytes([b[0], b[1]]), u16::from_le_bytes([b[2], b[3]]));
+            let mut s = self.0.lock().unwrap();
+            if b.len() == 12 {
+                s.3.push(op);
+                match op {
+                    galvo::WRITE_PORT => s.2[0] = v,
+                    galvo::FIBER_SET_MO => s.2[1] = v,
+                    _ => {}
+                }
+            }
+            Ok(())
+        }
+        fn read8(&mut self) -> Result<[u8; 8], String> {
+            let mut s = self.0.lock().unwrap();
+            s.0 += 1;
+            if s.0 == s.1 {
+                return Err("no answer".into());
+            }
+            let mut r = [0u8; 8];
+            r[6..8].copy_from_slice(&(galvo::STATUS_READY | galvo::STATUS_BUSY).to_le_bytes());
+            Ok(r)
+        }
+    }
+
+    /// one lost USB answer while starting left the beam pin on and the source armed; one while pausing was hidden, and
+    /// Resume then "finished" a job with its rest never marked
+    #[test]
+    fn a_lost_answer_leaves_the_galvo_off_and_the_job_failed() {
+        let d = {
+            let mut d = gburn_core::sample();
+            d.bed = [200.0, 200.0];
+            d
+        };
+        let opts = GalvoOptions { field_mm: 200.0, ..Default::default() };
+        let l = galvo::job_list(&d, &plan(&d, Machine::default()), &opts, &|_| galvo::LayerGalvo { freq_khz: 30.0, pulse_width: 0 }).0;
+        for bad in 1..=3 {
+            let pins = Pins::default();
+            let mut g = Galvo::new(Box::new(Flaky(pins.clone())), opts.clone(), None);
+            (0..20).for_each(|k| g.tick(k as f64 * 0.02));
+            assert_eq!(g.phase, Phase::Idle);
+            let n = pins.lock().unwrap().0;
+            pins.lock().unwrap().1 = n + bad; // the reset, the pin, the source
+            g.start(&l, 1.0);
+            g.tick(1.1);
+            assert_eq!((g.phase, pins.lock().unwrap().2), (Phase::Failed, [0, 0]), "answer {bad} lost at Start");
+        }
+        let pins = Pins::default();
+        let mut g = Galvo::new(Box::new(Flaky(pins.clone())), opts, None);
+        (0..20).for_each(|k| g.tick(k as f64 * 0.02));
+        g.start(&l, 1.0);
+        g.tick(1.1);
+        {
+            let mut p = pins.lock().unwrap();
+            p.1 = p.0 + 1;
+            p.3.clear();
+        }
+        g.pause();
+        assert_eq!((g.phase, pins.lock().unwrap().2), (Phase::Failed, [0, 0]), "the answer to Pause lost");
+        assert!(pins.lock().unwrap().3.contains(&galvo::STOP_EXECUTE), "the list the board holds is stopped too");
+        g.resume();
+        assert_eq!(g.phase, Phase::Failed);
     }
 }

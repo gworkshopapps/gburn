@@ -62,6 +62,10 @@ case $VARIANT in win7-*)  # combase.dll -> ole32.dll, then fail if any Windows 8
   python3 "$GC/windows/imports.py" "$STAGE/gburn.exe" --fix-combase > "$OBJ/imports.txt" || { cat "$OBJ/imports.txt"; exit 1; }
   tail -1 "$OBJ/imports.txt" ;;
 esac
+# releases: GBURN_SIGN_WINDOWS = a script that code-signs the files it is given, in place; unset (test builds) = not signed
+if [ "$VARIANT" = x64 ] && [ -n "${GBURN_SIGN_WINDOWS:-}" ]; then
+  sh "$GBURN_SIGN_WINDOWS" "$STAGE/gburn.exe" "$STAGE/gburn-link.exe"
+fi
 # software drawing for PCs / VMs without OpenGL 2 (gburn.exe restarts on it when the driver's GL fails): Mesa's
 # llvmpipe, in software/ so it's only loaded on purpose (MIT; pinned, checked, cached outside git; UCRT = Windows 10+ only)
 if [ "$VARIANT" = x64 ]; then

@@ -1264,3 +1264,6 @@ Unsaved changes	Ungespeicherte Änderungen
 A job is running	Ein Auftrag läuft
 Save the changes to “{name}” first?	Zuerst die Änderungen an „{name}“ speichern?
 Rename	Umbenennen
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	„Volle Leistung S“ in den Maschineneinstellungen liegt über dem eigenen Wert des Lasers: alles brennt stärker als angezeigt
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Leistung läuft übersteuert: Dieser Auftrag brennt mit {n} % seiner Einstellungen (Tab Laser › 100 setzt sie zurück)
+in your account	in Ihrem Konto

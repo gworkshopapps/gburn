@@ -1264,3 +1264,6 @@ Unsaved changes	Niet-opgeslagen wijzigingen
 A job is running	Er loopt een taak
 Save the changes to “{name}” first?	De wijzigingen in “{name}” eerst opslaan?
 Rename	Naam wijzigen
+Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	“Vol vermogen S” in de machine-instellingen ligt boven de eigen waarde van de laser: alles brandt sterker dan aangegeven
+Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	Vermogen live aangepast: deze taak brandt op {n} % van de instellingen (tabblad Laser › 100 zet het terug)
+in your account	in je account
