@@ -244,7 +244,9 @@ impl K40 {
     /// Pause / resume = `PN` sent ahead of the queue (the board toggles), and the queue held here.
     pub fn pause(&mut self) {
         if matches!(self.phase, Phase::Sending | Phase::Running) {
-            let _ = self.usb.write(&k40::frame(b"PN").bytes);
+            if self.usb.write(&k40::frame(b"PN").bytes).is_err() {
+                return self.fail("The Pause didn't reach the K40: check that it has stopped. If not, switch it off".into());
+            }
             self.phase = Phase::Paused;
             self.note("Paused");
         }
@@ -261,7 +263,10 @@ impl K40 {
         let moving = self.busy() || self.running();
         self.queue.clear();
         (self.pending, self.finishing) = (None, None);
-        let _ = self.usb.write(&k40::frame(b"I").bytes);
+        let sent = self.usb.write(&k40::frame(b"I").bytes);
+        if moving && sent.is_err() {
+            self.error = crate::laser::STOP_UNSURE.into();
+        }
         if moving {
             self.lost = true;
             self.note("Stopped. Press Home before the next job (the head's position is no longer known)");

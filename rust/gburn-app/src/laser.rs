@@ -93,7 +93,7 @@ impl Keeper {
 }
 
 /// seconds, for `Keeper`: the frame's time was read at its start, so `give` is a few ms behind; `between` never goes back
-fn clock() -> f64 {
+pub fn clock() -> f64 {
     #[cfg(not(target_arch = "wasm32"))]
     {
         static T0: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
@@ -790,6 +790,8 @@ pub struct Laser {
     streamer: GrblStreamer,
     pub job: Job,
     last_poll: f64,
+    /// when the board last said anything (counts in a job only)
+    heard: f64,
     /// $30 read from the controller (the S value for 100 %), 0 until known
     pub s_max: f64,
     /// $$ requested: settings lines are read for $30
@@ -859,7 +861,9 @@ pub struct Laser {
 /// seconds a controller has to show that it got the Stop
 const LEAVE: f64 = 1.5;
 const SLEPT: &str = "The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop";
-const STOP_UNSURE: &str = "Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off";
+/// seconds without a word from a GRBL board in the middle of a job
+const SILENT: f64 = 5.0;
+pub const STOP_UNSURE: &str = "Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off";
 
 /// A port or USB device the user may not open: on Linux that is the dialout group (serial) or a udev rule (galvo).
 #[cfg(not(target_arch = "wasm32"))]
@@ -952,6 +956,7 @@ impl Default for Laser {
             streamer: GrblStreamer::default(),
             job: Job::None,
             last_poll: 0.0,
+            heard: 0.0,
             s_max: 0.0,
             settings: Vec::new(),
             job_started: 0.0,
@@ -1134,6 +1139,10 @@ impl Laser {
         &self.settings
     }
     pub fn read_settings(&mut self) {
+        // GRBL refuses `$$` while it moves, and the refusal counted as the job's: the job died of opening this box
+        if matches!(self.job, Job::Running | Job::Paused) {
+            return self.note("The settings can't be read during a job");
+        }
         self.settings.clear();
         self.send_line("$$");
     }
@@ -1389,7 +1398,12 @@ impl Laser {
                 m.stop();
                 // straight out on its own thread: the link's queue waits behind a status request still on its way
                 let host = m.host.clone();
-                std::thread::spawn(move || crate::m1_link::http(&host, "GET", "/cnc/data?action=stop", &[], 3));
+                let (tx, sent) = std::sync::mpsc::channel();
+                std::thread::spawn(move || tx.send(crate::m1_link::http(&host, "GET", "/cnc/data?action=stop", &[], 3).is_ok()));
+                // a quit right after this would end the thread before the request is out
+                if sent.recv_timeout(std::time::Duration::from_secs(1)) != Ok(true) {
+                    self.alert = Some(STOP_UNSURE.into());
+                }
             }
             self.log.extend(m.log.drain(..));
             self.note("Disconnected from the M1");
@@ -1937,7 +1951,9 @@ impl Laser {
         }
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(k) = &mut self.k40 {
-            return k.stop();
+            k.stop();
+            self.k40_alert();
+            return;
         }
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(m) = &mut self.m1 {
@@ -1981,6 +1997,13 @@ impl Laser {
             }
         }
     }
+    /// a Stop or Pause that didn't get through (`tick` only sees what fails inside it)
+    #[cfg(not(target_arch = "wasm32"))]
+    fn k40_alert(&mut self) {
+        if let Some(e) = self.k40.as_ref().map(|k| k.error.clone()).filter(|e| !e.is_empty()) {
+            self.alert = Some(e);
+        }
+    }
     #[cfg(test)]
     pub fn set_job(&mut self, job: Job) {
         self.job = job;
@@ -2013,6 +2036,10 @@ impl Laser {
         } else if self.wants_feeding() {
             self.pause();
             self.hidden_alert();
+        } else if !self.frame_q.is_empty() && !self.sim {
+            // the rest of the frame, its beam-off line too, would wait here with the beam on at a corner
+            self.stop();
+            self.alert = Some("Frame stopped: the browser tab was hidden".into());
         } else if self.job == Job::Paused && !self.hold_off && self.beam_stays_on() {
             self.tick(now, 0.0); // until the hold is reported and the beam is off
         }
@@ -2285,6 +2312,11 @@ impl Laser {
             if !r.error.is_empty() && r.error != was {
                 self.alert = Some(r.error.clone());
             }
+            // a browser port that is gone stays gone, also when plugged in again: a job for it waited for ever
+            #[cfg(target_arch = "wasm32")]
+            if r.lost {
+                self.disconnect();
+            }
             return;
         }
         #[cfg(not(target_arch = "wasm32"))]
@@ -2338,6 +2370,14 @@ impl Laser {
         let Some(link) = &mut self.link else { return };
         link.tick(dt);
         let bytes = link.recv();
+        // GRBL answers `?` five times a second, whatever it does: silence in a job is a dead laser, cable or Wi-Fi
+        if !bytes.is_empty() || self.job != Job::Running || self.sim || !self.is_grbl() || self.f1 || self.xtool {
+            self.heard = now;
+        } else if now - self.heard > SILENT {
+            self.heard = f64::MAX; // said once
+            self.note("No answer from the laser");
+            self.alert = Some("The laser hasn't answered for 5 s and the job may have stopped anywhere. Go and look at it now: is it on, is the cable or Wi-Fi fine? Stop ends the job here".into());
+        }
         if !bytes.is_empty() {
             self.rx.push_str(&String::from_utf8_lossy(&bytes));
             while let Some(i) = self.rx.find('\n') {
@@ -2359,6 +2399,8 @@ impl Laser {
             self.x_ok_at = now - self.job_started; // a pause isn't a silence: the 5 s wait starts again at Resume
         }
         if self.job == Job::Running && self.xtool {
+            // the first lines are answered at once; later ones wait for room behind cuts that can take a while
+            let patience = if self.x_acked < 8 { 5.0 } else { 60.0 };
             self.job_seconds = now - self.job_started;
             // the S1: one line at a time, the next after its ok; the F1: GRBL's 127-character count
             let room = if self.f1 { 127 } else { 0 };
@@ -2376,10 +2418,10 @@ impl Laser {
             if self.xq.is_empty() && self.x_acked >= self.x_total {
                 self.job = Job::Done;
                 self.note(&format!("Job done in {:.0} s", self.job_seconds));
-            } else if self.f1 && !self.x_fly.is_empty() && self.job_seconds - self.x_ok_at > 5.0 {
+            } else if self.f1 && !self.x_fly.is_empty() && self.job_seconds - self.x_ok_at > patience {
                 self.stop(); // beam off, and the firmware's own stop
                 self.job = Job::Failed;
-                self.alert = Some("The xTool F1 stopped answering (no ok in 5 s): job stopped. Is it on firmware before 40.51?".into());
+                self.alert = Some(format!("The xTool F1 stopped answering (no ok in {patience:.0} s): job stopped. Is it on firmware before 40.51?"));
                 self.note("Job stopped: no answer");
             }
         } else if self.job == Job::Running {
@@ -2556,6 +2598,22 @@ impl Laser {
             if line.starts_with('M') || line.starts_with('[') || line.starts_with("xTool") {
                 return self.note(line); // the machine's own messages are not acks
             }
+        }
+        if self.marlin && matches!(self.job, Job::Running | Job::Paused) && (line.starts_with("Error:") || line == "start") {
+            // halted by itself, or restarted: no ok comes any more, and the job waited for one
+            self.held.clear();
+            self.streamer.stop();
+            if let Some(l) = &mut self.link {
+                l.drop_queued(true);
+            }
+            self.send_lines(&["M5".into(), "M107".into()]);
+            self.job = Job::Failed;
+            self.alert = Some(if line == "start" {
+                "Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start".into()
+            } else {
+                format!("Job stopped by the laser: {}", line[6..].trim())
+            });
+            return self.note(line);
         }
         if self.marlin {
             // M114: "X:10.00 Y:20.00 Z:0.00 E:0.00 Count X:…": the position (mm), no state word
@@ -3319,6 +3377,46 @@ mod tests {
     }
 
     /// a frame round a curved outline has more lines than a controller's input buffer holds
+    #[test]
+    fn a_job_survives_the_settings_box_and_a_silent_or_halted_laser_is_noticed() {
+        let lines: Vec<String> = (0..400).map(|i| format!("G1 X{i} S100")).collect();
+        // `$$` during a job is refused by GRBL, which ended the job
+        let (addr, seen) = stand_in(2000, |_, l| if l == "$$" { "$30=1000\nok\n".into() } else { "ok\n<Run|MPos:0,0,0>\n".into() });
+        let mut l = Laser::default();
+        l.connect_tcp(&addr).unwrap();
+        let mut t = 0.0;
+        frames(&mut l, &mut t, 10, 10);
+        l.start(&lines, t);
+        frames(&mut l, &mut t, 5, 10);
+        let kept = l.settings().len();
+        l.read_settings();
+        frames(&mut l, &mut t, 10, 10);
+        assert!(l.job_state() == Job::Running && l.settings().len() == kept);
+        assert_eq!(seen.lock().unwrap().0.iter().filter(|s| *s == "$$").count(), 1);
+        l.stop();
+        // a laser that says nothing any more
+        let (addr, _) = stand_in(100, |n, _| if n < 20 { "ok\n".into() } else { String::new() });
+        let mut l = Laser::default();
+        l.connect_tcp(&addr).unwrap();
+        frames(&mut l, &mut t, 10, 10);
+        l.start(&lines, t);
+        frames(&mut l, &mut t, 20, 10);
+        assert!(l.alert.is_none(), "{:?}", l.alert);
+        t += 6.0;
+        frames(&mut l, &mut t, 2, 10);
+        assert!(l.alert.take().is_some_and(|a| a.contains("hasn't answered")));
+        frames(&mut l, &mut t, 5, 10);
+        assert!(l.alert.is_none(), "said once");
+        // Marlin halts: the job is over, not waiting for ever
+        let (addr, _) = stand_in(100, |n, _| if n < 20 { "ok\n".into() } else { "Error:Printer halted. kill() called!\n".into() });
+        let mut l = Laser { marlin: true, ..Laser::default() };
+        l.connect_tcp(&addr).unwrap();
+        frames(&mut l, &mut t, 10, 10);
+        l.start(&lines, t);
+        frames(&mut l, &mut t, 60, 10);
+        assert!(l.job_state() == Job::Failed && l.alert.as_ref().is_some_and(|a| a.contains("Printer halted")), "{:?} {:?}", l.job_state(), l.alert);
+    }
+
     #[test]
     fn a_long_frame_never_overflows_the_controllers_buffer() {
         let pts: Vec<gburn_core::Pt> = (0..80).map(|i| gburn_core::pt(150.0 + 50.0 * (i as f64 * 0.08).cos(), 150.0 + 50.0 * (i as f64 * 0.08).sin())).collect();

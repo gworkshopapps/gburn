@@ -759,9 +759,9 @@ pub struct VirtualArray {
 }
 
 impl Shape {
-    /// the stand-in for a variable text that came out empty: it keeps the text's settings and place, and never burns
+    /// the stand-in for a variable text or code that came out empty: it keeps the text's settings and place, and never burns
     pub fn is_blank_text(&self) -> bool {
-        self.text.is_some() && self.contour.nodes.len() == 2 && !self.contour.closed && self.contour.nodes[0].p == self.contour.nodes[1].p
+        (self.text.is_some() || self.code.is_some()) && self.contour.nodes.len() == 2 && !self.contour.closed && self.contour.nodes[0].p == self.contour.nodes[1].p
     }
 }
 
@@ -1022,6 +1022,7 @@ impl Document {
         let mut next_g = self.next_group();
         let mut groups: Vec<(i32, i32)> = Vec::new(); // old number -> new number
         let mut out: Vec<Shape> = Vec::new();
+        let first_id = self.next_id;
         for s in src {
             let mut n = s.clone();
             n.id = self.next_id;
@@ -1051,6 +1052,12 @@ impl Document {
                 inner = Some(g);
             }
             out.push(n);
+        }
+        // a text copied together with the path it runs along follows the path's copy
+        for t in out.iter_mut().filter_map(|n| n.text.as_mut()).filter(|t| t.path_id != 0) {
+            if let Some(k) = src.iter().position(|s| s.id == t.path_id) {
+                t.path_id = first_id + k as i32;
+            }
         }
         // one shape copied out of a group is no group (a one-letter text or code keeps its own)
         if out.len() == 1 && out[0].text.is_none() && out[0].code.is_none() {
@@ -1143,7 +1150,8 @@ impl Document {
             let _ = writeln!(
                 out,
                 "<CutSetting type=\"{kind}\"><index Value=\"{i}\"/><name Value=\"{name}\"/><minPower Value=\"{}\"/><maxPower Value=\"{}\"/><speed Value=\"{}\"/><numPasses Value=\"{}\"/><interval Value=\"{}\"/><angle Value=\"{}\"/><priority Value=\"{i}\"/><doOutput Value=\"{}\"/><hide Value=\"{}\"/><runBlower Value=\"{}\"/><crossHatch Value=\"{}\"/><ditherMode Value=\"{}\"/></CutSetting>",
-                f(l.power_min.min(l.power)),
+                // (0 here = as the power; LightBurn takes it as is and weakens the corners of a cut)
+                f(if l.power_min > 0.0 || l.mode == Mode::Image { l.power_min.min(l.power) } else { l.power }),
                 f(l.power),
                 f(l.speed),
                 l.passes.max(1),
@@ -1533,6 +1541,17 @@ impl Document {
                 s.contour = geom::make_rect(nb.x0, nb.y0, nb.x1, nb.y1);
                 continue;
             }
+            if let Some(t) = &mut s.text {
+                t.turn_with(m);
+            }
+            if let Some(c) = &mut s.code {
+                c.turn_with(m);
+            }
+            // reshaped by hand or turned since it was drawn: no rectangle or polygon any more (the next move put the drawn
+            // one back, upright and in the wrong size)
+            if s.prim.as_ref().is_some_and(|p| !p.fits(&s.contour)) {
+                s.prim = None;
+            }
             s.contour = transformed(&s.contour, m);
             if let Some(p) = &mut s.prim {
                 p.transform(m);
@@ -1788,6 +1807,9 @@ impl Document {
             l.speed = f("speed").filter(|x| *x > 0.0).unwrap_or(l.speed);
             l.power = f("maxPower").map_or(l.power, |p| p.clamp(0.0, 100.0));
             l.power_min = f("minPower").map_or(l.power_min, |p| p.clamp(0.0, l.power));
+            if l.power_min >= l.power && l.mode != Mode::Image {
+                l.power_min = 0.0; // the same all through
+            }
             l.passes = f("numPasses").map_or(l.passes, |p| (p as u32).clamp(1, 50));
             l.interval = f("interval").filter(|x| *x > 0.0).unwrap_or(l.interval);
             l.angle = f("angle").unwrap_or(l.angle);
@@ -2039,6 +2061,39 @@ mod tests {
             assert!(back.nodes.iter().any(|q| geom::dist(q.p, pt(20.0, 20.0)) < 1e-9) && back.nodes.iter().all(|q| !q.has_in && !q.has_out));
         }
         assert!(sharp_corner(&sq, i).is_none() && sharp_corner(&line, 1).is_none());
+    }
+
+    #[test]
+    fn a_turned_rounded_rectangle_stays_turned_when_moved() {
+        let mut d = Document::default();
+        let r = Prim::Rect { radius: 4.0 };
+        let id = d.add(r.contour(&Rect { x0: 10.0, y0: 10.0, x1: 50.0, y1: 30.0 }), 0);
+        d.find_mut(id).unwrap().prim = Some(r);
+        d.transform(&[id], &Affine::rotate(0.5));
+        let area = |d: &Document| Document::measure(&d.find(id).unwrap().contour).1.abs();
+        let (was, w) = (area(&d), d.bounds().w());
+        d.transform(&[id], &Affine::translate(5.0, 0.0));
+        assert!((area(&d) - was).abs() < 1e-6 && (d.bounds().w() - w).abs() < 1e-6, "{was} -> {}", area(&d));
+        // a corner pulled away by hand stays there too
+        let mut d = Document::default();
+        let id = d.add(geom::make_rect(0.0, 0.0, 10.0, 10.0), 0);
+        let s = d.find_mut(id).unwrap();
+        (s.prim, s.contour.nodes[2].p) = (Some(Prim::Rect { radius: 0.0 }), pt(20.0, 20.0));
+        d.transform(&[id], &Affine::translate(1.0, 0.0));
+        assert!(d.find(id).unwrap().prim.is_none() && (d.bounds().x1 - 21.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_copied_text_follows_the_copy_of_its_path() {
+        let mut d = Document::default();
+        let ring = d.add(geom::make_rect(0.0, 0.0, 10.0, 10.0), 0);
+        let word = d.add(geom::make_rect(2.0, 2.0, 3.0, 3.0), 0);
+        let spec = serde_json::json!({"text": "{n}", "height": 5.0, "bold": false, "path_id": ring});
+        d.find_mut(word).unwrap().text = Some(serde_json::from_value(spec).unwrap());
+        let src = d.shapes.clone();
+        let ids = d.copy_shapes(&src, &Affine::translate(50.0, 0.0));
+        assert_eq!(d.find(ids[1]).unwrap().text.as_ref().unwrap().path_id, ids[0]);
+        assert_eq!(d.find(word).unwrap().text.as_ref().unwrap().path_id, ring);
     }
 
     #[test]

@@ -352,6 +352,8 @@ pub struct Ruida {
     /// the job going out is a file for the controller's memory, not a run
     upload: bool,
     pub seen: bool,
+    /// its transport is gone (a pulled cable, GBurn Link closed)
+    pub lost: bool,
     /// the controller answered something since connect (`seen` resets on a timeout)
     answered: bool,
     /// NAKs in a row for the packet in flight
@@ -430,6 +432,7 @@ impl Ruida {
             files: Vec::new(),
             upload: false,
             seen: false,
+            lost: false,
             answered: false,
             naks: 0,
             phase: Phase::Idle,
@@ -649,6 +652,7 @@ impl Ruida {
     /// Every frame: read answers, move the queue, poll status when idle.
     pub fn tick(&mut self, now: f64) {
         if let Some(e) = self.link.error() {
+            self.lost = true;
             self.error = e.clone();
             self.note(&e);
             self.queue.clear();

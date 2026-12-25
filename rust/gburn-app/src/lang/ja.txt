@@ -1267,3 +1267,8 @@ Rename	名前を変更
 Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	マシン設定の「最大出力 S」がレーザー本体の値より大きいため、すべて表示より濃く焼けます
 Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	出力をライブ調整中：この作業は設定の {n} % で焼きます（レーザータブ › 100 で元に戻ります）
 in your account	アカウント内
+When a design was saved on another computer	デザインが別のコンピューターで保存されていた場合
+GBurn never saves an older copy over newer work in your account without asking. When the design was saved somewhere else in the meantime, it asks: keep both, use the other one, or replace it.\nKeep both: you go on working in a copy with a number after its name.\nThe automatic save never chooses for you. If you close the question, the design stays open and unsaved until you choose File › Save to Account, which asks again.\nIf you quit while a save is waiting, GBurn waits for your answer first.\nIf the design was deleted on the other computer, you can save it again as a new design in your account.	GBurn は、アカウント内の新しい作業を古いコピーで確認なしに上書きすることはありません。その間にデザインが別の場所で保存されていた場合は、両方を残すか、もう一方を使うか、置き換えるかを尋ねます。\n両方を残す：名前のあとに番号が付いたコピーで作業を続けます。\n自動保存が代わりに選ぶことはありません。質問を閉じると、ファイル › アカウントに保存 を選ぶまでデザインは開いたまま未保存で、そのときもう一度尋ねます。\n保存の待機中に終了すると、GBurn はまず回答を待ちます。\nもう一方のコンピューターでデザインが削除されていた場合は、アカウントに新しいデザインとして保存し直せます。
+A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	可変テキストが沿っていた図形は削除されています：番号や名前は変わらず、今のまま加工されます
+{font} isn't on this computer: variable text burns in Liberation Sans	{font} はこのコンピューターにありません：可変テキストは Liberation Sans で加工されます
+A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	QRコードまたはバーコードに加工する内容がありません：今回はテキストが空か、その種類のコードでは表せません

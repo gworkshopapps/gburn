@@ -1267,3 +1267,8 @@ Rename	重命名
 Full power S in Machine Settings is above the laser's own: everything burns stronger than it says	机器设置中的“满功率 S”高于激光器自身的值：所有内容的烧制功率都会高于显示值
 Live Power override: this job burns at {n} % of its settings (Laser tab › 100 puts it back)	功率正在实时调整：此作业按其设置的 {n} % 烧制（激光选项卡 › 100 可恢复）
 in your account	在账户中
+When a design was saved on another computer	当设计已在另一台电脑上保存时
+GBurn never saves an older copy over newer work in your account without asking. When the design was saved somewhere else in the meantime, it asks: keep both, use the other one, or replace it.\nKeep both: you go on working in a copy with a number after its name.\nThe automatic save never chooses for you. If you close the question, the design stays open and unsaved until you choose File › Save to Account, which asks again.\nIf you quit while a save is waiting, GBurn waits for your answer first.\nIf the design was deleted on the other computer, you can save it again as a new design in your account.	GBurn 绝不会不经询问就用较旧的副本覆盖您账户中较新的工作。如果设计在此期间已在别处保存，它会询问：保留两者、使用另一个，还是替换它。\n保留两者：您在名称后带有编号的副本中继续工作。\n自动保存绝不会替您选择。如果您关闭这个问题，设计会保持打开且未保存，直到您选择 文件 › 保存到账户，届时会再次询问。\n如果您在保存等待时退出，GBurn 会先等待您的回答。\n如果设计已在另一台电脑上被删除，您可以把它作为新设计重新保存到账户。
+A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	可变文本所沿的图形已被删除：它会按现在的样子加工，编号或名称不会改变
+{font} isn't on this computer: variable text burns in Liberation Sans	此电脑上没有 {font}：可变文本将以 Liberation Sans 加工
+A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	二维码或条形码没有可加工的内容：这次它的文本为空，或该类型的码无法容纳它

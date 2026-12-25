@@ -118,7 +118,12 @@ pub fn face(name: &str, bold: bool) -> (Face<'static>, bool) {
     let hit = LOADED.lock().unwrap().as_ref().and_then(|m| m.get(name).copied());
     let hit = hit.or_else(|| {
         let (family, style) = name.split_once('|')?;
-        let f = SYSTEM.get()?.iter().find(|f| f.family == family && f.style == style)?;
+        // (looked for now when no text box has been open yet: a design's Arial came out in the built-in font after a restart)
+        #[cfg(not(target_arch = "wasm32"))]
+        let system = SYSTEM.get_or_init(glyphs::system_fonts);
+        #[cfg(target_arch = "wasm32")]
+        let system = SYSTEM.get()?;
+        let f = system.iter().find(|f| f.family == family && f.style == style)?;
         let data: &'static [u8] = Box::leak(std::fs::read(&f.path).ok()?.into_boxed_slice());
         LOADED.lock().unwrap().get_or_insert_with(HashMap::new).insert(name.to_string(), (data, f.index));
         Some((data, f.index))

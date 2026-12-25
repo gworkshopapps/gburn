@@ -20,6 +20,7 @@ pub trait Usb: crate::laser::Threads {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub struct NusbLink {
+    bad: bool,
     out: nusb::Endpoint<nusb::transfer::Bulk, nusb::transfer::Out>,
     inp: nusb::Endpoint<nusb::transfer::Bulk, nusb::transfer::In>,
     _iface: nusb::Interface,
@@ -46,7 +47,7 @@ impl NusbLink {
         let iface = dev.claim_interface(0).wait().map_err(|e| format!("claim: {e} (is EZCAD or LightBurn holding it?)"))?;
         let out = iface.endpoint::<nusb::transfer::Bulk, nusb::transfer::Out>(0x02).map_err(|e| format!("out endpoint: {e}"))?;
         let inp = iface.endpoint::<nusb::transfer::Bulk, nusb::transfer::In>(0x88).map_err(|e| format!("in endpoint: {e}"))?;
-        let mut link = NusbLink { out, inp, _iface: iface, _dev: dev };
+        let mut link = NusbLink { bad: false, out, inp, _iface: iface, _dev: dev };
         link.drain();
         Ok(link)
     }
@@ -69,13 +70,19 @@ impl NusbLink {
 #[cfg(not(target_arch = "wasm32"))]
 impl Usb for NusbLink {
     fn write(&mut self, bytes: &[u8]) -> Result<(), String> {
-        let c = self.out.transfer_blocking(nusb::transfer::Buffer::from(bytes), Duration::from_millis(500));
+        // (after a write that failed twice, the next ones get one short try: a Stop on a dead board held the window for 12 s)
+        let c = self.out.transfer_blocking(nusb::transfer::Buffer::from(bytes), Duration::from_millis(if self.bad { 100 } else { 500 }));
         if c.status.is_ok() {
+            self.bad = false;
             return Ok(());
+        }
+        if self.bad {
+            return Err("USB write: no answer from the board".into());
         }
         // once more after clearing a stale reply (galvoplotter reopens the device and retries up to 3 times)
         self.drain();
         let c = self.out.transfer_blocking(nusb::transfer::Buffer::from(bytes), Duration::from_millis(1000));
+        self.bad = c.status.is_err();
         c.status.map_err(|e| format!("USB write: {e} (unplug the board's USB and plug it back in, or power the laser off and on, then Connect again)"))
     }
     fn read8(&mut self) -> Result<[u8; 8], String> {
@@ -238,8 +245,13 @@ impl Galvo {
         self.status & galvo::STATUS_BUSY != 0
     }
 
-    /// Queue a list (job or frame): packets go out one per tick while the board is READY.
+    /// Queue a list (job or frame): packets go out while the board is READY.
     fn run_list(&mut self, l: &ListBuilder, now: f64, framing: bool) {
+        if !self.init.is_empty() {
+            // half a lens table and no laser modes: nothing may fire on that
+            (self.phase, self.untold, self.error) = (Phase::Failed, true, "its set-up didn't finish, so nothing was started. Disconnect, then Connect again".into());
+            return;
+        }
         self.packets = l.packets().into();
         self.total = self.packets.len();
         self.sent = 0;
@@ -308,7 +320,12 @@ impl Galvo {
     }
     pub fn stop(&mut self) {
         self.packets.clear();
-        self.single(galvo::STOP_EXECUTE, [0; 5]);
+        if self.single(galvo::STOP_EXECUTE, [0; 5]).is_none() {
+            // `fail` has tried everything there is to switch off; each more would hold the window for seconds
+            (self.executing, self.framing) = (false, false);
+            self.error = format!("{}. {}", crate::laser::STOP_UNSURE, self.error);
+            return;
+        }
         if self.opts.source == galvo::Source::Fiber {
             self.single(galvo::FIBER_SET_MO, [0; 5]);
         }
@@ -423,11 +440,13 @@ impl Galvo {
             }
             Phase::Sending => {
                 self.job_seconds = now - self.job_started;
-                if !self.ready() {
-                    self.status_now();
-                    return;
-                }
-                if let Some(p) = self.packets.pop_front() {
+                // several a tick: a dense photo burns one list faster than the window draws
+                for _ in 0..8 {
+                    if !self.ready() {
+                        self.status_now();
+                        return;
+                    }
+                    let Some(p) = self.packets.pop_front() else { break };
                     if let Err(e) = self.usb.write(&p) {
                         self.fail(e);
                         return;
@@ -442,6 +461,14 @@ impl Galvo {
                         self.executing = true;
                     }
                     self.status_now();
+                    if self.executing && !self.busy() && self.phase == Phase::Sending {
+                        // it had burnt all it held before this list came (a slow moment here): it doesn't go on by itself,
+                        // and the rest of the job was left out
+                        self.single(galvo::EXECUTE_LIST, [0; 5]);
+                    }
+                    if self.phase != Phase::Sending {
+                        return;
+                    }
                 }
                 if self.packets.is_empty() && self.phase == Phase::Sending {
                     self.phase = Phase::Running;
@@ -488,6 +515,52 @@ impl Galvo {
 mod tests {
     use super::*;
     use gburn_core::plan::{plan, Machine};
+
+    /// set-up cut short by a USB error: Start and Frame fire nothing; and a board that ran out of lists is set going again
+    #[test]
+    fn nothing_fires_on_half_a_set_up_and_no_list_is_left_out() {
+        #[derive(Default)]
+        struct Board {
+            writes: std::sync::Arc<std::sync::Mutex<Vec<u16>>>,
+            broken: bool,
+        }
+        impl Usb for Board {
+            fn write(&mut self, b: &[u8]) -> Result<(), String> {
+                if std::mem::take(&mut self.broken) {
+                    return Err("USB write: cancelled".into());
+                }
+                self.writes.lock().unwrap().push(if b.len() == 12 { u16::from_le_bytes([b[0], b[1]]) } else { 0 });
+                Ok(())
+            }
+            fn read8(&mut self) -> Result<[u8; 8], String> {
+                let mut r = [0u8; 8];
+                r[6..8].copy_from_slice(&galvo::STATUS_READY.to_le_bytes()); // never busy: every list is burnt at once
+                Ok(r)
+            }
+        }
+        let opts = GalvoOptions { field_mm: 200.0, ..Default::default() };
+        let mut d = gburn_core::sample();
+        d.bed = [200.0, 200.0];
+        let p = plan(&d, Machine::default());
+        let (l, _) = galvo::job_list(&d, &p, &opts, &|_| galvo::LayerGalvo { freq_khz: 30.0, pulse_width: 0 });
+        for broken in [true, false] {
+            let b = Board { broken, ..Default::default() };
+            let seen = b.writes.clone();
+            let mut g = Galvo::new(Box::new(b), opts.clone(), None);
+            (0..5).for_each(|k| g.tick(k as f64 * 0.02));
+            assert_eq!(g.phase, if broken { Phase::Failed } else { Phase::Idle });
+            seen.lock().unwrap().clear();
+            g.start(&l, 1.0);
+            (0..200).for_each(|k| g.tick(1.0 + k as f64 * 0.02));
+            let w = seen.lock().unwrap().clone();
+            let (lists, runs) = (w.iter().filter(|op| **op == 0).count(), w.iter().filter(|op| **op == galvo::EXECUTE_LIST).count());
+            if broken {
+                assert!(w.is_empty() && g.phase == Phase::Failed && g.error.contains("set-up"), "{w:?}");
+            } else {
+                assert!(lists == l.packets().len() && lists > 5 && runs >= lists - 2, "{runs} runs of {lists} lists");
+            }
+        }
+    }
 
     #[test]
     fn the_set_up_then_a_job_then_a_frame_go_to_a_pretend_board() {

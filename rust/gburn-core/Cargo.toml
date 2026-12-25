@@ -9,7 +9,7 @@ rust-version.workspace = true
 [dependencies]
 # Contour geometry, SVG / DXF / LBRN2 importers and the G-code reader (read-back checks)
 gcarve-core = { path = "../../../gcarve/rust/gcarve-core" }
-serde = { version = "1", features = ["derive"] }
+serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 # pictures for Image layers (pure Rust decoders, wasm-safe)
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "webp"] }

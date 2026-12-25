@@ -2,6 +2,46 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.50
+
+**In short:** a job no longer stops when GBurn's window is covered or minimised, turned serial numbers and codes burn the way you placed them, and parts that touch stay separate when a kerf is set. Please update before the next job.
+
+**While a job runs**
+
+- **GBurn keeps feeding the laser when its window is covered or minimised.** Before, a long job could run out of data there. With constant power, the beam could then stay on in one spot.
+- Opening GRBL Settings during a job no longer ends the job.
+- In the browser, a frame with the beam on stops when you switch to another tab.
+- GBurn tells you when a GRBL laser stops answering during a job, or when a Marlin board has halted.
+- Galvo: if the set-up didn't finish, Start and Frame are refused, and a slow moment on the computer no longer leaves out part of a job.
+- If a Stop or Pause didn't reach a K40 or an xTool M1, GBurn says so.
+
+**What gets burnt**
+
+- **Text with a serial number, date or name, and QR codes and barcodes, stay turned, mirrored and sized as you placed them.** Before, each Start set them upright again at their first size. Copies in an array keep their direction too.
+- **Parts that touch, or lie closer together than the kerf, stay separate.** Before, they became one part and the cut between them was missing.
+- **With a cut priority or "finish each group", a hole stays a hole:** the kerf makes it smaller, it is cut before its part, and it isn't filled.
+- An empty cell in a data file no longer burns the last row's code. After the last row, Start is refused; before, the tag itself was engraved.
+- Data files saved by Excel as "CSV UTF-8" fill their first column.
+- Text in one of your computer's fonts keeps that font after a restart. If the font is missing, the review card says so.
+- A camera picture or background photo no longer moves the point where the job starts.
+- "Burn only the selected shapes" with nothing selected no longer burns everything.
+- A turned rectangle with round corners keeps its shape when you move it.
+- Start here uses the same line direction as the job it continues.
+- RepRapFirmware: the machine's zero is put back after a job that started from the current position.
+- LightBurn export: cuts keep their full power at corners.
+
+**Your designs**
+
+- Work brought back after a crash still belongs to its design in your account. Before, saving it made a second one.
+- GBurn starts with the design from your account that was open last. Before, it could open an old file of it.
+- Two GBurn windows no longer share one safety copy.
+- A design that makes GBurn close isn't opened again at the next start.
+- You can drop a .gburn file on the window to open it.
+- Starting without a network no longer leaves you signed out until a restart.
+- The boxes for place and size work on a level or upright line.
+- Large pictures need much less memory.
+- Linux: if the computer has no file box, GBurn says what to install.
+
 ## 0.4.49
 
 **In short:** GBurn no longer saves over a design that you changed on another computer, and updates now finish on slow connections.

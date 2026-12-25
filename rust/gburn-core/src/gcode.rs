@@ -298,7 +298,9 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
     // before the G92 and put back at the end
     // Marlin has G92.1 only when built with CNC_COORDINATE_SYSTEMS (else it is ignored), so its jobs from the current
     // position never touch the zero: the moves between here and the end are relative (G91)
-    // ponytail: RepRapFirmware keeps G92 + G92.1: its G92 also marks the axes as homed, which a relative job would lose
+    // RepRapFirmware ignores G92.1; its G92 also marks the axes as homed, which a relative job would lose. A connected
+    // one gets its zero back from `zero_back` at Start.
+    // ponytail: a file for it still leaves the zero shifted (the file can't know where the head will stand)
     let relative = matches!(fl, Flavor::Marlin | Flavor::MarlinFan | Flavor::Snapmaker);
     let unshift = match fl {
         Flavor::Klipper => "RESTORE_GCODE_STATE NAME=gburn\n",
@@ -521,6 +523,20 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         g += "M6\nM7 S0 N0 D10\n"; // the job's end, the exhaust fan off
     }
     drop_repeated_axes(&g)
+}
+
+/// RepRapFirmware, whose zero a job from the current position moves for good (no G92.1): the job's `G92.1` becomes the G92
+/// that puts it back, worked out from where the head stands now, `at`, in the machine's own X and Y.
+pub fn zero_back(lines: &mut [String], at: [f64; 2]) {
+    let word = |l: &str, k: char| l.split_whitespace().find_map(|w| w.strip_prefix(k)?.parse::<f64>().ok());
+    let (Some(from), Some(end)) = (lines.iter().position(|l| l.starts_with("G92 ")), lines.iter().rposition(|l| l == "G92.1")) else { return };
+    let mut g = "G92".to_string();
+    for (k, at) in ['X', 'Y'].into_iter().zip(at) {
+        let Some(start) = word(&lines[from], k) else { continue };
+        let last = lines[from..end].iter().rev().filter(|l| l.starts_with('G')).find_map(|l| word(l, k)).unwrap_or(start);
+        g += &format!(" {k}{}", n(at + last - start));
+    }
+    lines[end] = g;
 }
 
 /// A job in absolute X / Y (or A) rewritten as relative moves from `start` ("X… Y…", where the head stands), G91 … G90
@@ -915,6 +931,14 @@ mod tests {
         assert!(g.contains("G92 X10 Y10\n"), "{g}");
         assert!(g.contains(" S500\n") && g.contains(" S249\n"), "{g}"); // black = 50 %, mid grey ≈ half of that
         assert!(g.trim_end().ends_with("G0 X10 Y10\nG92.1"), "back where the head started: {g}");
+        // RepRapFirmware knows no G92.1: the head stood at 100, 50, so that is where the end is again
+        let mut lines: Vec<String> = g.lines().map(String::from).collect();
+        super::zero_back(&mut lines, [100.0, 50.0]);
+        assert_eq!(lines.last().unwrap(), "G92 X100 Y50");
+        // ended elsewhere (5, 0 past the start point): that much further
+        let mut lines: Vec<String> = ["G92 X10 Y10", "G1 X15 S5", "G92.1", "M5"].map(String::from).into();
+        super::zero_back(&mut lines, [100.0, 50.0]);
+        assert_eq!(lines[2], "G92 X105 Y50");
         let prog = gcarve_core::parse_program(&g, 1000.0);
         assert!(prog.errors.is_empty(), "{:?}", prog.errors);
     }

@@ -87,7 +87,8 @@ pub struct Raster {
     pub w: u32,
     pub h: u32,
     /// base64 of w × h bytes, 0 = black
-    pub gray: String,
+    /// (shared: every undo step holds the whole design, and copied each picture)
+    pub gray: std::sync::Arc<str>,
     /// adjustments applied before the dither: −100..100, −100..100, 0.2..5 (1 = none)
     #[serde(default)]
     pub brightness: f64,
@@ -181,10 +182,10 @@ impl Raster {
     pub fn resampled(&self, w: u32, h: u32) -> Option<Raster> {
         let img = image::GrayImage::from_raw(self.w, self.h, self.pixels()?)?;
         let out = image::imageops::resize(&img, w.max(1), h.max(1), image::imageops::FilterType::Lanczos3);
-        Some(Raster { w: out.width(), h: out.height(), gray: gcarve_core::photo::b64_encode(out.as_raw()), ..self.clone() })
+        Some(Raster { w: out.width(), h: out.height(), gray: gcarve_core::photo::b64_encode(out.as_raw()).into(), ..self.clone() })
     }
     pub fn from_gray(w: u32, h: u32, px: &[u8]) -> Raster {
-        Raster { w, h, gray: gcarve_core::photo::b64_encode(px), brightness: 0.0, contrast: 0.0, gamma: 1.0, sharpen: 0.0, halftone: [0.0, 0.0], denoise: 0.0 }
+        Raster { w, h, gray: gcarve_core::photo::b64_encode(px).into(), brightness: 0.0, contrast: 0.0, gamma: 1.0, sharpen: 0.0, halftone: [0.0, 0.0], denoise: 0.0 }
     }
     /// The picture placed over `r`, moved by `m` when that turns, mirrors or skews it: the pixels are resampled
     /// (nearest) onto a new upright grid round the moved box, white outside, same pixel density. None = nothing to
@@ -224,7 +225,7 @@ impl Raster {
                 }
             }
         }
-        Some((Raster { gray: gcarve_core::photo::b64_encode(&out), w: nw as u32, h: nh as u32, ..self.clone() }, nr))
+        Some((Raster { gray: gcarve_core::photo::b64_encode(&out).into(), w: nw as u32, h: nh as u32, ..self.clone() }, nr))
     }
     /// The picture (placed over `r`) with every pixel outside the closed `polys` turned white: a picture cut to a shape.
     pub fn masked(&self, r: &Rect, polys: &[Vec<Pt>]) -> Option<Raster> {
@@ -235,7 +236,7 @@ impl Raster {
                 *p = 255;
             }
         }
-        Some(Raster { gray: gcarve_core::photo::b64_encode(&px), ..self.clone() })
+        Some(Raster { gray: gcarve_core::photo::b64_encode(&px).into(), ..self.clone() })
     }
     /// The part of the picture (placed over `r`) inside `keep`, snapped out to whole pixels, and where it sits.
     /// None = no overlap or no pixels.
@@ -252,7 +253,7 @@ impl Raster {
         }
         let out: Vec<u8> = (r0..r1).flat_map(|y| px[y * w + c0..y * w + c1].to_vec()).collect();
         let at = Rect { x0: r.x0 + c0 as f64 * pw, x1: r.x0 + c1 as f64 * pw, y0: r.y1 - r1 as f64 * ph, y1: r.y1 - r0 as f64 * ph };
-        Some((Raster { w: (c1 - c0) as u32, h: (r1 - r0) as u32, gray: gcarve_core::photo::b64_encode(&out), ..self.clone() }, at))
+        Some((Raster { w: (c1 - c0) as u32, h: (r1 - r0) as u32, gray: gcarve_core::photo::b64_encode(&out).into(), ..self.clone() }, at))
     }
     /// The background turned white (not burnt): every pixel reached from the picture's edge through pixels within
     /// `tol` grey levels of the edge's usual tone (its median). Areas of that tone the subject encloses stay.
@@ -285,7 +286,7 @@ impl Raster {
                 *p = fill;
             }
         }
-        Some(Raster { gray: gcarve_core::photo::b64_encode(&px), ..self.clone() })
+        Some(Raster { gray: gcarve_core::photo::b64_encode(&px).into(), ..self.clone() })
     }
     /// The pixels with brightness, contrast and gamma applied (a 256-entry table).
     pub fn adjusted(&self) -> Option<Vec<u8>> {
@@ -1234,7 +1235,7 @@ mod tests {
         assert_eq!(top.pw.as_deref(), Some(&[0.0f32, 1.0, 0.0][..]));
         assert!(top.pts.iter().any(|p| p.x < 3.1) && top.pts.iter().any(|p| p.x > 11.9), "{:?}", top.pts);
         // greyscale: one stroke per row, a power per cell, mid grey = half power
-        let flat = Raster { w: 4, h: 2, gray: gcarve_core::photo::b64_encode(&[128u8; 8]), brightness: 0.0, contrast: 0.0, gamma: 1.0, sharpen: 0.0, halftone: [0.0, 0.0], denoise: 0.0 };
+        let flat = Raster { w: 4, h: 2, gray: gcarve_core::photo::b64_encode(&[128u8; 8]).into(), brightness: 0.0, contrast: 0.0, gamma: 1.0, sharpen: 0.0, halftone: [0.0, 0.0], denoise: 0.0 };
         let s = raster_strokes(&flat, &Rect { x0: 0.0, y0: 0.0, x1: 4.0, y1: 2.0 }, 1.0, Dither::Grayscale, false, 0.0, false, 0);
         assert_eq!(s.len(), 2);
         assert_eq!(s[0].pw.as_ref().unwrap().len(), 4);
@@ -1245,7 +1246,7 @@ mod tests {
 
     #[test]
     fn adjustments_brighten_steepen_and_gamma_the_pixels() {
-        let mut r = Raster { w: 3, h: 1, gray: gcarve_core::photo::b64_encode(&[0, 128, 255]), brightness: 0.0, contrast: 0.0, gamma: 1.0, sharpen: 0.0, halftone: [0.0, 0.0], denoise: 0.0 };
+        let mut r = Raster { w: 3, h: 1, gray: gcarve_core::photo::b64_encode(&[0, 128, 255]).into(), brightness: 0.0, contrast: 0.0, gamma: 1.0, sharpen: 0.0, halftone: [0.0, 0.0], denoise: 0.0 };
         assert_eq!(r.adjusted().unwrap(), vec![0, 128, 255]);
         r.brightness = 50.0;
         assert_eq!(r.adjusted().unwrap(), vec![128, 255, 255]);

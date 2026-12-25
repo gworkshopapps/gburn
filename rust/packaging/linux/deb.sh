@@ -33,7 +33,7 @@ Architecture: $DEB
 Maintainer: G Workshop <support@gburn.app>
 Installed-Size: $(du -sk "$R/usr" | cut -f1)
 Depends: libc6 (>= 2.31), libgcc-s1, libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxrandr2
-Recommends: libgl1-mesa-dri, libwayland-client0, libwayland-egl1, xdg-desktop-portal, xdg-utils
+Recommends: libgl1-mesa-dri, libwayland-client0, libwayland-egl1, xdg-desktop-portal | zenity, xdg-utils
 Section: graphics
 Priority: optional
 Homepage: https://gburn.app

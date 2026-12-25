@@ -242,6 +242,10 @@ impl M1 {
                     self.error = format!("The M1 stopped answering: {e}");
                 }
             }
+            (Kind::Stop, r) if !matches!(r, Ok((200, _))) => {
+                self.error = crate::laser::STOP_UNSURE.into();
+                self.note(&format!("< stop: {}", r.map_or_else(|e| e, |(c, _)| format!("HTTP {c}"))));
+            }
             (Kind::Stop, r) => self.note(&format!("< stop: {}", r.map_or_else(|e| e, |(c, _)| c.to_string()))),
             (_, Ok((200, _))) => {
                 if kind == Kind::Upload {

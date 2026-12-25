@@ -66,6 +66,46 @@ pub struct TextSpec {
     /// right-to-left (Hebrew, Arabic letters unjoined): each line laid out from the right, numbers and Latin words kept
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub rtl: bool,
+    /// how the laid-out words were turned, mirrored or skewed since (`turn_with`): done again when they are rebuilt
+    #[serde(default = "upright", skip_serializing_if = "is_upright")]
+    pub turn: [f64; 4],
+}
+
+/// a, b, c, d of the matrix (x' = a·x + c·y, y' = b·x + d·y) that changes nothing
+pub fn upright() -> [f64; 4] {
+    [1.0, 0.0, 0.0, 1.0]
+}
+fn is_upright(t: &[f64; 4]) -> bool {
+    *t == upright()
+}
+/// `turn` with the move `m` done after it; true when only a straight scale was added, which belongs in the sizes
+fn turned(turn: &[f64; 4], m: &gcarve_core::geom::Affine) -> ([f64; 4], bool) {
+    let [a, b, c, d] = *turn;
+    let t = [m.a * a + m.c * b, m.b * a + m.d * b, m.a * c + m.c * d, m.b * c + m.d * d];
+    (t, is_upright(turn) && m.b.abs() < 1e-9 && m.c.abs() < 1e-9 && m.a > 0.0 && m.d > 0.0)
+}
+
+impl TextSpec {
+    /// The words' outlines were moved by `m`: a rebuild (new serial number, other words) must come out the same way. A
+    /// text on a path follows its path instead.
+    pub fn turn_with(&mut self, m: &gcarve_core::geom::Affine) {
+        if self.path_id != 0 {
+            return;
+        }
+        let (t, scaled) = turned(&self.turn, m);
+        let slant = (self.slant.to_radians().tan() * m.a / m.d).atan().to_degrees();
+        // (as far as the sizes go: the layout keeps to these widths and slants)
+        if scaled && (10.0..=400.0).contains(&(self.width * m.a / m.d)) && slant.abs() <= 60.0 {
+            self.height *= m.d;
+            self.fit *= m.a;
+            self.width *= m.a / m.d;
+            // (the space between letters is counted in heights)
+            self.spacing *= m.a / m.d;
+            self.slant = slant;
+        } else {
+            self.turn = t;
+        }
+    }
 }
 
 fn is_zero_u8(v: &u8) -> bool {
@@ -103,6 +143,7 @@ impl Merge {
     /// Commas, semicolons or tabs (whichever the header row has most of), "quoted, fields" with "" for a quote,
     /// CRLF or LF; blank lines skipped.
     pub fn parse(text: &str) -> Merge {
+        let text = text.trim_start_matches('\u{feff}'); // Excel's "CSV UTF-8" starts with it: the first column never matched
         let first = text.lines().next().unwrap_or("");
         let sep = [',', ';', '\t'].into_iter().max_by_key(|c| first.matches(*c).count()).unwrap_or(',');
         let mut rows: Vec<Vec<String>> = Vec::new();
@@ -135,9 +176,14 @@ impl Merge {
         let headers = if rows.is_empty() { Vec::new() } else { rows.remove(0).into_iter().map(|h| h.trim().to_string()).collect() };
         Merge { headers, rows }
     }
-    /// `{column}` (any case) → that column of `row`; other tags stay for `expand_vars`.
+    /// `{column}` (any case) → that column of `row` (nothing past the last row: "{name}" itself was engraved there); other
+    /// tags stay for `expand_vars`.
     pub fn fill(&self, text: &str, row: usize) -> String {
-        let Some(r) = self.rows.get(row) else { return text.to_string() };
+        if self.rows.is_empty() {
+            return text.to_string();
+        }
+        let none = Vec::new();
+        let r = self.rows.get(row).unwrap_or(&none);
         // one pass over the text itself: a value that holds its own tag isn't filled again (it looped for ever), and no
         // place found in a lower-cased copy is used here (İ is longer in lower case: it crashed)
         let (mut out, mut rest) = (String::with_capacity(text.len()), text);
@@ -417,6 +463,9 @@ pub struct CodeSpec {
     /// added to the serial number and the CSV row, as `TextSpec.offset`
     #[serde(default, skip_serializing_if = "is_zero_u32")]
     pub offset: u32,
+    /// as `TextSpec.turn`
+    #[serde(default = "upright", skip_serializing_if = "is_upright")]
+    pub turn: [f64; 4],
 }
 
 fn is_zero_u32(v: &u32) -> bool {
@@ -424,6 +473,17 @@ fn is_zero_u32(v: &u32) -> bool {
 }
 
 impl CodeSpec {
+    /// as `TextSpec::turn_with`
+    pub fn turn_with(&mut self, m: &gcarve_core::geom::Affine) {
+        let (t, scaled) = turned(&self.turn, m);
+        let square = matches!(self.kind.as_str(), "qr" | "datamatrix");
+        if scaled && (!square || (m.a - m.d).abs() < 1e-9 * m.d) {
+            self.size *= m.d;
+            self.module = if square { self.module } else { (if self.module > 0.01 { self.module } else { 0.3 }) * m.a };
+        } else {
+            self.turn = t;
+        }
+    }
     pub fn has_vars(&self) -> bool {
         self.text.find('{').is_some_and(|i| self.text[i..].contains('}'))
     }
@@ -612,7 +672,8 @@ mod tests {
             upper: false,
             valign: 0,
             rtl: false,
-            distort: false
+            distort: false,
+            turn: upright()
         }
         .has_vars());
     }
@@ -648,7 +709,7 @@ mod tests {
         assert_eq!(m.rows.len(), 2, "{:?}", m.rows);
         assert_eq!(m.rows[0][2], "likes \"oak\", maple");
         assert_eq!(m.fill("Hi {name} from {CITY} #{n}", 1), "Hi Bob;x from Rome #{n}");
-        assert_eq!(m.fill("{name}", 9), "{name}", "no such row: unchanged");
+        assert_eq!(m.fill("{name} {n}", 9), " {n}", "past the last row: nothing, never the tag itself");
         let semi = Merge::parse("a;b\n1;2\n");
         assert_eq!((semi.headers.len(), semi.rows[0][1].as_str()), (2, "2"));
         assert!(TextSpec {
@@ -672,7 +733,8 @@ mod tests {
             upper: false,
             valign: 0,
             rtl: false,
-            distort: false
+            distort: false,
+            turn: upright()
         }
         .has_vars());
     }

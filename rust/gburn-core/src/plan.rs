@@ -185,14 +185,27 @@ impl Default for Machine {
 /// curve flattening tolerance, mm
 pub const TOL: f64 = 0.02;
 
+/// a closed outline of a Line layer: shape id, layer, box, points
+type Closed = (i32, usize, crate::Rect, Vec<Pt>);
+
 pub fn plan(doc: &Document, m: Machine) -> Plan {
+    // burnt in several turns: every turn has to know the whole layer's outlines to tell a hole (flattened once)
+    let closed: Vec<Closed> = if m.by_group || doc.shapes.windows(2).any(|w| w[0].priority != w[1].priority) {
+        let line = |s: &&crate::Shape| s.contour.closed && doc.layers.get(s.layer).is_some_and(|l| l.output && l.mode == Mode::Line);
+        doc.shapes.iter().filter(line).map(|s| (s.id, s.layer, bounds(&s.contour), flatten(&s.contour, TOL))).filter(|c| c.3.len() > 2).collect()
+    } else {
+        Vec::new()
+    };
     let (strokes, z) = if m.by_group {
         // units = groups and lone shapes, nearest first from where the last one ended
+        let part = fill_parts(doc);
         let mut units: Vec<(Vec<i32>, crate::Rect)> = Vec::new();
         let mut of_group: std::collections::HashMap<i32, usize> = std::collections::HashMap::new();
-        for s in &doc.shapes {
-            let g = doc.root_group(s.group);
-            match of_group.get(&g).filter(|_| g != 0) {
+        for (i, s) in doc.shapes.iter().enumerate() {
+            // (a lone shape's key: below 0, where no group is)
+            let r = &doc.shapes[part[i]];
+            let g = Some(doc.root_group(r.group)).filter(|g| *g != 0).unwrap_or(-1 - part[i] as i32);
+            match of_group.get(&g) {
                 Some(&u) => {
                     units[u].0.push(s.id);
                     units[u].1.add_rect(&bounds(&s.contour));
@@ -205,11 +218,27 @@ pub fn plan(doc: &Document, m: Machine) -> Plan {
         }
         let (mut strokes, mut z) = (Vec::new(), Vec::new());
         let mut at = pt(0.0, 0.0);
+        // a unit that lies inside another one's cut goes before it: the part would drop out first
+        let first: Vec<Option<Pt>> = units.iter().map(|u| u.0.first().and_then(|id| doc.find(*id)).and_then(|s| s.contour.nodes.first()).map(|n| n.p)).collect();
+        let unit_of: std::collections::HashMap<i32, usize> = units.iter().enumerate().flat_map(|(k, u)| u.0.iter().map(move |id| (*id, k))).collect();
+        let mut inside: Vec<Vec<usize>> = vec![Vec::new(); units.len()]; // the units each one has to wait for
+        for (id, _, b, q) in closed.iter().filter(|_| m.optimize) {
+            let Some(&o) = unit_of.get(id) else { continue };
+            for (k, u) in units.iter().enumerate() {
+                let r = &u.1;
+                if k != o && r.x0 >= b.x0 && r.y0 >= b.y0 && r.x1 <= b.x1 && r.y1 <= b.y1 && (r.w() < b.w() || r.h() < b.h()) && first[k].is_some_and(|p| within(p, q)) {
+                    inside[o].push(k);
+                }
+            }
+        }
+        let mut units: Vec<(Vec<i32>, crate::Rect, usize)> = units.into_iter().enumerate().map(|(k, u)| (u.0, u.1, k)).collect();
+        let mut done = vec![false; units.len()];
         while !units.is_empty() {
             let near = |r: &crate::Rect| dist(at, pt(at.x.clamp(r.x0, r.x1), at.y.clamp(r.y0, r.y1)));
-            let i = if m.optimize { (0..units.len()).min_by(|&a, &b| near(&units[a].1).total_cmp(&near(&units[b].1))).unwrap_or(0) } else { 0 };
-            let (ids, _) = units.remove(i);
-            let (s, zz) = job_strokes(doc, m, &|s| ids.contains(&s.id));
+            let i = if m.optimize { (0..units.len()).filter(|&a| inside[units[a].2].iter().all(|k| done[*k])).min_by(|&a, &b| near(&units[a].1).total_cmp(&near(&units[b].1))).unwrap_or(0) } else { 0 };
+            let (ids, _, k) = units.remove(i);
+            done[k] = true;
+            let (s, zz) = job_strokes(doc, m, &closed, &|s| ids.contains(&s.id));
             if let Some(last) = s.last() {
                 at = *last.pts.last().unwrap();
             }
@@ -220,14 +249,16 @@ pub fn plan(doc: &Document, m: Machine) -> Plan {
     } else {
         // cut order priority: each priority's shapes (all their layers) before the next; one pass when all are 0
         let mut pri: Vec<i32> = doc.shapes.iter().map(|s| s.priority).collect();
+        let of: std::collections::HashMap<i32, i32> =
+            if pri.iter().all(|p| *p == pri[0]) { Default::default() } else { fill_parts(doc).iter().zip(&doc.shapes).map(|(r, s)| (s.id, pri[*r])).collect() };
         pri.sort_unstable();
         pri.dedup();
         if pri.len() <= 1 {
-            job_strokes(doc, m, &|_| true)
+            job_strokes(doc, m, &[], &|_| true)
         } else {
             let (mut strokes, mut z) = (Vec::new(), Vec::new());
             for p in pri {
-                let (s, zz) = job_strokes(doc, m, &|s| s.priority == p);
+                let (s, zz) = job_strokes(doc, m, &closed, &|s| of.get(&s.id) == Some(&p));
                 // Z per stroke stays aligned when only some buckets move Z
                 if !zz.is_empty() || !z.is_empty() {
                     z.resize(strokes.len(), 0.0);
@@ -241,12 +272,33 @@ pub fn plan(doc: &Document, m: Machine) -> Plan {
     timed(doc, m, strokes, z)
 }
 
+/// Which shape's turn each shape of a design burns in: its own, but on a Fill or Offset layer that of the largest closed
+/// outline round it there. A hole planned in another turn than its outline was filled solid, over the filled part.
+fn fill_parts(doc: &Document) -> Vec<usize> {
+    let fills = |s: &crate::Shape| s.contour.closed && doc.layers.get(s.layer).is_some_and(|l| l.output && matches!(l.mode, Mode::Fill | Mode::FillLine | Mode::Offset));
+    let outlines: Vec<(usize, crate::Rect, Vec<Pt>)> = doc.shapes.iter().enumerate().filter(|(_, s)| fills(s)).map(|(i, s)| (i, bounds(&s.contour), flatten(&s.contour, TOL))).collect();
+    let mut part: Vec<usize> = (0..doc.shapes.len()).collect();
+    for (i, b, p) in outlines.iter().filter(|o| !o.2.is_empty()) {
+        let round = |(j, r, q): &&(usize, crate::Rect, Vec<Pt>)| {
+            j != i && doc.shapes[*j].layer == doc.shapes[*i].layer && r.x0 <= b.x0 && r.y0 <= b.y0 && r.x1 >= b.x1 && r.y1 >= b.y1 && q.len() > 2 && within(p[0], q)
+        };
+        if let Some(o) = outlines.iter().filter(round).max_by(|a, b| signed_area(&a.2).abs().total_cmp(&signed_area(&b.2).abs())) {
+            part[*i] = o.0;
+        }
+    }
+    part
+}
+
+fn within(p: Pt, poly: &[Pt]) -> bool {
+    geom::point_in_poly(p, poly.len(), |k| (poly[k].x, poly[k].y))
+}
+
 /// Every output layer's strokes (passes included) for the shapes `keep` lets through, and the Z of each (empty when
 /// no layer moves Z).
 /// More passes than this (a damaged or hostile file) would only hang the planner.
 pub const MAX_PASSES: u32 = 1000;
 
-fn job_strokes(doc: &Document, m: Machine, keep: &dyn Fn(&crate::Shape) -> bool) -> (Vec<Stroke>, Vec<f64>) {
+fn job_strokes(doc: &Document, m: Machine, closed: &[Closed], keep: &dyn Fn(&crate::Shape) -> bool) -> (Vec<Stroke>, Vec<f64>) {
     let mut strokes = Vec::new();
     let mut z = Vec::new();
     let uses_z = doc.layers.iter().any(|l| l.output && (l.z_offset != 0.0 || l.z_step != 0.0));
@@ -255,7 +307,9 @@ fn job_strokes(doc: &Document, m: Machine, keep: &dyn Fn(&crate::Shape) -> bool)
             continue;
         }
         let shapes: Vec<&crate::Shape> = doc.shapes.iter().filter(|s| s.layer == li && s.contour.nodes.len() >= 2 && keep(s)).collect();
-        let layer_strokes = layer_strokes(&shapes, li, layer, m, layer.angle);
+        // the layer's closed outlines that burn in another turn (priority, group by group): they still say what is a hole
+        let others: Vec<&Closed> = closed.iter().filter(|c| c.1 == li && !shapes.is_empty() && !shapes.iter().any(|s| s.id == c.0)).collect();
+        let mut layer_strokes = layer_strokes(&shapes, &others, li, layer, m, layer.angle);
         // (3D slices look at the picture anew each pass: a light one shows nothing here)
         if layer_strokes.is_empty() && !(layer.mode == Mode::Image && layer.dither == crate::raster::Dither::Slices) {
             continue;
@@ -279,7 +333,7 @@ fn job_strokes(doc: &Document, m: Machine, keep: &dyn Fn(&crate::Shape) -> bool)
                 let refs: Vec<&crate::Shape> = owned.iter().collect();
                 let mut l = layer.clone();
                 l.dither = crate::raster::Dither::Threshold;
-                let this = self::layer_strokes(&refs, li, &l, m, layer.angle);
+                let this = self::layer_strokes(&refs, &others, li, &l, m, layer.angle);
                 // cleanup: every n passes, this pass again at a share of the power (dead runs stay dead)
                 let clean = layer.cleanup_every > 0 && (k + 1) % layer.cleanup_every == 0;
                 let again: Vec<Stroke> = if clean {
@@ -297,7 +351,9 @@ fn job_strokes(doc: &Document, m: Machine, keep: &dyn Fn(&crate::Shape) -> bool)
                 strokes.extend(this);
                 strokes.extend(again);
             } else if k > 0 && layer.angle_step.abs() > 1e-9 && matches!(layer.mode, Mode::Fill | Mode::FillLine) {
-                strokes.extend(self::layer_strokes(&shapes, li, layer, m, layer.angle + layer.angle_step * k as f64));
+                strokes.extend(self::layer_strokes(&shapes, &others, li, layer, m, layer.angle + layer.angle_step * k as f64));
+            } else if k + 1 == layer.passes.clamp(1, MAX_PASSES) {
+                strokes.append(&mut layer_strokes); // (a big photo's strokes twice over didn't fit in a browser)
             } else {
                 strokes.extend(layer_strokes.iter().cloned());
             }
@@ -687,15 +743,20 @@ pub fn print_cut_transform(d1: Pt, d2: Pt, m1: Pt, m2: Pt, scale: bool) -> gcarv
     Affine::translate(m1.x, m1.y).then(&Affine::rotate(turn)).then(&Affine::scale(k, k)).then(&Affine::translate(-d1.x, -d1.y))
 }
 
-/// One layer's strokes for one pass; `angle` = the hatch angle (degrees) for Fill modes.
-fn layer_strokes(shapes: &[&crate::Shape], li: usize, layer: &crate::Layer, m: Machine, angle: f64) -> Vec<Stroke> {
+/// One layer's strokes for one pass; `angle` = the hatch angle (degrees) for Fill modes; `others` = the layer's closed
+/// outlines that aren't burnt in this turn.
+fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer: &crate::Layer, m: Machine, angle: f64) -> Vec<Stroke> {
     match layer.mode {
         Mode::Line => {
             // kerf: closed shapes grow / shrink by half the beam; a kerf makes polylines of curves (clipper)
             let contours: Vec<Contour> = shapes.iter().map(|s| s.contour.clone()).collect();
+            let round = |p: Pt| others.iter().filter(|(_, _, b, q)| p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1 && within(p, q)).count();
             let cut: Vec<Contour> = if layer.kerf.abs() > 1e-6 {
                 let (closed, open): (Vec<Contour>, Vec<Contour>) = contours.into_iter().partition(|c| c.closed);
-                let mut v = gcarve_core::vecops::offset_contours(&orient_nested(&closed), layer.kerf / 2.0, true);
+                // a hole whose part burns in another turn shrinks all the same
+                let (parts, holes): (Vec<Contour>, Vec<Contour>) = closed.into_iter().partition(|c| others.is_empty() || flatten(c, TOL).first().is_none_or(|p| round(*p) % 2 == 0));
+                let mut v = kerf_offset(&parts, layer.kerf / 2.0);
+                v.extend(kerf_offset(&holes, -layer.kerf / 2.0));
                 v.extend(open);
                 v
             } else {
@@ -726,7 +787,7 @@ fn layer_strokes(shapes: &[&crate::Shape], li: usize, layer: &crate::Layer, m: M
                 polys
                     .iter()
                     .enumerate()
-                    .map(|(i, p)| polys.iter().enumerate().filter(|(j, q)| *j != i && cut[*j].closed && q.len() > 2 && geom::point_in_poly(p[0], q.len(), |k| (q[k].x, q[k].y))).count())
+                    .map(|(i, p)| round(p[0]) + polys.iter().enumerate().filter(|(j, q)| *j != i && cut[*j].closed && q.len() > 2 && within(p[0], q)).count())
                     .collect()
             } else {
                 vec![0; polys.len()]
@@ -796,8 +857,8 @@ fn layer_strokes(shapes: &[&crate::Shape], li: usize, layer: &crate::Layer, m: M
                             d % 2 == 1
                         } else {
                             let own = signed_area(&st.pts).abs() * (1.0 + 1e-6);
-                            let round = |(q, c): &(&Vec<Pt>, &Contour)| c.closed && q.len() > 2 && signed_area(q).abs() > own && geom::point_in_poly(st.pts[0], q.len(), |k| (q[k].x, q[k].y));
-                            polys.iter().zip(&cut).filter(round).count() % 2 == 1
+                            let larger = |(q, c): &(&Vec<Pt>, &Contour)| c.closed && q.len() > 2 && signed_area(q).abs() > own && within(st.pts[0], q);
+                            (polys.iter().zip(&cut).filter(larger).count() + round(st.pts[0])) % 2 == 1
                         };
                         let into_waste = if hole != ccw { -1.0 } else { 1.0 };
                         let start = st.pts[0];
@@ -1046,6 +1107,28 @@ fn layer_strokes(shapes: &[&crate::Shape], li: usize, layer: &crate::Layer, m: M
             })
             .collect(),
     }
+}
+
+/// Closed outlines grown by `d` (holes shrunk), part by part: each with the holes straight inside it. All in one go, parts
+/// that touch or lie closer than the kerf melted into one, and the cut between them was gone.
+pub fn kerf_offset(cs: &[Contour], d: f64) -> Vec<Contour> {
+    let polys: Vec<(crate::Rect, Vec<Pt>, f64)> = cs
+        .iter()
+        .map(|c| {
+            let p = flatten(c, TOL);
+            let a = signed_area(&p).abs();
+            (bounds(c), p, a)
+        })
+        .collect();
+    let mut parts: Vec<Vec<Contour>> = vec![Vec::new(); cs.len()];
+    for (i, (_, p, area)) in polys.iter().enumerate() {
+        let Some(&q) = p.first() else { continue };
+        let round = |(j, (b, o, a)): &(usize, &(crate::Rect, Vec<Pt>, f64))| *j != i && *a > area * (1.0 + 1e-6) && q.x >= b.x0 && q.x <= b.x1 && q.y >= b.y0 && q.y <= b.y1 && o.len() > 2 && within(q, o);
+        let outer: Vec<(usize, f64)> = polys.iter().enumerate().filter(round).map(|(j, o)| (j, o.2)).collect();
+        let part = if outer.len() % 2 == 1 { outer.iter().min_by(|a, b| a.1.total_cmp(&b.1)).map_or(i, |o| o.0) } else { i };
+        parts[part].push(cs[i].clone());
+    }
+    parts.iter().filter(|p| !p.is_empty()).flat_map(|p| gcarve_core::vecops::offset_contours(&orient_nested(p), d, true)).collect()
 }
 
 /// Closed contours turned so an offset grows parts and shrinks their holes: anticlockwise when inside an even number of
@@ -2257,6 +2340,57 @@ mod tests {
         // 4 passes of 4 rows, and 2 cleanups of 4 rows at a quarter power
         assert_eq!(p.strokes.len(), 24);
         assert_eq!(p.strokes.iter().filter(|s| s.pw.as_ref().is_some_and(|v| v.iter().any(|w| (*w - 0.25).abs() < 1e-6))).count(), 8);
+    }
+
+    /// A square with a hole, not grouped, the hole's turn before the outline's: by priority or as its own unit.
+    #[test]
+    fn a_hole_burnt_in_another_turn_is_still_a_hole() {
+        let washer = |mode, pri: i32| {
+            let mut l = Layer::new("Cut", [255, 0, 0], mode, 10.0, 90.0);
+            l.interval = 1.0;
+            let mut d = Document { layers: vec![l], ..Default::default() };
+            let out = d.add(geom::make_rect(0.0, 0.0, 40.0, 40.0), 0);
+            d.add(geom::make_rect(10.0, 10.0, 30.0, 30.0), 0);
+            d.find_mut(out).unwrap().priority = pri;
+            d
+        };
+        let grouped = Machine { by_group: true, ..Machine::default() };
+        for (pri, m) in [(0, Machine::default()), (1, Machine::default()), (0, grouped), (-1, Machine::default())] {
+            // kerf 0.2: the part grows by 0.1 all round, the hole shrinks
+            let mut d = washer(Mode::Line, pri);
+            d.layers[0].kerf = 0.2;
+            let box_of = |s: &Stroke| {
+                let mut b = crate::Rect::default();
+                s.pts.iter().for_each(|p| b.add(*p));
+                b
+            };
+            let mut w: Vec<f64> = plan(&d, m).strokes.iter().map(|s| box_of(s).w()).collect();
+            w.sort_by(f64::total_cmp);
+            assert!(w.len() == 2 && (w[0] - 19.8).abs() < 0.02 && (w[1] - 40.2).abs() < 0.02, "priority {pri}: {w:?}");
+            // the lead-in starts in the hole, not in the part
+            (d.layers[0].kerf, d.layers[0].lead_in) = (0.0, 2.0);
+            for optimize in [true, false] {
+                let p = plan(&d, Machine { optimize, ..m });
+                let hole = p.strokes.iter().find(|s| box_of(s).w() < 30.0).unwrap();
+                let a = hole.pts[0];
+                assert!(a.x > 10.0 && a.x < 30.0 && a.y > 10.0 && a.y < 30.0, "priority {pri}: lead-in at {a:?}");
+            }
+            if m.by_group {
+                assert!(box_of(&plan(&d, m).strokes[0]).w() < 30.0, "the hole first, or the part drops out before it");
+            }
+            // filled: the hole stays empty (1200 mm² at 1 mm between lines)
+            let burnt: f64 = plan(&washer(Mode::Fill, pri), m).strokes.iter().map(|s| dist(s.pts[0], s.pts[1])).sum();
+            assert!((burnt - 1200.0).abs() < 60.0, "priority {pri}: {burnt} mm");
+        }
+    }
+
+    #[test]
+    fn a_kerf_keeps_parts_that_touch_apart() {
+        let mut d = Document { layers: vec![Layer::new("Cut", [255, 0, 0], Mode::Line, 10.0, 90.0)], ..Default::default() };
+        d.layers[0].kerf = 0.15;
+        d.add(geom::make_rect(0.0, 0.0, 50.0, 50.0), 0);
+        d.add(geom::make_rect(50.0, 0.0, 100.0, 50.0), 0);
+        assert_eq!(plan(&d, Machine::default()).strokes.len(), 2, "two parts came out as one");
     }
 
     #[test]

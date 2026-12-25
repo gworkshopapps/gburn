@@ -424,6 +424,21 @@ fn load_art(saved: Option<String>) -> Vec<(String, Vec<Contour>)> {
     list.into_iter().filter_map(|(n, j)| Document::from_json(&j).ok().map(|d| (n, d.shapes.into_iter().map(|s| s.contour).collect()))).collect()
 }
 
+/// a `turn` of a text or code as a matrix
+fn linear([a, b, c, d]: [f64; 4]) -> Affine {
+    Affine { a, b, c, d, ..Default::default() }
+}
+
+/// The box of shapes as it was before `turn` was done to them.
+fn unturned<'a>(turn: &Affine, shapes: impl Iterator<Item = &'a gburn_core::Shape>) -> gburn_core::Rect {
+    let det = turn.a * turn.d - turn.b * turn.c;
+    let mut r = gburn_core::Rect::default();
+    for p in shapes.flat_map(|s| flatten(&s.contour, 0.05)) {
+        r.add(if det.abs() < 1e-12 { p } else { pt((turn.d * p.x - turn.c * p.y) / det, (turn.a * p.y - turn.b * p.x) / det) });
+    }
+    r
+}
+
 /// does the outline touch the box: a point of it inside, or a segment crossing an edge
 /// A closed outline that is a circle (within 2 %): its centre and radius.
 fn circle_of(c: &Contour) -> Option<(Pt, f64)> {
@@ -677,6 +692,10 @@ pub struct App {
     sim_legend: bool,
     /// Start Here: the next Start runs from this stroke
     resume_from: Option<usize>,
+    /// a job started since the auto-rotate layers' angle last moved on
+    turn_due: bool,
+    /// fonts of variable texts that aren't on this computer
+    fonts_gone: Vec<String>,
     /// the next Start burns only the frame box (Laser › Burn the Frame Outline)
     frame_burn: bool,
     look_tex: HashMap<&'static str, egui::TextureHandle>,
@@ -1154,6 +1173,17 @@ pub struct App {
     cloud_id: String,
     /// the account's version of it this design was made from (0 = not known): a save made from an older one is refused
     cloud_rev: i64,
+    /// desktop start: the account design that was open last, opened once the sign-in is known
+    reopen: Option<String>,
+    /// since when the design opened by itself at the start is on screen (0 = not drawn yet; None = fine)
+    opening_mark: Option<f64>,
+    /// when to ask about the kept sign-in again
+    session_at: f64,
+    /// `clock()` when the laser was last looked after
+    laser_at: f64,
+    /// connected then (between frames `Keeper` has the laser); no frame since (`unseen`)
+    laser_on: bool,
+    covered: bool,
     /// refused, because it was saved somewhere else meanwhile: the question on screen, and until it is settled no autosave
     refused: Option<conflict::Conflict>,
     cloud_held: bool,
@@ -1227,6 +1257,12 @@ pub const ICONS: &[(&str, &str)] = icon_set![
     "dimension",
 ];
 
+/// The shapes that burn, all when none does: a camera overlay or background photo has no say in where the job starts.
+fn burning(d: &Document) -> Vec<i32> {
+    let of = |out: bool| -> Vec<i32> { d.shapes.iter().filter(|s| !out || d.layers.get(s.layer).is_some_and(|l| l.output)).map(|s| s.id).collect() };
+    Some(of(true)).filter(|v| !v.is_empty()).unwrap_or_else(|| of(false))
+}
+
 fn now(ctx: &egui::Context) -> f64 {
     ctx.input(|i| i.time)
 }
@@ -1298,6 +1334,8 @@ impl App {
         let shot = std::env::var_os("GBURN_SHOT").is_some() || cfg!(target_arch = "wasm32") && smoke_requested();
         app.shot = shot;
         if !shot {
+            #[cfg(not(target_arch = "wasm32"))]
+            recover::claim();
             app.restore = recover::load();
             app.cloud.check_session(&cc.egui_ctx);
             app.cloud.fetch_config(&cc.egui_ctx);
@@ -1310,6 +1348,9 @@ impl App {
             let files: Vec<std::path::PathBuf> = std::env::args().skip(1).filter(|a| !a.starts_with('-')).map(Into::into).collect();
             for (i, p) in files.iter().enumerate() {
                 let design = p.extension().is_some_and(|e| e.eq_ignore_ascii_case("gburn"));
+                if design && i > 0 {
+                    continue; // one design at a time
+                }
                 if i == 0 && !design {
                     // imports go into an empty design, not the demo
                     app.doc = Document::default();
@@ -1324,7 +1365,17 @@ impl App {
                 app.zoom_extents();
             } else if std::env::var("GBURN_DIALOG").is_err() && std::env::var("GBURN_SHOT").is_err() {
                 // no file given: back to the design that was open last time (owner, 2026-10-24)
-                if let Some(last) = recent_files().into_iter().next() {
+                // (one from the account: not the file it was once saved in, which holds the design as it was then)
+                // (nor one that took GBurn down before it was on screen for 5 s: it did so again at every start)
+                if store::load("opening").is_some_and(|s| !s.is_empty()) {
+                    store::remove("opening");
+                    app.welcome = false;
+                    app.status = "GBurn closed by itself while the last design opened, so it isn't opened again now. File › Open Recent (or Open from Account) still has it".into();
+                } else if let Some(id) = store::load("lastdesign").filter(|id| !id.is_empty()) {
+                    app.reopen = Some(id);
+                    app.welcome = false;
+                } else if let Some(last) = recent_files().into_iter().find(|f| f.to_ascii_lowercase().ends_with(".gburn")) {
+                    app.mark_opening();
                     app.open_path(last.into(), false);
                     app.saved_gen = app.gen;
                     app.welcome = false;
@@ -1639,6 +1690,8 @@ impl App {
             mat_search: String::new(),
             bg_fade: get("bgfade").and_then(|s| s.parse().ok()).unwrap_or(100.0),
             resume_from: None,
+            turn_due: false,
+            fonts_gone: Vec::new(),
             frame_burn: false,
             focus_t: ["-3".into(), "3".into(), "6".into()],
             ival_t: ["0.05".into(), "0.15".into(), "6".into(), "10".into()],
@@ -1924,6 +1977,12 @@ impl App {
             help: gcarve_ui::help::Help::default(),
             cloud_id: String::new(),
             cloud_rev: 0,
+            reopen: None,
+            opening_mark: None,
+            session_at: 0.0,
+            laser_at: 0.0,
+            laser_on: false,
+            covered: false,
             refused: None,
             cloud_held: false,
             cloud_copy: false,
@@ -2059,7 +2118,7 @@ impl App {
         if !self.rotary_on() || d0 <= 0.0 || d1 <= 0.0 || self.machine.diameter <= 0.0 {
             return job;
         }
-        let b = job.bounds();
+        let b = job.bounds_of(&burning(&job));
         let (dref, cy) = (self.machine.diameter, (b.y0 + b.y1) / 2.0);
         let ids: Vec<i32> = job.shapes.iter().map(|s| s.id).collect();
         job.map_points(&ids, |p| {
@@ -2095,7 +2154,7 @@ impl App {
         let key = {
             use std::hash::{Hash, Hasher};
             let mut h = std::collections::hash_map::DefaultHasher::new();
-            (self.gen, self.machine_key()).hash(&mut h);
+            (self.gen, self.machine_key(), self.other_language()).hash(&mut h);
             if self.only_sel || self.machine.sel_origin {
                 self.sel.hash(&mut h);
             }
@@ -2119,7 +2178,8 @@ impl App {
         p.seconds *= tf;
         p.layer_seconds.iter_mut().for_each(|s| *s *= tf);
         p.times.iter_mut().flatten().for_each(|t| *t *= tf); // Start here looks its stroke up in these
-        let (g, marks) = gcode_marked(&job, &p, self.gcode_options());
+        // (a photo's G-code is hundreds of MB: not for a laser that gets none; Export writes its own)
+        let (g, marks) = if self.other_language() { Default::default() } else { gcode_marked(&job, &p, self.gcode_options()) };
         self.plan_marks = marks;
         // the preview head keeps its share of the job when an edit changes the plan's length (owner 2026-12-15:
         // picture sliders moved the simulation's slider)
@@ -2320,6 +2380,16 @@ impl App {
                 out.push(format!("{} {} ({}): {}", tr("Layer"), i + 1, l.name, tr("speed is 0")));
             }
         }
+        if self.doc.shapes.iter().any(|s| s.text.as_ref().is_some_and(|t| t.path_id != 0 && t.has_vars() && self.doc.find(t.path_id).is_none())) {
+            out.push(tr("A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change").to_string());
+        }
+        for f in self.fonts_gone.iter().filter(|f| self.doc.shapes.iter().any(|s| s.text.as_ref().is_some_and(|t| t.font == **f && t.has_vars())) && !crate::fonts::face(f, false).1) {
+            out.push(tr("{font} isn't on this computer: variable text burns in Liberation Sans").replace("{font}", &f.replace('|', " ")));
+        }
+        // (`restamp_texts` leaves a point for a code it can't make)
+        if self.doc.shapes.iter().any(|s| s.code.is_some() && s.is_blank_text()) {
+            out.push(tr("A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it").to_string());
+        }
         if matches!(self.device.as_str(), RUIDA | RUIDA_USB) {
             for i in used.iter().copied().filter(|i| self.doc.layers[*i].output && self.doc.layers[*i].mode == Mode::Image) {
                 let l = &self.doc.layers[i];
@@ -2496,7 +2566,7 @@ impl App {
 
     fn origin_point(&self) -> Pt {
         // LightBurn's "Use selection origin": the job origin comes from the selection's box, not the whole design's
-        let b = if self.machine.sel_origin && !self.sel.is_empty() { self.doc.bounds_of(&self.sel) } else { self.doc.bounds() };
+        let b = if self.machine.sel_origin && !self.sel.is_empty() { self.doc.bounds_of(&self.sel) } else { self.doc.bounds_of(&burning(&self.doc)) };
         if b.is_empty() {
             return pt(0.0, 0.0);
         }
@@ -2518,7 +2588,14 @@ impl App {
     }
     pub fn job_gcode(&mut self) -> String {
         self.ensure_plan();
-        self.plan.as_ref().map(|p| p.2.join("\n") + "\n").unwrap_or_default()
+        match &self.plan {
+            Some(p) if self.other_language() => gcode_marked(&p.3, &p.1, self.gcode_options()).0,
+            p => p.as_ref().map(|p| p.2.join("\n") + "\n").unwrap_or_default(),
+        }
+    }
+    /// the laser picked takes no G-code (a Ruida, a galvo, a K40)
+    fn other_language(&self) -> bool {
+        matches!(self.device.as_str(), RUIDA | RUIDA_USB | K40 | K40_SIM) || self.is_galvo_device()
     }
 
     // ---- units ----------------------------------------------------------------------------------------------------
@@ -2816,7 +2893,7 @@ impl App {
                     self.file = None;
                 }
                 self.changed();
-                self.saved_gen = self.gen;
+                self.mark_clean();
                 self.zoom_extents();
             }
             "open" | "import" => self.open(ctx, cmd == "import"),
@@ -2839,7 +2916,7 @@ impl App {
                     self.run(ctx, "new");
                     self.doc = d;
                     self.changed();
-                    self.saved_gen = self.gen;
+                    self.mark_clean();
                     self.zoom_extents();
                     self.show_tpl = false;
                 }
@@ -2853,6 +2930,9 @@ impl App {
                 if let Some((id, name, json, rev)) = self.arrived.take() {
                     self.load(&format!("{name}.gburn"), json.as_bytes(), false);
                     if self.status.starts_with("Opened") {
+                        if !id.is_empty() {
+                            store::save("lastdesign", &id); // (none: a .gburn dropped on the window)
+                        }
                         (self.cloud_id, self.cloud_rev) = (id, rev);
                         self.designs_open = false;
                     }
@@ -5212,6 +5292,12 @@ impl App {
             "start" if self.laser.connected() && self.start_from() == 2 && self.user_origin.is_none() && !self.laser.is_ruida() => {
                 self.status = "Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed".into();
             }
+            "start" if self.only_sel && !self.frame_burn && self.sel.is_empty() && !self.doc.shapes.is_empty() => {
+                self.status = "Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)".into();
+            }
+            "start" if self.laser.connected() && self.resume_from.is_none() && !self.frame_burn && self.stamped != Some((self.gen, self.machine.serial, self.merge_row)) && self.csv_done() => {
+                self.status = "Not started: every row of the data file has been burnt. Text box › Data file: go back to a row, or load the next file".into();
+            }
             // the job begins where the head stands: not in the middle of a frame or a jog
             "start" if self.laser.connected() && self.start_from() == 1 && self.resume_from.is_none() && (!self.laser.pos_known() || self.laser.moving() || !self.laser.is_grbl() && self.frame_home.is_some_and(|(_, until)| t < until)) => {
                 self.frame_next = None; // no further lap
@@ -5249,6 +5335,7 @@ impl App {
                         // from the current position: the whole job starts at the head, the rest of a stopped one goes
                         // where the job was (the head stands somewhere in the middle of it by now)
                         let from_head = self.start_from() == 1;
+                        let burnt_frame = self.frame_burn;
                         let moved = resumed.and(self.job_shift).filter(|_| from_head);
                         if from_head && resumed.is_none() && !self.frame_burn {
                             let (a, h) = (self.origin_point(), self.head_start());
@@ -5325,6 +5412,10 @@ impl App {
                         } else {
                             let mut lines = self.plan.as_ref().map(|p| p.2.clone()).unwrap_or_default();
                             self.laser.sync = self.machine.sync_stream || self.machine.controller != 0;
+                            if self.machine.controller == 3 && from_head && resumed.is_none() {
+                                let w = self.laser.status.wpos();
+                                gburn_core::gcode::zero_back(&mut lines, [w.x, w.y]);
+                            }
                             if let Some(d) = self.laser.z_left() {
                                 // the last job was stopped lower (or higher) than it began: its own last lines, now
                                 lines.splice(0..0, ["G91".to_string(), format!("G0 Z{d:.3}"), "G90".into()]);
@@ -5341,13 +5432,7 @@ impl App {
                         if self.prefs.job_log {
                             self.log_job();
                         }
-                        // Auto-rotate: the next job starts its hatching at the next angle
-                        if self.doc.layers.iter().any(|l| l.auto_rotate && l.angle_step.abs() > 1e-9) {
-                            for l in self.doc.layers.iter_mut().filter(|l| l.auto_rotate) {
-                                l.angle = (l.angle + l.angle_step).rem_euclid(180.0);
-                            }
-                            self.changed();
-                        }
+                        self.turn_due |= !burnt_frame && resumed.is_none();
                         self.preview = true;
                     }
                 } else {
@@ -5424,6 +5509,10 @@ impl App {
             }
             "stop" => {
                 self.frame_next = None;
+                if self.job_running() && self.start_from() == 1 && self.laser.is_gcode() && matches!(self.machine.controller, 1 | 3) {
+                    // Smoothieware, RepRapFirmware: the stopped job never reached the line that puts the zero back
+                    self.laser.alert = Some("Stopped. The machine's zero is still where this job put it: press Home before the next job".into());
+                }
                 if let Some((h, _)) = self.frame_home.take().filter(|(_, until)| (t < *until || self.laser.moving()) && !self.job_running()) {
                     self.status = format!("Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start", self.fmt(h.x), self.fmt(h.y));
                 }
@@ -5838,6 +5927,7 @@ impl App {
             upper: self.text_upper,
             rtl: self.text_rtl,
             valign: self.text_valign,
+            turn: gburn_core::text::upright(),
         })
     }
 
@@ -5863,6 +5953,13 @@ impl App {
     }
 
     /// Replace a text group's glyphs from its spec (editing, variable text); keeps the layer and the place.
+    /// a computer font this text needs that isn't here: the built-in one stands in, and that is said
+    fn font_missing(&mut self, font: &str) {
+        if !font.is_empty() && !crate::fonts::face(font, false).1 && crate::fonts::shx(font).is_none() && !self.fonts_gone.iter().any(|f| f == font) {
+            self.fonts_gone.push(font.to_string());
+        }
+    }
+
     fn regenerate_text(&mut self, group: i32, spec: &gburn_core::text::TextSpec, serial: u32) {
         let members: Vec<i32> = self.doc.shapes.iter().filter(|s| s.group == group && s.text.is_some()).map(|s| s.id).collect();
         if members.is_empty() {
@@ -5871,9 +5968,13 @@ impl App {
         let was = self.doc.find(members[0]).cloned();
         let layer = was.as_ref().map_or(0, |s| s.layer);
         let mut old = gburn_core::Rect::default(); // (its own loop: bounds_of leaves out a text that was blank last time)
+        self.font_missing(&spec.font);
         members.iter().filter_map(|id| self.doc.find(*id)).flat_map(|s| flatten(&s.contour, 0.05)).for_each(|p| old.add(p));
         let path = self.text_path(spec.path_id, spec.path_inside);
         let mut outlines = Self::layout_text(&self.layer_tagged(spec), path.as_deref(), serial, &self.merge, self.merge_row);
+        // turned or mirrored since it was made: placed as it was laid out, then turned again
+        let turn = if path.is_none() { linear(spec.turn) } else { Affine::default() };
+        let old = if path.is_none() { unturned(&turn, members.iter().filter_map(|id| self.doc.find(*id))) } else { old };
         if path.is_none() {
             // keep the old anchor: its left / centre / right (the alignment) and top / middle / bottom (valign)
             let mut b = gburn_core::Rect::default();
@@ -5896,7 +5997,7 @@ impl App {
             let (from, to) = (pick(&b, spec.align, spec.valign), pick(&old, spec.align, spec.valign));
             if !outlines.is_empty() {
                 let m = Affine::translate(to.x - from.x, to.y - from.y);
-                outlines = outlines.iter().map(|c| transformed(c, &m)).collect();
+                outlines = outlines.iter().map(|c| transformed(c, &turn.then(&m))).collect();
             }
         }
         if outlines.is_empty() && spec.has_vars() {
@@ -5905,6 +6006,7 @@ impl App {
                 [old.x0, (old.x0 + old.x1) / 2.0, old.x1][spec.align.min(2) as usize],
                 [old.y1, (old.y0 + old.y1) / 2.0, old.y0][spec.valign.min(2) as usize],
             );
+            let at = turn.apply(at);
             outlines.push(geom::make_polyline(&[at, at], false));
         }
         let mut spec = spec.clone();
@@ -5941,6 +6043,14 @@ impl App {
         let next = |a: &Self| (a.gen, a.machine.serial, a.merge_row);
         if self.resume_from.is_some() || self.frame_burn || self.stamped == Some(next(self)) {
             return;
+        }
+        // Auto-rotate: each new job hatches at the next angle. Turned here and not when the last one started: Start here
+        // took up a stopped job with lines at another angle than the ones already burnt.
+        if std::mem::take(&mut self.turn_due) && self.doc.layers.iter().any(|l| l.auto_rotate && l.angle_step.abs() > 1e-9) {
+            for l in self.doc.layers.iter_mut().filter(|l| l.auto_rotate) {
+                l.angle = (l.angle + l.angle_step).rem_euclid(180.0);
+            }
+            self.changed();
         }
         self.refresh_variable_text();
         self.stamped = Some(next(self));
@@ -6004,19 +6114,27 @@ impl App {
         let used = groups.iter().any(|(_, t)| csv(&t.text)) || codes.iter().any(|(_, c)| csv(&c.text));
         let serial = self.machine.serial;
         for (g, spec) in groups {
+            if spec.path_id != 0 && self.doc.find(spec.path_id).is_none() {
+                continue; // its guide is gone (`job_problems` says so): laid straight it would burn right across the part
+            }
             self.regenerate_text(g, &spec, serial);
         }
         for (g, spec) in codes {
             // the new code where the old one sat (its bottom-left corner), same layer and group
             let members: Vec<i32> = self.doc.shapes.iter().filter(|s| s.group == g && s.code.is_some()).map(|s| s.id).collect();
             let Some(layer) = members.first().and_then(|id| self.doc.find(*id)).map(|s| s.layer) else { continue };
-            let old = self.doc.bounds_of(&members);
-            let Ok(cs) = spec.shapes(&Self::fill_tags(&gburn_core::text::layer_tags(&spec.text, &self.doc.layers), serial + spec.offset, &self.merge, self.merge_row + spec.offset as usize)) else {
-                continue;
+            let turn = linear(spec.turn);
+            let old = unturned(&turn, members.iter().filter_map(|id| self.doc.find(*id)));
+            let words = Self::fill_tags(&gburn_core::text::layer_tags(&spec.text, &self.doc.layers), serial + spec.offset, &self.merge, self.merge_row + spec.offset as usize);
+            // an empty cell, or words this kind of code can't hold: nothing burns (the last row's code did), and a point
+            // keeps its settings and place for the next row
+            let cs = match spec.shapes(&words) {
+                Ok(cs) if !words.trim().is_empty() && !cs.is_empty() => cs,
+                _ => vec![geom::make_polyline(&[pt(0.0, 0.0), pt(0.0, 0.0)], false)],
             };
             let mut b = gburn_core::Rect::default();
             cs.iter().for_each(|c| b.add_rect(&bounds(c)));
-            let m = Affine::translate(old.x0 - b.x0, old.y0 - b.y0);
+            let m = turn.then(&Affine::translate(old.x0 - b.x0, old.y0 - b.y0));
             let (power, priority, locked) = self.doc.find(members[0]).map_or((None, 0, false), |s| (s.power, s.priority, s.locked));
             self.doc.remove(&members);
             let mut ids = Vec::new();
@@ -6031,6 +6149,12 @@ impl App {
         self.sel = self.doc.shapes.iter().filter(|s| sel.contains(&s.id) || (s.group != 0 && sel_groups.contains(&s.group) && (s.text.is_some() || s.code.is_some()))).map(|s| s.id).collect();
         self.changed();
         Some(used)
+    }
+
+    /// the design takes words from the data file, and there are no rows left
+    fn csv_done(&self) -> bool {
+        let uses = |t: &str| self.merge.headers.iter().any(|h| !h.is_empty() && t.to_lowercase().contains(&format!("{{{}}}", h.to_lowercase())));
+        !self.merge.rows.is_empty() && self.merge_row >= self.merge.rows.len() && self.doc.shapes.iter().any(|s| s.text.as_ref().is_some_and(|t| uses(&t.text)) || s.code.as_ref().is_some_and(|c| uses(&c.text)))
     }
 
     fn load_merge(&mut self, text: &str) {
@@ -6070,7 +6194,7 @@ impl App {
             return;
         };
         let module = self.parse_mm(&self.bar_module).filter(|m| *m > 0.01).unwrap_or(0.3);
-        let spec = gburn_core::text::CodeSpec { kind: self.qr_kind.into(), text: self.qr.0.clone(), size, module, offset: 0 };
+        let spec = gburn_core::text::CodeSpec { kind: self.qr_kind.into(), text: self.qr.0.clone(), size, module, offset: 0, turn: gburn_core::text::upright() };
         match spec.shapes(&Self::fill_tags(&gburn_core::text::layer_tags(&spec.text, &self.doc.layers), self.machine.serial, &self.merge, self.merge_row)) {
             Ok(cs) => {
                 // centred on the view
@@ -6103,6 +6227,7 @@ impl App {
                         valign: 0,
                         rtl: false,
                         distort: false,
+                        turn: gburn_core::text::upright(),
                     };
                     let out = Self::layout_text(&t, None, self.machine.serial, &self.merge, self.merge_row);
                     let mut tb = gburn_core::Rect::default();
@@ -6158,6 +6283,11 @@ impl App {
             }
         }
         if let Some(g) = self.text_edit.take() {
+            // (what the box doesn't show)
+            let mut spec = spec;
+            if let Some(t) = self.doc.shapes.iter().find(|s| s.group == g).and_then(|s| s.text.as_ref()) {
+                (spec.turn, spec.offset) = (t.turn, t.offset);
+            }
             self.regenerate_text(g, &spec, self.machine.serial);
             self.show_text = false;
             return;
@@ -7166,6 +7296,12 @@ impl App {
             self.status = "That file is over 100 MB: not opened".into();
             return;
         }
+        if import && name.to_ascii_lowercase().ends_with(".gburn") {
+            // a design dropped or imported opens (asking about unsaved work): it can't be added to another one
+            self.arrived = Some((String::new(), name[..name.len() - 6].to_string(), String::from_utf8_lossy(bytes).into_owned(), 0));
+            self.pending_cmd = Some("designarrived".into());
+            return;
+        }
         self.last_file = name.to_string();
         // a name without a dot (no extension) is told by its first bytes, not taken whole as the extension
         let ext = name.rsplit_once('.').map_or_else(|| sniff_ext(bytes).to_string(), |(_, e)| e.to_ascii_lowercase());
@@ -7297,7 +7433,7 @@ impl App {
                     self.sel.clear();
                     self.layer = 0;
                     self.changed();
-                    self.saved_gen = self.gen;
+                    self.mark_clean();
                     self.zoom_extents();
                     self.status = format!("Opened {name}");
                     self.adopt_laser();
@@ -7570,13 +7706,26 @@ impl App {
         }
     }
 
+    /// Linux without a desktop portal or zenity has no file box: asked for one, it answers "cancelled" at once, and Save
+    /// did nothing without a word.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn no_file_box(&mut self, asked: std::time::Instant) {
+        if cfg!(target_os = "linux") && asked.elapsed() < std::time::Duration::from_millis(250) {
+            self.status = "Can't show a file box: this computer has neither xdg-desktop-portal nor zenity. Install one (sudo apt install zenity) and try again".into();
+        }
+    }
+
     fn open(&mut self, _ctx: &egui::Context, import: bool) {
         let exts: Vec<&str> = std::iter::once("gburn").chain(vector_exts()).chain(["png", "jpg", "jpeg", "bmp", "gif", "webp", "stl", "3mf"]).collect();
         // Import takes several files at once; Open takes one design
         #[cfg(not(target_arch = "wasm32"))]
         {
+            let t0 = std::time::Instant::now();
             let d = rfd::FileDialog::new().add_filter("GBurn design, SVG, DXF, LightBurn, PDF, HPGL, Gerber or picture", &exts);
             let picked: Vec<std::path::PathBuf> = if import { d.pick_files().unwrap_or_default() } else { d.pick_file().into_iter().collect() };
+            if picked.is_empty() {
+                self.no_file_box(t0);
+            }
             for p in picked {
                 self.open_path(p, import);
             }
@@ -7598,18 +7747,33 @@ impl App {
 
     #[cfg(not(target_arch = "wasm32"))]
     fn open_path(&mut self, p: std::path::PathBuf, import: bool) {
+        if import && p.extension().is_some_and(|e| e.eq_ignore_ascii_case("gburn")) {
+            self.pending_cmd = Some(format!("openpath:{}", p.display())); // as in `load`, and Save goes to this file
+            return;
+        }
         match std::fs::read(&p) {
             Ok(b) => {
                 let name = p.file_name().map_or("design".into(), |n| n.to_string_lossy().into_owned());
                 self.load(&name, &b, import);
                 if self.status.starts_with("Opened") {
                     remember_file(&p);
+                    store::remove("lastdesign");
                     self.file = Some(p);
                 } else if import {
                     remember_file(&p);
                 }
             }
             Err(e) => self.status = format!("Couldn't open: {e}"),
+        }
+    }
+
+    /// another design is on screen, unchanged: nothing of the last one is left to warn about or to bring back
+    fn mark_clean(&mut self) {
+        self.saved_gen = self.gen;
+        self.changed_at = None;
+        recover::set_dirty(false);
+        if self.restore.is_none() {
+            recover::clear();
         }
     }
 
@@ -7634,6 +7798,7 @@ impl App {
                 self.leave_account();
                 self.after_cloud_save = None; // an autosave still on its way is the original's
                 remember_file(&p);
+                store::remove("lastdesign");
                 self.saved(&if left { format!("Saved {}. Changes go to this file from now on; the design in your account stays as it is", p.display()) } else { format!("Saved {}", p.display()) });
                 self.file = Some(p);
             }
@@ -7653,12 +7818,24 @@ impl App {
         }
         #[cfg(not(target_arch = "wasm32"))]
         {
+            let t0 = std::time::Instant::now();
+            let asked = ask || self.file.is_none();
             let path = match (&self.file, ask) {
                 (Some(p), false) => Some(p.clone()),
                 _ => rfd::FileDialog::new().add_filter("GBurn design", &["gburn"]).set_file_name(format!("{}.gburn", self.name)).save_file(),
             };
-            if let Some(p) = path {
+            if let Some(mut p) = path {
+                // Linux's file box takes the name as typed: "Sign v1.2" couldn't be opened again
+                if asked && !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("gburn")) {
+                    p.as_mut_os_string().push(".gburn");
+                    if p.exists() {
+                        self.status = format!("Not saved: {} is there already. Save As… again under another name", p.display());
+                        return;
+                    }
+                }
                 self.save_to(p, &json);
+            } else {
+                self.no_file_box(t0);
             }
         }
         #[cfg(target_arch = "wasm32")]
@@ -7674,8 +7851,12 @@ impl App {
     fn write_out(&mut self, file: &str, bytes: &[u8], what: &str) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         {
+            let t0 = std::time::Instant::now();
             let ext = file.rsplit('.').next().unwrap_or("txt").to_string();
-            let Some(p) = rfd::FileDialog::new().add_filter(ext.to_uppercase(), &[ext.as_str()]).set_file_name(file).save_file() else { return false };
+            let Some(p) = rfd::FileDialog::new().add_filter(ext.to_uppercase(), &[ext.as_str()]).set_file_name(file).save_file() else {
+                self.no_file_box(t0);
+                return false;
+            };
             let r = std::fs::write(&p, bytes);
             self.status = match &r {
                 Ok(()) => format!("Exported {what} to {}", p.display()),
@@ -7812,6 +7993,7 @@ impl App {
         self.presets = fresh.presets;
         self.font_lists = fresh.font_lists;
         self.mdb_favs = fresh.mdb_favs;
+        (self.art, self.ui_scale) = (fresh.art, fresh.ui_scale);
         self.plan_gen_key += 1;
         self.status = format!("Settings imported: {} machines, {} materials", self.profiles.len().max(1), self.presets.len());
     }
@@ -7937,6 +8119,7 @@ impl App {
             let name = f.path().file_name().map_or("design".into(), |n| n.to_string_lossy().into_owned());
             #[cfg(not(target_arch = "wasm32"))]
             match f.bytes() {
+                Ok(_) if name.to_ascii_lowercase().ends_with(".gburn") => self.open_path(f.path().into(), true),
                 Ok(b) => self.load(&name, &b, true),
                 Err(e) => self.status = format!("Couldn't open: {e}"),
             }
@@ -7954,7 +8137,9 @@ impl App {
         }
         if let Some(c) = self.changed_at {
             if self.gen != self.saved_gen && self.t_now - c > 3.0 {
-                recover::save(&self.name, &self.doc.to_json());
+                if self.restore.is_none() {
+                    recover::save(&self.name, &self.safety_copy()); // (not over the copy that is still being asked about)
+                }
                 if !recover::kept() && self.cloud_id.is_empty() && !std::mem::replace(&mut self.no_copy_told, true) {
                     self.status = "This design is too big for the safety copy a crash would bring back: save it now and then".into();
                 }
@@ -7977,9 +8162,59 @@ impl App {
         gcarve_ui::help::installing()
     }
 
+    /// The design for the safety copy, with its place in the account: restored without it, the design came back as a new one
+    /// and the next save made a second one there. The version number goes along, so work saved elsewhere since is asked about.
+    fn safety_copy(&self) -> String {
+        let json = self.doc.to_json();
+        match json.strip_prefix('{') {
+            Some(rest) if !self.cloud_id.is_empty() => format!("{{\"account\":{},{rest}", serde_json::json!({"id": self.cloud_id, "rev": self.cloud_rev})),
+            _ => json,
+        }
+    }
+
+    fn restore_copy(&mut self, r: recover::Recovery) {
+        self.load(&format!("{}.gburn", r.name), r.json.as_bytes(), false);
+        self.saved_gen = u64::MAX;
+        recover::set_dirty(true);
+        recover::save(&r.name, &r.json); // (opening it cleared it) until the next copy, 3 s after a change
+        self.changed_at = Some(self.t_now);
+        #[derive(serde::Deserialize)]
+        struct At {
+            id: String,
+            rev: i64,
+        }
+        #[derive(serde::Deserialize)]
+        struct Copy {
+            account: At,
+        }
+        if self.status.starts_with("Opened") {
+            if let Ok(c) = serde_json::from_str::<Copy>(&r.json) {
+                (self.cloud_id, self.cloud_rev) = (c.account.id, c.account.rev);
+            }
+        }
+    }
+
+    /// The last design opens by itself at the start: noted in the settings until it has been on screen for a while.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn mark_opening(&mut self) {
+        store::save("opening", "1");
+        self.opening_mark = Some(0.0);
+    }
+    fn opened_fine(&mut self, t: f64) {
+        match self.opening_mark {
+            Some(at) if at == 0.0 || self.opening.is_some() => self.opening_mark = Some(t.max(f64::MIN_POSITIVE)),
+            Some(at) if t - at > 5.0 => {
+                self.opening_mark = None;
+                store::remove("opening");
+            }
+            _ => {}
+        }
+    }
+
     /// The design on screen is no design of the account any more; an answer still on its way isn't about it
     fn leave_account(&mut self) {
         self.cloud_id.clear();
+        self.reopen = None; // something else is opened: the last account design doesn't come over it
         (self.cloud_rev, self.cloud_sent, self.refused, self.cloud_held, self.cloud_copy) = (0, None, None, false, false);
     }
 
@@ -8033,6 +8268,7 @@ impl App {
     fn cloud_saved(&mut self, ctx: &egui::Context, id: String, name: String, rev: i64) {
         self.cloud_saving = None;
         if self.cloud_sent.is_some() {
+            store::save("lastdesign", &id);
             (self.cloud_id, self.cloud_rev, self.cloud_held) = (id, rev, false);
             // the name stays ours (it may have been changed while this save was on its way), except a new copy's
             if std::mem::take(&mut self.cloud_copy) {
@@ -8179,6 +8415,9 @@ impl App {
                 self.status = format!("Couldn't save to your account: {}", self.cloud.error);
             }
             if self.opening.take().is_some() {
+                if self.cloud.error.contains("not found") {
+                    store::remove("lastdesign"); // deleted, or another account's: not tried again at every start
+                }
                 self.status = format!("Couldn't open the design from your account: {}", self.cloud.error);
             }
             if let Some((id, name)) = self.renaming.take() {
@@ -8192,8 +8431,31 @@ impl App {
                 }
             }
         }
+        // started before the network was up: ask again until there is an answer (it stayed signed out until a restart)
+        if self.cloud.checked && self.cloud.unanswered() && self.cloud.busy == 0 && !self.shot {
+            let t = now(ctx);
+            if t >= self.session_at {
+                if self.session_at > 0.0 {
+                    self.cloud.check_session(ctx);
+                }
+                self.session_at = t + 20.0;
+            }
+            ctx.request_repaint_after(std::time::Duration::from_secs(20));
+        }
+        // work to restore is answered first; anything drawn or opened meanwhile stays
+        if self.cloud.checked && !self.cloud.unanswered() && self.restore.is_none() {
+            if let Some(id) = self.reopen.take().filter(|_| self.gen == self.saved_gen) {
+                if self.cloud.signed_in() {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    self.mark_opening();
+                    self.run(ctx, &format!("designopen:{id}"));
+                } else {
+                    self.status = "The design you had open is in your account: sign in to open it (File › Open from Account)".into();
+                }
+            }
+        }
         // GCarve's Send to GBurn: fetch the drawing once the session is known (the server hands it over only once)
-        if self.cloud.checked && self.cloud.signed_in() {
+        if self.cloud.checked && self.cloud.signed_in() && self.restore.is_none() {
             if let Some(id) = self.handover.take() {
                 self.cloud.take_handover(ctx, &id);
                 self.status = "Opening the drawing from GCarve…".into();
@@ -10352,7 +10614,7 @@ impl App {
                 let mut v = Vec::new();
                 for (li, l) in self.doc.layers.iter().enumerate().filter(|(_, l)| l.visible && l.mode == Mode::Line && l.kerf.abs() > 1e-6) {
                     let cs: Vec<Contour> = self.doc.shapes.iter().filter(|s| s.layer == li && s.contour.closed && s.raster.is_none()).map(|s| s.contour.clone()).collect();
-                    v.push((li, vecops::offset_contours(&gburn_core::plan::orient_nested(&cs), l.kerf / 2.0, true)));
+                    v.push((li, gburn_core::plan::kerf_offset(&cs, l.kerf / 2.0)));
                 }
                 self.kerf_preview = Some((self.gen, v));
             }
@@ -10875,7 +11137,9 @@ impl App {
         let recent = recent_files();
         let mut m = menu::Builder::default();
         m.top("File", |m| {
-            m.item("New", "⌘N", true, "new");
+            // (the browser keeps ⌘N and ⌘2 for itself)
+            let own = |k: &'static str| if cfg!(target_arch = "wasm32") { "" } else { k };
+            m.item("New", own("⌘N"), true, "new");
             m.item(if web { "Open from Computer…" } else { "Open…" }, "⌘O", true, "open");
             #[cfg(not(target_arch = "wasm32"))]
             m.enabled(!recent.is_empty(), |m| {
@@ -10970,7 +11234,7 @@ impl App {
             m.item("Mirror Up–Down", "", sel > 0, "mirror-v");
             m.item("Mirror Across a Line", "", sel > 1, "mirrorline");
             m.item("Rotate 90° Left", "", sel > 0, "rot90");
-            m.item("Two-Point Rotate / Scale", "⌘2", sel > 0, "twopoint");
+            m.item("Two-Point Rotate / Scale", if cfg!(target_arch = "wasm32") { "" } else { "⌘2" }, sel > 0, "twopoint");
             m.item("Rotate 90° Right", "", sel > 0, "rot-90");
             m.sep();
             // one shape (or group) lines up with the bed; two or more with the one picked first
@@ -12825,9 +13089,13 @@ impl App {
                     w = h * b.w() / b.h();
                 }
             }
-            if w > 0.01 && h > 0.01 {
+            // (a level or upright line has no height or width to change)
+            let (flat_w, flat_h) = (b.w() < 1e-6, b.h() < 1e-6);
+            if (w > 0.01 || flat_w) && (h > 0.01 || flat_h) {
+                let (kx, ky) = (if flat_w { 1.0 } else { w / b.w() }, if flat_h { 1.0 } else { h / b.h() });
+                let (w, h) = (if flat_w { 0.0 } else { w }, if flat_h { 0.0 } else { h });
                 // the anchor's point lands on X / Y with the new size round it
-                let m = Affine::translate(x - fx * w, y - fy * h).then(&Affine::scale(w / b.w().max(1e-9), h / b.h().max(1e-9))).then(&Affine::translate(-b.x0, -b.y0));
+                let m = Affine::translate(x - fx * w, y - fy * h).then(&Affine::scale(kx, ky)).then(&Affine::translate(-b.x0, -b.y0));
                 self.edit(|d, sel| d.transform(sel, &m));
             }
         } else {
@@ -14331,8 +14599,7 @@ impl App {
             match choice {
                 Some(1) => {
                     let r = self.restore.take().unwrap();
-                    self.load(&format!("{}.gburn", r.name), r.json.as_bytes(), false);
-                    self.saved_gen = u64::MAX;
+                    self.restore_copy(r);
                 }
                 Some(_) => {
                     self.restore = None;
@@ -19973,6 +20240,11 @@ pub const TOPICS: &[guide::Topic] = &[
         "Sign in (the GCarve account works here): File › Save to Account keeps the design; Open from Account lists them. Saves again by itself 3 s after a change.",
         "cloudsave",
     ),
+    (
+        "When a design was saved on another computer",
+        "GBurn never saves an older copy over newer work in your account without asking. When the design was saved somewhere else in the meantime, it asks: keep both, use the other one, or replace it.\nKeep both: you go on working in a copy with a number after its name.\nThe automatic save never chooses for you. If you close the question, the design stays open and unsaved until you choose File › Save to Account, which asks again.\nIf you quit while a save is waiting, GBurn waits for your answer first.\nIf the design was deleted on the other computer, you can save it again as a new design in your account.",
+        "cloudsave",
+    ),
     ("Get the design back after a crash", "A recovery copy is written 3 s after every change and offered back at the next start.", ""),
     ("Go back several steps", "Edit › Undo History: every change by name (Move, Resize, Change layer…, the command's name). Click a step to go back to just before it; click a dim (undone) one to bring the steps back.", "history"),
     ("Work in inches", "The mm / in switch in the status bar, or View › Show Inches. Sizes are kept in mm underneath.", "units"),
@@ -20086,6 +20358,8 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Find the centre of a round part", "Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.", "centrefinder"),
 ];
 
+use laser::clock;
+
 impl eframe::App for App {
     #[cfg(not(target_arch = "wasm32"))]
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -20093,6 +20367,9 @@ impl eframe::App for App {
             k.take(&mut self.laser);
         }
         self.laser.leave_now(self.t_now);
+        if self.opening_mark.take().is_some() {
+            store::remove("opening"); // quit in the first seconds: no crash
+        }
         if std::env::var_os("GBURN_SHOT").is_none() {
             // the Mac's Dock › Quit, log out and shut down end GBurn without asking: unsaved work is offered at the next start
             if self.restore.is_some() {
@@ -20100,9 +20377,16 @@ impl eframe::App for App {
             } else if self.quitting || self.gen == self.saved_gen {
                 recover::clear();
             } else {
-                recover::save(&self.name, &self.doc.to_json());
+                recover::save(&self.name, &self.safety_copy());
             }
         }
+    }
+
+    /// Also called while the window is covered or minimised, when nothing is drawn: the laser went without its lines then,
+    /// with the beam on at a standstill in constant power, and a galvo or Ruida job simply stopped arriving.
+    #[cfg(not(target_arch = "wasm32"))]
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.unseen(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -20146,26 +20430,33 @@ impl App {
         }
     }
 
-    fn window(&mut self, ui: &mut egui::Ui) {
-        let ctx = ui.ctx().clone();
-        crate::i18n::fonts(&ctx, &self.lang);
-        gcarve_ui::cloud::set_reports(!self.prefs.no_reports); // Settings › Send problem reports (any change, an import)
-        theme::follow_system(&ctx); // Settings › Appearance › Match the system: follows the computer when it changes
-        let zoom = self.ui_scale as f32 / 100.0;
-        if (ctx.zoom_factor() - zoom).abs() > 0.001 {
-            ctx.set_zoom_factor(zoom);
+    #[cfg(not(target_arch = "wasm32"))]
+    fn unseen(&mut self, ctx: &egui::Context) {
+        let late = clock() - self.laser_at;
+        // (called before every frame as well: only when none came for a while, from then on each time)
+        if late < if self.covered { 0.01 } else { 0.15 } {
+            if self.laser_on {
+                ctx.request_repaint_after(std::time::Duration::from_millis(100)); // or nobody looks again
+            }
+            return;
         }
-        self.frame += 1;
-        let t = now(&ctx);
-        let dt = (t - self.t_last).clamp(0.0, 0.25);
-        self.t_last = t;
-        self.t_now = t;
-        self.check_typed(&ctx);
-        #[cfg(not(target_arch = "wasm32"))]
-        self.automation_poll(&ctx);
-        // `web_opening`: the browser's port chooser is up or the port is being opened; tick picks the result up (it only
-        // ran once connected, so a Web Serial port that opened was never noticed, 2026-10-24)
-        // `alert`: a link lost between two frames (`Keeper`) is gone by now, its message still has to show
+        self.covered = true;
+        self.keeper.get_or_insert_with(laser::Keeper::new).take(&mut self.laser);
+        if self.laser.connected() {
+            // (the context's own clock stands still at the last frame)
+            self.t_now += late;
+            let t = self.t_now;
+            self.laser_frame(ctx, t, late.min(0.25));
+        }
+        if let Some(k) = &self.keeper {
+            k.give(&mut self.laser, self.t_now);
+        }
+    }
+
+    /// The laser's part of a frame: feed it, hear it, and what follows from its state. Also without a frame (`logic`).
+    fn laser_frame(&mut self, ctx: &egui::Context, t: f64, dt: f64) {
+        self.laser_at = clock();
+        self.laser_on = self.laser.connected();
         if self.laser.connected() || self.laser.opening() || self.laser.alert.is_some() {
             if self.laser.opening() {
                 ctx.request_repaint_after(std::time::Duration::from_millis(100));
@@ -20231,6 +20522,31 @@ impl App {
             self.frame_next = None;
             self.home_at = None;
         }
+    }
+
+    fn window(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        crate::i18n::fonts(&ctx, &self.lang);
+        gcarve_ui::cloud::set_reports(!self.prefs.no_reports); // Settings › Send problem reports (any change, an import)
+        theme::follow_system(&ctx); // Settings › Appearance › Match the system: follows the computer when it changes
+        let zoom = self.ui_scale as f32 / 100.0;
+        if (ctx.zoom_factor() - zoom).abs() > 0.001 {
+            ctx.set_zoom_factor(zoom);
+        }
+        self.frame += 1;
+        let t = now(&ctx);
+        self.opened_fine(t);
+        let dt = (t - self.t_last).clamp(0.0, 0.25);
+        self.t_last = t;
+        self.t_now = t;
+        self.covered = false;
+        self.check_typed(&ctx);
+        #[cfg(not(target_arch = "wasm32"))]
+        self.automation_poll(&ctx);
+        // `web_opening`: the browser's port chooser is up or the port is being opened; tick picks the result up (it only
+        // ran once connected, so a Web Serial port that opened was never noticed, 2026-10-24)
+        // `alert`: a link lost between two frames (`Keeper`) is gone by now, its message still has to show
+        self.laser_frame(&ctx, t, dt);
         self.keys(&ctx);
         self.files_in(&ctx);
         self.phone = ui.ctx().content_rect().width() < 600.0;
@@ -22444,6 +22760,195 @@ mod tests {
         click(&mut a, &ctx, "Use that one");
         answered(&mut a, &ctx);
         assert!(writes(&rx).is_empty() && a.doc.shapes.len() == 1 && a.cloud_id == "moved" && a.cloud_rev == 5 && !a.cloud_held && a.gen == a.saved_gen, "{}", a.status);
+    }
+
+    #[test]
+    fn variable_text_and_codes_stay_turned_and_sized_when_restamped() {
+        let ctx = egui::Context::default();
+        gcarve_ui::store::freeze();
+        let size = |a: &App| {
+            let b = a.doc.bounds_of(&a.doc.shapes.iter().map(|s| s.id).collect::<Vec<_>>());
+            [b.x0, b.y0, b.x1, b.y1]
+        };
+        let same = |p: [f64; 4], q: [f64; 4]| p.iter().zip(q).all(|(a, b)| (a - b).abs() < 0.02);
+        let moves = [Affine::rotate(std::f64::consts::FRAC_PI_2), Affine::rotate(0.4), Affine::scale(-1.0, 1.0), Affine::scale(2.0, 2.0), Affine::scale(1.5, 0.8), Affine::rotate(0.3).then(&Affine::scale(1.7, 0.6))];
+        for code in [false, true] {
+            for (k, m) in moves.iter().enumerate() {
+                let mut a = App::headless();
+                a.doc = Document::default();
+                a.machine.serial = 7;
+                if code {
+                    a.qr.0 = "NR {n:3}".into();
+                    a.place_qr();
+                } else {
+                    a.text.0 = "Part {n:3}\nLL".into();
+                    a.place_text();
+                }
+                let ids: Vec<i32> = a.doc.shapes.iter().map(|s| s.id).collect();
+                assert!(!ids.is_empty());
+                a.doc.transform(&ids, m);
+                a.doc.transform(&ids, &Affine::translate(3.0, 4.0));
+                let was = size(&a);
+                let inside: Vec<Pt> = a.doc.shapes.iter().flat_map(|s| s.contour.nodes.iter().map(|n| n.p)).collect();
+                a.restamp_texts();
+                assert!(same(was, size(&a)), "code {code}, move {k}: {was:?} -> {:?}", size(&a));
+                let now: Vec<Pt> = a.doc.shapes.iter().flat_map(|s| s.contour.nodes.iter().map(|n| n.p)).collect();
+                assert!(now.len() == inside.len() && now.iter().zip(&inside).all(|(p, q)| geom::dist(*p, *q) < 0.02), "code {code}, move {k}: other way round");
+            }
+        }
+        // a code whose cell is empty burns nothing, and is back with the next row
+        let mut a = App::headless();
+        a.doc = Document::default();
+        a.merge = gburn_core::text::Merge::parse("\u{feff}who,k\nAnn,1\n,2\nBob,3\n");
+        a.qr.0 = "{who}".into();
+        a.place_qr();
+        let was = size(&a);
+        a.merge_row = 1;
+        a.restamp_texts();
+        assert!(a.doc.for_job().shapes.is_empty() && !a.job_problems().is_empty(), "the last row's code burnt again");
+        a.merge_row = 2;
+        a.restamp_texts();
+        assert!(same(was, size(&a)) && a.doc.for_job().shapes.len() > 5);
+        // past the last row: no Start, and never the tag itself
+        a.device = "Simulated laser".into();
+        a.connect();
+        a.merge_row = 3;
+        a.run(&ctx, "start");
+        assert!(a.laser.job_state() != Job::Running && a.status.contains("every row"), "{}", a.status);
+        assert_eq!(a.merge.fill("{who}!", 3), "!");
+    }
+
+    #[test]
+    fn what_never_burns_has_no_say_in_where_the_job_starts() {
+        let mut a = App::headless();
+        let ctx = egui::Context::default();
+        gcarve_ui::store::freeze();
+        a.doc = Document::default();
+        a.doc.add(geom::make_rect(200.0, 150.0, 220.0, 160.0), 0);
+        let bg = a.background_layer();
+        a.doc.add(geom::make_rect(0.0, 0.0, 400.0, 300.0), bg);
+        a.machine.origin = 0;
+        assert_eq!(a.origin_point(), pt(200.0, 150.0));
+        // only the selection, and nothing selected: not the whole design
+        a.device = "Simulated laser".into();
+        a.connect();
+        (a.only_sel, a.sel) = (true, Vec::new());
+        a.run(&ctx, "start");
+        assert!(a.laser.job_state() != Job::Running && a.status.contains("nothing is selected"), "{}", a.status);
+    }
+
+    #[test]
+    fn a_level_line_takes_a_typed_place_and_width() {
+        let mut a = App::headless();
+        a.doc = Document::default();
+        let id = a.doc.add(geom::make_polyline(&[pt(10.0, 20.0), pt(40.0, 20.0)], false), 0);
+        (a.sel, a.size_anchor, a.size_lock) = (vec![id], 0, true);
+        a.size = a.size_shown(a.doc.bounds_of(&[id]));
+        (a.size[0], a.size[2]) = ("50".into(), "100".into());
+        a.apply_size();
+        let b = a.doc.bounds_of(&[id]);
+        assert!((b.x0 - 50.0).abs() < 1e-6 && (b.w() - 100.0).abs() < 1e-6 && (b.y0 - 20.0).abs() < 1e-6, "{b:?} {}", a.status);
+    }
+
+    #[test]
+    fn a_dropped_design_opens_and_asks_about_unsaved_work() {
+        let (mut a, ctx, _rx) = account_box(0);
+        let mut d = Document::default();
+        d.add(geom::make_rect(0.0, 0.0, 7.0, 7.0), 0);
+        a.changed();
+        a.load("Sign.gburn", d.to_json().as_bytes(), true);
+        let c = a.pending_cmd.take().unwrap();
+        a.run(&ctx, &c);
+        assert!(a.name != "Sign" && a.confirm.take().as_deref() == Some("designarrived"));
+        a.confirmed = true;
+        a.run(&ctx, &c);
+        assert!(a.name == "Sign" && a.doc.shapes.len() == 1 && a.cloud_id.is_empty() && a.gen == a.saved_gen, "{}", a.status);
+    }
+
+    #[test]
+    fn a_covered_window_still_feeds_the_laser() {
+        let ctx = egui::Context::default();
+        gcarve_ui::store::freeze();
+        let mut a = App::headless();
+        a.device = "Simulated laser".into();
+        a.connect();
+        for _ in 0..3 {
+            a.laser_frame(&ctx, a.t_now, 0.05);
+        }
+        a.run(&ctx, "start");
+        assert_eq!(a.laser.job_state(), Job::Running, "{}", a.status);
+        // no more frames: only `logic`, as with a covered or minimised window
+        let (sent, t) = (a.laser.progress().0, a.t_now);
+        for _ in 0..16 {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            a.unseen(&ctx);
+            assert!(ctx.has_requested_repaint(), "nobody would look again");
+        }
+        a.keeper.take().unwrap().take(&mut a.laser);
+        assert!(a.laser.progress().0 > sent && a.t_now > t + 0.5, "{} of {:?}", sent, a.laser.progress());
+    }
+
+    #[test]
+    fn a_restored_safety_copy_keeps_its_place_in_the_account() {
+        let (mut a, ctx, rx) = account_box(0);
+        (a.cloud_id, a.cloud_rev, a.name) = ("d1".into(), 2, "Sign".into());
+        a.doc.add(geom::make_rect(1.0, 1.0, 99.0, 99.0), 0);
+        let (json, n) = (a.safety_copy(), a.doc.shapes.len());
+        // the next start
+        let copy = |json: &str| recover::Recovery { name: "Sign".into(), time_ms: 1.0, json: json.into() };
+        a.run(&ctx, "new");
+        a.confirmed = true;
+        a.run(&ctx, "new");
+        a.confirm = None;
+        a.restore_copy(copy(&json));
+        assert!(a.doc.shapes.len() == n && a.cloud_id == "d1" && a.cloud_rev == 2 && a.gen != a.saved_gen, "{}", a.status);
+        a.run(&ctx, "cloudsave");
+        answered(&mut a, &ctx);
+        let (h, v) = rx.try_iter().find(|(h, _)| !h.starts_with("GET")).unwrap();
+        assert!(h.starts_with("PUT /api/burns/d1") && v["base"] == 2, "a second design in the account: {h}");
+        // one that was never there stays a new design, and so does a copy an older version wrote
+        a.leave_account();
+        let json = a.safety_copy();
+        assert!(json == a.doc.to_json());
+        a.restore_copy(copy(&json));
+        assert!(a.cloud_id.is_empty() && a.gen != a.saved_gen);
+    }
+
+    #[test]
+    fn the_account_design_open_last_opens_at_the_next_start() {
+        let start = |a: &mut App| {
+            (a.saved_gen, a.reopen, a.cloud.checked) = (a.gen, Some("d1".into()), true);
+        };
+        let (mut a, ctx, _rx) = account_box(0);
+        start(&mut a);
+        // the question about unsaved work comes first
+        a.restore = Some(recover::Recovery { name: "x".into(), time_ms: 1.0, json: a.doc.to_json() });
+        frame(&mut a, &ctx, vec![]);
+        assert!(a.reopen.is_some() && a.opening.is_none());
+        a.restore = None;
+        frame(&mut a, &ctx, vec![]);
+        answered(&mut a, &ctx);
+        assert!(a.cloud_id == "d1" && a.name == "Sign" && a.gen == a.saved_gen && a.reopen.is_none(), "{}", a.status);
+        // drawn on before the sign-in was known: that stays
+        let (mut a, ctx, _rx) = account_box(0);
+        start(&mut a);
+        a.changed();
+        frame(&mut a, &ctx, vec![]);
+        assert!(a.cloud_id.is_empty() && a.opening.is_none() && a.reopen.is_none());
+        // or a file opened (a double-click in Finder comes in after the start): the account's design doesn't replace it
+        let (mut a, ctx, _rx) = account_box(0);
+        start(&mut a);
+        let other = gburn_core::sample().to_json();
+        a.load("B.gburn", other.as_bytes(), false);
+        frame(&mut a, &ctx, vec![]);
+        answered(&mut a, &ctx);
+        assert!(a.name == "B" && a.cloud_id.is_empty(), "{} {}", a.name, a.status);
+        // signed out: says where the design is
+        let (mut a, ctx, _rx) = account_box(0);
+        start(&mut a);
+        a.cloud.user = None;
+        frame(&mut a, &ctx, vec![]);
+        assert!(a.opening.is_none() && a.status.contains("sign in"), "{}", a.status);
     }
 
     #[test]
