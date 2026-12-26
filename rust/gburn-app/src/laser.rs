@@ -787,6 +787,12 @@ pub struct Laser {
     pub log: VecDeque<String>,
     /// a note the app should show in its status bar (a port that wouldn't open, a lost link); taken each frame
     pub alert: Option<String>,
+    /// the computer slept or the browser tab was hidden: nothing that repeats by itself goes on (the app takes it)
+    pub interrupted: bool,
+    /// the link is a USB port of the browser (its port's state says nothing about any other link)
+    #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
+    web_usb: bool,
+    told_silent: bool,
     streamer: GrblStreamer,
     pub job: Job,
     last_poll: f64,
@@ -930,6 +936,9 @@ impl Default for Laser {
             serial: None,
             #[cfg(not(target_arch = "wasm32"))]
             link_age: 0.0,
+            interrupted: false,
+            web_usb: false,
+            told_silent: false,
             #[cfg(not(target_arch = "wasm32"))]
             reopen_in: None,
             #[cfg(target_arch = "wasm32")]
@@ -1147,9 +1156,11 @@ impl Laser {
         self.send_line("$$");
     }
     /// `$n=value`; not while a job runs (GRBL refuses it then anyway)
-    pub fn write_setting(&mut self, n: i32, v: f64) {
+    /// false = refused
+    pub fn write_setting(&mut self, n: i32, v: f64) -> bool {
         if self.job == Job::Running || self.job == Job::Paused {
-            return self.note("Settings can't change during a job");
+            self.note("Settings can't change during a job");
+            return false;
         }
         self.send_line(&format!("${n}={}", trim_num(v)));
         match self.settings.iter_mut().find(|(k, _)| *k == n) {
@@ -1159,6 +1170,7 @@ impl Laser {
         if n == 30 {
             self.s_max = v;
         }
+        true
     }
     pub fn name(&self) -> String {
         #[cfg(not(target_arch = "wasm32"))]
@@ -1340,6 +1352,7 @@ impl Laser {
         self.disconnect();
         self.link = Some(link);
         self.sim = sim;
+        (self.web_usb, self.told_silent) = (false, false);
         // the last machine's $30 and settings aren't this one's
         self.s_max = 0.0;
         self.settings.clear();
@@ -1389,6 +1402,9 @@ impl Laser {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(mut g) = self.galvo.take() {
             g.stop();
+            if g.error.starts_with(STOP_UNSURE) {
+                self.alert = Some(STOP_UNSURE.into()); // (went with the link: Quit closed GBurn without a word)
+            }
             self.log.extend(g.log.drain(..));
             self.note("Disconnected from the galvo");
         }
@@ -1399,7 +1415,7 @@ impl Laser {
                 // straight out on its own thread: the link's queue waits behind a status request still on its way
                 let host = m.host.clone();
                 let (tx, sent) = std::sync::mpsc::channel();
-                std::thread::spawn(move || tx.send(crate::m1_link::http(&host, "GET", "/cnc/data?action=stop", &[], 3).is_ok()));
+                std::thread::spawn(move || tx.send(crate::m1_link::http(&host, "GET", "/cnc/data?action=stop", &[], 3).is_ok_and(|r| r.0 / 100 == 2)));
                 // a quit right after this would end the thread before the request is out
                 if sent.recv_timeout(std::time::Duration::from_secs(1)) != Ok(true) {
                     self.alert = Some(STOP_UNSURE.into());
@@ -1411,6 +1427,9 @@ impl Laser {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(mut k) = self.k40.take() {
             k.stop();
+            if k.error == STOP_UNSURE {
+                self.alert = Some(STOP_UNSURE.into());
+            }
             self.log.extend(k.log.drain(..));
             self.note("Disconnected from the K40");
         }
@@ -1503,6 +1522,7 @@ impl Laser {
         if !woke {
             return;
         }
+        self.interrupted = true;
         if self.sending() {
             if let Some(l) = &mut self.link {
                 l.hold(true);
@@ -1869,7 +1889,8 @@ impl Laser {
         }
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(k) = &mut self.k40 {
-            return k.pause();
+            k.pause();
+            return self.k40_alert();
         }
         if self.is_m1() {
             self.alert = Some("Pause the M1 with its own button".into());
@@ -2025,6 +2046,10 @@ impl Laser {
     /// has already told a USB laser (gcarve-ui webserial); one reached through GBurn Link is told here.
     #[cfg(target_arch = "wasm32")]
     fn page_hidden(&mut self, now: f64) {
+        self.interrupted = true;
+        if self.job != Job::Running && self.job != Job::Paused && self.frame_q.is_empty() && !self.sim {
+            self.jog_cancel(); // "Hold to move": the release is only seen in a frame, and none comes now
+        }
         if self.ruida.is_some() && self.sending() {
             self.pause();
             self.tick(now, 0.0); // the Pause goes out
@@ -2195,6 +2220,7 @@ impl Laser {
                             self.alert = Some(format!("Connected to {desc}"));
                             self.attach(Box::new(WebSerial { desc, cap: 0 }), false);
                             self.web_age = 0.0;
+                            self.web_usb = true;
                         }
                     }
                 }
@@ -2206,6 +2232,7 @@ impl Laser {
                 }
                 State::Failed(e) => {
                     self.web_opening = false;
+                    gcarve_ui::webserial::close(); // or its failure ends the next connection too, whatever that is
                     self.note(&format!("Couldn't open the port: {e}"));
                     // Linux: the usual cause is permissions or brltty holding a CH340 board, not another tab (ticket #335)
                     let linux = web_sys::window().and_then(|w| w.navigator().user_agent().ok()).is_some_and(|ua| ua.contains("Linux") && !ua.contains("Android") && !ua.contains("CrOS"));
@@ -2234,7 +2261,7 @@ impl Laser {
             }
         }
         #[cfg(target_arch = "wasm32")]
-        if self.link.is_some() && !self.is_ruida() {
+        if self.link.is_some() && self.web_usb {
             self.web_age += dt;
             if let gcarve_ui::webserial::State::Failed(e) = gcarve_ui::webserial::state() {
                 // lost before the board said anything: it restarted as its port opened; open it again once, no chooser
@@ -2337,6 +2364,11 @@ impl Laser {
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.link_age += dt;
+            // the port opened, and that is all: the wrong port or speed said "Connected" and then nothing worked
+            if self.serial.is_some() && !self.xtool && !self.marlin && self.link_age > 6.0 && self.link_age < 60.0 && !self.status.valid && !self.told_silent && self.leaving.is_none() {
+                self.told_silent = true;
+                self.alert = Some("The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?".into());
+            }
         }
         if let Some(e) = link.error() {
             #[cfg(not(target_arch = "wasm32"))]
@@ -2662,6 +2694,13 @@ impl Laser {
                 line.to_string()
             };
             self.note(&text);
+            // a jog, a console line or $$ during a frame was refused, and the rest of the frame went with it, its beam-off
+            // line too
+            if line.starts_with("error") && self.is_grbl() && !self.frame_q.is_empty() && !matches!(self.job, Job::Running | Job::Paused) {
+                self.stop();
+                self.interrupted = true;
+                self.alert = Some(format!("Frame stopped: the laser refused a line ({text})"));
+            }
         }
     }
 }

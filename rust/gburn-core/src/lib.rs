@@ -177,6 +177,10 @@ pub struct Layer {
     /// Line: closed shapes start this far off the path, in the waste (outside a part, inside a hole); mm, 0 = off
     #[serde(default)]
     pub lead_in: f64,
+    /// in a job (`for_job`): the run this layer belongs to; shapes with a power of their own burn on a layer beside the
+    /// main one, and still are a hole or a part of the same outline (0 = no such layers)
+    #[serde(skip)]
+    pub op: u32,
     /// Line: closed shapes run on past their start by this much (mm), so the loop closes cleanly
     #[serde(default)]
     pub overcut: f64,
@@ -265,8 +269,13 @@ fn yes() -> bool {
 }
 
 impl Layer {
+    /// the shade of a picture that doesn't burn on this layer
+    pub fn blank(&self) -> u8 {
+        if self.negative { 0 } else { 255 }
+    }
     pub fn new(name: &str, color: [u8; 3], mode: Mode, speed: f64, power: f64) -> Layer {
         Layer {
+            op: 0,
             name: name.into(),
             color,
             mode,
@@ -853,7 +862,12 @@ impl Document {
         if copy {
             // fresh ids and groups of their own
             let (src, parents, names) = (self.shapes.clone(), self.group_parents.clone(), self.group_names.clone());
+            let first = self.next_id;
             shapes = self.fresh_copies(&src, &parents, &names);
+            // its virtual arrays too: the copied page burnt the originals only
+            let new = |id: &i32| src.iter().position(|s| s.id == *id).map(|k| first + k as i32);
+            let more: Vec<VirtualArray> = self.arrays.iter().filter_map(|a| Some(VirtualArray { ids: a.ids.iter().map(new).collect::<Option<_>>()?, ..a.clone() })).collect();
+            self.arrays.extend(more);
         }
         let at = self.page + 1;
         let name = format!("Page {}", self.pages.len() + 1);
@@ -1084,6 +1098,7 @@ impl Document {
             return self.clone();
         }
         let mut d = Document { layers: Vec::new(), shapes: Vec::new(), ..self.clone() };
+        let mut run = 0;
         let mut map: Vec<Vec<(Option<f64>, usize)>> = Vec::new(); // design layer -> its job layers (main first) by power scale
         for (i, l) in self.layers.iter().enumerate() {
             let mut scales: Vec<f64> = self.shapes.iter().filter(|s| s.layer == i).filter_map(scale).collect();
@@ -1093,17 +1108,27 @@ impl Document {
             let ops: Vec<Layer> = std::iter::once(Layer { subs: Vec::new(), ..l.clone() })
                 .chain(l.subs.iter().enumerate().map(|(k, sub)| {
                     let name = if sub.name.is_empty() || sub.name == l.name { format!("{} · {}", l.name, k + 2) } else { sub.name.clone() };
-                    Layer { subs: Vec::new(), name, color: l.color, visible: l.visible, ..sub.clone() }
+                    // (a layer switched off is off with all its sub-layers)
+                    Layer { subs: Vec::new(), name, color: l.color, visible: l.visible, output: l.output && sub.output, ..sub.clone() }
                 }))
                 .collect();
             // global passes: the whole run (layer and sub-layers) again, in order
             let reps = l.global_passes.clamp(1, plan::MAX_PASSES) as usize;
+            // a shape with a power of its own inside an ordinary one goes first: the part would drop out before its hole is cut
+            let of = |own: bool| self.shapes.iter().filter(move |s| s.layer == i && s.contour.closed && scale(s).is_some() == own).map(|s| bounds(&s.contour));
+            let inside = !scales.is_empty() && of(false).any(|u| of(true).any(|b| b.x0 >= u.x0 && b.y0 >= u.y0 && b.x1 <= u.x1 && b.y1 <= u.y1));
+            let mut powers: Vec<Option<f64>> = std::iter::once(None).chain(scales.iter().copied().map(Some)).collect();
+            if inside {
+                powers.rotate_left(1);
+            }
             for op in ops.iter().cycle().take(ops.len() * reps).cloned() {
-                idx.push((None, d.layers.len()));
-                d.layers.push(op.clone());
-                for sc in &scales {
-                    idx.push((Some(*sc), d.layers.len()));
-                    d.layers.push(Layer { name: format!("{} · {}%", op.name, sc), power: op.power * sc / 100.0, power_min: op.power_min * sc / 100.0, ..op.clone() });
+                run += 1;
+                for p in &powers {
+                    idx.push((*p, d.layers.len()));
+                    d.layers.push(match p {
+                        None => Layer { op: run, ..op.clone() },
+                        Some(sc) => Layer { name: format!("{} · {}%", op.name, sc), power: op.power * sc / 100.0, power_min: op.power_min * sc / 100.0, op: run, ..op.clone() },
+                    });
                 }
             }
             map.push(idx);
@@ -1201,7 +1226,7 @@ impl Document {
         }
         // pictures: LightBurn's Bitmap (W × H centred on the XForm's move), the grey pixels as a PNG
         for s in self.shapes.iter().filter(|s| s.raster.is_some()) {
-            let (b, Some(png)) = (bounds(&s.contour), s.raster.as_ref().and_then(|r| r.png())) else { continue };
+            let (b, Some(png)) = (bounds(&s.contour), s.raster.as_ref().and_then(|r| r.png_as_burnt(self.layers.get(s.layer).is_some_and(|l| l.negative)))) else { continue };
             let _ = writeln!(
                 out,
                 "<Shape Type=\"Bitmap\" CutIndex=\"{}\" W=\"{}\" H=\"{}\" Gamma=\"1\" Contrast=\"0\" Brightness=\"0\" File=\"\" Data=\"{}\"><XForm>1 0 0 1 {} {}</XForm></Shape>",
@@ -1534,9 +1559,20 @@ impl Document {
         r
     }
     pub fn transform(&mut self, ids: &[i32], m: &Affine) {
+        let blank: Vec<u8> = self.layers.iter().map(Layer::blank).collect();
+        for s in self.shapes.iter_mut() {
+            let own = ids.contains(&s.id);
+            if let Some(t) = s.text.as_mut().filter(|t| t.path_id != 0) {
+                let path = ids.contains(&t.path_id);
+                if own || path {
+                    t.move_on_path(m, own, path);
+                }
+            }
+        }
         for s in self.shapes.iter_mut().filter(|s| ids.contains(&s.id)) {
             // a turned / mirrored picture: its pixels turn with it onto a new upright box
-            if let Some((r, nb)) = s.raster.as_ref().and_then(|r| r.transformed(&bounds(&s.contour), m)) {
+            let blank = blank.get(s.layer).copied().unwrap_or(255);
+            if let Some((r, nb)) = s.raster.as_ref().and_then(|r| r.transformed(&bounds(&s.contour), m, blank)) {
                 s.raster = Some(r);
                 s.contour = geom::make_rect(nb.x0, nb.y0, nb.x1, nb.y1);
                 continue;
@@ -1659,7 +1695,11 @@ impl Document {
     }
     /// A .gburn back; damaged files are refused with a reason, never a panic.
     pub fn from_json(text: &str) -> Result<Document, String> {
-        let v: VersionedOwned = serde_json::from_str(text).map_err(|e| format!("not a GBurn file: {e}"))?;
+        let v: VersionedOwned = serde_json::from_str(text).map_err(|e| format!("it is damaged or not a GBurn design ({e})"))?;
+        if v.version > VERSION {
+            // what this version doesn't know would be gone with the next save
+            return Err("it was made with a newer GBurn: update GBurn (Help › Check for Updates), then open it".into());
+        }
         let mut d = v.doc;
         if d.layers.is_empty() {
             d.layers.push(default_layer(0));
@@ -1731,11 +1771,17 @@ impl Document {
             e => return Err(format!("can't open .{e} files")),
         };
         if r.contours.is_empty() && r.images.is_empty() {
-            return Err(if r.note.is_empty() { "no vectors in the file".into() } else { r.note });
+            return Err(format!("there is nothing in it to cut or engrave{}", if r.note.is_empty() { String::new() } else { format!(" ({})", r.note) }));
         }
         let m = Affine::scale(MM_PER_IN, MM_PER_IN);
         let n = r.contours.len() + r.images.len();
         let before = self.layers.len();
+        // a LightBurn file brings its own settings: a second one's "C00" went onto the first one's layer, and burnt with those
+        let lb = matches!(ext.to_ascii_lowercase().as_str(), "lbrn" | "lbrn2");
+        let was: Vec<String> = self.layers.iter().map(|l| l.name.clone()).collect();
+        if lb && !self.shapes.is_empty() {
+            self.layers.iter_mut().for_each(|l| l.name.insert(0, '\u{1}'));
+        }
         // groups in the file (LightBurn's) come in as groups: shapes sharing a number
         let mut by_group: std::collections::BTreeMap<u32, Vec<i32>> = Default::default();
         for (i, (c, layer)) in r.contours.into_iter().zip(r.layers).enumerate() {
@@ -1763,6 +1809,14 @@ impl Document {
         }
         if ext.eq_ignore_ascii_case("lbrn2") || ext.eq_ignore_ascii_case("lbrn") {
             self.lbrn_cut_settings(&text, before);
+            for l in &mut self.layers {
+                if l.name.starts_with('\u{1}') {
+                    l.name.remove(0);
+                } else if !self.shapes.is_empty() && was.contains(&l.name) {
+                    let n = (2..).find(|n| !was.contains(&format!("{} ({n})", l.name))).unwrap_or(2);
+                    l.name = format!("{} ({n})", l.name);
+                }
+            }
         }
         // copper is burnt as a fill (an etch resist); drill holes stay outlines
         for l in &mut self.layers[before..] {
@@ -1881,10 +1935,11 @@ struct Versioned<'a> {
 }
 #[derive(Deserialize)]
 struct VersionedOwned {
-    #[allow(dead_code)]
     version: u32,
     doc: Document,
 }
+/// of the .gburn file
+const VERSION: u32 = 1;
 
 /// The first thing a visitor sees: a 90 mm coaster, cut outline, scored ring, engraved leaf pattern.
 pub fn sample() -> Document {
@@ -2481,5 +2536,70 @@ mod tests {
         let job = back.for_job();
         assert!(job.layers.iter().all(|l| l.power <= 100.0));
         assert!(plan::plan(&job, plan::Machine::default()).strokes.len() < 2100); // 40 mm round / 0.02
+    }
+
+    #[test]
+    fn a_layer_switched_off_takes_its_sub_layers_along() {
+        let mut d = Document::default();
+        d.add(geom::make_rect(0.0, 0.0, 10.0, 10.0), 0);
+        d.layers[0].subs = vec![Layer { mode: Mode::Line, ..Layer::new("Edge", [0, 0, 0], Mode::Line, 10.0, 80.0) }];
+        assert_eq!(d.for_job().layers.iter().filter(|l| l.output).count(), 2);
+        d.layers[0].output = false;
+        assert!(d.for_job().layers.iter().all(|l| !l.output));
+        assert!(plan::plan(&d.for_job(), Default::default()).strokes.is_empty());
+    }
+
+    #[test]
+    fn a_turned_picture_on_a_negative_layer_burns_no_corners() {
+        for (negative, blank) in [(false, 255u8), (true, 0)] {
+            let mut d = Document::default();
+            (d.layers[0].mode, d.layers[0].negative) = (Mode::Image, negative);
+            let id = d.add_raster(raster::Raster::from_gray(20, 20, &[128; 400]), geom::make_rect(0.0, 0.0, 20.0, 20.0), 0);
+            d.transform(&[id], &Affine::rotate(0.5));
+            let px = d.find(id).unwrap().raster.as_ref().unwrap().pixels().unwrap();
+            assert_eq!(px[0], blank, "the corner outside the picture (negative {negative})");
+        }
+    }
+
+    #[test]
+    fn a_second_lightburn_file_keeps_its_own_settings() {
+        let file = |speed: f64| {
+            let mut d = Document::default();
+            (d.layers[0].name, d.layers[0].mode, d.layers[0].speed) = ("C00".into(), Mode::Line, speed);
+            d.add(geom::make_rect(0.0, 0.0, 10.0, 10.0), 0);
+            d.export_lbrn2()
+        };
+        let mut d = Document::default();
+        d.import_bytes("lbrn2", file(12.0).as_bytes()).unwrap();
+        d.import_bytes("lbrn2", file(77.0).as_bytes()).unwrap();
+        let speeds: Vec<f64> = d.shapes.iter().map(|s| d.layers[s.layer].speed).collect();
+        assert_eq!(speeds, [12.0, 77.0], "{:?}", d.layers.iter().map(|l| &l.name).collect::<Vec<_>>());
+        assert!(d.layers.iter().all(|l| !l.name.contains('\u{1}')));
+    }
+
+    #[test]
+    fn a_text_moved_off_its_path_remembers_by_how_much() {
+        let mut d = Document::default();
+        let path = d.add(geom::make_polyline(&[pt(0.0, 0.0), pt(100.0, 0.0)], false), 0);
+        let word = d.add(geom::make_rect(0.0, 0.0, 5.0, 5.0), 0);
+        d.find_mut(word).unwrap().text = Some(serde_json::from_value(serde_json::json!({"text": "{n}", "height": 5.0, "bold": false, "path_id": path})).unwrap());
+        let off = |d: &Document| d.find(word).unwrap().text.as_ref().unwrap().moved_off();
+        // together with its path: nothing to remember
+        d.transform(&[path, word], &Affine::rotate(1.0));
+        assert_eq!(off(&d), Affine::default());
+        d.transform(&[path, word], &Affine::rotate(-1.0));
+        // alone, then both: where it stands is still `off` of what the path gives
+        d.transform(&[word], &Affine::translate(3.0, 20.0));
+        let turn = Affine::translate(7.0, 1.0).then(&Affine::rotate(0.7)).then(&Affine::scale(2.0, 2.0));
+        d.transform(&[path, word], &turn);
+        let (p, q) = (off(&d).apply(turn.apply(pt(5.0, 5.0))), bounds(&d.find(word).unwrap().contour));
+        let corner = d.find(word).unwrap().contour.nodes.iter().map(|n| n.p).min_by(|a, b| geom::dist(*a, p).total_cmp(&geom::dist(*b, p))).unwrap();
+        assert!(geom::dist(p, corner) < 1e-6, "{p:?} {q:?}");
+        // the path moved on its own: the text stands still, so what the path gives is off by the way back
+        let was = off(&d);
+        d.transform(&[path], &Affine::translate(-9.0, 4.0));
+
+        let moved = off(&d).apply(pt(turn.apply(pt(5.0, 5.0)).x - 9.0, turn.apply(pt(5.0, 5.0)).y + 4.0));
+        assert!(geom::dist(moved, was.apply(turn.apply(pt(5.0, 5.0)))) < 1e-6, "{moved:?}");
     }
 }

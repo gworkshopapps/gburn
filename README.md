@@ -26,14 +26,14 @@ Get the file for your computer from the [latest release](../../releases/latest).
 
 | Your computer | File |
 |---|---|
-| macOS (Apple silicon and Intel) | `GBurn-0.4.50-macOS.dmg` |
-| Windows 10 / 11 (64-bit), installer | `GBurn-0.4.50-Windows-setup.exe` |
-| Windows 10 / 11 (64-bit), portable | `GBurn-0.4.50-Windows-x64.zip` |
-| Linux x86_64, Debian / Ubuntu / Mint | `GBurn-0.4.50-Linux-x86_64.deb` |
-| Linux x86_64, other systems | `GBurn-0.4.50-Linux-x86_64.tar.gz` |
-| Linux ARM64 (Raspberry Pi 4/5, ARM laptops), Debian / Ubuntu / Mint | `GBurn-0.4.50-Linux-aarch64.deb` |
-| Linux ARM64 (Raspberry Pi 4/5, ARM laptops), other systems | `GBurn-0.4.50-Linux-aarch64.tar.gz` |
-| GBurn Link for Mac (see below) | `GBurn-Link-0.4.50-macOS.zip` |
+| macOS (Apple silicon and Intel) | `GBurn-0.4.51-macOS.dmg` |
+| Windows 10 / 11 (64-bit), installer | `GBurn-0.4.51-Windows-setup.exe` |
+| Windows 10 / 11 (64-bit), portable | `GBurn-0.4.51-Windows-x64.zip` |
+| Linux x86_64, Debian / Ubuntu / Mint | `GBurn-0.4.51-Linux-x86_64.deb` |
+| Linux x86_64, other systems | `GBurn-0.4.51-Linux-x86_64.tar.gz` |
+| Linux ARM64 (Raspberry Pi 4/5, ARM laptops), Debian / Ubuntu / Mint | `GBurn-0.4.51-Linux-aarch64.deb` |
+| Linux ARM64 (Raspberry Pi 4/5, ARM laptops), other systems | `GBurn-0.4.51-Linux-aarch64.tar.gz` |
+| GBurn Link for Mac (see below) | `GBurn-Link-0.4.51-macOS.zip` |
 
 `SHA256SUMS.txt` in the release lists a checksum for every file: `shasum -a 256 -c SHA256SUMS.txt`.
 
@@ -41,7 +41,7 @@ Get the file for your computer from the [latest release](../../releases/latest).
 
 - **macOS:** open the .dmg, drag GBurn to Applications. It is signed and notarized by Apple, so it opens like any other app.
 - **Windows:** run the installer, or unzip the zip and run `gburn.exe`. Both are signed by Fill in the Blank, LLC. Windows may still show a SmartScreen warning for a while: **More info → Run anyway**.
-- **Linux, .deb:** open the file, or run `sudo apt install ./GBurn-0.4.50-Linux-x86_64.deb` in its folder (use the `aarch64` file on ARM64). GBurn is then in your applications menu; `sudo apt remove gburn` takes it out.
+- **Linux, .deb:** open the file, or run `sudo apt install ./GBurn-0.4.51-Linux-x86_64.deb` in its folder (use the `aarch64` file on ARM64). GBurn is then in your applications menu; `sudo apt remove gburn` takes it out.
 - **Linux, .tar.gz:** `tar xzf` the file, then run `./gburn` (or `./install.sh` to add it to your applications menu).
 
 No account is needed on the desktop: designs are `.gburn` files on your computer. Signing in (free, the same G Workshop account as GCarve and GSketch) adds designs saved online.
@@ -52,7 +52,7 @@ Click **Frame** first: the head traces the job's outline with the beam off (or a
 
 ### GBurn Link
 
-A browser can't reach a Ruida laser on your network. GBurn Link is a small helper you run on the computer next to the laser; the online version at gburn.app talks to it. The Windows and Linux downloads include it (`gburn-link`); Mac users download `GBurn-Link-0.4.50-macOS.zip`. The desktop app doesn't need it.
+A browser can't reach a Ruida laser on your network. GBurn Link is a small helper you run on the computer next to the laser; the online version at gburn.app talks to it. The Windows and Linux downloads include it (`gburn-link`); Mac users download `GBurn-Link-0.4.51-macOS.zip`. The desktop app doesn't need it.
 
 ### Fibre galvo lasers (EZCAD2)
 

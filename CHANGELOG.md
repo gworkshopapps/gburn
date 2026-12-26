@@ -2,6 +2,54 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.51
+
+**In short:** GBurn now keeps a safety copy while you work without a break, Stop always stays within reach, and what you check in "Review the job" is exactly what burns. Messages and hints now come in all 13 languages. Please update before the next job.
+
+**While a job runs**
+
+- **No file window opens while a job burns.** Open, Import and Export used to put one on screen, and until you closed it, GBurn's Stop did nothing.
+- **Keys no longer change the drawing behind an open question.** With "Review the job" open, Delete and the arrow keys changed the design that was about to burn.
+- **Space pauses a job but never resumes it.** Holding Space to move the view could switch a paused laser on again. To go on, press Resume.
+- "Hold to move" goes straight. It moved diagonally.
+- "Keep framing until Stop" doesn't start again by itself after the computer slept or the browser tab was hidden.
+- A cancelled "Start here" is forgotten. The next Start burned only the rest of the design.
+- After switching to or from an xTool M1, the job is always made for the laser you picked.
+- Disconnecting or quitting says so if a galvo or K40 didn't confirm the Stop.
+- Ruida: a job paused while it is being sent ends with a message if the network fails, instead of staying at "Running".
+
+**What gets burnt**
+
+- **A layer that is switched off stays off, with all its sub-layers.**
+- **Frames and text you add after a photo burn.** They landed on the photo's layer, where outlines don't burn. GBurn also warns you above Start when something sits on a layer that can't burn it.
+- A picture moved to a Line or Fill layer no longer burns its frame.
+- A turned or cut-out photo on a Negative layer keeps its corners blank.
+- A hole with its own power is still a hole: the kerf makes it smaller, and it is cut before its part.
+- Text with a serial number that you moved off its path stays where you put it.
+- A second LightBurn file keeps its own cut settings.
+- In inches, the sizes suggested for tests, text, codes and arrays are still millimetres. The Focus Test suggested 3 inches instead of 3 mm.
+
+**Your designs**
+
+- **The safety copy is made every few seconds, also while you keep working.** Before, it waited for a pause of 3 seconds.
+- In the browser, a safety copy is no longer lost after a second crash, and GBurn opens your last design from your account.
+- A damaged file no longer cuts your open design off from its own file or account entry.
+- Opening a picture starts a new design with it. Import still adds it.
+- Materials and machines saved in two windows no longer overwrite each other.
+- A design made with a newer GBurn isn't opened and overwritten by an older one.
+
+**Easier to use**
+
+- **Messages, warnings and hints now speak your language.** Until now most of them were in English only.
+- Long messages are shown in full, and connection errors say what to try.
+- **Esc closes windows and cancels again,** and Enter confirms in every name and text box.
+- Typing replaces the suggested name or text.
+- The pages in Machine Settings open with a click on their name.
+- A right-click works on the shape under the pointer.
+- Deleting a template, a material, a drawing in My art or a file on the controller asks first.
+- "0,5" counts as a half in text boxes.
+- Very sharp corners are drawn without long spikes.
+
 ## 0.4.50
 
 **In short:** a job no longer stops when GBurn's window is covered or minimised, turned serial numbers and codes burn the way you placed them, and parts that touch stay separate when a kerf is set. Please update before the next job.

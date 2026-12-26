@@ -23,6 +23,8 @@ pub const LANGS: [(&str, &str); 13] = [
     ("ko", "한국어"),
 ];
 
+/// the table's lines with `{}` in them (messages with a name or number inside): the English cut at the holes, longest first
+static MESSAGES: RwLock<Vec<(Vec<&'static str>, &'static str)>> = RwLock::new(Vec::new());
 static TABLE: RwLock<Option<HashMap<&'static str, &'static str>>> = RwLock::new(None);
 
 fn source(code: &str) -> &'static str {
@@ -65,6 +67,10 @@ pub fn parse(text: &'static str) -> HashMap<&'static str, &'static str> {
 /// switch the interface to `code` ("en" or unknown = English)
 pub fn set(code: &str) {
     let table = Some(parse(source(code))).filter(|t| !t.is_empty());
+    if let Ok(mut w) = MESSAGES.write() {
+        *w = table.iter().flatten().filter(|(en, _)| en.contains("{}")).map(|(en, tr)| (en.split("{}").collect(), *tr)).collect();
+        w.sort_by_key(|(p, _)| std::cmp::Reverse(p.iter().map(|x| x.len()).sum::<usize>()));
+    }
     if let Ok(mut w) = TABLE.write() {
         *w = table;
     }
@@ -75,6 +81,60 @@ pub fn set(code: &str) {
 /// `s` in the chosen language
 pub fn tr(s: &str) -> &str {
     TABLE.read().ok().and_then(|r| r.as_ref().and_then(|t| t.get(s).copied())).unwrap_or(s)
+}
+
+/// A finished message in the chosen language. The code keeps the English one (the warning colour, the error log and the
+/// tests go by its words); here it is matched with the table's `{}` lines and put together again, what stood in the holes
+/// included. A message of several sentences goes sentence by sentence when it isn't in the table as a whole.
+pub fn msg(s: &str) -> String {
+    TABLE.read().ok().filter(|t| t.is_some()).map_or_else(|| s.to_string(), |t| MESSAGES.read().map_or_else(|_| s.to_string(), |m| translate(s, t.as_ref().unwrap(), &m, 0)))
+}
+
+fn translate(s: &str, table: &HashMap<&'static str, &'static str>, messages: &[(Vec<&'static str>, &'static str)], depth: u8) -> String {
+    if let Some(t) = table.get(s) {
+        return t.to_string();
+    }
+    if depth > 4 || !s.contains(char::is_alphabetic) {
+        return s.to_string();
+    }
+    for (parts, to) in messages {
+        if let Some(holes) = holes(s, parts) {
+            let mut out = String::new();
+            for (k, t) in to.split("{}").enumerate() {
+                if k > 0 {
+                    out.push_str(&holes.get(k - 1).map_or(String::new(), |h| translate(h, table, messages, depth + 1)));
+                }
+                out.push_str(t);
+            }
+            return out;
+        }
+    }
+    // the first sentence end with something known on one side of it
+    for (i, _) in s.match_indices(". ") {
+        let (a, b) = (&s[..i], &s[i + 2..]);
+        let (ta, tb) = (translate(a, table, messages, depth + 2), translate(b, table, messages, depth + 1));
+        if ta != a || tb != b {
+            return format!("{ta}. {tb}");
+        }
+    }
+    s.to_string()
+}
+
+/// what stands in the holes between `parts`; None when `s` isn't that message
+fn holes<'a>(s: &'a str, parts: &[&str]) -> Option<Vec<&'a str>> {
+    if parts.iter().map(|p| p.trim().len()).sum::<usize>() < 4 {
+        return None; // "{} {}" fits everything
+    }
+    let mut rest = s.strip_prefix(parts[0])?;
+    let (last, middle) = parts[1..].split_last()?;
+    let mut out = Vec::new();
+    for p in middle {
+        let i = rest.find(p)?;
+        out.push(&rest[..i]);
+        rest = &rest[i + p.len()..];
+    }
+    out.push(rest.strip_suffix(last)?);
+    Some(out)
 }
 
 /// Noto Sans JP / SC / KR (OFL, THIRD_PARTY.md) cut down to the glyphs in each table (`fonts/subset.py`), plus two tiny
@@ -120,6 +180,25 @@ pub fn fonts(ctx: &eframe::egui::Context, code: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_message_is_put_together_in_the_language() {
+        let table: HashMap<&'static str, &'static str> = [
+            ("Moving to {}, {}", "Fahre nach {}, {}"),
+            ("Couldn't connect: {}", "Keine Verbindung: {}"),
+            ("not an address: {}", "keine Adresse: {}"),
+            ("Is it on?", "Ist er an?"),
+            ("{} {}", "nie {} {}"),
+        ]
+        .into();
+        let mut m: Vec<(Vec<&str>, &str)> = table.iter().filter(|(e, _)| e.contains("{}")).map(|(e, t)| (e.split("{}").collect(), *t)).collect();
+        m.sort_by_key(|(p, _)| std::cmp::Reverse(p.iter().map(|x| x.len()).sum::<usize>()));
+        let t = |s: &str| translate(s, &table, &m, 0);
+        assert_eq!(t("Moving to 3 mm, 4 mm"), "Fahre nach 3 mm, 4 mm");
+        assert_eq!(t("Couldn't connect: not an address: x. Is it on?"), "Keine Verbindung: keine Adresse: x. Ist er an?");
+        assert_eq!(t("Something else entirely"), "Something else entirely");
+        assert_eq!(t("日本. é. ok"), "日本. é. ok");
+    }
 
     #[test]
     fn every_table_reads_whole_and_keeps_its_tags() {

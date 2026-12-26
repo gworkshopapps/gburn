@@ -1272,3 +1272,793 @@ GBurn never saves an older copy over newer work in your account without asking. 
 A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	Một văn bản biến đổi chạy theo hình đã bị xóa: nó được khắc như hiện tại, số hoặc tên không đổi
 {font} isn't on this computer: variable text burns in Liberation Sans	{font} không có trên máy tính này: văn bản biến đổi được khắc bằng Liberation Sans
 A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	Một mã QR hoặc mã vạch không có gì để khắc: lần này văn bản của nó trống, hoặc loại mã đó không chứa được
+Is the laser on and in the same network as this computer, and is its address right (Machine Settings › Controller)? On a Mac: System Settings › Privacy & Security › Local Network must allow GBurn	Laser đã bật và cùng mạng với máy tính này chưa, địa chỉ của nó có đúng không (Cài đặt máy › Bộ điều khiển)? Trên Mac: Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ phải cho phép GBurn
+Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more	Laser đã bật và cáp USB đã cắm chưa? Đóng các chương trình laser khác (LightBurn, LaserGRBL), rút cáp, cắm lại rồi kết nối lần nữa
+The laser starts moving and firing	Laser bắt đầu di chuyển và bắn
+Delete it for good?	Xóa vĩnh viễn?
+This can't be undone.	Không thể hoàn tác việc này.
+Drag to any moment of the job	Kéo đến thời điểm bất kỳ của công việc
+Slower	Chậm hơn
+How fast the simulation runs against real time	Tốc độ mô phỏng so với thời gian thực
+Faster	Nhanh hơn
+How it might look on the material: a rough guide (darker = more power for the speed)	Trông có thể thế nào trên vật liệu: ước lượng sơ bộ (đậm hơn = công suất lớn hơn so với tốc độ)
+The moves with the beam off: none, the last 200, or the whole job	Các đường di chuyển khi tắt tia: không hiện, 200 đường cuối, hoặc cả công việc
+Number the cuts in the order they run (fills and pictures aren't numbered)	Đánh số các đường cắt theo thứ tự chạy (vùng tô và ảnh không đánh số)
+Run the job from the cut under the slider (to finish a stopped job)	Chạy công việc từ đường cắt ở vị trí thanh trượt (để làm xong việc đã dừng)
+New rectangles get round corners this big (0 = square)	Hình chữ nhật mới được bo góc cỡ này (0 = góc vuông)
+Sums, units and your variables work: 1/2in, gap * 2. Esc puts the old number back	Phép tính, đơn vị và biến của bạn đều dùng được: 1/2in, gap * 2. Esc trả lại số cũ
+Click to switch between the bed and the shape you picked first	Bấm để chuyển giữa bàn cắt và hình bạn chọn đầu tiên
+One shape lines up with the bed; several line up with the one you picked first	Một hình thì căn theo bàn cắt; nhiều hình thì căn theo hình bạn chọn đầu tiên
+Paused: press Resume to go on	Đã tạm dừng: nhấn Tiếp tục để chạy tiếp
+Move the laser here	Đưa đầu laser đến đây
+Set the user origin here	Đặt gốc người dùng tại đây
+Start the Cut Here	Bắt đầu cắt từ đây
+The selected shape's cut begins at the outline point nearest this spot	Đường cắt của hình đã chọn bắt đầu tại điểm trên đường viền gần chỗ này nhất
+Add a Tab Here	Thêm mấu giữ tại đây
+A bridge the cut leaves at the outline point nearest this spot (the layer's tab length)	Một cầu nối mà đường cắt chừa lại ở điểm trên đường viền gần chỗ này nhất (chiều dài mấu của lớp)
+Clear the Tabs	Xóa các mấu giữ
+Clear the Start Point	Xóa điểm bắt đầu
+Click: work on this layer · ⇧-click: select its shapes · double-click: name it · right-click: more	Bấm: làm việc trên lớp này · ⇧-bấm: chọn các hình của nó · bấm đúp: đặt tên · bấm phải: thêm
+What's on this layer: its groups and shapes. Click one to select it, double-click to name it.	Những gì có trên lớp này: các nhóm và hình. Bấm để chọn, bấm đúp để đặt tên.
+This layer's burn settings, in their own window	Cài đặt đốt của lớp này, trong cửa sổ riêng
+Show / hide what's in this group	Hiện / ẩn nội dung của nhóm này
+Locked or hidden: right-click to delete it, or unlock it (Edit › Unlock All) or show its layer to pick it	Bị khóa hoặc ẩn: bấm phải để xóa, hoặc mở khóa (Sửa › Mở khóa tất cả) hay hiện lớp của nó để chọn được
+Click: select · ⇧-click: add · double-click: name it · drag onto a layer to move it there, or between lines to reorder	Bấm: chọn · ⇧-bấm: thêm · bấm đúp: đặt tên · kéo lên một lớp để chuyển sang đó, hoặc giữa các dòng để đổi thứ tự
+How strongly pictures that don't burn show under the design	Ảnh không đốt hiện đậm nhạt thế nào bên dưới thiết kế
+Choose your machine from the list (work area, home corner, controller)	Chọn máy của bạn từ danh sách (vùng làm việc, góc home, bộ điều khiển)
+Remove this layer and its shapes (Undo brings them back)	Gỡ lớp này cùng các hình của nó (Hoàn tác để lấy lại)
+Cut later: move the layer down	Cắt sau: chuyển lớp xuống
+Cut earlier: move the layer up	Cắt trước: chuyển lớp lên
+Another operation on the same shapes, right after this one (e.g. engrave, then score round it)	Một thao tác khác trên cùng các hình, ngay sau thao tác này (vd. khắc, rồi vạch viền quanh)
+Remove this sub-layer	Gỡ lớp con này
+A copy of this sub-layer, right after it	Một bản sao của lớp con này, ngay sau nó
+Run this sub-layer earlier	Chạy lớp con này sớm hơn
+Run this sub-layer later	Chạy lớp con này muộn hơn
+Copy this layer's cut settings, to paste onto another layer	Sao chép cài đặt cắt của lớp này để dán sang lớp khác
+This layer takes the copied cut settings (keeps its name and colour)	Lớp này nhận cài đặt cắt đã sao chép (giữ tên và màu)
+New layers of this mode start with these settings	Lớp mới ở chế độ này sẽ bắt đầu với các cài đặt này
+Back to the default settings for this mode	Trở về cài đặt mặc định của chế độ này
+Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: công suất ở các góc, nơi đầu laser chạy chậm lại; 0 = bằng Công suất
+Galvo (fibre) pulse frequency	Tần số xung galvo (sợi quang)
+MOPA pulse width, ns (0 = the source's own)	Độ rộng xung MOPA, ns (0 = theo nguồn)
+Space between scan lines, and the same as dots per inch	Khoảng cách giữa các dòng quét, và tính theo số chấm mỗi inch
+Which head of a two-head Ruida burns this layer (the other gets no power)	Đầu nào của máy Ruida hai đầu sẽ đốt lớp này (đầu kia không được cấp công suất)
+Send this layer to the laser	Gửi lớp này đến laser
+Draw this layer in the design	Vẽ lớp này trong thiết kế
+Keep this layer's settings as a named material	Lưu cài đặt của lớp này thành một vật liệu có tên
+Follows this Material Library entry: saving the entry again updates the layer. Changing a setting here unlinks it	Theo mục này trong Thư viện vật liệu: lưu lại mục đó sẽ cập nhật lớp. Đổi một cài đặt ở đây sẽ hủy liên kết
+This layer's laser on / off / corner / jump delays (µs) instead of Machine Settings'	Độ trễ bật / tắt / góc / nhảy (µs) riêng của lớp này thay cho trong Cài đặt máy
+Wait this long before the layer starts	Chờ từng này trước khi lớp bắt đầu
+Wait this long after the layer ends	Chờ từng này sau khi lớp kết thúc
+The layer with its sub-layers, run this many times in turn	Lớp cùng các lớp con, chạy lần lượt chừng này lần
+G-code lasers with a Z axis: move from the starting height before this layer (− = down)	Laser G-code có trục Z: di chuyển từ độ cao ban đầu trước lớp này (− = xuống)
+Full power through corners and slow spots (dynamic M4 lowers it there); S0 between strokes	Đủ công suất qua các góc và chỗ chạy chậm (M4 động giảm ở đó); S0 giữa các nét
+Each pass moves this much more (− = down into thick stock)	Mỗi lượt di chuyển thêm từng này (− = hạ xuống vật liệu dày)
++ cuts outside the line (the part comes out bigger), − inside	+ cắt bên ngoài đường (chi tiết to hơn), − bên trong
+Bridges left uncut so parts stay in the sheet (0 = none)	Các cầu nối không cắt để chi tiết còn dính trên tấm (0 = không có)
+Off: no tabs on shapes inside other shapes (they fall out as waste)	Tắt: không đặt mấu giữ cho hình nằm trong hình khác (chúng rơi ra làm phế liệu)
+Cut shapes inside other shapes before their outline, so parts don't drop early	Cắt các hình nằm trong trước đường viền của chúng, để chi tiết không rơi sớm
+Closed shapes start this far off the line, in the waste (0 = off)	Hình kín bắt đầu cách đường từng này, trong phần phế (0 = tắt)
+Lead-in and lead-out as a quarter circle that meets the path along it	Đường vào và ra là một phần tư đường tròn tiếp xúc với đường cắt
+0 = straight out into the waste; higher comes in nearer along the path	0 = đi thẳng ra phần phế; số lớn hơn thì vào sát theo đường cắt hơn
+Run on past the start so the loop closes	Chạy quá điểm bắt đầu để vòng khép kín
+Closed shapes end by running this far off the path, into the waste (0 = off)	Hình kín kết thúc bằng cách chạy ra khỏi đường từng này, vào phần phế (0 = tắt)
+Stand still this long before each cut (ms, G-code)	Đứng yên từng này trước mỗi đường cắt (ms, G-code)
+… and after it (ms)	… và sau đó (ms)
+Beam on at this power while paused, to pierce thick stock (0 = off)	Bật tia ở công suất này khi tạm dừng, để xuyên vật liệu dày (0 = tắt)
+Circle diameter (0 = off): a wider, cleaner line on a galvo	Đường kính vòng tròn (0 = tắt): đường rộng và sạch hơn trên galvo
+How far along the path each circle moves	Mỗi vòng tròn tiến bao nhiêu dọc đường
+Fire this long at each dot (0 = off: dot mode is off)	Bắn từng này ở mỗi chấm (0 = tắt: không dùng chế độ chấm)
+Dots this far apart along the line	Các chấm cách nhau từng này dọc đường
+Cut this long (0 = no perforation)	Cắt đoạn dài này (0 = không đục lỗ)
+then skip this long	rồi bỏ qua đoạn dài này
+Run past each end of a scan line so the head is at speed while burning	Chạy quá hai đầu mỗi dòng quét để đầu laser đạt tốc độ khi đốt
+Room to reach this speed at the machine's acceleration (speed² ÷ 2 × acceleration, + 10 %)	Quãng để đạt tốc độ này với gia tốc của máy (tốc độ² ÷ 2 × gia tốc, + 10 %)
+The beam's spot makes fills and pictures grow: each burn starts and ends half this inside	Đốm tia làm vùng tô và ảnh nở ra: mỗi đoạn đốt bắt đầu và kết thúc lùi vào một nửa giá trị này
+A scan line per picture row, no resampling: for a picture already made at the right DPI	Mỗi hàng ảnh là một dòng quét, không lấy mẫu lại: dành cho ảnh đã làm đúng DPI
+After every this many passes, go over the last one again lightly (0 = never)	Cứ sau từng này lượt, đi lại nhẹ trên lượt cuối (0 = không bao giờ)
+Each pass hatches at a new angle (a hatch family: even shading on a galvo)	Mỗi lượt tô theo một góc mới (họ nét tô: đổ bóng đều trên galvo)
+The starting angle also moves on by this every time the job starts	Góc bắt đầu cũng tăng thêm từng này mỗi lần chạy công việc
+Off: all shapes scanned together, line by line. On: each part (an outline with its holes, or a group such as a word) finished before the next	Tắt: mọi hình được quét cùng lúc, từng dòng. Bật: làm xong từng phần (một đường viền cùng các lỗ, hoặc một nhóm như một từ) rồi mới sang phần kế
+Each connected area (an arm of a U, a letter) is scanned to the end before the next, so the head doesn't cross the gaps on every line	Mỗi vùng liền nhau (một nhánh chữ U, một chữ cái) được quét đến hết rồi mới sang vùng kế, để đầu laser không băng qua khoảng trống ở mọi dòng
+The interval stretches a little on each part so the lines sit evenly from edge to edge	Khoảng dòng giãn nhẹ trên mỗi phần để các dòng đều từ mép này sang mép kia
+Outlines burnt round the edge after the fill, each a gap further in: a clean edge (galvo)	Đường viền đốt quanh mép sau khi tô, mỗi vòng lùi vào thêm một khoảng: mép sạch (galvo)
+Keep the hatch this far inside the edge	Giữ nét tô cách mép vào trong từng này
+The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	Các dòng tô dừng cách mép từng này (bên trong vòng cuối): không bị cháy viền chỗ quay đầu
+A second set of lines at 90°	Một bộ đường thứ hai ở 90°
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	Công suất tăng từ Công suất tối thiểu ở mọi mép đến mức đầy tại khoảng này vào trong: vai dốc cho con dấu cao su. GRBL và galvo (sợi quang); 0 = tắt
+Scales the selection about the anchor	Co giãn vùng chọn quanh điểm neo
+Turns the selection about the anchor	Xoay vùng chọn quanh điểm neo
+Skews the selection about the anchor	Làm xiên vùng chọn quanh điểm neo
+Burns these shapes at this share of their layer's power	Đốt các hình này ở tỷ lệ này của công suất lớp
+Lower numbers burn first (all their layers); 0 = the usual order	Số nhỏ đốt trước (tất cả các lớp của chúng); 0 = thứ tự thường
+Inner corners, % of the outer (0 = a plain polygon)	Góc trong, % so với góc ngoài (0 = đa giác thường)
+Dual star: a second star this % of the size, turned half a point (0 = none)	Sao đôi: ngôi sao thứ hai bằng % này của kích thước, xoay nửa cánh (0 = không có)
+Under half the scan DPI: the picture will look blocky; use a bigger picture or a coarser line interval	Thấp hơn nửa DPI quét: ảnh sẽ bị răng cưa; hãy dùng ảnh lớn hơn hoặc khoảng cách dòng thưa hơn
+One pixel per scan line and dot: a lighter file, and what Pass-through expects	Một điểm ảnh cho mỗi dòng quét và chấm: tệp nhẹ hơn, đúng thứ Truyền thẳng cần
+Moves the picture to a layer that never burns, locks and fades it, so you can draw on top	Chuyển ảnh sang lớp không bao giờ đốt, khóa và làm mờ, để bạn vẽ lên trên
+Drag the picture's edges or corners in; Enter crops, Esc leaves it whole	Kéo các cạnh hoặc góc ảnh vào; Enter để cắt xén, Esc để giữ nguyên
+The tone round the picture's edge goes white, so it isn't burnt	Tông màu quanh mép ảnh thành trắng để không bị đốt
+Remove background: how far from the edge's tone still counts (higher takes more)	Xóa nền: khác tông mép bao xa vẫn tính (cao hơn thì xóa nhiều hơn)
+Sets the image mode, negative, contrast and sharpening as a starting point	Đặt chế độ ảnh, âm bản, độ tương phản và làm nét làm điểm khởi đầu
+Takes out specks (dust, JPEG noise)	Loại bỏ đốm lấm tấm (bụi, nhiễu JPEG)
+Cell 0 = six scan lines; 45° hides the screen best	Ô 0 = sáu dòng quét; 45° che lưới hạt tốt nhất
+A closed path fills and cuts round; an open one is a line	Đường kín thì tô và cắt vòng quanh; đường hở là một đường
+Swap the start and the direction of the cut	Đổi điểm bắt đầu và chiều cắt
+Line the picked points up under the first one	Căn các điểm đã chọn thẳng dưới điểm đầu tiên
+Line the picked points up level with the first one	Căn các điểm đã chọn ngang với điểm đầu tiên
+The cut of this shape begins at this point (Line layers)	Đường cắt của hình này bắt đầu tại điểm này (lớp Đường)
+Open the path at this point (an open path splits in two)	Mở đường tại điểm này (đường hở tách làm hai)
+The segment from this point to the next becomes a straight line	Đoạn từ điểm này đến điểm kế thành đường thẳng
+The segment from this point to the next becomes a curve (drag its handles)	Đoạn từ điểm này đến điểm kế thành đường cong (kéo tay nắm của nó)
+This corner becomes an arc of the radius beside it (both sides straight)	Góc này thành một cung có bán kính ghi bên cạnh (hai cạnh đều thẳng)
+Remove fillet: the curve at this point goes and the straight sides meet in a corner	Bỏ bo góc: đường cong tại điểm này mất đi và hai cạnh thẳng gặp nhau thành góc
+The next point along the path	Điểm kế tiếp dọc đường
+Find My Laser: an EZCAD2 galvo board on USB, and GRBL on every serial port	Tìm laser của tôi: bo galvo EZCAD2 qua USB, và GRBL trên mọi cổng serial
+The controller's own numbers, as its screen shows them (from its home corner). GBurn's X / Y count from the bed's front-left, like the design.	Số liệu của chính bộ điều khiển, như màn hình của nó hiển thị (tính từ góc home của nó). X / Y của GBurn tính từ góc trước trái của bàn, giống thiết kế.
+Used for the time estimate only. Read from the controller's settings (addresses not yet checked on every Ruida: compare with its panel)	Chỉ dùng để ước tính thời gian. Đọc từ cài đặt bộ điều khiển (địa chỉ chưa được kiểm trên mọi Ruida: hãy so với bảng điều khiển)
+Remember the head's position as the user origin (Machine Settings › Start from › User origin)	Nhớ vị trí đầu laser làm gốc người dùng (Cài đặt máy › Bắt đầu từ › Gốc người dùng)
+Move the head to the user origin	Đưa đầu laser về gốc người dùng
+Forget the user origin	Quên gốc người dùng
+Move the head to the selection's job origin point	Đưa đầu laser đến điểm gốc công việc của vùng chọn
+Remember where the head is	Nhớ vị trí của đầu laser
+−10 % now	−10 % ngay
++10 % now	+10 % ngay
+Your own step, e.g. 0.5 or 25	Bước của riêng bạn, vd. 0.5 hoặc 25
+Keep a jog button pressed to keep moving; let go to stop	Giữ nút di chuyển để đi tiếp; thả ra để dừng
+With nothing selected, the arrow keys jog the head by the step (⇧ = ten steps)	Khi không chọn gì, phím mũi tên di chuyển đầu laser theo bước (⇧ = mười bước)
+Stop the laser now	Dừng laser ngay
+FIRES THE LASER: burns the box Frame traces, once, with the first burning layer's speed and power, so you can see where the job will land	BẮN LASER: đốt hộp mà nút Khung đi theo, một lần, với tốc độ và công suất của lớp đốt đầu tiên, để bạn thấy công việc sẽ rơi vào đâu
+Watch the job on screen from the start (the laser doesn't move)	Xem công việc trên màn hình từ đầu (laser không di chuyển)
+Which point of the design sits where the head is (user origin: at the saved spot)	Điểm nào của thiết kế nằm tại chỗ đầu laser (gốc người dùng: tại vị trí đã lưu)
+Take the job origin from the selected shapes' box (with Burn only the selected shapes: burn one part where the head is)	Lấy gốc công việc từ hộp bao các hình đã chọn (cùng với Chỉ đốt các hình đã chọn: đốt một chi tiết tại chỗ đầu laser)
+The selection's width × height	Chiều rộng × chiều cao của vùng chọn
+Remove This Page	Gỡ trang này
+This page's name	Tên của trang này
+Switch between millimetres and inches	Đổi giữa milimét và inch
+Send this problem to GBurn with the details filled in	Gửi vấn đề này cho GBurn, đã điền sẵn chi tiết
+Right-click: favourite / hide	Bấm phải: yêu thích / ẩn
+Use a .ttf / .otf file (or drop one on the canvas)	Dùng tệp .ttf / .otf (hoặc thả lên vùng vẽ)
+Extra space between letters, % of the height	Khoảng cách thêm giữa các chữ, % chiều cao
+Line to line, × the height	Từ dòng này đến dòng kia, × chiều cao
+When the words change, this edge of the text stays where it is	Khi chữ thay đổi, mép này của văn bản giữ nguyên
+Narrow (under 100) or wide letters	Chữ hẹp (dưới 100) hoặc rộng
+Lean the letters (italic); negative leans back	Làm nghiêng chữ (in nghiêng); số âm nghiêng về sau
+A line wider than this is squeezed to fit (names from a CSV, serials); 0 = never	Dòng rộng hơn mức này bị ép cho vừa (tên từ CSV, số sê-ri); 0 = không bao giờ
+Shrink the whole line, height too, instead of squeezing the letters narrower	Thu nhỏ cả dòng, kể cả chiều cao, thay vì ép chữ hẹp lại
+% of the shape's length	% chiều dài của hình
+Round a closed shape: inside it along the bottom (else outside along the top)	Quanh một hình kín: bên trong, dọc phía dưới (nếu không thì bên ngoài, dọc phía trên)
+The letters bend with the path (else each one stands straight on it)	Chữ uốn theo đường (nếu không thì mỗi chữ đứng thẳng trên đường)
+Hebrew / Arabic: letters run from the right; numbers and Latin words stay left to right	Tiếng Hebrew / Ả Rập: chữ chạy từ phải sang; số và từ Latinh vẫn từ trái sang phải
+How much the number goes up after each Start	Số tăng bao nhiêu sau mỗi lần Bắt đầu
+0 = no end	0 = không có điểm cuối
+Name tags, numbered parts: the first row names the columns; type {column} in the text	Thẻ tên, chi tiết đánh số: dòng đầu đặt tên cột; gõ {column} trong văn bản
+Previous row	Dòng trước
+Next row	Dòng sau
+Forget the data file	Quên tệp dữ liệu
+Burn this file now	Đốt tệp này ngay
+Delete it from the controller	Xóa khỏi bộ điều khiển
+Up to 8 letters or digits	Tối đa 8 chữ cái hoặc chữ số
+The digits or letters under the bars	Chữ số hoặc chữ cái dưới các vạch
+Go back to before this step	Quay về trước bước này
+Redo up to this step	Làm lại đến bước này
+Its outlines, for any design later	Đường viền của nó, cho mọi thiết kế sau này
+SVG, DXF, LightBurn or PDF files, one entry each	Tệp SVG, DXF, LightBurn hoặc PDF, mỗi tệp một mục
+Remove this variable	Gỡ biến này
+Delete this template	Xóa mẫu này
+Fade it to see the design over it	Làm mờ để thấy thiết kế bên trên
+The computer's or a USB camera above the bed	Camera của máy tính hoặc camera USB đặt phía trên bàn
+A photo of the bed from above (a phone works)	Ảnh chụp bàn từ trên xuống (điện thoại là được)
+A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Camera góc rộng làm cong đường thẳng: kéo cái này đến khi các mép bàn thẳng ra (− cho méo thùng), rồi Đặt lại
+Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Bấm dọc theo các mép thẳng trên bàn (thanh ray, thước, mép tổ ong), GBurn sẽ tính ra độ cong
+How many, the original counted	Bao nhiêu cái, tính cả bản gốc
+The point they turn round (blank = the selection's own centre: they pile up, so type one)	Điểm mà chúng xoay quanh (để trống = tâm vùng chọn: chúng chồng lên nhau, nên hãy nhập một điểm)
+The centre of the selected shape(s) is the mark	Tâm của (các) hình đã chọn là dấu mốc
+Jog the red dot / head onto this mark on the sheet first (Laser panel)	Trước hết di chuyển chấm đỏ / đầu laser đến dấu này trên tấm (bảng Laser)
+Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Bấm vào dấu tại chỗ lớp phủ camera hiển thị nó (trước tiên: Laser › Lớp phủ camera)
+Turn and move the whole design onto the sheet (undo puts it back)	Xoay và chuyển toàn bộ thiết kế lên tấm vật liệu (hoàn tác để trả lại)
+Each copy's serial number / CSV row is one more than the last (LightBurn's Offset)	Số sê-ri / dòng CSV của mỗi bản sao lớn hơn bản trước một (Offset của LightBurn)
+Extra width for every slot. For a tight fit leave 0 and set the layer's Kerf offset to your beam's width	Độ rộng thêm cho mọi rãnh. Để khớp chặt, để 0 và đặt Bù rãnh cắt của lớp bằng độ rộng tia của bạn
+How many (5), or how far apart (20mm, 1in)	Số lượng (5), hoặc khoảng cách giữa chúng (20mm, 1in)
+Remove from the library	Gỡ khỏi thư viện
+Set the current layer to this	Đặt lớp hiện tại theo mục này
+Line art, handwriting, signatures: one line along each stroke instead of its outline (one pass, or a pen)	Tranh nét, chữ viết tay, chữ ký: một đường dọc mỗi nét thay vì đường viền (một lượt, hoặc bút vẽ)
+Pick your laser from the list: the work area, home corner and controller fill in	Chọn laser của bạn từ danh sách: vùng làm việc, góc home và bộ điều khiển được điền sẵn
+Every change below is kept at once; a saved machine lets you switch between lasers with one pick	Mọi thay đổi bên dưới được lưu ngay; máy đã lưu cho bạn đổi giữa các laser chỉ bằng một lần chọn
+Every controller's settings, not only the device's	Cài đặt của mọi bộ điều khiển, không chỉ của thiết bị này
+The xTool M1 focuses by height: the head goes to 17 mm less this	xTool M1 lấy nét theo độ cao: đầu laser xuống 17 mm trừ đi giá trị này
+Engraving (fills, pictures); 0 = the same as cutting	Khắc (vùng tô, ảnh); 0 = giống khi cắt
+Used for the time estimate	Dùng để ước tính thời gian
+0 = no limit; used for the time estimate	0 = không giới hạn; dùng để ước tính thời gian
+GRBL diodes without a pointer: a faint beam draws the frame (0 = off, the beam stays off)	Diode GRBL không có đèn chỉ: một tia yếu vẽ khung (0 = tắt, tia vẫn tắt)
+A pointer beside the lens: Frame moves the head so the dot traces the design. 0, 0 = no offset	Đèn chỉ cạnh thấu kính: nút Khung đưa đầu laser để chấm sáng đi theo thiết kế. 0, 0 = không lệch
+What kind of controller the laser has: this page then shows its settings, and Connect uses it. A G-code laser's USB port is picked in the Laser tab. Disconnect to change it	Laser có loại bộ điều khiển nào: trang này sẽ hiện cài đặt của nó và nút Kết nối sẽ dùng nó. Cổng USB của laser G-code được chọn ở thẻ Laser. Ngắt kết nối để đổi
+Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd	Laser G-code chạy firmware nào: nó quyết định lệnh công suất và đơn vị tạm dừng trong tệp. Trừ GRBL, tất cả được gửi từng dòng một; Marlin, RepRapFirmware và Snapmaker được giao tiếp kiểu Marlin (M114, G28, M410). RepRapFirmware còn cần dòng M452 trong G-code bắt đầu. Klipper cần [pwm_tool] và macro M3 / M5 trong printer.cfg: xuất tệp rồi chạy từ Mainsail hoặc Fluidd
+FluidNC / grblHAL over Wi-Fi or Ethernet (Telnet, port 23). The browser reaches it through GBurn Link.	FluidNC / grblHAL qua Wi-Fi hoặc Ethernet (Telnet, cổng 23). Trình duyệt kết nối đến nó qua GBurn Link.
+Slower; for controllers that lose characters when their buffer is kept full (some ESP32 boards)	Chậm hơn; dành cho bộ điều khiển bị mất ký tự khi bộ đệm luôn đầy (một số bo ESP32)
+The K40's board has no power control: with this on, the layer's power % pulses the beam (100 % = on all the time, 50 % = every other thousandth of an inch, as MeerK40t's PPI). The knob still sets the top. Off = the knob alone	Bo của K40 không điều khiển được công suất: khi bật mục này, % công suất của lớp sẽ tạo xung tia (100 % = bật suốt, 50 % = cứ cách một phần nghìn inch, như PPI của MeerK40t). Núm vặn vẫn đặt mức tối đa. Tắt = chỉ dùng núm vặn
+The controller's IP (Thunder: the machine's Network settings; LightBurn Bridge is 10.0.3.3)	IP của bộ điều khiển (Thunder: cài đặt Mạng trên máy; LightBurn Bridge là 10.0.3.3)
+Each layer then picks laser 1, laser 2 or both (Cut settings › Laser head)	Khi đó mỗi lớp chọn laser 1, laser 2 hoặc cả hai (Cài đặt cắt › Đầu laser)
+GRBL: the corner where the machine homes and calls 0,0 (most diode lasers: front left)	GRBL: góc mà máy về home và gọi là 0,0 (đa số laser diode: trước trái)
+For a machine wired with X and Y the other way round (G-code, jogs, Frame)	Cho máy đấu dây đảo X và Y (G-code, di chuyển đầu, Khung)
+Overscan and white space in fills and pictures go as fast G0 moves (LightBurn's G0 overscan / fast whitespace)	Phần quét lố và khoảng trắng trong vùng tô và ảnh đi bằng lệnh G0 nhanh (G0 overscan / fast whitespace của LightBurn)
+M73 P… R… lines: percent done and minutes left on machines with a screen (Marlin, Prusa). GRBL doesn't know M73: leave off	Các dòng M73 P… R…: phần trăm đã xong và số phút còn lại trên máy có màn hình (Marlin, Prusa). GRBL không hiểu M73: hãy để tắt
+Tags filled at export: {minutes} {seconds} (the estimate), {diameter} (rotary), {bed_w} {bed_h}, {name}, {date} {time} {n}	Thẻ được điền khi xuất: {minutes} {seconds} (ước tính), {diameter} (trục xoay), {bed_w} {bed_h}, {name}, {date} {time} {n}
+A Console button that sends these lines	Một nút trên Bảng lệnh gửi các dòng này
+Some UV sources mark harder at lower values: tick it when 10 % burns darker than 50 %	Một số nguồn UV khắc đậm hơn ở giá trị thấp: đánh dấu nếu 10 % đốt đậm hơn 50 %
+EZCAD's .cor file for your lens	Tệp .cor của EZCAD cho thấu kính của bạn
+The head is mounted a quarter turn round: a mark's X runs along the machine's Y	Đầu quét được lắp lệch một phần tư vòng: trục X của nét khắc chạy theo trục Y của máy
+The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	Ngõ ra trên bo nối với đèn chỉ đỏ (mặc định của EZCAD là 8). Laser › Tìm chân đèn chỉ đỏ sẽ thử từng ngõ một
+Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Hiệu chỉnh cho bề mặt cong: thiết kế là bề mặt trải phẳng, canh giữa theo đường đỉnh của vật
+The object's diameter	Đường kính của vật
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Từ gương đến mặt phẳng tiêu cự: khoảng cách lấy nét cộng khoảng từ thấu kính đến tâm gương
+Jump speed: the mirrors' speed with the beam off	Tốc độ nhảy: tốc độ của gương khi tắt tia
+G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: mâm cặp trên trục A riêng, di chuyển theo độ (grblHAL và các bo 4 trục khác); tắt = trục xoay cắm thay vào trục Y
+Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Quãng đi Y mà bộ điều khiển cần cho một vòng đầy (thử: di chuyển Y đúng chừng này, vật phải quay một vòng)
+Jog Y one turn's travel, beam off: the object should turn exactly once	Di chuyển Y một vòng, tắt tia: vật phải quay đúng một vòng
+How tall (along the turn) you drew a test square	Chiều cao (theo chiều quay) của ô vuông thử bạn đã vẽ
+What it measured round the object after burning	Số đo quanh vật sau khi đốt
+Changes mm per turn (A axis: the diameter) so the next burn comes out the drawn size	Đổi số mm mỗi vòng (trục A: đường kính) để lần đốt sau ra đúng cỡ đã vẽ
+File › Export Settings / Import Settings	Tệp › Xuất cài đặt / Nhập cài đặt
+Outlines drawn as separate lines (CAD files) become one closed shape	Đường viền vẽ bằng các đoạn rời (tệp CAD) thành một hình kín
+Off: the drawing tool stays on, to draw several shapes in a row	Tắt: công cụ vẽ vẫn bật, để vẽ liên tiếp nhiều hình
+A card with the machine, time and each layer's settings; Start burning begins the job	Một thẻ ghi máy, thời gian và cài đặt từng lớp; Bắt đầu đốt sẽ chạy công việc
+Every Start: date, time, design, machine, estimate (CSV)	Mỗi lần Bắt đầu: ngày, giờ, thiết kế, máy, ước tính (CSV)
+For your own script that changes the file for your machine. GBurn starts the program with the file's path as its last argument. Only after Export G-code, never at Start. It stays on this computer: designs, saved machines and exported settings don't carry it.	Dành cho script của bạn để sửa tệp cho phù hợp máy. GBurn khởi chạy chương trình với đường dẫn tệp là đối số cuối. Chỉ sau khi Xuất G-code, không bao giờ khi Bắt đầu. Nó chỉ ở trên máy tính này: thiết kế, máy đã lưu và cài đặt đã xuất không mang theo.
+Go before the file's path. Put quotes round anything with spaces in it	Đứng trước đường dẫn tệp. Đặt dấu ngoặc kép quanh phần nào có khoảng trắng
+LightBurn's commands: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nFor AI agents and scripts: STATE (JSON), COMMANDS (every command id), CMD:id (runs it like a menu click), SAVE:path.	Các lệnh của LightBurn: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nCho tác tử AI và script: STATE (JSON), COMMANDS (mọi id lệnh), CMD:id (chạy như bấm trong menu), SAVE:path.
+Another program can then fire the laser. Only turn this on for your own automation, with someone at the machine.	Khi đó chương trình khác có thể bắn laser. Chỉ bật cho tự động hóa của riêng bạn, khi có người đứng cạnh máy.
+Which point of the design the job starts from	Công việc bắt đầu từ điểm nào của thiết kế
+Play	Phát
+Output on: this layer is sent to the laser. Click to leave it out.	Đầu ra bật: lớp này được gửi đến laser. Bấm để bỏ ra.
+Output off: designed, not burnt. Click to send it.	Đầu ra tắt: chỉ thiết kế, không đốt. Bấm để gửi.
+Shown. Click to hide the layer in the design.	Đang hiện. Bấm để ẩn lớp trong thiết kế.
+Hidden. Click to show it.	Đang ẩn. Bấm để hiện.
+Switched off: not burnt	Đã tắt: không đốt
+Drop the curve handles: straight lines meet here	Bỏ tay nắm đường cong: các đường thẳng gặp nhau tại đây
+Give the point curve handles along its neighbours	Cho điểm này tay nắm đường cong theo các điểm lân cận
+Fold the jog pad and Start from away	Thu gọn cụm nút di chuyển và Bắt đầu từ
+Show the jog pad and Start from	Hiện cụm nút di chuyển và Bắt đầu từ
+Not a favourite any more	Không còn là yêu thích
+Favourite: keeps this machine at the top of the list	Yêu thích: giữ máy này ở đầu danh sách
+The laser this design is for (saved with it). Click to choose another.	Laser mà thiết kế này dành cho (lưu cùng thiết kế). Bấm để chọn máy khác.
+Pick your laser from the list: work area, controller and lens are filled in	Chọn laser của bạn từ danh sách: vùng làm việc, bộ điều khiển và thấu kính được điền sẵn
+Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Đốt thiết kế TRÊN TRỤC XOAY (Cài đặt máy › Trục xoay đang bật: Y quay mâm cặp). Trước hết kiểm tra vật liệu, tiêu cự và thông gió.
+Burn the design. Check the material, the focus and the ventilation first.	Đốt thiết kế. Trước hết kiểm tra vật liệu, tiêu cự và thông gió.
+Ruida (network)	Ruida (mạng)
+Ruida (USB)	Ruida (USB)
+GRBL (network: FluidNC / grblHAL)	GRBL (mạng: FluidNC / grblHAL)
+Galvo (EZCAD2 USB)	Galvo (EZCAD2 USB)
+Simulated galvo	Galvo mô phỏng
+K40 (M2 Nano USB)	K40 (M2 Nano USB)
+xTool M1 (network)	xTool M1 (mạng)
+GRBL over USB (this browser)	GRBL qua USB (trình duyệt này)
+GBurn closed by itself while the last design opened, so it isn't opened again now. File › Open Recent (or Open from Account) still has it	GBurn đã tự đóng khi đang mở thiết kế gần nhất nên lần này không mở lại. Tệp › Mở gần đây (hoặc Mở từ tài khoản) vẫn còn nó
+Connect, and no job running, to move the head	Kết nối và không có công việc đang chạy thì mới di chuyển được đầu laser
+Moving to {}, {}	Đang đi đến {}, {}
+Take or load a photo first	Hãy chụp hoặc tải ảnh trước
+Click all four marks on the photo	Bấm cả bốn dấu trên ảnh
+Those marks are in a line: pick four spread-out points	Các dấu đó nằm thẳng hàng: hãy chọn bốn điểm phân tán
+Camera overlay on the bed (locked, never burnt): place the design on the material	Lớp phủ camera trên bàn (đã khóa, không bao giờ đốt): đặt thiết kế lên vật liệu
+That photo couldn't be read	Không đọc được ảnh đó
+Click the four marks on the photo, in order	Bấm bốn dấu trên ảnh theo thứ tự
+{} isn't on this computer: variable text burns in Liberation Sans	{} không có trên máy tính này: văn bản biến đổi đốt bằng Liberation Sans
+the clean-up passes burn	các lượt dọn đốt
+Greyscale burns	Thang xám đốt
+{} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): trên Ruida {} ở công suất đầy của lớp. {}
+Set Clean up every to 0	Đặt Dọn sau mỗi về 0
+Pick a dither, such as Stucki	Hãy chọn một kiểu dither, ví dụ Stucki
+Live Power override: this job burns at {} % of its settings (Laser tab › 100 puts it back)	Chỉnh công suất trực tiếp: công việc này đốt ở {} % so với cài đặt (thẻ Laser › 100 để trả lại)
+The frame goes {} past the bed's edge: move the design, or press Frame again within 5 s	Khung vượt {} ra ngoài mép bàn: hãy dời thiết kế, hoặc nhấn Khung lần nữa trong 5 s
+The job runs {} past the bed's edge: move it, or press Start again within 5 s to burn anyway	Công việc vượt {} ra ngoài mép bàn: hãy dời nó, hoặc nhấn Bắt đầu lần nữa trong 5 s để vẫn đốt
+Finishing the update, then GBurn quits…	Đang hoàn tất cập nhật, rồi GBurn sẽ thoát…
+Finishing the save, then GBurn quits…	Đang hoàn tất lưu, rồi GBurn sẽ thoát…
+Still saving to your account: try again in a moment	Vẫn đang lưu vào tài khoản của bạn: thử lại sau giây lát
+The laser is stopping: wait a moment	Laser đang dừng: chờ một chút
+A job is running: Pause or Stop it first	Đang chạy một công việc: hãy Tạm dừng hoặc Dừng trước
+Not started: the laser hasn't told GBurn its power scale ($30). GBurn asked again: try once more in a moment. If this stays, set S for 100 % in Machine Settings › Controller (often 1000 or 255)	Chưa bắt đầu: laser chưa cho GBurn biết thang công suất ($30). GBurn đã hỏi lại: thử lại sau giây lát. Nếu vẫn vậy, hãy đặt S cho 100 % trong Cài đặt máy › Bộ điều khiển (thường là 1000 hoặc 255)
+Cut order set	Đã đặt thứ tự cắt
+Layer {} set to “{}”	Lớp {} được đặt theo “{}”
+Disconnect before switching machines	Ngắt kết nối trước khi đổi máy
+Type a name for this machine first	Trước hết hãy đặt tên cho máy này
+Saved this machine as “{}”: changes to it are kept as you make them	Đã lưu máy này thành “{}”: thay đổi được giữ ngay khi bạn thực hiện
+Removed the machine “{}”	Đã gỡ máy “{}”
+Snapping to points, middles and centres of shapes	Đang hút vào điểm, trung điểm và tâm của hình
+Object snap off	Đã tắt hút vào đối tượng
+Opened {} from GCarve	Đã mở {} từ GCarve
+Select a picture first	Trước hết hãy chọn một ảnh
+The picture couldn't be processed	Không xử lý được ảnh
+Select two or more shapes: the others take the first one's size	Chọn hai hình trở lên: các hình khác lấy kích thước của hình đầu tiên
+Select shapes and connect the laser	Chọn hình và kết nối laser
+Scaled to {} % to fit the bed	Đã co giãn còn {} % cho vừa bàn
+Couldn't read: {}	Không đọc được: {}
+{} groups: each outline with what's inside it	{} nhóm: mỗi đường viền cùng những gì bên trong
+Those are one group already	Chúng đã là một nhóm rồi
+The last layer stays: a design needs one	Lớp cuối cùng được giữ lại: thiết kế cần ít nhất một lớp
+Removed the layer {} and its {} shapes (Undo brings them back)	Đã gỡ lớp {} cùng {} hình của nó (Hoàn tác để lấy lại)
+Removed the layer {}	Đã gỡ lớp {}
+Select a picture first (Draw › Picture)	Trước hết hãy chọn một ảnh (Vẽ › Ảnh)
+Controller Settings reads a connected Ruida	Cài đặt bộ điều khiển chỉ đọc được từ Ruida đã kết nối
+Read the settings first	Trước hết hãy đọc cài đặt
+Written to the controller: {} = {}	Đã ghi vào bộ điều khiển: {} = {}
+Controller Files lists a connected Ruida's memory	Tệp trên bộ điều khiển liệt kê bộ nhớ của Ruida đã kết nối
+Sending “{}” to the controller	Đang gửi “{}” đến bộ điều khiển
+Get Controller Info reads a connected Ruida	Xem thông tin bộ điều khiển chỉ đọc được từ Ruida đã kết nối
+Connect a GRBL laser first (USB serial or the simulated laser)	Trước hết kết nối laser GRBL (USB serial hoặc laser mô phỏng)
+Stopped trying pins	Đã ngừng thử các chân
+Trying pin 1 for the red pointer: watch the lens; press Stop when the dot shows	Đang thử chân 1 cho đèn chỉ đỏ: nhìn vào thấu kính; nhấn Dừng khi thấy chấm sáng
+Connect the galvo first	Trước hết kết nối galvo
+Mark it at low power, then measure: the square should be {} each side and square (Machine Settings › Galvo › Scale, Bulge, Trapezoid, Skew)	Khắc ở công suất thấp rồi đo: ô vuông phải dài {} mỗi cạnh và vuông vức (Cài đặt máy › Galvo › Tỷ lệ, Phồng, Hình thang, Nghiêng xiên)
+Looking for a GRBL laser on {} ports…	Đang tìm laser GRBL trên {} cổng…
+{} points became {}	{} điểm thành {}
+Select outlines to save (pictures aren't kept)	Chọn đường viền để lưu (ảnh không được giữ)
+“{}” saved to My art	Đã lưu “{}” vào Hình của tôi
+“{}” removed from My art	Đã gỡ “{}” khỏi Hình của tôi
+{} added, {} wide	Đã thêm {}, rộng {}
+New {} layers will start with {}'s settings	Lớp {} mới sẽ bắt đầu với cài đặt của {}
+Layer reset to its default settings	Đã đặt lớp về cài đặt mặc định
+Cut settings copied: pick another layer, Paste settings	Đã sao chép cài đặt cắt: chọn lớp khác rồi Dán cài đặt
+Layer {} has {}'s settings now	Lớp {} nay có cài đặt của {}
+Lens bend {}: the edges you clicked come out straight	Độ méo ống kính {}: các mép bạn bấm đã thẳng
+Click at least 3 points along a straight edge first	Trước hết bấm ít nhất 3 điểm dọc một mép thẳng
+Couldn't read the photo: {}	Không đọc được ảnh: {}
+Taking a photo with the camera…	Đang chụp ảnh bằng camera…
+Asking the browser for the camera…	Đang xin quyền camera của trình duyệt…
+Pick the shapes, then the straight line to mirror them across	Chọn các hình, rồi chọn đường thẳng làm trục đối xứng
+{} shapes mirrored across the line	Đã lật đối xứng {} hình qua đường thẳng
+Layout reset	Đã đặt lại bố cục
+Align lines shapes up with the bed	Căn chỉnh căn các hình theo bàn cắt
+Align lines shapes up with the one you picked first	Căn chỉnh căn các hình theo hình bạn chọn đầu tiên
+Turning once ({} of Y): mark the object to check	Đang quay một vòng ({} trên Y): đánh dấu vật để kiểm tra
+Running {}	Đang chạy {}
+Connect a GRBL laser first	Trước hết kết nối laser GRBL
+Bent {}°, top {} %	Đã uốn {}°, đỉnh {} %
+Select shapes; bend up to ±360°, top width 1–1000 %	Chọn hình; uốn tối đa ±360°, chiều rộng đỉnh 1–1000 %
+Sent {}	Đã gửi {}
+A macro can be up to 120 characters	Một macro dài tối đa 120 ký tự
+Macros go to a connected GRBL laser, not mid-job	Macro chỉ gửi đến laser GRBL đã kết nối, không gửi khi đang chạy việc
+Bed set to {} × {} from the controller	Đã đặt bàn là {} × {} theo bộ điều khiển
+Time estimate uses the controller's acceleration ({} / {} mm/s²) and top speeds	Ước tính thời gian dùng gia tốc ({} / {} mm/s²) và tốc độ tối đa của bộ điều khiển
+Spot {} saved at {}, {}	Đã lưu vị trí {} tại {}, {}
+Connect first: a spot is where the head is	Trước hết kết nối: vị trí lưu là chỗ đầu laser đang đứng
+{} of {} open paths closed	Đã đóng {} trên {} đường hở
+Picture cut to the shape (the shape is still there: delete it or turn its layer's output off)	Đã cắt ảnh theo hình (hình vẫn còn: hãy xóa nó hoặc tắt đầu ra của lớp nó)
+Couldn't read the picture	Không đọc được ảnh
+Select a picture and the closed shape to cut it to	Chọn một ảnh và hình kín để cắt ảnh theo
+Select the shapes to outline	Chọn các hình để tạo viền
+Outline added: Shapes › Offset Shapes… gives it a margin	Đã thêm đường viền: Hình › Dời viền hình… để tạo khoảng lề
+Select closed shapes to turn into a picture	Chọn các hình kín để biến thành ảnh
+Shapes turned into a {} × {} picture on the {} layer (its dither and interval apply)	Đã biến các hình thành ảnh {} × {} trên lớp {} (áp dụng dither và khoảng cách dòng của lớp)
+Select a shape first	Trước hết hãy chọn một hình
+Select the open lines to extend	Chọn các đường hở để kéo dài
+{} of {} lines extended	Đã kéo dài {} trên {} đường
+Moved; the cut order follows it with Machine Settings › Cut order › as drawn	Đã chuyển; thứ tự cắt theo đó khi đặt Cài đặt máy › Thứ tự cắt › theo thứ tự vẽ
+{} picture(s) resampled to the scan DPI	Đã lấy mẫu lại {} ảnh theo DPI quét
+Picture locked under the design, not burnt: draw over it (⇧⌘L unlocks)	Đã khóa ảnh dưới thiết kế, không đốt: hãy vẽ đè lên (⇧⌘L để mở khóa)
+Click the shapes in the order to cut them, Enter when done (Machine Settings › Cut order › as drawn keeps it)	Bấm các hình theo thứ tự cắt, Enter khi xong (Cài đặt máy › Thứ tự cắt › theo thứ tự vẽ sẽ giữ thứ tự này)
+Click the shapes in the order to cut them, Enter when done	Bấm các hình theo thứ tự cắt, Enter khi xong
+Select a text with {} first	Trước hết chọn một văn bản có {}
+{} texts baked	Đã cố định {} văn bản
+Select a placed text first	Trước hết chọn một văn bản đã đặt
+The Material Library is empty: save a layer's settings first	Thư viện vật liệu đang trống: trước hết lưu cài đặt của một lớp
+Drop the .clb file on the canvas to import it	Thả tệp .clb lên vùng vẽ để nhập
+The Fire button is off: switch it on in Machine Settings (a short low-power pulse)	Nút bắn laser đang tắt: bật trong Cài đặt máy (một xung ngắn công suất thấp)
+Fire on a Ruida: use the Pulse key on the machine's panel	Bắn trên Ruida: dùng phím Pulse trên bảng điều khiển của máy
+Fire isn't offered on xTool lasers (no known safe pulse command): run a small test job at low power	Laser xTool không có nút bắn (không có lệnh xung nào được biết là an toàn): hãy chạy một việc thử nhỏ ở công suất thấp
+Fire on a K40: use the Test button on the machine's panel (its knob sets the power)	Bắn trên K40: dùng nút Test trên bảng của máy (núm vặn đặt công suất)
+Fired 0.1 s at {}% where the pointer is	Đã bắn 0.1 s ở {}% tại chỗ đèn chỉ
+The galvo is busy (a frame or job): Stop it first	Galvo đang bận (đang chạy khung hoặc công việc): hãy Dừng trước
+Fired a short pulse at {}%	Đã bắn một xung ngắn ở {}%
+Connect a laser first	Trước hết kết nối laser
+Box Maker: every size is a length (40, 40mm, 1.5in)	Tạo hộp: mọi kích thước là độ dài (40, 40mm, 1.5in)
+Box Maker: the box must be more than four thicknesses wide and deep, three high	Tạo hộp: hộp phải rộng và sâu hơn bốn lần độ dày, cao hơn ba lần
+{} panels for a box {} × {} × {} outside{}	{} tấm cho hộp {} × {} × {} kích thước ngoài{}
+Living Hinge: gap, cut and bridge are lengths	Bản lề sống: khe, đường cắt và cầu nối là độ dài
+Select the shape (a rectangle) the hinge fills first	Trước hết chọn hình (chữ nhật) để bản lề lấp đầy
+Living Hinge: the selection is too small for those sizes	Bản lề sống: vùng chọn quá nhỏ cho các kích thước đó
+Living Hinge: that is {} cuts. Use a wider gap or longer cuts (20,000 at most)	Bản lề sống: như vậy là {} đường cắt. Dùng khe rộng hơn hoặc đường cắt dài hơn (tối đa 20.000)
+{} hinge cuts added, grouped, on the {} layer	Đã thêm {} đường cắt bản lề, gộp nhóm, trên lớp {}
+Select one picture to crop	Chọn một ảnh để cắt xén
+Drag the edges or corners in; Enter or a click elsewhere crops, Esc leaves it whole	Kéo cạnh hoặc góc vào; Enter hoặc bấm chỗ khác để cắt xén, Esc để giữ nguyên
+Background removed from {} picture(s): it won't burn	Đã xóa nền của {} ảnh: phần nền sẽ không bị đốt
+Nothing to remove: the background is already blank and won't burn. Dark shapes touching the edge are part of the picture: use Crop… for those	Không có gì để xóa: nền vốn đã trống và sẽ không bị đốt. Hình tối chạm mép là một phần của ảnh: dùng Cắt xén… cho chúng
+{}: a starting point — adjust the sliders to taste, and run a small test first	{}: điểm khởi đầu — chỉnh các thanh trượt theo ý bạn và chạy thử nhỏ trước
+Width and spacing are lengths, the angle in degrees	Chiều rộng và khoảng cách là độ dài, góc tính bằng độ
+The spacing must be more than the width	Khoảng cách phải lớn hơn chiều rộng
+Select the closed shapes (text, a stencil) to bridge	Chọn các hình kín (chữ, khuôn tô) để làm cầu nối
+{} shapes became {} pieces	{} hình thành {} mảnh
+Virtual array {} × {}: change or move the original and the copies follow	Mảng ảo {} × {}: đổi hoặc dời bản gốc thì các bản sao làm theo
+Select the shapes; columns and rows 1–100, gaps as lengths	Chọn các hình; cột và hàng 1–100, khoảng cách là độ dài
+The copies are shapes of their own now	Các bản sao nay là hình độc lập
+Virtual array removed	Đã gỡ mảng ảo
+Select a shape of the array first	Trước hết chọn một hình của mảng
+Thicknesses and tolerance are lengths	Độ dày và dung sai là độ dài
+No slots or tabs of that size (straight, square-cornered ones only)	Không có rãnh hay mấu cỡ đó (chỉ loại thẳng, góc vuông)
+{} slots / tabs resized	Đã đổi cỡ {} rãnh / mấu
+Select two or more closed shapes first	Trước hết chọn hai hình kín trở lên
+Pick the cutting shape first, then the closed shapes it crosses	Chọn hình cắt trước, rồi đến các hình kín mà nó đi qua
+Split into {} pieces (the cutting shape is kept)	Đã tách thành {} mảnh (giữ lại hình cắt)
+Round corner: pick a corner between two straight sides	Bo góc: chọn một góc giữa hai cạnh thẳng
+Sharp corner: pick a point on a curve between two straight sides	Góc nhọn: chọn một điểm trên đường cong giữa hai cạnh thẳng
+{} letter outlines are plain shapes now	{} đường viền chữ nay là hình thường
+Select a text first	Trước hết chọn một văn bản
+{} added (the cut settings are shared)	Đã thêm {} (dùng chung cài đặt cắt)
+Page removed (⌘Z brings it back)	Đã gỡ trang (⌘Z để lấy lại)
+Nested over {} pages	Đã xếp trên {} trang
+Select exactly three circles	Chọn đúng ba hình tròn
+Select the shapes first	Trước hết chọn các hình
+{} paths is too many (a picture?): select fewer shapes	{} đường là quá nhiều (ảnh chăng?): hãy chọn ít hình hơn
+{} paths made from the cut, grouped, on the {} layer	Đã tạo {} đường từ đường cắt, gộp nhóm, trên lớp {}
+Select the shapes to warp first	Trước hết chọn các hình cần bẻ méo
+Drag the handles; Enter or a click elsewhere finishes, Esc puts it back	Kéo tay nắm; Enter hoặc bấm chỗ khác để xong, Esc trả lại
+Select the shapes to turn first	Trước hết chọn các hình cần xoay
+Click the pivot (snaps to points); Esc cancels	Bấm vào tâm xoay (hút vào điểm); Esc để hủy
+Select paths with more than one segment	Chọn đường có nhiều hơn một đoạn
+Guides cleared	Đã xóa đường gióng
+Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position	Bắt đầu từ: Gốc người dùng trên Ruida là gốc đặt trên bảng của chính laser, GBurn không đọc được. Hãy chạy khung từ bảng máy, hoặc dùng Vị trí hiện tại
+The laser hasn't said where its head is yet: try again in a moment	Laser chưa cho biết đầu laser đang ở đâu: thử lại sau giây lát
+The cut starts at the green dot (Line layers)	Đường cắt bắt đầu tại chấm xanh (lớp Đường)
+Tab added ({} long: the layer's tab length)	Đã thêm mấu giữ (dài {}: chiều dài mấu của lớp)
+Tab added: tabs apply on Line layers	Đã thêm mấu giữ: mấu chỉ áp dụng cho lớp Đường
+Opened for printing: print at 100 % (actual size), not fit to page	Đã mở để in: in ở 100 % (cỡ thật), không co cho vừa trang
+Couldn't open the print copy: {}	Không mở được bản in: {}
+No camera overlay yet (Laser › Camera Overlay…)	Chưa có lớp phủ camera (Laser › Lớp phủ camera…)
+The job log is empty (Settings › Keep a job log)	Nhật ký công việc đang trống (Cài đặt › Lưu nhật ký công việc)
+User origin cleared	Đã xóa gốc người dùng
+User origin set at {}, {}	Đã đặt gốc người dùng tại {}, {}
+Connect a laser (or right-click a spot on the canvas) to set the user origin	Kết nối laser (hoặc bấm phải một điểm trên vùng vẽ) để đặt gốc người dùng
+Type an X and a Y	Nhập X và Y
+No user origin yet: Set origin first	Chưa có gốc người dùng: hãy Đặt gốc trước
+Select shapes first	Trước hết chọn hình
+Nothing is selected: click a shape first	Chưa chọn gì: hãy bấm một hình trước
+{} shapes locked (Edit › Unlock All brings them back)	Đã khóa {} hình (Sửa › Mở khóa tất cả để lấy lại)
+{} shapes on {}	{} hình trên {}
+LightBurn project	Dự án LightBurn
+Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed	Chưa bắt đầu: chưa đặt gốc người dùng. Đưa đầu laser đến đó rồi nhấn Đặt gốc (thẻ Laser), hoặc đặt Bắt đầu từ là Bàn cắt
+Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Chưa bắt đầu: “Chỉ đốt các hình đã chọn” đang bật mà chưa chọn gì (thẻ Laser)
+Not started: every row of the data file has been burnt. Text box › Data file: go back to a row, or load the next file	Chưa bắt đầu: mọi dòng trong tệp dữ liệu đã được đốt. Hộp Chữ › Tệp dữ liệu: quay lại một dòng, hoặc tải tệp tiếp theo
+Not started: the head is still moving, and the job starts where it stands. Press Start again when it has stopped	Chưa bắt đầu: đầu laser còn đang di chuyển, mà công việc bắt đầu tại chỗ nó đứng. Nhấn Bắt đầu lại khi nó đã dừng
+Nothing to burn: the design is empty	Không có gì để đốt: thiết kế trống
+The K40 burns where the design sits on the bed (Start from: Bed)	K40 đốt đúng chỗ thiết kế nằm trên bàn (Bắt đầu từ: Bàn cắt)
+{} strokes lie outside the lens field ({} mm) and were left out	{} nét nằm ngoài trường thấu kính ({} mm) nên bị bỏ ra
+Z goes back by {} first: the stopped job had moved it	Trước hết Z lùi lại {}: công việc bị dừng đã dời nó
+Connect a laser first (Laser panel)	Trước hết kết nối laser (bảng Laser)
+Nothing to frame	Không có gì để chạy khung
+Burning the frame outline	Đang đốt đường viền khung
+Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job	Bắt đầu từ đây không biết công việc này đã bắt đầu ở đâu (Bắt đầu từ: Vị trí hiện tại). Đặt Bắt đầu từ là Bàn cắt hoặc Gốc người dùng, hoặc đưa đầu laser về điểm bắt đầu và đốt cả công việc
+The slider is at the end: drag it back to where the job stopped	Thanh trượt đang ở cuối: kéo về chỗ công việc đã dừng
+Started from cut {} of {}	Đã bắt đầu từ đường cắt {} trên {}
+{} preview.png	{} xem trước.png
+Preview picture	Ảnh xem trước
+Nothing to draw	Không có gì để vẽ
+Stopped. The machine's zero is still where this job put it: press Home before the next job	Đã dừng. Điểm 0 của máy vẫn ở chỗ công việc này đã đặt: nhấn Về home trước công việc tiếp theo
+Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start	Đã dừng giữa chừng khi chạy khung: đầu laser chưa về điểm đầu. Đi đến {}, {} (thẻ Laser › Đi tới) trước khi Bắt đầu
+Red pointer pin {} saved (Machine Settings › Galvo)	Đã lưu chân đèn chỉ đỏ {} (Cài đặt máy › Galvo)
+Stop sent to the laser	Đã gửi lệnh Dừng đến laser
+Sign in to open designs kept in your account.	Đăng nhập để mở các thiết kế lưu trong tài khoản của bạn.
+https://gburn.app	https://gburn.app
+https://gburn.app/{}docs/	https://gburn.app/{}docs/
+https://gburn.app/donate/	https://gburn.app/donate/
+Unknown command: {}	Lệnh không xác định: {}
+Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd	Klipper chạy tệp nên không có gì để kết nối: Tệp › Xuất › G-code, rồi chạy tệp trong Mainsail hoặc Fluidd
+Connecting to the xTool M1 at {}… Start sends the job, then press the M1's button	Đang kết nối xTool M1 tại {}… Bắt đầu sẽ gửi công việc, sau đó nhấn nút trên M1
+Couldn't reach the M1: {}. Newer M1 firmware (40.18 and later) doesn't take jobs this way; over USB its address is usually 201.234.3.1 (Machine Settings › GRBL network address)	Không kết nối được M1: {}. Firmware M1 mới (40.18 trở lên) không nhận công việc theo cách này; qua USB địa chỉ thường là 201.234.3.1 (Cài đặt máy › Địa chỉ mạng GRBL)
+The xTool M1 needs the desktop app	xTool M1 cần ứng dụng máy tính
+K40 connected: it takes the head to be at home (top left). Power is the machine's knob	Đã kết nối K40: coi đầu laser đang ở home (góc trên trái). Công suất là núm vặn trên máy
+Couldn't connect: {}	Không kết nối được: {}
+The K40 needs the desktop app (USB)	K40 cần ứng dụng máy tính (USB)
+Galvo: setting up{}	Galvo: đang thiết lập{}
+with the lens correction	với hiệu chỉnh thấu kính
+(no correction file: pick one in Machine Settings)	(chưa có tệp hiệu chỉnh: chọn một tệp trong Cài đặt máy)
+The galvo needs the desktop app (USB)	Galvo cần ứng dụng máy tính (USB)
+Connected to the xTool F1 at {}	Đã kết nối xTool F1 tại {}
+Couldn't find the F1 on USB (201.234.3.1, 172.25.3.1): {}. Type its address in Machine Settings › GRBL network address	Không tìm thấy F1 qua USB (201.234.3.1, 172.25.3.1): {}. Nhập địa chỉ của nó trong Cài đặt máy › Địa chỉ mạng GRBL
+Type the controller's address in Machine Settings › GRBL network address	Nhập địa chỉ bộ điều khiển trong Cài đặt máy › Địa chỉ mạng GRBL
+Talking to GRBL at {} through GBurn Link on this computer…	Đang liên lạc với GRBL tại {} qua GBurn Link trên máy tính này…
+Connected to GRBL at {}	Đã kết nối GRBL tại {}
+Type the Ruida's address in Machine Settings › Ruida address (its panel shows it under Network or IP)	Nhập địa chỉ Ruida trong Cài đặt máy › Địa chỉ Ruida (bảng máy hiển thị ở mục Network hoặc IP)
+Talking to the Ruida at {} through GBurn Link on this computer…	Đang liên lạc với Ruida tại {} qua GBurn Link trên máy tính này…
+Talking to the Ruida at {}…	Đang liên lạc với Ruida tại {}…
+Pick the laser's USB port in the browser's list	Chọn cổng USB của laser trong danh sách của trình duyệt
+That device is for the browser; pick a port here	Thiết bị đó dành cho trình duyệt; hãy chọn một cổng ở đây
+Connected to the simulated laser: jog, frame and run jobs without a machine	Đã kết nối laser mô phỏng: di chuyển, chạy khung và chạy việc mà không cần máy
+Connected to {}	Đã kết nối {}
+Driving a laser from the browser comes next (WebSerial); download the G-code or use the desktop app for now	Điều khiển laser từ trình duyệt sắp có (WebSerial); hiện giờ hãy tải G-code hoặc dùng ứng dụng máy tính
+Row {} of {} burnt: that was the last row	Đã đốt dòng {} trên {}: đó là dòng cuối
+Row {} of {} stamped (next: row {})	Đã in dòng {} trên {} (tiếp theo: dòng {})
+Variable text stamped with {} (next: {})	Đã in văn bản biến đổi với {} (tiếp theo: {})
+No rows in that file (the first row names the columns)	Tệp đó không có dòng nào (dòng đầu đặt tên cột)
+{} rows; columns {}	{} dòng; các cột {}
+That isn't a font file GBurn can read (TrueType, OpenType or SHX)	Đó không phải tệp phông chữ GBurn đọc được (TrueType, OpenType hoặc SHX)
+Font loaded: {} (Text box › Font)	Đã tải phông: {} (Hộp Chữ › Phông chữ)
+Type a size for the code	Nhập kích thước cho mã
+{} added (engrave it with Fill; test-scan a burnt one){}	Đã thêm {} (khắc bằng Tô; quét thử một mã đã đốt){}
+QR code	Mã QR
+Data Matrix	Data Matrix
+Barcode	Mã vạch
+: its tags change at every Start	: các thẻ của nó đổi mỗi lần Bắt đầu
+Type a height for the text	Nhập chiều cao cho văn bản
+{} isn't on this computer: Liberation Sans used (Font file… loads it)	{} không có trên máy tính này: đã dùng Liberation Sans (Tệp phông chữ… để tải nó)
+No letters came out (an empty line?)	Không tạo ra chữ nào (dòng trống?)
+Lens correction loaded{}	Đã tải hiệu chỉnh thấu kính{}
+: field {} mm	: trường {} mm
+Couldn't read the correction file: {}	Không đọc được tệp hiệu chỉnh: {}
+No cut settings found in that library	Không tìm thấy cài đặt cắt nào trong thư viện đó
+{} material settings added to the Material Library (Laser › Material Library)	Đã thêm {} cài đặt vật liệu vào Thư viện vật liệu (Laser › Thư viện vật liệu)
+{} uses a controller GBurn doesn't drive yet ({}): design here, export SVG / DXF for its own software	{} dùng bộ điều khiển GBurn chưa điều khiển được ({}): hãy thiết kế ở đây, xuất SVG / DXF cho phần mềm riêng của máy
+Disconnect first, then choose the machine	Ngắt kết nối trước, rồi chọn máy
+{}: {} × {} mm{} set. Save as a new machine keeps it; check the work area against your machine.	{}: đã đặt {} × {} mm{}. Lưu thành máy mới để giữ lại; hãy đối chiếu vùng làm việc với máy của bạn.
+lens field	trường thấu kính
+Opened. It was made for {}, but another laser is connected: disconnect to switch	Đã mở. Tệp này làm cho {}, nhưng đang kết nối laser khác: ngắt kết nối để chuyển
+Opened. Machine switched to {}, the laser this design is for	Đã mở. Đã chuyển máy sang {}, laser mà thiết kế này dành cho
+Opened. This design is for {}: choose it under Laser › Choose Your Machine (it isn't one of your saved machines)	Đã mở. Thiết kế này dành cho {}: chọn trong Laser › Chọn máy của bạn (nó không nằm trong các máy đã lưu)
+Nothing left: the shapes don't overlap, or they aren't closed	Không còn gì: các hình không chồng nhau, hoặc chưa kín
+No duplicates or specks{}	Không có hình trùng hay đốm vụn{}
+({} open paths: Shapes › Close Paths)	({} đường hở: Hình › Đóng đường)
+Deleted {} duplicates and {} specks	Đã xóa {} hình trùng và {} đốm vụn
+Joined into {} paths	Đã nối thành {} đường
+Paths closed	Đã đóng các đường
+{} shapes welded into {}	Đã hàn {} hình thành {}
+Simplified: {} points now	Đã đơn giản hóa: còn {} điểm
+No open paths in the selection	Không có đường hở trong vùng chọn
+Nothing to weld: select closed shapes	Không có gì để hàn: hãy chọn hình kín
+Nothing to simplify	Không có gì để đơn giản hóa
+Select the object and the path	Chọn đối tượng và đường dẫn
+Select the object as well as the path	Chọn cả đối tượng, không chỉ đường dẫn
+Type how many copies (1 to 2000)	Nhập số bản sao (1 đến 2000)
+{} copies along the path	{} bản sao dọc đường dẫn
+Nothing to nest	Không có gì để xếp
+Over 300 parts: use Nest on the Bed (by boxes)	Hơn 300 chi tiết: hãy dùng Xếp khít trên bàn (theo hộp bao)
+Nested by shape; {} parts didn't fit and stayed where they were	Đã xếp theo hình dạng; {} chi tiết không vừa nên giữ nguyên chỗ
+{} parts nested by their shapes	Đã xếp {} chi tiết theo hình dạng
+Nested; {} parts didn't fit on the bed and stayed where they were	Đã xếp; {} chi tiết không vừa bàn nên giữ nguyên chỗ
+{} parts nested on the bed	Đã xếp {} chi tiết lên bàn
+Sides and radius must be numbers	Số cạnh và bán kính phải là số
+Type a distance	Nhập một khoảng cách
+Nothing came out of the offset (too far inward?)	Dời viền không tạo ra gì (vào trong quá sâu?)
+Type a radius	Nhập bán kính
+Nothing to trace: try the other threshold, or trace the light parts	Không có gì để dò: thử ngưỡng khác, hoặc dò phần sáng
+Traced {} {} onto the Trace layer (grouped)	Đã dò {} {} lên lớp Trace (đã gộp nhóm)
+centre lines	đường tâm
+Columns and rows are whole numbers, the gap a length	Cột và hàng là số nguyên, khoảng cách là độ dài
+Count is a whole number, the radius a length	Số lượng là số nguyên, bán kính là độ dài
+Every box needs a number	Ô nào cũng cần một số
+Material test: {} cells, one layer each. Burn it, then read the best cell's settings off its layer.	Thử vật liệu: {} ô, mỗi ô một lớp. Đốt, rồi xem cài đặt của ô đẹp nhất trên lớp của nó.
+Start and end Z are lengths, steps a whole number	Z đầu và cuối là độ dài, số bước là số nguyên
+Intervals and size are lengths, steps a whole number	Khoảng cách dòng và kích thước là độ dài, số bước là số nguyên
+That file is over 100 MB: not opened	Tệp đó hơn 100 MB: không mở
+{} as a depth map ({} × {}): Grayscale or 3D slices burns the dark parts deepest	{} thành bản đồ độ sâu ({} × {}): Thang xám hoặc Lát cắt 3D đốt phần tối sâu nhất
+Couldn't read {}: {}	Không đọc được {}: {}
+Picture replaced with {}	Đã thay ảnh bằng {}
+Background photo added (never burnt): size it to the bed or the object, then Edit › Lock it	Đã thêm ảnh nền (không bao giờ đốt): chỉnh cỡ theo bàn hoặc vật, rồi Sửa › Khóa
+Traced {}	Đã dò {}
+Added {} on the Image layer: set its size in the panel, the dither and interval on the layer	Đã thêm {} vào lớp Ảnh: đặt kích thước ở bảng bên, dither và khoảng cách dòng ở lớp
+Opened {}	Đã mở {}
+Couldn't open {}: {}	Không mở được {}: {}
+{} open paths joined or closed	Đã nối hoặc đóng {} đường hở
+{}Imported {} shapes from {}{}	{}Đã nhập {} hình từ {}{}
+Couldn't import {}: {}	Không nhập được {}: {}
+A job is running: no file window now, it would keep you from pressing Stop. Finish or stop the job first	Đang chạy một công việc: lúc này không mở cửa sổ tệp, vì nó sẽ cản bạn nhấn Dừng. Hãy làm xong hoặc dừng công việc trước
+Can't show a file box: this computer has neither xdg-desktop-portal nor zenity. Install one (sudo apt install zenity) and try again	Không hiện được hộp chọn tệp: máy tính này không có xdg-desktop-portal lẫn zenity. Cài một trong hai (sudo apt install zenity) rồi thử lại
+Couldn't open: {}	Không mở được: {}
+Couldn't save: {}	Không lưu được: {}
+Not saved: {} is there already. Save As… again under another name	Chưa lưu: {} đã tồn tại. Hãy Lưu thành… lại với tên khác
+Exported {} to {}	Đã xuất {} đến {}
+Couldn't export: {}	Không xuất được: {}
+Exported {}; running your program on it…	Đã xuất {}; đang chạy chương trình của bạn trên tệp…
+Not a GBurn settings file	Không phải tệp cài đặt GBurn
+Disconnect the laser first: the file replaces its machine settings	Trước hết ngắt kết nối laser: tệp này thay cài đặt máy của nó
+Settings imported: {} machines, {} materials	Đã nhập cài đặt: {} máy, {} vật liệu
+{} has no G-code lines	{} không có dòng G-code nào
+“{}” added to My art ({} shapes)	Đã thêm “{}” vào Hình của tôi ({} hình)
+{} has no outlines	{} không có đường viền
+Found {} on {}{}: press Connect	Đã tìm thấy {} trên {}{}: nhấn Kết nối
+(and {} more)	(và {} nữa)
+No GRBL laser answered at {} baud: is it on and plugged in? (Ruida lasers on the network aren't found this way: type the address in Machine Settings)	Không có laser GRBL nào trả lời ở {} baud: đã bật và cắm chưa? (Laser Ruida trên mạng không tìm được theo cách này: nhập địa chỉ trong Cài đặt máy)
+This design is too big for the safety copy a crash would bring back: save it now and then	Thiết kế này quá lớn để giữ bản sao an toàn phòng khi sự cố: thỉnh thoảng hãy tự lưu
+Couldn't save to your account: the design is too big for it (big pictures?). File › Save As… or Download a Copy keeps it on this computer	Không lưu được vào tài khoản: thiết kế quá lớn (ảnh lớn?). Tệp › Lưu thành… hoặc Tải xuống bản sao để giữ trên máy tính này
+Saving to your account…	Đang lưu vào tài khoản…
+Saved to your account: {}	Đã lưu vào tài khoản: {}
+Not saved yet: this design was changed somewhere else	Chưa lưu: thiết kế này đã bị thay đổi ở nơi khác
+Not saved to your account. File › Save to Account asks again	Chưa lưu vào tài khoản. Tệp › Lưu vào tài khoản sẽ hỏi lại
+Couldn't save to your account: {}	Không lưu được vào tài khoản: {}
+Couldn't open the design from your account: {}	Không mở được thiết kế từ tài khoản: {}
+Couldn't rename: {}	Không đổi tên được: {}
+Renamed to {}	Đã đổi tên thành {}
+The design you had open is in your account: sign in to open it (File › Open from Account)	Thiết kế bạn đang mở nằm trong tài khoản: đăng nhập để mở nó (Tệp › Mở từ tài khoản)
+Opening the drawing from GCarve…	Đang mở bản vẽ từ GCarve…
+The update is installed: it starts when you quit GBurn	Đã cài bản cập nhật: nó chạy khi bạn thoát GBurn
+Click right on a line to trim it	Bấm đúng lên một đường để cắt tỉa nó
+Automation couldn't listen on port 19840: {}	Tự động hóa không lắng nghe được cổng 19840: {}
+Warp done	Đã bẻ méo xong
+Cropped to {} × {}	Đã cắt xén còn {} × {}
+Path closed	Đã đóng đường
+Paths joined	Đã nối các đường
+Circle Ø {} added	Đã thêm hình tròn Ø {}
+{} in order; Enter when done	{} theo thứ tự; Enter khi xong
+Mark {} found at {}, {}	Đã tìm thấy dấu {} tại {}, {}
+Now drag a point of the selection round the pivot (⇧ also scales)	Giờ kéo một điểm của vùng chọn quanh tâm xoay (⇧ để co giãn luôn)
+The picture changed: crop left off	Ảnh đã thay đổi: bỏ việc cắt xén
+Guide at {} = {}	Đường gióng tại {} = {}
+Moved Δx {}, Δy {} (at {}, {})	Đã dời Δx {}, Δy {} (tại {}, {})
+Guide removed	Đã gỡ đường gióng
+{} points picked	Đã chọn {} điểm
+Crop cancelled	Đã hủy cắt xén
+Warp cancelled	Đã hủy bẻ méo
+open path	đường hở
+Sizes must be numbers (12, 1/2in, 30mm)	Kích thước phải là số (12, 1/2in, 30mm)
+X and Y must be numbers (12, 1/2in, 30mm)	X và Y phải là số (12, 1/2in, 30mm)
+A job is running, so the window stays open (⌘Q stops the job and quits)	Đang chạy một công việc nên cửa sổ vẫn mở (⌘Q dừng công việc và thoát)
+Not written: settings can't change during a job	Chưa ghi: không thể đổi cài đặt khi đang chạy việc
+Saved the template “{}”	Đã lưu mẫu “{}”
+User origin set at the centre, {}, {}	Đã đặt gốc người dùng tại tâm, {}, {}
+Click mark {} on the camera image	Bấm dấu {} trên ảnh camera
+Design lined up with the sheet: Frame to check, then Start	Thiết kế đã khớp với tấm vật liệu: chạy Khung để kiểm tra, rồi Bắt đầu
+Select the shapes to repeat first	Trước hết chọn các hình cần lặp lại
+Saved “{}” to the Material Library	Đã lưu “{}” vào Thư viện vật liệu
+Not saved: this browser's storage or the disk is full. Delete old templates or art, then try again	Chưa lưu: bộ nhớ của trình duyệt hoặc ổ đĩa đã đầy. Xóa mẫu hoặc hình cũ rồi thử lại
+No board output (1–15) lit a red pointer. Some galvos (Thunder Aurora among them) have a fixed red dot that isn't wired to the board: there Frame only moves the mirrors (the clicks you hear) and no outline lights up	Không ngõ ra nào của bo (1–15) làm sáng đèn chỉ đỏ. Một số galvo (trong đó có Thunder Aurora) có chấm đỏ cố định không nối vào bo: với chúng, nút Khung chỉ xoay gương (tiếng tách bạn nghe) và không có đường viền nào sáng lên
+Trying pin {} for the red pointer: press Stop when the dot shows	Đang thử chân {} cho đèn chỉ đỏ: nhấn Dừng khi thấy chấm sáng
+Homing (Machine Settings › Home when connecting)	Đang về home (Cài đặt máy › Về home khi kết nối)
+Typing W or H, or dragging a corner, keeps the proportions (hold Shift while dragging for the opposite)	Gõ W hoặc H, hoặc kéo góc, sẽ giữ tỷ lệ (giữ Shift khi kéo để làm ngược lại)
+Your after-export program	Chương trình chạy sau khi xuất của bạn
+. The job stopped part way: reconnect, then Preview › ··· › Start here (the slider is where the lines stopped: move it back a little, the controller had some queued)	. Công việc dừng giữa chừng: kết nối lại, rồi Xem trước › ··· › Bắt đầu từ đây (thanh trượt đang ở chỗ các dòng dừng: lùi lại một chút, bộ điều khiển còn vài dòng trong hàng đợi)
+If your laser isn't in the browser's list: use a USB data cable (not charge-only), switch the laser on, install its USB driver (CH340 or CP210x on Windows), then Connect again; the GBurn desktop app also works	Nếu laser của bạn không có trong danh sách của trình duyệt: dùng cáp USB truyền dữ liệu (không phải cáp chỉ sạc), bật laser, cài trình điều khiển USB của nó (CH340 hoặc CP210x trên Windows), rồi Kết nối lại; ứng dụng GBurn trên máy tính cũng dùng được
+Another tab or program (GBurn, LightBurn, LaserGRBL) may have it: close them, unplug the laser's USB and plug it in again, then try again; if it keeps failing, reinstall the laser's USB driver (CH340 or CP210x) or try the GBurn desktop app	Có thể thẻ hoặc chương trình khác (GBurn, LightBurn, LaserGRBL) đang giữ nó: đóng chúng, rút USB của laser rồi cắm lại, sau đó thử lại; nếu vẫn lỗi, cài lại trình điều khiển USB của laser (CH340 hoặc CP210x) hoặc thử ứng dụng GBurn trên máy tính
+Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)	Linux: có thể chương trình khác đang giữ cổng, bạn có thể cần nhóm dialout (sudo usermod -aG dialout $USER, rồi đăng xuất và đăng nhập lại), hoặc brltty đang chiếm chip USB của laser (sudo apt remove brltty, rồi cắm lại laser)
+The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop	Công việc đang tạm dừng: máy tính đã ngủ. Kiểm tra laser và vật liệu trước, rồi nhấn Tiếp tục hoặc Dừng
+Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off	Không xác nhận được lệnh Dừng: hãy kiểm tra laser đã dừng chưa. Nếu chưa, dùng nút Stop hoặc nút dừng khẩn cấp của máy, hoặc tắt máy
+The galvo is still being set up: press Start again in a moment	Galvo vẫn đang thiết lập: nhấn Bắt đầu lại sau giây lát
+this browser has no Web Serial: use Chrome, Edge or Brave on a computer, or the desktop app	trình duyệt này không có Web Serial: dùng Chrome, Edge hoặc Brave trên máy tính, hoặc ứng dụng máy tính
+this browser has no Web Serial: use Chrome or Edge on a computer, or the desktop app	trình duyệt này không có Web Serial: dùng Chrome hoặc Edge trên máy tính, hoặc ứng dụng máy tính
+Frame stopped: the computer was asleep	Đã dừng chạy khung: máy tính đã ngủ
+Stopping the laser, then disconnecting…	Đang dừng laser rồi ngắt kết nối…
+The M1 homes by itself at each job	M1 tự về home ở mỗi công việc
+Jogging isn't available on the M1 from GBurn (its single commands aren't confirmed)	GBurn không di chuyển đầu được trên M1 (các lệnh đơn lẻ của nó chưa được xác nhận)
+The controller hasn't said where the head is yet: try again in a moment	Bộ điều khiển chưa cho biết đầu laser ở đâu: thử lại sau giây lát
+The galvo is still being set up: press Frame again in a moment	Galvo vẫn đang thiết lập: nhấn Khung lại sau giây lát
+Frame isn't available on the M1 from GBurn: check the placement with xTool's camera view or Simulate	GBurn không chạy khung được trên M1: kiểm tra vị trí bằng chế độ xem camera của xTool hoặc Mô phỏng
+Pause the M1 with its own button	Tạm dừng M1 bằng nút trên máy
+Resume the M1 with its own button	Tiếp tục M1 bằng nút trên máy
+Resumed	Đã tiếp tục
+Stopped	Đã dừng
+Frame stopped: the browser tab was hidden	Đã dừng chạy khung: thẻ trình duyệt bị ẩn
+The job is paused: the browser tab was hidden or the computer slept, and then it can't feed the laser. Check the laser, then press Resume and keep this tab in view	Công việc đang tạm dừng: thẻ trình duyệt bị ẩn hoặc máy tính đã ngủ, khi đó nó không gửi dữ liệu cho laser được. Kiểm tra laser, rồi nhấn Tiếp tục và giữ thẻ này trên màn hình
+Stopped and disconnected	Đã dừng và ngắt kết nối
+Talking to the Ruida on {}…	Đang liên lạc với Ruida trên {}…
+No port picked. {PORT_LIST_HINT}	Chưa chọn cổng. {PORT_LIST_HINT}
+Couldn't open the port: {}. {}	Không mở được cổng: {}. {}
+The laser's board restarted when its port opened: connecting again…	Bo của laser khởi động lại khi mở cổng: đang kết nối lại…
+Lost the port after {} s: {}.{}	Mất cổng sau {} s: {}.{}
+Galvo ready	Galvo sẵn sàng
+Galvo failed: {}	Galvo lỗi: {}
+The job is on the M1: press its button when it lights blue	Công việc đã ở trên M1: nhấn nút trên máy khi nó sáng xanh dương
+Couldn't open {} again after the board restarted: {}	Không mở lại được {} sau khi bo khởi động lại: {}
+The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?	Cổng đã mở nhưng laser không trả lời: đã bật chưa, đúng cổng của nó chưa, tốc độ baud đúng chưa (Cài đặt máy › Bộ điều khiển, thường là 115200)?
+Lost the laser: {}{}.{}	Mất kết nối laser: {}{}.{}
+The laser hasn't answered for 5 s and the job may have stopped anywhere. Go and look at it now: is it on, is the cable or Wi-Fi fine? Stop ends the job here	Laser không trả lời đã 5 s và công việc có thể đã dừng ở bất kỳ đâu. Hãy đến xem ngay: máy có bật không, cáp hoặc Wi-Fi có ổn không? Nhấn Dừng sẽ kết thúc công việc tại đây
+Paused, beam off. Laser mode is off on the controller ($32=0), so Resume can leave a mark: for the next job set $32 to 1 (Laser › Controller › GRBL Settings)	Đã tạm dừng, tia tắt. Chế độ laser trên bộ điều khiển đang tắt ($32=0) nên Tiếp tục có thể để lại vết: cho việc sau, đặt $32 thành 1 (Laser › Bộ điều khiển › Cài đặt GRBL)
+The xTool F1 stopped answering (no ok in {} s): job stopped. Is it on firmware before 40.51?	xTool F1 ngừng trả lời (không có ok trong {} s): đã dừng công việc. Firmware có cũ hơn 40.51 không?
+Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its power). Home it, or check where the head is, before the next Start	Công việc đã dừng: laser tự khởi động lại (nút dừng khẩn, nút reset hoặc sụt nguồn). Cho về home, hoặc kiểm tra vị trí đầu laser, trước lần Bắt đầu tiếp theo
+Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	Laser đã dừng công việc ({} {}). Nhấn Dừng để đặt lại, rồi Về home hoặc Mở khóa
+xTool: the lid is open (close it to jog, frame or burn)	xTool: nắp đang mở (đóng lại để di chuyển, chạy khung hoặc đốt)
+xTool: FLAME ALARM	xTool: BÁO ĐỘNG CHÁY
+The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool đã hủy công việc: nắp đã đóng và công tắc đế / khung nâng đã đúng chỗ chưa?
+Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	Công việc đã dừng: laser tự khởi động lại (nút reset hoặc sụt nguồn). Cho về home, hoặc kiểm tra vị trí đầu laser, trước lần Bắt đầu tiếp theo
+Job stopped by the laser: {}	Laser đã dừng công việc: {}
+Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	Chế độ laser trên bộ điều khiển đang tắt ($32=0): góc và điểm bắt đầu sẽ bị cháy chấm đậm. Laser › Bộ điều khiển › Cài đặt GRBL: đặt $32 thành 1
+Frame stopped: the laser refused a line ({})	Đã dừng chạy khung: laser từ chối một dòng ({})
+No answer. Is it on, and really a Ruida? For a diode laser: Disconnect, then pick GRBL over USB	Không trả lời. Máy có bật không, và có đúng là Ruida không? Với laser diode: Ngắt kết nối, rồi chọn GRBL qua USB
+Run	Đang chạy
+Jog	Di chuyển đầu
+Idle	Rảnh
+The controller keeps refusing the data (checksum): a bad cable or Wi-Fi bridge, or a controller that scrambles differently (Machine Settings › Ruida)	Bộ điều khiển liên tục từ chối dữ liệu (checksum): cáp hoặc cầu Wi-Fi kém, hoặc bộ điều khiển xáo trộn kiểu khác (Cài đặt máy › Ruida)
+USB write: no answer from the board	Ghi USB: bo không trả lời
+USB read: {} bytes	Đọc USB: {} byte
+its set-up didn't finish, so nothing was started. Disconnect, then Connect again	việc thiết lập chưa xong nên chưa khởi chạy gì. Ngắt kết nối, rồi Kết nối lại
+Setting up…	Đang thiết lập…
+Failed	Thất bại
+Moving	Đang di chuyển
+Hold	Đang giữ
+The head stopped part way through the last move: press Home first, then Start	Đầu laser đã dừng giữa chừng lần di chuyển trước: nhấn Về home trước, rồi Bắt đầu
+The Pause didn't reach the K40: check that it has stopped. If not, switch it off	Lệnh Tạm dừng không đến được K40: kiểm tra nó đã dừng chưa. Nếu chưa, hãy tắt máy
+Lost the K40: {}	Mất kết nối K40: {}
+The K40 board keeps refusing the data (checksum): try another USB cable or port	Bo K40 liên tục từ chối dữ liệu (checksum): thử cáp hoặc cổng USB khác
+No answer from the K40 board (status {}): is it switched on?	Bo K40 không trả lời (trạng thái {}): máy đã bật chưa?
+The K40 board never reported the job done	Bo K40 không hề báo đã xong công việc
+Still connecting to the M1: try again in a moment	Vẫn đang kết nối M1: thử lại sau giây lát
+The M1 is busy ({}): wait for it to finish or Stop	M1 đang bận ({}): chờ nó xong hoặc Dừng
+Press the button on the M1 when it lights blue	Nhấn nút trên M1 khi nó sáng xanh dương
+Sending the job…	Đang gửi công việc…
+Running	Đang chạy
+Asleep	Đang ngủ
+Working	Đang làm việc
+{} answered {} but not like an xTool M1	{} trả lời {} nhưng không giống xTool M1
+The M1 reports {}	M1 báo: {}
+Couldn't reach the M1 at {}: {}	Không kết nối được M1 tại {}: {}
+The M1 stopped answering: {}	M1 ngừng trả lời: {}
+The M1 refused the job ({}): {}	M1 từ chối công việc ({}): {}
+the file name has no extension (.svg, .dxf, .png…) and GBurn can't tell its type	tên tệp không có phần mở rộng (.svg, .dxf, .png…) nên GBurn không biết loại tệp
+can't open .{} files	không mở được tệp .{}
+there is nothing in it to cut or engrave{}	không có gì trong đó để cắt hoặc khắc{}
+Gerber	Gerber
+it is damaged or not a GBurn design ({})	tệp bị hỏng hoặc không phải thiết kế GBurn ({})
+it was made with a newer GBurn: update GBurn (Help › Check for Updates), then open it	tệp được tạo bằng GBurn mới hơn: hãy cập nhật GBurn (Trợ giúp › Kiểm tra cập nhật) rồi mở nó
+its pictures don't burn: they need an Image layer	ảnh trên lớp này không được khắc: cần một lớp Ảnh
+its outlines don't burn: they need a Line or Fill layer	đường viền trên lớp này không được khắc: cần một lớp Đường hoặc Tô
+On the layer {}: only pictures burn on an Image layer	Trên lớp {}: lớp Ảnh chỉ khắc ảnh
+{} shapes smoothed	Đã làm mượt {} hình
+Sign in (a free account is enough) to keep designs in your account.	Đăng nhập (chỉ cần tài khoản miễn phí) để lưu thiết kế vào tài khoản.
+You were signed out after a while without use. Sign in again to save or open designs; your design is still here.	Bạn đã bị đăng xuất do lâu không sử dụng. Đăng nhập lại để lưu hoặc mở thiết kế; thiết kế của bạn vẫn còn ở đây.
+Travel (beam off)	Di chuyển không cắt (tắt tia)
+{name} delay, µs	Độ trễ {name}, µs
+points	điểm
+not set	chưa đặt
+Loading…	Đang tải…
+No designs saved yet: File › Save to Account.	Chưa lưu thiết kế nào: Tệp › Lưu vào tài khoản.
+in	in
+in / pass	in / lượt
+in Ø	in Ø
+in X, Y on the bed	in X, Y trên bàn cắt
+mm X, Y on the bed	mm X, Y trên bàn cắt
+Update	Cập nhật
+Make the array	Tạo mảng
+Focus Test	Thử lấy nét
+Interval Test	Thử khoảng cách đường
+in from the beam	in tính từ tia
+in (GRBL)	in (GRBL)
+A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Một lưới ô, mỗi ô trên một lớp riêng với cài đặt của lớp hiện tại và hai giá trị thay đổi. Đốt lên vật liệu rồi xem cài đặt của ô đẹp nhất trên lớp của nó.
+Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Các vạch trên lớp hiện tại (dùng Tô), với vùng trống rộng 10 vạch ở mỗi bên. Vạch rộng hơn dễ quét hơn: từ 0,3 mm trở lên trên gỗ.
+Centre	Giữa
+Closed path	Đường khép kín
+Distance (+ out, − in)	Khoảng cách (+ ra ngoài, − vào trong)
+Dual Star	Sao kép
+End Z	Z cuối
+Exclude	Loại trừ
+First − rest	Hình đầu − còn lại
+G-code laser (GRBL, Marlin, xTool…)	Laser G-code (GRBL, Marlin, xTool…)
+GRBL, grblHAL or FluidNC	GRBL, grblHAL hoặc FluidNC
+Gap	Khoảng cách
+Gap across	Khoảng cách ngang
+Gap up	Khoảng cách dọc
+Hexagon	Lục giác
+Largest interval	Khoảng cách lớn nhất
+Left	Trái
+New thickness	Độ dày mới
+No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.	Chưa có gốc người dùng: kết nối, đưa đầu laser đến vị trí và nhấn Đặt gốc trong bảng Laser, hoặc nhấp chuột phải vào một điểm trên vùng vẽ.
+Octagon	Bát giác
+Offset Shapes	Dời viền hình
+Old thickness	Độ dày cũ
+Overlap	Phần chồng nhau
+Pentagon	Ngũ giác
+Rest − first	Còn lại − hình đầu
+Right	Phải
+Round Corners	Bo tròn góc
+Smallest interval	Khoảng cách nhỏ nhất
+Square size	Cỡ ô vuông
+Squares	Ô vuông
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Các ô vuông trên lớp hiện tại (dùng Tô). Nhỏ hơn mã QR cho cùng nội dung: số sê-ri trên chi tiết kim loại. Ô từ 0,25 mm trở lên trên laser sợi quang.
+Squares on the current layer (use Fill); the quiet zone is included in the size.	Các ô vuông trên lớp hiện tại (dùng Tô); vùng trống đã tính trong kích thước.
+Start Z	Z đầu
+Steps	Số bước
+Triangle	Tam giác
+User origin: the job's origin point goes to {}, {} (Set origin in the Laser panel, or right-click the canvas). Ruida: its own panel origin (D8 11).	Gốc người dùng: điểm gốc của công việc đến {}, {} (Đặt gốc trong bảng Laser, hoặc nhấp chuột phải trên vùng vẽ). Ruida: gốc đặt trên bảng điều khiển của máy (D8 11).
+Within ±	Trong khoảng ±
+bottom	dưới
+bottom to top	từ dưới lên trên
+corner	góc
+either way	hướng nào cũng được
+jump	nhảy
+left to right	từ trái sang phải
+middle	giữa
+nearest next	gần nhất tiếp theo
+off	tắt
+on	bật
+right to left	từ phải sang trái
+top	trên
+top to bottom	từ trên xuống dưới
+Mark {}	Dấu {}
+design {}	thiết kế {}
+laser {}	laser {}
+Cut Settings: layer {}	Thông số cắt: lớp {}
+Cells use the current layer's mode ({}).	Các ô dùng chế độ của lớp hiện tại ({}).

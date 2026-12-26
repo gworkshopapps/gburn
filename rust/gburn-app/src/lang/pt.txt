@@ -1272,3 +1272,793 @@ GBurn never saves an older copy over newer work in your account without asking. 
 A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	Um texto variável segue uma forma que foi excluída: ele é gravado como está, o número ou nome não muda
 {font} isn't on this computer: variable text burns in Liberation Sans	{font} não está neste computador: o texto variável é gravado em Liberation Sans
 A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	Um código QR ou de barras não tem nada para gravar: o texto está vazio desta vez, ou esse tipo de código não o comporta
+Is the laser on and in the same network as this computer, and is its address right (Machine Settings › Controller)? On a Mac: System Settings › Privacy & Security › Local Network must allow GBurn	O laser está ligado e na mesma rede deste computador, e o endereço dele está certo (Configurações da máquina › Controlador)? No Mac: Ajustes do Sistema › Privacidade e Segurança › Rede Local precisa permitir o GBurn
+Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more	O laser está ligado e o cabo USB está conectado? Feche outros programas de laser (LightBurn, LaserGRBL), desconecte o cabo, conecte de novo e tente conectar mais uma vez
+The laser starts moving and firing	O laser começa a se mover e a disparar
+Delete it for good?	Excluir de vez?
+This can't be undone.	Isso não pode ser desfeito.
+Drag to any moment of the job	Arraste para qualquer momento do trabalho
+Slower	Mais lento
+How fast the simulation runs against real time	Velocidade da simulação em relação ao tempo real
+Faster	Mais rápido
+How it might look on the material: a rough guide (darker = more power for the speed)	Como pode ficar no material: uma estimativa aproximada (mais escuro = mais potência para a velocidade)
+The moves with the beam off: none, the last 200, or the whole job	Os movimentos com o feixe desligado: nenhum, os últimos 200 ou o trabalho todo
+Number the cuts in the order they run (fills and pictures aren't numbered)	Numerar os cortes na ordem em que são feitos (preenchimentos e imagens não são numerados)
+Run the job from the cut under the slider (to finish a stopped job)	Rodar o trabalho a partir do corte sob o controle deslizante (para terminar um trabalho interrompido)
+New rectangles get round corners this big (0 = square)	Os novos retângulos ganham cantos arredondados deste tamanho (0 = reto)
+Sums, units and your variables work: 1/2in, gap * 2. Esc puts the old number back	Somas, unidades e suas variáveis funcionam: 1/2in, gap * 2. Esc devolve o número antigo
+Click to switch between the bed and the shape you picked first	Clique para alternar entre a mesa e a forma que você escolheu primeiro
+One shape lines up with the bed; several line up with the one you picked first	Uma forma se alinha à mesa; várias se alinham à que você escolheu primeiro
+Paused: press Resume to go on	Pausado: pressione Retomar para continuar
+Move the laser here	Mover o laser para cá
+Set the user origin here	Definir a origem do usuário aqui
+Start the Cut Here	Começar o corte aqui
+The selected shape's cut begins at the outline point nearest this spot	O corte da forma selecionada começa no ponto do contorno mais próximo deste local
+Add a Tab Here	Adicionar uma ponte aqui
+A bridge the cut leaves at the outline point nearest this spot (the layer's tab length)	Uma ponte que o corte deixa no ponto do contorno mais próximo deste local (comprimento de ponte da camada)
+Clear the Tabs	Limpar as pontes
+Clear the Start Point	Limpar o ponto de início
+Click: work on this layer · ⇧-click: select its shapes · double-click: name it · right-click: more	Clique: trabalhar nesta camada · ⇧-clique: selecionar as formas · clique duplo: dar nome · botão direito: mais
+What's on this layer: its groups and shapes. Click one to select it, double-click to name it.	O que há nesta camada: grupos e formas. Clique em um para selecionar, clique duplo para dar nome.
+This layer's burn settings, in their own window	As configurações de queima desta camada, em uma janela própria
+Show / hide what's in this group	Mostrar / ocultar o que há neste grupo
+Locked or hidden: right-click to delete it, or unlock it (Edit › Unlock All) or show its layer to pick it	Bloqueado ou oculto: botão direito para excluir, ou desbloqueie (Editar › Desbloquear tudo) ou mostre a camada para selecionar
+Click: select · ⇧-click: add · double-click: name it · drag onto a layer to move it there, or between lines to reorder	Clique: selecionar · ⇧-clique: adicionar · clique duplo: dar nome · arraste sobre uma camada para mover para ela, ou entre linhas para reordenar
+How strongly pictures that don't burn show under the design	Quanto as imagens que não queimam aparecem sob o projeto
+Choose your machine from the list (work area, home corner, controller)	Escolha sua máquina na lista (área de trabalho, canto de origem, controlador)
+Remove this layer and its shapes (Undo brings them back)	Remover esta camada e suas formas (Desfazer traz de volta)
+Cut later: move the layer down	Cortar depois: mover a camada para baixo
+Cut earlier: move the layer up	Cortar antes: mover a camada para cima
+Another operation on the same shapes, right after this one (e.g. engrave, then score round it)	Outra operação nas mesmas formas, logo depois desta (ex.: gravar e depois riscar em volta)
+Remove this sub-layer	Remover esta subcamada
+A copy of this sub-layer, right after it	Uma cópia desta subcamada, logo depois dela
+Run this sub-layer earlier	Rodar esta subcamada antes
+Run this sub-layer later	Rodar esta subcamada depois
+Copy this layer's cut settings, to paste onto another layer	Copiar as configurações de corte desta camada para colar em outra
+This layer takes the copied cut settings (keeps its name and colour)	Esta camada recebe as configurações de corte copiadas (mantém nome e cor)
+New layers of this mode start with these settings	Novas camadas deste modo começam com estas configurações
+Back to the default settings for this mode	Voltar às configurações padrão deste modo
+Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: a potência nos cantos, onde o cabeçote desacelera; 0 = a mesma de Potência
+Galvo (fibre) pulse frequency	Frequência de pulso do galvo (fibra)
+MOPA pulse width, ns (0 = the source's own)	Largura de pulso MOPA, ns (0 = a da própria fonte)
+Space between scan lines, and the same as dots per inch	Espaço entre linhas de varredura, e o mesmo em pontos por polegada
+Which head of a two-head Ruida burns this layer (the other gets no power)	Qual cabeçote de uma Ruida de dois cabeçotes queima esta camada (o outro fica sem potência)
+Send this layer to the laser	Enviar esta camada ao laser
+Draw this layer in the design	Desenhar esta camada no projeto
+Keep this layer's settings as a named material	Guardar as configurações desta camada como um material com nome
+Follows this Material Library entry: saving the entry again updates the layer. Changing a setting here unlinks it	Segue esta entrada da Biblioteca de materiais: salvar a entrada de novo atualiza a camada. Mudar uma configuração aqui desvincula
+This layer's laser on / off / corner / jump delays (µs) instead of Machine Settings'	Os atrasos de laser ligado / desligado / canto / salto (µs) desta camada, em vez dos de Configurações da máquina
+Wait this long before the layer starts	Esperar este tempo antes de a camada começar
+Wait this long after the layer ends	Esperar este tempo depois que a camada terminar
+The layer with its sub-layers, run this many times in turn	A camada com suas subcamadas, rodada este número de vezes em sequência
+G-code lasers with a Z axis: move from the starting height before this layer (− = down)	Lasers G-code com eixo Z: mover a partir da altura inicial antes desta camada (− = descer)
+Full power through corners and slow spots (dynamic M4 lowers it there); S0 between strokes	Potência total nos cantos e trechos lentos (o M4 dinâmico a reduz ali); S0 entre os traços
+Each pass moves this much more (− = down into thick stock)	Cada passada move este tanto a mais (− = descer em material grosso)
++ cuts outside the line (the part comes out bigger), − inside	+ corta fora da linha (a peça sai maior), − dentro
+Bridges left uncut so parts stay in the sheet (0 = none)	Pontes não cortadas para as peças ficarem na chapa (0 = nenhuma)
+Off: no tabs on shapes inside other shapes (they fall out as waste)	Desligado: sem pontes em formas dentro de outras formas (elas caem como sobra)
+Cut shapes inside other shapes before their outline, so parts don't drop early	Cortar as formas dentro de outras antes do contorno delas, para as peças não caírem cedo
+Closed shapes start this far off the line, in the waste (0 = off)	Formas fechadas começam a esta distância da linha, na sobra (0 = desligado)
+Lead-in and lead-out as a quarter circle that meets the path along it	Entrada e saída como um quarto de círculo que encontra o trajeto acompanhando-o
+0 = straight out into the waste; higher comes in nearer along the path	0 = direto para a sobra; valores maiores chegam mais alinhados ao trajeto
+Run on past the start so the loop closes	Passar além do início para o contorno fechar
+Closed shapes end by running this far off the path, into the waste (0 = off)	Formas fechadas terminam saindo a esta distância do trajeto, na sobra (0 = desligado)
+Stand still this long before each cut (ms, G-code)	Ficar parado este tempo antes de cada corte (ms, G-code)
+… and after it (ms)	… e depois dele (ms)
+Beam on at this power while paused, to pierce thick stock (0 = off)	Feixe ligado nesta potência durante a pausa, para perfurar material grosso (0 = desligado)
+Circle diameter (0 = off): a wider, cleaner line on a galvo	Diâmetro do círculo (0 = desligado): uma linha mais larga e limpa em um galvo
+How far along the path each circle moves	Quanto cada círculo avança ao longo do trajeto
+Fire this long at each dot (0 = off: dot mode is off)	Disparar por este tempo em cada ponto (0 = desligado: modo de pontos desativado)
+Dots this far apart along the line	Pontos a esta distância ao longo da linha
+Cut this long (0 = no perforation)	Cortar este comprimento (0 = sem perfuração)
+then skip this long	depois pular este comprimento
+Run past each end of a scan line so the head is at speed while burning	Passar além de cada ponta da linha de varredura para o cabeçote estar na velocidade ao queimar
+Room to reach this speed at the machine's acceleration (speed² ÷ 2 × acceleration, + 10 %)	Espaço para atingir esta velocidade com a aceleração da máquina (velocidade² ÷ 2 × aceleração, + 10 %)
+The beam's spot makes fills and pictures grow: each burn starts and ends half this inside	O ponto do feixe faz preenchimentos e imagens crescerem: cada queima começa e termina metade disto para dentro
+A scan line per picture row, no resampling: for a picture already made at the right DPI	Uma linha de varredura por linha da imagem, sem reamostragem: para uma imagem já feita no DPI certo
+After every this many passes, go over the last one again lightly (0 = never)	A cada este número de passadas, repassar a última de leve (0 = nunca)
+Each pass hatches at a new angle (a hatch family: even shading on a galvo)	Cada passada hachura em um novo ângulo (uma família de hachura: sombreamento uniforme em um galvo)
+The starting angle also moves on by this every time the job starts	O ângulo inicial também avança este tanto a cada vez que o trabalho começa
+Off: all shapes scanned together, line by line. On: each part (an outline with its holes, or a group such as a word) finished before the next	Desligado: todas as formas varridas juntas, linha por linha. Ligado: cada parte (um contorno com seus furos, ou um grupo como uma palavra) termina antes da próxima
+Each connected area (an arm of a U, a letter) is scanned to the end before the next, so the head doesn't cross the gaps on every line	Cada área conectada (um braço de um U, uma letra) é varrida até o fim antes da próxima, para o cabeçote não cruzar os vãos em toda linha
+The interval stretches a little on each part so the lines sit evenly from edge to edge	O intervalo se estica um pouco em cada parte para as linhas ficarem uniformes de borda a borda
+Outlines burnt round the edge after the fill, each a gap further in: a clean edge (galvo)	Contornos queimados em volta da borda depois do preenchimento, cada um um espaço mais para dentro: borda limpa (galvo)
+Keep the hatch this far inside the edge	Manter a hachura este tanto para dentro da borda
+The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	As linhas de preenchimento param este tanto antes da borda (dentro do último contorno): sem borda queimada onde viram
+A second set of lines at 90°	Um segundo conjunto de linhas a 90°
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	A potência sobe da Potência mín. em cada borda até a total neste tanto para dentro: ombros inclinados para carimbos de borracha. GRBL e o galvo (fibra); 0 = desligado
+Scales the selection about the anchor	Redimensiona a seleção em torno da âncora
+Turns the selection about the anchor	Gira a seleção em torno da âncora
+Skews the selection about the anchor	Inclina a seleção em torno da âncora
+Burns these shapes at this share of their layer's power	Queima estas formas com esta parcela da potência da camada
+Lower numbers burn first (all their layers); 0 = the usual order	Números menores queimam primeiro (todas as camadas deles); 0 = a ordem normal
+Inner corners, % of the outer (0 = a plain polygon)	Cantos internos, % do externo (0 = polígono simples)
+Dual star: a second star this % of the size, turned half a point (0 = none)	Estrela dupla: uma segunda estrela com este % do tamanho, girada meia ponta (0 = nenhuma)
+Under half the scan DPI: the picture will look blocky; use a bigger picture or a coarser line interval	Abaixo da metade do DPI de varredura: a imagem vai ficar pixelada; use uma imagem maior ou um intervalo de linha mais aberto
+One pixel per scan line and dot: a lighter file, and what Pass-through expects	Um pixel por linha de varredura e ponto: arquivo mais leve, e é o que o Direto espera
+Moves the picture to a layer that never burns, locks and fades it, so you can draw on top	Move a imagem para uma camada que nunca queima, bloqueia e esmaece, para você desenhar por cima
+Drag the picture's edges or corners in; Enter crops, Esc leaves it whole	Arraste as bordas ou cantos da imagem para dentro; Enter recorta, Esc deixa inteira
+The tone round the picture's edge goes white, so it isn't burnt	O tom em volta da borda da imagem vira branco, para não ser queimado
+Remove background: how far from the edge's tone still counts (higher takes more)	Remover o fundo: quão distante do tom da borda ainda conta (mais alto remove mais)
+Sets the image mode, negative, contrast and sharpening as a starting point	Define o modo de imagem, negativo, contraste e nitidez como ponto de partida
+Takes out specks (dust, JPEG noise)	Remove pontinhos (poeira, ruído de JPEG)
+Cell 0 = six scan lines; 45° hides the screen best	Célula 0 = seis linhas de varredura; 45° é o que melhor esconde a retícula
+A closed path fills and cuts round; an open one is a line	Um caminho fechado preenche e corta em volta; um aberto é uma linha
+Swap the start and the direction of the cut	Inverter o início e o sentido do corte
+Line the picked points up under the first one	Alinhar os pontos escolhidos abaixo do primeiro
+Line the picked points up level with the first one	Alinhar os pontos escolhidos na altura do primeiro
+The cut of this shape begins at this point (Line layers)	O corte desta forma começa neste ponto (camadas de Linha)
+Open the path at this point (an open path splits in two)	Abrir o caminho neste ponto (um caminho aberto se divide em dois)
+The segment from this point to the next becomes a straight line	O segmento deste ponto ao próximo vira uma linha reta
+The segment from this point to the next becomes a curve (drag its handles)	O segmento deste ponto ao próximo vira uma curva (arraste as alças)
+This corner becomes an arc of the radius beside it (both sides straight)	Este canto vira um arco com o raio ao lado (os dois lados retos)
+Remove fillet: the curve at this point goes and the straight sides meet in a corner	Remover arredondamento: a curva neste ponto some e os lados retos se encontram em um canto
+The next point along the path	O próximo ponto ao longo do caminho
+Find My Laser: an EZCAD2 galvo board on USB, and GRBL on every serial port	Encontrar meu laser: uma placa galvo EZCAD2 no USB, e GRBL em todas as portas seriais
+The controller's own numbers, as its screen shows them (from its home corner). GBurn's X / Y count from the bed's front-left, like the design.	Os números do próprio controlador, como a tela dele mostra (a partir do canto de origem dele). O X / Y do GBurn conta a partir da frente à esquerda da mesa, como o projeto.
+Used for the time estimate only. Read from the controller's settings (addresses not yet checked on every Ruida: compare with its panel)	Usado só para a estimativa de tempo. Lido das configurações do controlador (endereços ainda não conferidos em toda Ruida: compare com o painel dela)
+Remember the head's position as the user origin (Machine Settings › Start from › User origin)	Lembrar a posição do cabeçote como origem do usuário (Configurações da máquina › Iniciar de › Origem do usuário)
+Move the head to the user origin	Mover o cabeçote para a origem do usuário
+Forget the user origin	Esquecer a origem do usuário
+Move the head to the selection's job origin point	Mover o cabeçote para o ponto de origem do trabalho da seleção
+Remember where the head is	Lembrar onde o cabeçote está
+−10 % now	−10 % agora
++10 % now	+10 % agora
+Your own step, e.g. 0.5 or 25	Seu próprio passo, ex.: 0.5 ou 25
+Keep a jog button pressed to keep moving; let go to stop	Mantenha um botão de movimento pressionado para continuar movendo; solte para parar
+With nothing selected, the arrow keys jog the head by the step (⇧ = ten steps)	Sem nada selecionado, as setas movem o cabeçote pelo passo (⇧ = dez passos)
+Stop the laser now	Parar o laser agora
+FIRES THE LASER: burns the box Frame traces, once, with the first burning layer's speed and power, so you can see where the job will land	DISPARA O LASER: queima uma vez a caixa que o Enquadrar traça, com a velocidade e a potência da primeira camada que queima, para você ver onde o trabalho vai cair
+Watch the job on screen from the start (the laser doesn't move)	Ver o trabalho na tela desde o início (o laser não se move)
+Which point of the design sits where the head is (user origin: at the saved spot)	Qual ponto do projeto fica onde o cabeçote está (origem do usuário: no local salvo)
+Take the job origin from the selected shapes' box (with Burn only the selected shapes: burn one part where the head is)	Tirar a origem do trabalho da caixa das formas selecionadas (com Queimar só as formas selecionadas: queime uma peça onde o cabeçote está)
+The selection's width × height	Largura × altura da seleção
+Remove This Page	Remover esta página
+This page's name	Nome desta página
+Switch between millimetres and inches	Alternar entre milímetros e polegadas
+Send this problem to GBurn with the details filled in	Enviar este problema ao GBurn com os detalhes preenchidos
+Right-click: favourite / hide	Botão direito: favorito / ocultar
+Use a .ttf / .otf file (or drop one on the canvas)	Usar um arquivo .ttf / .otf (ou solte um na tela)
+Extra space between letters, % of the height	Espaço extra entre letras, % da altura
+Line to line, × the height	De uma linha à outra, × a altura
+When the words change, this edge of the text stays where it is	Quando as palavras mudam, esta borda do texto fica onde está
+Narrow (under 100) or wide letters	Letras estreitas (menos de 100) ou largas
+Lean the letters (italic); negative leans back	Inclinar as letras (itálico); negativo inclina para trás
+A line wider than this is squeezed to fit (names from a CSV, serials); 0 = never	Uma linha mais larga que isto é comprimida para caber (nomes de um CSV, números de série); 0 = nunca
+Shrink the whole line, height too, instead of squeezing the letters narrower	Encolher a linha inteira, inclusive a altura, em vez de estreitar as letras
+% of the shape's length	% do comprimento da forma
+Round a closed shape: inside it along the bottom (else outside along the top)	Em volta de uma forma fechada: por dentro ao longo da base (senão por fora ao longo do topo)
+The letters bend with the path (else each one stands straight on it)	As letras curvam junto com o trajeto (senão cada uma fica reta sobre ele)
+Hebrew / Arabic: letters run from the right; numbers and Latin words stay left to right	Hebraico / árabe: as letras correm da direita; números e palavras latinas continuam da esquerda para a direita
+How much the number goes up after each Start	Quanto o número sobe depois de cada Iniciar
+0 = no end	0 = sem fim
+Name tags, numbered parts: the first row names the columns; type {column} in the text	Etiquetas de nome, peças numeradas: a primeira linha dá nome às colunas; digite {column} no texto
+Previous row	Linha anterior
+Next row	Próxima linha
+Forget the data file	Esquecer o arquivo de dados
+Burn this file now	Queimar este arquivo agora
+Delete it from the controller	Excluir do controlador
+Up to 8 letters or digits	Até 8 letras ou dígitos
+The digits or letters under the bars	Os dígitos ou letras sob as barras
+Go back to before this step	Voltar para antes deste passo
+Redo up to this step	Refazer até este passo
+Its outlines, for any design later	Os contornos, para qualquer projeto depois
+SVG, DXF, LightBurn or PDF files, one entry each	Arquivos SVG, DXF, LightBurn ou PDF, uma entrada cada
+Remove this variable	Remover esta variável
+Delete this template	Excluir este modelo
+Fade it to see the design over it	Esmaeça para ver o projeto por cima
+The computer's or a USB camera above the bed	A câmera do computador ou uma USB acima da mesa
+A photo of the bed from above (a phone works)	Uma foto da mesa vista de cima (um celular serve)
+A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Uma câmera grande-angular entorta linhas retas: mova isto até as bordas da mesa ficarem retas (− para barril) e use Posicionar de novo
+Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Clique ao longo de bordas retas na mesa (trilhos, uma régua, a borda da colmeia) e o GBurn calcula a curvatura
+How many, the original counted	Quantos, contando o original
+The point they turn round (blank = the selection's own centre: they pile up, so type one)	O ponto em torno do qual giram (vazio = o centro da própria seleção: ficam empilhados, então digite um)
+The centre of the selected shape(s) is the mark	O centro da(s) forma(s) selecionada(s) é a marca
+Jog the red dot / head onto this mark on the sheet first (Laser panel)	Antes, leve o ponto vermelho / cabeçote até esta marca na chapa (painel Laser)
+Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Clique na marca onde a sobreposição da câmera a mostra (antes: Laser › Sobreposição da câmera)
+Turn and move the whole design onto the sheet (undo puts it back)	Girar e mover o projeto inteiro para a chapa (desfazer devolve)
+Each copy's serial number / CSV row is one more than the last (LightBurn's Offset)	O número de série / linha do CSV de cada cópia é um a mais que o da anterior (Offset do LightBurn)
+Extra width for every slot. For a tight fit leave 0 and set the layer's Kerf offset to your beam's width	Largura extra em cada fenda. Para um encaixe justo deixe 0 e ajuste a Compensação de kerf da camada para a largura do seu feixe
+How many (5), or how far apart (20mm, 1in)	Quantas (5), ou a que distância (20mm, 1in)
+Remove from the library	Remover da biblioteca
+Set the current layer to this	Aplicar isto à camada atual
+Line art, handwriting, signatures: one line along each stroke instead of its outline (one pass, or a pen)	Traço, escrita à mão, assinaturas: uma linha ao longo de cada traço em vez do contorno (uma passada, ou uma caneta)
+Pick your laser from the list: the work area, home corner and controller fill in	Escolha seu laser na lista: a área de trabalho, o canto de origem e o controlador são preenchidos
+Every change below is kept at once; a saved machine lets you switch between lasers with one pick	Toda mudança abaixo é guardada na hora; uma máquina salva permite trocar de laser com um clique
+Every controller's settings, not only the device's	As configurações de todos os controladores, não só as do dispositivo
+The xTool M1 focuses by height: the head goes to 17 mm less this	A xTool M1 foca pela altura: o cabeçote vai a 17 mm menos isto
+Engraving (fills, pictures); 0 = the same as cutting	Gravação (preenchimentos, imagens); 0 = a mesma do corte
+Used for the time estimate	Usado para a estimativa de tempo
+0 = no limit; used for the time estimate	0 = sem limite; usado para a estimativa de tempo
+GRBL diodes without a pointer: a faint beam draws the frame (0 = off, the beam stays off)	Diodos GRBL sem ponteiro: um feixe fraco desenha o enquadramento (0 = desligado, o feixe fica desligado)
+A pointer beside the lens: Frame moves the head so the dot traces the design. 0, 0 = no offset	Um ponteiro ao lado da lente: o Enquadrar move o cabeçote para o ponto traçar o projeto. 0, 0 = sem deslocamento
+What kind of controller the laser has: this page then shows its settings, and Connect uses it. A G-code laser's USB port is picked in the Laser tab. Disconnect to change it	Que tipo de controlador o laser tem: esta página então mostra as configurações dele, e Conectar o usa. A porta USB de um laser G-code é escolhida na aba Laser. Desconecte para mudar
+Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd	Qual firmware o laser G-code roda: ele define os comandos de potência e as unidades de pausa no arquivo. Todos menos GRBL recebem uma linha por vez; Marlin, RepRapFirmware e Snapmaker são tratados como Marlin (M114, G28, M410). RepRapFirmware também precisa da linha M452 no G-code de início. Klipper precisa de um [pwm_tool] e de macros M3 / M5 no printer.cfg: exporte o arquivo e rode pelo Mainsail ou Fluidd
+FluidNC / grblHAL over Wi-Fi or Ethernet (Telnet, port 23). The browser reaches it through GBurn Link.	FluidNC / grblHAL por Wi-Fi ou Ethernet (Telnet, porta 23). O navegador chega até ele pelo GBurn Link.
+Slower; for controllers that lose characters when their buffer is kept full (some ESP32 boards)	Mais lento; para controladores que perdem caracteres quando o buffer fica cheio (algumas placas ESP32)
+The K40's board has no power control: with this on, the layer's power % pulses the beam (100 % = on all the time, 50 % = every other thousandth of an inch, as MeerK40t's PPI). The knob still sets the top. Off = the knob alone	A placa da K40 não controla a potência: com isto ligado, o % de potência da camada pulsa o feixe (100 % = ligado o tempo todo, 50 % = um milésimo de polegada sim, outro não, como o PPI do MeerK40t). O botão continua definindo o máximo. Desligado = só o botão
+The controller's IP (Thunder: the machine's Network settings; LightBurn Bridge is 10.0.3.3)	O IP do controlador (Thunder: configurações de Rede da máquina; a LightBurn Bridge é 10.0.3.3)
+Each layer then picks laser 1, laser 2 or both (Cut settings › Laser head)	Cada camada então escolhe laser 1, laser 2 ou os dois (Configurações de corte › Cabeçote laser)
+GRBL: the corner where the machine homes and calls 0,0 (most diode lasers: front left)	GRBL: o canto onde a máquina faz o homing e chama de 0,0 (a maioria dos lasers de diodo: frente à esquerda)
+For a machine wired with X and Y the other way round (G-code, jogs, Frame)	Para uma máquina com X e Y ligados trocados (G-code, movimentos, Enquadrar)
+Overscan and white space in fills and pictures go as fast G0 moves (LightBurn's G0 overscan / fast whitespace)	O overscan e os espaços em branco em preenchimentos e imagens vão como movimentos G0 rápidos (G0 overscan / fast whitespace do LightBurn)
+M73 P… R… lines: percent done and minutes left on machines with a screen (Marlin, Prusa). GRBL doesn't know M73: leave off	Linhas M73 P… R…: percentual feito e minutos restantes em máquinas com tela (Marlin, Prusa). O GRBL não conhece M73: deixe desligado
+Tags filled at export: {minutes} {seconds} (the estimate), {diameter} (rotary), {bed_w} {bed_h}, {name}, {date} {time} {n}	Marcadores preenchidos ao exportar: {minutes} {seconds} (a estimativa), {diameter} (rotativo), {bed_w} {bed_h}, {name}, {date} {time} {n}
+A Console button that sends these lines	Um botão no Console que envia estas linhas
+Some UV sources mark harder at lower values: tick it when 10 % burns darker than 50 %	Algumas fontes UV marcam mais forte com valores menores: marque quando 10 % queima mais escuro que 50 %
+EZCAD's .cor file for your lens	O arquivo .cor do EZCAD para a sua lente
+The head is mounted a quarter turn round: a mark's X runs along the machine's Y	O cabeçote está montado um quarto de volta girado: o X da marcação corre ao longo do Y da máquina
+The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	A saída da placa ligada ao ponteiro vermelho (o padrão do EZCAD é 8). Laser › Procurar o pino do ponteiro vermelho testa uma a uma
+Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Corrigir para uma superfície curva: o projeto é a superfície desenrolada, centrada na linha do topo do objeto
+The object's diameter	O diâmetro do objeto
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Dos espelhos ao plano focal: a distância de foco mais a da lente ao centro dos espelhos
+Jump speed: the mirrors' speed with the beam off	Velocidade de salto: a velocidade dos espelhos com o feixe desligado
+G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: um mandril no próprio eixo A, movido em graus (grblHAL e outras placas de 4 eixos); desligado = o rotativo é ligado no lugar do Y
+Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Percurso em Y que o controlador precisa para uma volta completa (teste: mova o Y por este valor e o objeto deve girar uma vez)
+Jog Y one turn's travel, beam off: the object should turn exactly once	Mover o Y pelo percurso de uma volta, feixe desligado: o objeto deve girar exatamente uma vez
+How tall (along the turn) you drew a test square	A altura (no sentido do giro) do quadrado de teste que você desenhou
+What it measured round the object after burning	O que ele mediu em volta do objeto depois de queimar
+Changes mm per turn (A axis: the diameter) so the next burn comes out the drawn size	Muda os mm por volta (eixo A: o diâmetro) para a próxima queima sair no tamanho desenhado
+File › Export Settings / Import Settings	Arquivo › Exportar configurações / Importar configurações
+Outlines drawn as separate lines (CAD files) become one closed shape	Contornos desenhados como linhas separadas (arquivos CAD) viram uma só forma fechada
+Off: the drawing tool stays on, to draw several shapes in a row	Desligado: a ferramenta de desenho continua ativa, para desenhar várias formas em sequência
+A card with the machine, time and each layer's settings; Start burning begins the job	Um cartão com a máquina, o tempo e as configurações de cada camada; Iniciar a gravação começa o trabalho
+Every Start: date, time, design, machine, estimate (CSV)	Cada Iniciar: data, hora, projeto, máquina, estimativa (CSV)
+For your own script that changes the file for your machine. GBurn starts the program with the file's path as its last argument. Only after Export G-code, never at Start. It stays on this computer: designs, saved machines and exported settings don't carry it.	Para o seu próprio script que altera o arquivo para a sua máquina. O GBurn inicia o programa com o caminho do arquivo como último argumento. Só depois de Exportar G-code, nunca em Iniciar. Fica neste computador: projetos, máquinas salvas e configurações exportadas não o levam.
+Go before the file's path. Put quotes round anything with spaces in it	Vão antes do caminho do arquivo. Coloque aspas em tudo que tiver espaços
+LightBurn's commands: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nFor AI agents and scripts: STATE (JSON), COMMANDS (every command id), CMD:id (runs it like a menu click), SAVE:path.	Os comandos do LightBurn: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nPara agentes de IA e scripts: STATE (JSON), COMMANDS (todos os ids de comando), CMD:id (executa como um clique no menu), SAVE:path.
+Another program can then fire the laser. Only turn this on for your own automation, with someone at the machine.	Outro programa poderá então disparar o laser. Só ligue isto para a sua própria automação, com alguém junto à máquina.
+Which point of the design the job starts from	De qual ponto do projeto o trabalho começa
+Play	Reproduzir
+Output on: this layer is sent to the laser. Click to leave it out.	Saída ligada: esta camada é enviada ao laser. Clique para deixar de fora.
+Output off: designed, not burnt. Click to send it.	Saída desligada: desenhada, não queimada. Clique para enviar.
+Shown. Click to hide the layer in the design.	Visível. Clique para ocultar a camada no projeto.
+Hidden. Click to show it.	Oculta. Clique para mostrar.
+Switched off: not burnt	Desligada: não é queimada
+Drop the curve handles: straight lines meet here	Remover as alças de curva: linhas retas se encontram aqui
+Give the point curve handles along its neighbours	Dar ao ponto alças de curva alinhadas com os vizinhos
+Fold the jog pad and Start from away	Recolher o controle de movimento e Iniciar de
+Show the jog pad and Start from	Mostrar o controle de movimento e Iniciar de
+Not a favourite any more	Não é mais favorita
+Favourite: keeps this machine at the top of the list	Favorita: mantém esta máquina no topo da lista
+The laser this design is for (saved with it). Click to choose another.	O laser para o qual este projeto é (salvo com ele). Clique para escolher outro.
+Pick your laser from the list: work area, controller and lens are filled in	Escolha seu laser na lista: área de trabalho, controlador e lente são preenchidos
+Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Queimar o projeto NO ROTATIVO (Configurações da máquina › Rotativo está ligado: o Y gira o mandril). Verifique o material, o foco e a ventilação antes.
+Burn the design. Check the material, the focus and the ventilation first.	Queimar o projeto. Verifique o material, o foco e a ventilação antes.
+Ruida (network)	Ruida (rede)
+Ruida (USB)	Ruida (USB)
+GRBL (network: FluidNC / grblHAL)	GRBL (rede: FluidNC / grblHAL)
+Galvo (EZCAD2 USB)	Galvo (EZCAD2 USB)
+Simulated galvo	Galvo simulado
+K40 (M2 Nano USB)	K40 (M2 Nano USB)
+xTool M1 (network)	xTool M1 (rede)
+GRBL over USB (this browser)	GRBL por USB (este navegador)
+GBurn closed by itself while the last design opened, so it isn't opened again now. File › Open Recent (or Open from Account) still has it	O GBurn fechou sozinho enquanto o último projeto abria, então ele não é reaberto agora. Arquivo › Abrir recentes (ou Abrir da conta) ainda o tem
+Connect, and no job running, to move the head	Conecte, e sem trabalho em andamento, para mover o cabeçote
+Moving to {}, {}	Movendo para {}, {}
+Take or load a photo first	Tire ou carregue uma foto primeiro
+Click all four marks on the photo	Clique nas quatro marcas na foto
+Those marks are in a line: pick four spread-out points	Essas marcas estão em linha: escolha quatro pontos espalhados
+Camera overlay on the bed (locked, never burnt): place the design on the material	Sobreposição da câmera na mesa (bloqueada, nunca queimada): posicione o projeto no material
+That photo couldn't be read	Não foi possível ler essa foto
+Click the four marks on the photo, in order	Clique nas quatro marcas na foto, em ordem
+{} isn't on this computer: variable text burns in Liberation Sans	{} não está neste computador: o texto variável queima em Liberation Sans
+the clean-up passes burn	as passadas de limpeza queimam
+Greyscale burns	os tons de cinza queimam
+{} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): na Ruida {} na potência total da camada. {}
+Set Clean up every to 0	Coloque Limpar a cada em 0
+Pick a dither, such as Stucki	Escolha um pontilhamento, como Stucki
+Live Power override: this job burns at {} % of its settings (Laser tab › 100 puts it back)	Ajuste de potência ao vivo: este trabalho queima a {} % das configurações (aba Laser › 100 volta ao normal)
+The frame goes {} past the bed's edge: move the design, or press Frame again within 5 s	O enquadramento passa {} da borda da mesa: mova o projeto, ou pressione Enquadrar de novo em até 5 s
+The job runs {} past the bed's edge: move it, or press Start again within 5 s to burn anyway	O trabalho passa {} da borda da mesa: mova-o, ou pressione Iniciar de novo em até 5 s para queimar mesmo assim
+Finishing the update, then GBurn quits…	Terminando a atualização, depois o GBurn fecha…
+Finishing the save, then GBurn quits…	Terminando de salvar, depois o GBurn fecha…
+Still saving to your account: try again in a moment	Ainda salvando na sua conta: tente de novo em instantes
+The laser is stopping: wait a moment	O laser está parando: aguarde um momento
+A job is running: Pause or Stop it first	Um trabalho está em andamento: use Pausa ou Parar primeiro
+Not started: the laser hasn't told GBurn its power scale ($30). GBurn asked again: try once more in a moment. If this stays, set S for 100 % in Machine Settings › Controller (often 1000 or 255)	Não iniciado: o laser não informou ao GBurn a escala de potência ($30). O GBurn perguntou de novo: tente mais uma vez em instantes. Se continuar, defina o S para 100 % em Configurações da máquina › Controlador (geralmente 1000 ou 255)
+Cut order set	Ordem de corte definida
+Layer {} set to “{}”	Camada {} definida como “{}”
+Disconnect before switching machines	Desconecte antes de trocar de máquina
+Type a name for this machine first	Digite primeiro um nome para esta máquina
+Saved this machine as “{}”: changes to it are kept as you make them	Esta máquina foi salva como “{}”: as mudanças nela são guardadas conforme você as faz
+Removed the machine “{}”	Máquina “{}” removida
+Snapping to points, middles and centres of shapes	Ajustando a pontos, meios e centros das formas
+Object snap off	Ajuste a objetos desligado
+Opened {} from GCarve	{} aberto do GCarve
+Select a picture first	Selecione uma imagem primeiro
+The picture couldn't be processed	Não foi possível processar a imagem
+Select two or more shapes: the others take the first one's size	Selecione duas ou mais formas: as outras assumem o tamanho da primeira
+Select shapes and connect the laser	Selecione formas e conecte o laser
+Scaled to {} % to fit the bed	Redimensionado para {} % para caber na mesa
+Couldn't read: {}	Não foi possível ler: {}
+{} groups: each outline with what's inside it	{} grupos: cada contorno com o que está dentro dele
+Those are one group already	Já são um único grupo
+The last layer stays: a design needs one	A última camada fica: um projeto precisa de uma
+Removed the layer {} and its {} shapes (Undo brings them back)	Camada {} e suas {} formas removidas (Desfazer traz de volta)
+Removed the layer {}	Camada {} removida
+Select a picture first (Draw › Picture)	Selecione uma imagem primeiro (Desenhar › Imagem)
+Controller Settings reads a connected Ruida	Configurações do controlador lê uma Ruida conectada
+Read the settings first	Leia as configurações primeiro
+Written to the controller: {} = {}	Gravado no controlador: {} = {}
+Controller Files lists a connected Ruida's memory	Arquivos do controlador lista a memória de uma Ruida conectada
+Sending “{}” to the controller	Enviando “{}” ao controlador
+Get Controller Info reads a connected Ruida	Obter informações do controlador lê uma Ruida conectada
+Connect a GRBL laser first (USB serial or the simulated laser)	Conecte um laser GRBL primeiro (serial USB ou o laser simulado)
+Stopped trying pins	Parou de testar os pinos
+Trying pin 1 for the red pointer: watch the lens; press Stop when the dot shows	Testando o pino 1 para o ponteiro vermelho: observe a lente; pressione Parar quando o ponto aparecer
+Connect the galvo first	Conecte o galvo primeiro
+Mark it at low power, then measure: the square should be {} each side and square (Machine Settings › Galvo › Scale, Bulge, Trapezoid, Skew)	Marque em baixa potência e meça: o quadrado deve ter {} em cada lado e ser quadrado (Configurações da máquina › Galvo › Escala, Bojo, Trapézio, Inclinar)
+Looking for a GRBL laser on {} ports…	Procurando um laser GRBL em {} portas…
+{} points became {}	{} pontos viraram {}
+Select outlines to save (pictures aren't kept)	Selecione contornos para salvar (imagens não são guardadas)
+“{}” saved to My art	“{}” salvo em Minha arte
+“{}” removed from My art	“{}” removido de Minha arte
+{} added, {} wide	{} adicionado, {} de largura
+New {} layers will start with {}'s settings	Novas camadas de {} começarão com as configurações de {}
+Layer reset to its default settings	Camada redefinida para as configurações padrão
+Cut settings copied: pick another layer, Paste settings	Configurações de corte copiadas: escolha outra camada e Colar configurações
+Layer {} has {}'s settings now	A camada {} agora tem as configurações de {}
+Lens bend {}: the edges you clicked come out straight	Curvatura da lente {}: as bordas clicadas saem retas
+Click at least 3 points along a straight edge first	Clique primeiro em pelo menos 3 pontos ao longo de uma borda reta
+Couldn't read the photo: {}	Não foi possível ler a foto: {}
+Taking a photo with the camera…	Tirando uma foto com a câmera…
+Asking the browser for the camera…	Pedindo a câmera ao navegador…
+Pick the shapes, then the straight line to mirror them across	Escolha as formas e depois a linha reta para espelhá-las
+{} shapes mirrored across the line	{} formas espelhadas pela linha
+Layout reset	Layout redefinido
+Align lines shapes up with the bed	Alinhar alinha as formas à mesa
+Align lines shapes up with the one you picked first	Alinhar alinha as formas à que você escolheu primeiro
+Turning once ({} of Y): mark the object to check	Girando uma vez ({} de Y): marque o objeto para conferir
+Running {}	Executando {}
+Connect a GRBL laser first	Conecte um laser GRBL primeiro
+Bent {}°, top {} %	Curvado {}°, topo {} %
+Select shapes; bend up to ±360°, top width 1–1000 %	Selecione formas; curve até ±360°, largura do topo 1–1000 %
+Sent {}	{} enviado
+A macro can be up to 120 characters	Uma macro pode ter até 120 caracteres
+Macros go to a connected GRBL laser, not mid-job	Macros vão para um laser GRBL conectado, não durante um trabalho
+Bed set to {} × {} from the controller	Mesa definida como {} × {} pelo controlador
+Time estimate uses the controller's acceleration ({} / {} mm/s²) and top speeds	A estimativa de tempo usa a aceleração ({} / {} mm/s²) e as velocidades máximas do controlador
+Spot {} saved at {}, {}	Posição {} salva em {}, {}
+Connect first: a spot is where the head is	Conecte primeiro: a posição é onde o cabeçote está
+{} of {} open paths closed	{} de {} caminhos abertos fechados
+Picture cut to the shape (the shape is still there: delete it or turn its layer's output off)	Imagem recortada pela forma (a forma continua lá: exclua-a ou desligue a saída da camada dela)
+Couldn't read the picture	Não foi possível ler a imagem
+Select a picture and the closed shape to cut it to	Selecione uma imagem e a forma fechada para recortá-la
+Select the shapes to outline	Selecione as formas para contornar
+Outline added: Shapes › Offset Shapes… gives it a margin	Contorno adicionado: Formas › Deslocar formas… dá uma margem a ele
+Select closed shapes to turn into a picture	Selecione formas fechadas para transformar em imagem
+Shapes turned into a {} × {} picture on the {} layer (its dither and interval apply)	Formas transformadas em uma imagem {} × {} na camada {} (valem o pontilhamento e o intervalo dela)
+Select a shape first	Selecione uma forma primeiro
+Select the open lines to extend	Selecione as linhas abertas para estender
+{} of {} lines extended	{} de {} linhas estendidas
+Moved; the cut order follows it with Machine Settings › Cut order › as drawn	Movido; a ordem de corte acompanha com Configurações da máquina › Ordem de corte › como desenhado
+{} picture(s) resampled to the scan DPI	{} imagem(ns) reamostrada(s) para o DPI de varredura
+Picture locked under the design, not burnt: draw over it (⇧⌘L unlocks)	Imagem bloqueada sob o projeto, não queimada: desenhe por cima (⇧⌘L desbloqueia)
+Click the shapes in the order to cut them, Enter when done (Machine Settings › Cut order › as drawn keeps it)	Clique nas formas na ordem de corte, Enter ao terminar (Configurações da máquina › Ordem de corte › como desenhado mantém a ordem)
+Click the shapes in the order to cut them, Enter when done	Clique nas formas na ordem de corte, Enter ao terminar
+Select a text with {} first	Selecione primeiro um texto com {}
+{} texts baked	{} textos fixados
+Select a placed text first	Selecione primeiro um texto já colocado
+The Material Library is empty: save a layer's settings first	A Biblioteca de materiais está vazia: salve primeiro as configurações de uma camada
+Drop the .clb file on the canvas to import it	Solte o arquivo .clb na tela para importá-lo
+The Fire button is off: switch it on in Machine Settings (a short low-power pulse)	O botão Disparar está desligado: ative em Configurações da máquina (um pulso curto de baixa potência)
+Fire on a Ruida: use the Pulse key on the machine's panel	Disparar em uma Ruida: use a tecla Pulse no painel da máquina
+Fire isn't offered on xTool lasers (no known safe pulse command): run a small test job at low power	Disparar não é oferecido em lasers xTool (não há comando de pulso seguro conhecido): faça um pequeno trabalho de teste em baixa potência
+Fire on a K40: use the Test button on the machine's panel (its knob sets the power)	Disparar em uma K40: use o botão Test no painel da máquina (o botão giratório define a potência)
+Fired 0.1 s at {}% where the pointer is	Disparado 0.1 s a {}% onde está o ponteiro
+The galvo is busy (a frame or job): Stop it first	O galvo está ocupado (um enquadramento ou trabalho): use Parar primeiro
+Fired a short pulse at {}%	Disparado um pulso curto a {}%
+Connect a laser first	Conecte um laser primeiro
+Box Maker: every size is a length (40, 40mm, 1.5in)	Criador de caixas: toda medida é um comprimento (40, 40mm, 1.5in)
+Box Maker: the box must be more than four thicknesses wide and deep, three high	Criador de caixas: a caixa precisa ter mais de quatro espessuras de largura e profundidade, três de altura
+{} panels for a box {} × {} × {} outside{}	{} painéis para uma caixa {} × {} × {} externos{}
+Living Hinge: gap, cut and bridge are lengths	Dobradiça flexível: espaço, corte e ponte são comprimentos
+Select the shape (a rectangle) the hinge fills first	Selecione primeiro a forma (um retângulo) que a dobradiça preenche
+Living Hinge: the selection is too small for those sizes	Dobradiça flexível: a seleção é pequena demais para essas medidas
+Living Hinge: that is {} cuts. Use a wider gap or longer cuts (20,000 at most)	Dobradiça flexível: são {} cortes. Use um espaço maior ou cortes mais longos (20.000 no máximo)
+{} hinge cuts added, grouped, on the {} layer	{} cortes de dobradiça adicionados, agrupados, na camada {}
+Select one picture to crop	Selecione uma imagem para recortar
+Drag the edges or corners in; Enter or a click elsewhere crops, Esc leaves it whole	Arraste as bordas ou cantos para dentro; Enter ou um clique fora recorta, Esc deixa inteira
+Background removed from {} picture(s): it won't burn	Fundo removido de {} imagem(ns): ele não será queimado
+Nothing to remove: the background is already blank and won't burn. Dark shapes touching the edge are part of the picture: use Crop… for those	Nada a remover: o fundo já está em branco e não será queimado. Formas escuras que tocam a borda fazem parte da imagem: use Recortar… para elas
+{}: a starting point — adjust the sliders to taste, and run a small test first	{}: um ponto de partida — ajuste os controles ao seu gosto e faça um pequeno teste antes
+Width and spacing are lengths, the angle in degrees	Largura e espaçamento são comprimentos, o ângulo em graus
+The spacing must be more than the width	O espaçamento precisa ser maior que a largura
+Select the closed shapes (text, a stencil) to bridge	Selecione as formas fechadas (texto, um estêncil) para criar pontes
+{} shapes became {} pieces	{} formas viraram {} pedaços
+Virtual array {} × {}: change or move the original and the copies follow	Matriz virtual {} × {}: mude ou mova o original e as cópias acompanham
+Select the shapes; columns and rows 1–100, gaps as lengths	Selecione as formas; colunas e linhas 1–100, espaços como comprimentos
+The copies are shapes of their own now	As cópias agora são formas independentes
+Virtual array removed	Matriz virtual removida
+Select a shape of the array first	Selecione primeiro uma forma da matriz
+Thicknesses and tolerance are lengths	Espessuras e tolerância são comprimentos
+No slots or tabs of that size (straight, square-cornered ones only)	Nenhuma fenda ou dente desse tamanho (só os retos, de cantos retos)
+{} slots / tabs resized	{} fendas / dentes redimensionados
+Select two or more closed shapes first	Selecione primeiro duas ou mais formas fechadas
+Pick the cutting shape first, then the closed shapes it crosses	Escolha primeiro a forma que corta, depois as formas fechadas que ela cruza
+Split into {} pieces (the cutting shape is kept)	Dividido em {} pedaços (a forma que corta é mantida)
+Round corner: pick a corner between two straight sides	Arredondar canto: escolha um canto entre dois lados retos
+Sharp corner: pick a point on a curve between two straight sides	Canto vivo: escolha um ponto em uma curva entre dois lados retos
+{} letter outlines are plain shapes now	{} contornos de letras agora são formas comuns
+Select a text first	Selecione um texto primeiro
+{} added (the cut settings are shared)	{} adicionada (as configurações de corte são compartilhadas)
+Page removed (⌘Z brings it back)	Página removida (⌘Z traz de volta)
+Nested over {} pages	Aninhado em {} páginas
+Select exactly three circles	Selecione exatamente três círculos
+Select the shapes first	Selecione as formas primeiro
+{} paths is too many (a picture?): select fewer shapes	{} caminhos é demais (uma imagem?): selecione menos formas
+{} paths made from the cut, grouped, on the {} layer	{} caminhos feitos a partir do corte, agrupados, na camada {}
+Select the shapes to warp first	Selecione primeiro as formas para distorcer
+Drag the handles; Enter or a click elsewhere finishes, Esc puts it back	Arraste as alças; Enter ou um clique fora conclui, Esc desfaz
+Select the shapes to turn first	Selecione primeiro as formas para girar
+Click the pivot (snaps to points); Esc cancels	Clique no pivô (ajusta a pontos); Esc cancela
+Select paths with more than one segment	Selecione caminhos com mais de um segmento
+Guides cleared	Guias limpas
+Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position	Iniciar de: Origem do usuário em uma Ruida é a origem definida no painel do próprio laser, que o GBurn não consegue ler. Enquadre pelo painel ou use Posição atual
+The laser hasn't said where its head is yet: try again in a moment	O laser ainda não disse onde está o cabeçote: tente de novo em instantes
+The cut starts at the green dot (Line layers)	O corte começa no ponto verde (camadas de Linha)
+Tab added ({} long: the layer's tab length)	Ponte adicionada ({} de comprimento: o comprimento de ponte da camada)
+Tab added: tabs apply on Line layers	Ponte adicionada: pontes valem em camadas de Linha
+Opened for printing: print at 100 % (actual size), not fit to page	Aberto para impressão: imprima a 100 % (tamanho real), sem ajustar à página
+Couldn't open the print copy: {}	Não foi possível abrir a cópia para impressão: {}
+No camera overlay yet (Laser › Camera Overlay…)	Ainda não há sobreposição da câmera (Laser › Sobreposição da câmera…)
+The job log is empty (Settings › Keep a job log)	O registro de trabalhos está vazio (Configurações › Manter um registro de trabalhos)
+User origin cleared	Origem do usuário limpa
+User origin set at {}, {}	Origem do usuário definida em {}, {}
+Connect a laser (or right-click a spot on the canvas) to set the user origin	Conecte um laser (ou clique com o botão direito em um ponto da tela) para definir a origem do usuário
+Type an X and a Y	Digite um X e um Y
+No user origin yet: Set origin first	Ainda não há origem do usuário: use Definir origem primeiro
+Select shapes first	Selecione formas primeiro
+Nothing is selected: click a shape first	Nada selecionado: clique em uma forma primeiro
+{} shapes locked (Edit › Unlock All brings them back)	{} formas bloqueadas (Editar › Desbloquear tudo traz de volta)
+{} shapes on {}	{} formas em {}
+LightBurn project	Projeto LightBurn
+Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed	Não iniciado: nenhuma origem do usuário definida. Leve o cabeçote até lá e pressione Definir origem (aba Laser), ou coloque Iniciar de em Mesa
+Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Não iniciado: “Queimar só as formas selecionadas” está ligado e nada está selecionado (aba Laser)
+Not started: every row of the data file has been burnt. Text box › Data file: go back to a row, or load the next file	Não iniciado: todas as linhas do arquivo de dados já foram queimadas. Caixa de texto › Arquivo de dados: volte a uma linha ou carregue o próximo arquivo
+Not started: the head is still moving, and the job starts where it stands. Press Start again when it has stopped	Não iniciado: o cabeçote ainda está se movendo, e o trabalho começa onde ele está. Pressione Iniciar de novo quando ele parar
+Nothing to burn: the design is empty	Nada para queimar: o projeto está vazio
+The K40 burns where the design sits on the bed (Start from: Bed)	A K40 queima onde o projeto está na mesa (Iniciar de: Mesa)
+{} strokes lie outside the lens field ({} mm) and were left out	{} traços ficam fora do campo da lente ({} mm) e foram deixados de fora
+Z goes back by {} first: the stopped job had moved it	O Z volta {} primeiro: o trabalho parado o tinha movido
+Connect a laser first (Laser panel)	Conecte um laser primeiro (painel Laser)
+Nothing to frame	Nada para enquadrar
+Burning the frame outline	Queimando o contorno do enquadramento
+Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job	Iniciar aqui não sabe onde este trabalho começou (Iniciar de: Posição atual). Coloque Iniciar de em Mesa ou Origem do usuário, ou leve o cabeçote de volta ao ponto de partida e queime o trabalho todo
+The slider is at the end: drag it back to where the job stopped	O controle deslizante está no fim: arraste-o de volta até onde o trabalho parou
+Started from cut {} of {}	Iniciado do corte {} de {}
+{} preview.png	{} prévia.png
+Preview picture	Imagem de prévia
+Nothing to draw	Nada para desenhar
+Stopped. The machine's zero is still where this job put it: press Home before the next job	Parado. O zero da máquina ainda está onde este trabalho o colocou: pressione Home antes do próximo trabalho
+Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start	Parado no meio do enquadramento: o cabeçote não voltou ao início. Vá para {}, {} (aba Laser › Ir para) antes de Iniciar
+Red pointer pin {} saved (Machine Settings › Galvo)	Pino do ponteiro vermelho {} salvo (Configurações da máquina › Galvo)
+Stop sent to the laser	Parada enviada ao laser
+Sign in to open designs kept in your account.	Entre para abrir os projetos guardados na sua conta.
+https://gburn.app	https://gburn.app
+https://gburn.app/{}docs/	https://gburn.app/{}docs/
+https://gburn.app/donate/	https://gburn.app/donate/
+Unknown command: {}	Comando desconhecido: {}
+Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd	O Klipper roda arquivos, então não há o que conectar: Arquivo › Exportar › G-code, depois inicie o arquivo no Mainsail ou Fluidd
+Connecting to the xTool M1 at {}… Start sends the job, then press the M1's button	Conectando à xTool M1 em {}… Iniciar envia o trabalho, depois pressione o botão da M1
+Couldn't reach the M1: {}. Newer M1 firmware (40.18 and later) doesn't take jobs this way; over USB its address is usually 201.234.3.1 (Machine Settings › GRBL network address)	Não foi possível alcançar a M1: {}. Firmwares mais novos da M1 (40.18 em diante) não recebem trabalhos assim; por USB o endereço costuma ser 201.234.3.1 (Configurações da máquina › Endereço de rede GRBL)
+The xTool M1 needs the desktop app	A xTool M1 precisa do aplicativo de computador
+K40 connected: it takes the head to be at home (top left). Power is the machine's knob	K40 conectada: considera que o cabeçote está no home (canto superior esquerdo). A potência é o botão da máquina
+Couldn't connect: {}	Não foi possível conectar: {}
+The K40 needs the desktop app (USB)	A K40 precisa do aplicativo de computador (USB)
+Galvo: setting up{}	Galvo: preparando{}
+with the lens correction	com a correção de lente
+(no correction file: pick one in Machine Settings)	(sem arquivo de correção: escolha um em Configurações da máquina)
+The galvo needs the desktop app (USB)	O galvo precisa do aplicativo de computador (USB)
+Connected to the xTool F1 at {}	Conectado à xTool F1 em {}
+Couldn't find the F1 on USB (201.234.3.1, 172.25.3.1): {}. Type its address in Machine Settings › GRBL network address	Não foi possível encontrar a F1 no USB (201.234.3.1, 172.25.3.1): {}. Digite o endereço dela em Configurações da máquina › Endereço de rede GRBL
+Type the controller's address in Machine Settings › GRBL network address	Digite o endereço do controlador em Configurações da máquina › Endereço de rede GRBL
+Talking to GRBL at {} through GBurn Link on this computer…	Falando com o GRBL em {} pelo GBurn Link neste computador…
+Connected to GRBL at {}	Conectado ao GRBL em {}
+Type the Ruida's address in Machine Settings › Ruida address (its panel shows it under Network or IP)	Digite o endereço da Ruida em Configurações da máquina › Endereço do Ruida (o painel dela o mostra em Network ou IP)
+Talking to the Ruida at {} through GBurn Link on this computer…	Falando com a Ruida em {} pelo GBurn Link neste computador…
+Talking to the Ruida at {}…	Falando com a Ruida em {}…
+Pick the laser's USB port in the browser's list	Escolha a porta USB do laser na lista do navegador
+That device is for the browser; pick a port here	Esse dispositivo é para o navegador; escolha uma porta aqui
+Connected to the simulated laser: jog, frame and run jobs without a machine	Conectado ao laser simulado: mova, enquadre e rode trabalhos sem máquina
+Connected to {}	Conectado a {}
+Driving a laser from the browser comes next (WebSerial); download the G-code or use the desktop app for now	Controlar um laser pelo navegador vem a seguir (WebSerial); por ora baixe o G-code ou use o aplicativo de computador
+Row {} of {} burnt: that was the last row	Linha {} de {} queimada: era a última linha
+Row {} of {} stamped (next: row {})	Linha {} de {} aplicada (próxima: linha {})
+Variable text stamped with {} (next: {})	Texto variável aplicado com {} (próximo: {})
+No rows in that file (the first row names the columns)	Nenhuma linha nesse arquivo (a primeira linha dá nome às colunas)
+{} rows; columns {}	{} linhas; colunas {}
+That isn't a font file GBurn can read (TrueType, OpenType or SHX)	Esse não é um arquivo de fonte que o GBurn consiga ler (TrueType, OpenType ou SHX)
+Font loaded: {} (Text box › Font)	Fonte carregada: {} (Caixa de texto › Fonte)
+Type a size for the code	Digite um tamanho para o código
+{} added (engrave it with Fill; test-scan a burnt one){}	{} adicionado (grave com Preenchimento; teste a leitura em um já queimado){}
+QR code	Código QR
+Data Matrix	Data Matrix
+Barcode	Código de barras
+: its tags change at every Start	: os marcadores mudam a cada Iniciar
+Type a height for the text	Digite uma altura para o texto
+{} isn't on this computer: Liberation Sans used (Font file… loads it)	{} não está neste computador: usada a Liberation Sans (Arquivo de fonte… a carrega)
+No letters came out (an empty line?)	Nenhuma letra saiu (uma linha vazia?)
+Lens correction loaded{}	Correção de lente carregada{}
+: field {} mm	: campo {} mm
+Couldn't read the correction file: {}	Não foi possível ler o arquivo de correção: {}
+No cut settings found in that library	Nenhuma configuração de corte encontrada nessa biblioteca
+{} material settings added to the Material Library (Laser › Material Library)	{} configurações de material adicionadas à Biblioteca de materiais (Laser › Biblioteca de materiais)
+{} uses a controller GBurn doesn't drive yet ({}): design here, export SVG / DXF for its own software	{} usa um controlador que o GBurn ainda não controla ({}): projete aqui e exporte SVG / DXF para o software dele
+Disconnect first, then choose the machine	Desconecte primeiro, depois escolha a máquina
+{}: {} × {} mm{} set. Save as a new machine keeps it; check the work area against your machine.	{}: {} × {} mm{} definido. Salvar como nova máquina guarda isso; confira a área de trabalho com a sua máquina.
+lens field	campo da lente
+Opened. It was made for {}, but another laser is connected: disconnect to switch	Aberto. Foi feito para {}, mas há outro laser conectado: desconecte para trocar
+Opened. Machine switched to {}, the laser this design is for	Aberto. Máquina trocada para {}, o laser para o qual este projeto é
+Opened. This design is for {}: choose it under Laser › Choose Your Machine (it isn't one of your saved machines)	Aberto. Este projeto é para {}: escolha em Laser › Escolher a sua máquina (não é uma das suas máquinas salvas)
+Nothing left: the shapes don't overlap, or they aren't closed	Não sobrou nada: as formas não se sobrepõem, ou não estão fechadas
+No duplicates or specks{}	Nenhuma duplicata ou pontinho{}
+({} open paths: Shapes › Close Paths)	({} caminhos abertos: Formas › Fechar caminhos)
+Deleted {} duplicates and {} specks	{} duplicatas e {} pontinhos excluídos
+Joined into {} paths	Unidos em {} caminhos
+Paths closed	Caminhos fechados
+{} shapes welded into {}	{} formas soldadas em {}
+Simplified: {} points now	Simplificado: agora {} pontos
+No open paths in the selection	Nenhum caminho aberto na seleção
+Nothing to weld: select closed shapes	Nada para soldar: selecione formas fechadas
+Nothing to simplify	Nada para simplificar
+Select the object and the path	Selecione o objeto e o trajeto
+Select the object as well as the path	Selecione o objeto além do trajeto
+Type how many copies (1 to 2000)	Digite quantas cópias (1 a 2000)
+{} copies along the path	{} cópias ao longo do trajeto
+Nothing to nest	Nada para aninhar
+Over 300 parts: use Nest on the Bed (by boxes)	Mais de 300 peças: use Aninhar na mesa (por caixas)
+Nested by shape; {} parts didn't fit and stayed where they were	Aninhado por forma; {} peças não couberam e ficaram onde estavam
+{} parts nested by their shapes	{} peças aninhadas pelas formas
+Nested; {} parts didn't fit on the bed and stayed where they were	Aninhado; {} peças não couberam na mesa e ficaram onde estavam
+{} parts nested on the bed	{} peças aninhadas na mesa
+Sides and radius must be numbers	Lados e raio precisam ser números
+Type a distance	Digite uma distância
+Nothing came out of the offset (too far inward?)	O deslocamento não gerou nada (foi demais para dentro?)
+Type a radius	Digite um raio
+Nothing to trace: try the other threshold, or trace the light parts	Nada para vetorizar: tente outro limiar, ou vetorize as partes claras
+Traced {} {} onto the Trace layer (grouped)	{} {} vetorizados na camada Trace (agrupados)
+centre lines	linhas centrais
+Columns and rows are whole numbers, the gap a length	Colunas e linhas são números inteiros, o espaço um comprimento
+Count is a whole number, the radius a length	A quantidade é um número inteiro, o raio um comprimento
+Every box needs a number	Todo campo precisa de um número
+Material test: {} cells, one layer each. Burn it, then read the best cell's settings off its layer.	Teste de material: {} células, uma camada cada. Queime e depois leia as configurações da melhor célula na camada dela.
+Start and end Z are lengths, steps a whole number	Z inicial e final são comprimentos, passos um número inteiro
+Intervals and size are lengths, steps a whole number	Intervalos e tamanho são comprimentos, passos um número inteiro
+That file is over 100 MB: not opened	Esse arquivo tem mais de 100 MB: não foi aberto
+{} as a depth map ({} × {}): Grayscale or 3D slices burns the dark parts deepest	{} como mapa de profundidade ({} × {}): Tons de cinza ou Fatias 3D queima as partes escuras mais fundo
+Couldn't read {}: {}	Não foi possível ler {}: {}
+Picture replaced with {}	Imagem substituída por {}
+Background photo added (never burnt): size it to the bed or the object, then Edit › Lock it	Foto de fundo adicionada (nunca queimada): ajuste ao tamanho da mesa ou do objeto e depois Editar › Bloquear
+Traced {}	{} vetorizado
+Added {} on the Image layer: set its size in the panel, the dither and interval on the layer	{} adicionada na camada Imagem: defina o tamanho no painel, o pontilhamento e o intervalo na camada
+Opened {}	{} aberto
+Couldn't open {}: {}	Não foi possível abrir {}: {}
+{} open paths joined or closed	{} caminhos abertos unidos ou fechados
+{}Imported {} shapes from {}{}	{}{} formas importadas de {}{}
+Couldn't import {}: {}	Não foi possível importar {}: {}
+A job is running: no file window now, it would keep you from pressing Stop. Finish or stop the job first	Um trabalho está em andamento: nenhuma janela de arquivo agora, ela impediria você de pressionar Parar. Termine ou pare o trabalho primeiro
+Can't show a file box: this computer has neither xdg-desktop-portal nor zenity. Install one (sudo apt install zenity) and try again	Não é possível mostrar uma janela de arquivos: este computador não tem xdg-desktop-portal nem zenity. Instale um (sudo apt install zenity) e tente de novo
+Couldn't open: {}	Não foi possível abrir: {}
+Couldn't save: {}	Não foi possível salvar: {}
+Not saved: {} is there already. Save As… again under another name	Não salvo: {} já existe. Salvar como… de novo com outro nome
+Exported {} to {}	{} exportado para {}
+Couldn't export: {}	Não foi possível exportar: {}
+Exported {}; running your program on it…	{} exportado; rodando o seu programa nele…
+Not a GBurn settings file	Não é um arquivo de configurações do GBurn
+Disconnect the laser first: the file replaces its machine settings	Desconecte o laser primeiro: o arquivo substitui as configurações de máquina dele
+Settings imported: {} machines, {} materials	Configurações importadas: {} máquinas, {} materiais
+{} has no G-code lines	{} não tem linhas de G-code
+“{}” added to My art ({} shapes)	“{}” adicionado a Minha arte ({} formas)
+{} has no outlines	{} não tem contornos
+Found {} on {}{}: press Connect	{} encontrado em {}{}: pressione Conectar
+(and {} more)	(e mais {})
+No GRBL laser answered at {} baud: is it on and plugged in? (Ruida lasers on the network aren't found this way: type the address in Machine Settings)	Nenhum laser GRBL respondeu a {} baud: está ligado e conectado? (Lasers Ruida na rede não são encontrados assim: digite o endereço em Configurações da máquina)
+This design is too big for the safety copy a crash would bring back: save it now and then	Este projeto é grande demais para a cópia de segurança que uma falha recuperaria: salve-o de vez em quando
+Couldn't save to your account: the design is too big for it (big pictures?). File › Save As… or Download a Copy keeps it on this computer	Não foi possível salvar na sua conta: o projeto é grande demais para ela (imagens grandes?). Arquivo › Salvar como… ou Baixar uma cópia o guarda neste computador
+Saving to your account…	Salvando na sua conta…
+Saved to your account: {}	Salvo na sua conta: {}
+Not saved yet: this design was changed somewhere else	Ainda não salvo: este projeto foi alterado em outro lugar
+Not saved to your account. File › Save to Account asks again	Não salvo na sua conta. Arquivo › Salvar na conta pergunta de novo
+Couldn't save to your account: {}	Não foi possível salvar na sua conta: {}
+Couldn't open the design from your account: {}	Não foi possível abrir o projeto da sua conta: {}
+Couldn't rename: {}	Não foi possível renomear: {}
+Renamed to {}	Renomeado para {}
+The design you had open is in your account: sign in to open it (File › Open from Account)	O projeto que você tinha aberto está na sua conta: entre para abri-lo (Arquivo › Abrir da conta)
+Opening the drawing from GCarve…	Abrindo o desenho do GCarve…
+The update is installed: it starts when you quit GBurn	A atualização foi instalada: ela começa quando você fechar o GBurn
+Click right on a line to trim it	Clique bem em cima de uma linha para apará-la
+Automation couldn't listen on port 19840: {}	A automação não conseguiu escutar na porta 19840: {}
+Warp done	Distorção concluída
+Cropped to {} × {}	Recortado para {} × {}
+Path closed	Caminho fechado
+Paths joined	Caminhos unidos
+Circle Ø {} added	Círculo Ø {} adicionado
+{} in order; Enter when done	{} em ordem; Enter ao terminar
+Mark {} found at {}, {}	Marca {} encontrada em {}, {}
+Now drag a point of the selection round the pivot (⇧ also scales)	Agora arraste um ponto da seleção em torno do pivô (⇧ também redimensiona)
+The picture changed: crop left off	A imagem mudou: recorte descartado
+Guide at {} = {}	Guia em {} = {}
+Moved Δx {}, Δy {} (at {}, {})	Movido Δx {}, Δy {} (em {}, {})
+Guide removed	Guia removida
+{} points picked	{} pontos escolhidos
+Crop cancelled	Recorte cancelado
+Warp cancelled	Distorção cancelada
+open path	caminho aberto
+Sizes must be numbers (12, 1/2in, 30mm)	Tamanhos precisam ser números (12, 1/2in, 30mm)
+X and Y must be numbers (12, 1/2in, 30mm)	X e Y precisam ser números (12, 1/2in, 30mm)
+A job is running, so the window stays open (⌘Q stops the job and quits)	Um trabalho está em andamento, então a janela fica aberta (⌘Q para o trabalho e fecha)
+Not written: settings can't change during a job	Não gravado: as configurações não podem mudar durante um trabalho
+Saved the template “{}”	Modelo “{}” salvo
+User origin set at the centre, {}, {}	Origem do usuário definida no centro, {}, {}
+Click mark {} on the camera image	Clique na marca {} na imagem da câmera
+Design lined up with the sheet: Frame to check, then Start	Projeto alinhado com a chapa: Enquadrar para conferir, depois Iniciar
+Select the shapes to repeat first	Selecione primeiro as formas a repetir
+Saved “{}” to the Material Library	“{}” salvo na Biblioteca de materiais
+Not saved: this browser's storage or the disk is full. Delete old templates or art, then try again	Não salvo: o armazenamento deste navegador ou o disco está cheio. Exclua modelos ou artes antigas e tente de novo
+No board output (1–15) lit a red pointer. Some galvos (Thunder Aurora among them) have a fixed red dot that isn't wired to the board: there Frame only moves the mirrors (the clicks you hear) and no outline lights up	Nenhuma saída da placa (1–15) acendeu um ponteiro vermelho. Alguns galvos (entre eles o Thunder Aurora) têm um ponto vermelho fixo que não é ligado à placa: neles o Enquadrar só move os espelhos (os cliques que você ouve) e nenhum contorno se acende
+Trying pin {} for the red pointer: press Stop when the dot shows	Testando o pino {} para o ponteiro vermelho: pressione Parar quando o ponto aparecer
+Homing (Machine Settings › Home when connecting)	Fazendo o homing (Configurações da máquina › Home ao conectar)
+Typing W or H, or dragging a corner, keeps the proportions (hold Shift while dragging for the opposite)	Digitar W ou H, ou arrastar um canto, mantém as proporções (segure Shift ao arrastar para o contrário)
+Your after-export program	O seu programa pós-exportação
+. The job stopped part way: reconnect, then Preview › ··· › Start here (the slider is where the lines stopped: move it back a little, the controller had some queued)	. O trabalho parou no meio: reconecte e então Pré-visualizar › ··· › Iniciar aqui (o controle deslizante está onde as linhas pararam: volte um pouco, o controlador tinha algumas na fila)
+If your laser isn't in the browser's list: use a USB data cable (not charge-only), switch the laser on, install its USB driver (CH340 or CP210x on Windows), then Connect again; the GBurn desktop app also works	Se o seu laser não está na lista do navegador: use um cabo USB de dados (não só de carga), ligue o laser, instale o driver USB dele (CH340 ou CP210x no Windows) e Conectar de novo; o aplicativo GBurn de computador também funciona
+Another tab or program (GBurn, LightBurn, LaserGRBL) may have it: close them, unplug the laser's USB and plug it in again, then try again; if it keeps failing, reinstall the laser's USB driver (CH340 or CP210x) or try the GBurn desktop app	Outra aba ou programa (GBurn, LightBurn, LaserGRBL) pode estar com a porta: feche-os, desconecte o USB do laser, conecte de novo e tente outra vez; se continuar falhando, reinstale o driver USB do laser (CH340 ou CP210x) ou experimente o aplicativo GBurn de computador
+Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)	Linux: outro programa pode estar com a porta, talvez você precise do grupo dialout (sudo usermod -aG dialout $USER, depois saia e entre de novo), ou o brltty pode estar tomando o chip USB do laser (sudo apt remove brltty, depois conecte o laser de novo)
+The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop	O trabalho está pausado: o computador estava suspenso. Verifique primeiro o laser e o material, depois pressione Retomar ou Parar
+Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off	Não foi possível confirmar a parada: verifique se o laser parou. Se não, use o botão de parada ou de emergência dele, ou desligue-o
+The galvo is still being set up: press Start again in a moment	O galvo ainda está sendo preparado: pressione Iniciar de novo em instantes
+this browser has no Web Serial: use Chrome, Edge or Brave on a computer, or the desktop app	este navegador não tem Web Serial: use Chrome, Edge ou Brave em um computador, ou o aplicativo de computador
+this browser has no Web Serial: use Chrome or Edge on a computer, or the desktop app	este navegador não tem Web Serial: use Chrome ou Edge em um computador, ou o aplicativo de computador
+Frame stopped: the computer was asleep	Enquadramento parado: o computador estava suspenso
+Stopping the laser, then disconnecting…	Parando o laser e depois desconectando…
+The M1 homes by itself at each job	A M1 faz o homing sozinha a cada trabalho
+Jogging isn't available on the M1 from GBurn (its single commands aren't confirmed)	Mover o cabeçote não está disponível na M1 pelo GBurn (os comandos avulsos dela não são confirmados)
+The controller hasn't said where the head is yet: try again in a moment	O controlador ainda não disse onde está o cabeçote: tente de novo em instantes
+The galvo is still being set up: press Frame again in a moment	O galvo ainda está sendo preparado: pressione Enquadrar de novo em instantes
+Frame isn't available on the M1 from GBurn: check the placement with xTool's camera view or Simulate	Enquadrar não está disponível na M1 pelo GBurn: confira a posição com a vista de câmera da xTool ou com Simular
+Pause the M1 with its own button	Pause a M1 com o botão dela
+Resume the M1 with its own button	Retome a M1 com o botão dela
+Resumed	Retomado
+Stopped	Parado
+Frame stopped: the browser tab was hidden	Enquadramento parado: a aba do navegador foi ocultada
+The job is paused: the browser tab was hidden or the computer slept, and then it can't feed the laser. Check the laser, then press Resume and keep this tab in view	O trabalho está pausado: a aba do navegador foi ocultada ou o computador suspendeu, e aí ela não consegue alimentar o laser. Verifique o laser, depois pressione Retomar e mantenha esta aba à vista
+Stopped and disconnected	Parado e desconectado
+Talking to the Ruida on {}…	Falando com a Ruida em {}…
+No port picked. {PORT_LIST_HINT}	Nenhuma porta escolhida. {PORT_LIST_HINT}
+Couldn't open the port: {}. {}	Não foi possível abrir a porta: {}. {}
+The laser's board restarted when its port opened: connecting again…	A placa do laser reiniciou quando a porta foi aberta: conectando de novo…
+Lost the port after {} s: {}.{}	Porta perdida após {} s: {}.{}
+Galvo ready	Galvo pronto
+Galvo failed: {}	Falha no galvo: {}
+The job is on the M1: press its button when it lights blue	O trabalho está na M1: pressione o botão dela quando acender azul
+Couldn't open {} again after the board restarted: {}	Não foi possível reabrir {} depois que a placa reiniciou: {}
+The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?	A porta está aberta, mas nenhum laser respondeu: está ligado, esta é a porta dele e o baud está certo (Configurações da máquina › Controlador, quase sempre 115200)?
+Lost the laser: {}{}.{}	Laser perdido: {}{}.{}
+The laser hasn't answered for 5 s and the job may have stopped anywhere. Go and look at it now: is it on, is the cable or Wi-Fi fine? Stop ends the job here	O laser não responde há 5 s e o trabalho pode ter parado em qualquer ponto. Vá olhar agora: está ligado, o cabo ou o Wi-Fi estão bem? Parar encerra o trabalho aqui
+Paused, beam off. Laser mode is off on the controller ($32=0), so Resume can leave a mark: for the next job set $32 to 1 (Laser › Controller › GRBL Settings)	Pausado, feixe desligado. O modo laser está desligado no controlador ($32=0), então Retomar pode deixar uma marca: para o próximo trabalho coloque $32 em 1 (Laser › Controlador › Configurações GRBL)
+The xTool F1 stopped answering (no ok in {} s): job stopped. Is it on firmware before 40.51?	A xTool F1 parou de responder (nenhum ok em {} s): trabalho parado. O firmware é anterior ao 40.51?
+Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its power). Home it, or check where the head is, before the next Start	Trabalho parado: o laser reiniciou sozinho (botão de emergência, botão de reset ou queda de energia). Faça o homing, ou confira onde está o cabeçote, antes do próximo Iniciar
+Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	Trabalho parado pelo laser ({} {}). Pressione Parar para reiniciá-lo, depois Home ou Desbloquear
+xTool: the lid is open (close it to jog, frame or burn)	xTool: a tampa está aberta (feche-a para mover, enquadrar ou queimar)
+xTool: FLAME ALARM	xTool: ALARME DE CHAMA
+The xTool cancelled the job: is the lid shut and the base / riser switch in place?	A xTool cancelou o trabalho: a tampa está fechada e a chave da base / elevador no lugar?
+Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	Trabalho parado: o laser reiniciou sozinho (botão de reset ou queda de energia). Faça o homing, ou confira onde está o cabeçote, antes do próximo Iniciar
+Job stopped by the laser: {}	Trabalho parado pelo laser: {}
+Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	O modo laser está desligado no controlador ($32=0): cantos e inícios vão queimar pontos escuros. Laser › Controlador › Configurações GRBL: coloque $32 em 1
+Frame stopped: the laser refused a line ({})	Enquadramento parado: o laser recusou uma linha ({})
+No answer. Is it on, and really a Ruida? For a diode laser: Disconnect, then pick GRBL over USB	Sem resposta. Está ligado, e é mesmo uma Ruida? Para um laser de diodo: Desconectar e escolha GRBL por USB
+Run	Rodando
+Jog	Movimento
+Idle	Ocioso
+The controller keeps refusing the data (checksum): a bad cable or Wi-Fi bridge, or a controller that scrambles differently (Machine Settings › Ruida)	O controlador continua recusando os dados (checksum): cabo ou ponte Wi-Fi ruim, ou um controlador que embaralha de outro jeito (Configurações da máquina › Ruida)
+USB write: no answer from the board	Escrita USB: sem resposta da placa
+USB read: {} bytes	Leitura USB: {} bytes
+its set-up didn't finish, so nothing was started. Disconnect, then Connect again	a preparação não terminou, então nada foi iniciado. Desconectar e depois Conectar de novo
+Setting up…	Preparando…
+Failed	Falhou
+Moving	Movendo
+Hold	Em espera
+The head stopped part way through the last move: press Home first, then Start	O cabeçote parou no meio do último movimento: pressione Home primeiro, depois Iniciar
+The Pause didn't reach the K40: check that it has stopped. If not, switch it off	A Pausa não chegou à K40: verifique se ela parou. Se não, desligue-a
+Lost the K40: {}	K40 perdida: {}
+The K40 board keeps refusing the data (checksum): try another USB cable or port	A placa da K40 continua recusando os dados (checksum): tente outro cabo ou porta USB
+No answer from the K40 board (status {}): is it switched on?	Sem resposta da placa da K40 (status {}): ela está ligada?
+The K40 board never reported the job done	A placa da K40 nunca informou que o trabalho terminou
+Still connecting to the M1: try again in a moment	Ainda conectando à M1: tente de novo em instantes
+The M1 is busy ({}): wait for it to finish or Stop	A M1 está ocupada ({}): espere terminar ou use Parar
+Press the button on the M1 when it lights blue	Pressione o botão da M1 quando acender azul
+Sending the job…	Enviando o trabalho…
+Running	Em execução
+Asleep	Dormindo
+Working	Trabalhando
+{} answered {} but not like an xTool M1	{} respondeu {}, mas não como uma xTool M1
+The M1 reports {}	A M1 informa {}
+Couldn't reach the M1 at {}: {}	Não foi possível alcançar a M1 em {}: {}
+The M1 stopped answering: {}	A M1 parou de responder: {}
+The M1 refused the job ({}): {}	A M1 recusou o trabalho ({}): {}
+the file name has no extension (.svg, .dxf, .png…) and GBurn can't tell its type	o nome do arquivo não tem extensão (.svg, .dxf, .png…) e o GBurn não sabe o tipo
+can't open .{} files	não é possível abrir arquivos .{}
+there is nothing in it to cut or engrave{}	não há nada nele para cortar ou gravar{}
+Gerber	Gerber
+it is damaged or not a GBurn design ({})	está danificado ou não é um projeto GBurn ({})
+it was made with a newer GBurn: update GBurn (Help › Check for Updates), then open it	foi feito com um GBurn mais novo: atualize o GBurn (Ajuda › Procurar atualizações) e depois abra
+its pictures don't burn: they need an Image layer	as imagens dela não são gravadas: precisam de uma camada Imagem
+its outlines don't burn: they need a Line or Fill layer	os contornos dela não são gravados: precisam de uma camada Linha ou Preenchimento
+On the layer {}: only pictures burn on an Image layer	Na camada {}: em uma camada Imagem só imagens são gravadas
+{} shapes smoothed	{} formas suavizadas
+Sign in (a free account is enough) to keep designs in your account.	Entre na sua conta (uma conta gratuita basta) para guardar projetos nela.
+You were signed out after a while without use. Sign in again to save or open designs; your design is still here.	A sessão foi encerrada após um tempo sem uso. Entre de novo para salvar ou abrir projetos; o seu projeto continua aqui.
+Travel (beam off)	Deslocamento (feixe desligado)
+{name} delay, µs	Atraso de {name}, µs
+points	pontos
+not set	não definido
+Loading…	Carregando…
+No designs saved yet: File › Save to Account.	Ainda não há projetos salvos: Arquivo › Salvar na conta.
+in	in
+in / pass	in / passada
+in Ø	in Ø
+in X, Y on the bed	in X, Y na mesa
+mm X, Y on the bed	mm X, Y na mesa
+Update	Atualizar
+Make the array	Criar a matriz
+Focus Test	Teste de foco
+Interval Test	Teste de intervalo
+in from the beam	in a partir do feixe
+in (GRBL)	in (GRBL)
+A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Uma grade de células, cada uma na sua própria camada com os ajustes da camada atual e dois valores alterados. Queime no material e copie os ajustes da melhor célula a partir da camada dela.
+Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Barras na camada atual (use Preenchimento), com zona de silêncio de 10 barras de cada lado. Barras mais largas são lidas com mais facilidade: 0.3 mm ou mais na madeira.
+Centre	Centro
+Closed path	Caminho fechado
+Distance (+ out, − in)	Distância (+ para fora, − para dentro)
+Dual Star	Estrela dupla
+End Z	Z final
+Exclude	Excluir sobreposição
+First − rest	Primeira − resto
+G-code laser (GRBL, Marlin, xTool…)	Laser G-code (GRBL, Marlin, xTool…)
+GRBL, grblHAL or FluidNC	GRBL, grblHAL ou FluidNC
+Gap	Vão
+Gap across	Vão horizontal
+Gap up	Vão vertical
+Hexagon	Hexágono
+Largest interval	Maior intervalo
+Left	Esquerda
+New thickness	Nova espessura
+No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.	Ainda não há origem do usuário: conecte, mova o cabeçote até o ponto e pressione Definir origem no painel Laser, ou clique com o botão direito num ponto da tela.
+Octagon	Octógono
+Offset Shapes	Deslocar formas
+Old thickness	Espessura antiga
+Overlap	Sobreposição
+Pentagon	Pentágono
+Rest − first	Resto − primeira
+Right	Direita
+Round Corners	Arredondar cantos
+Smallest interval	Menor intervalo
+Square size	Tamanho do quadrado
+Squares	Quadrados
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Quadrados na camada atual (use Preenchimento). Menor que um código QR para o mesmo texto: números de série em peças de metal. Quadrados de 0.25 mm ou mais num laser de fibra.
+Squares on the current layer (use Fill); the quiet zone is included in the size.	Quadrados na camada atual (use Preenchimento); a zona de silêncio está incluída no tamanho.
+Start Z	Z inicial
+Steps	Passos
+Triangle	Triângulo
+User origin: the job's origin point goes to {}, {} (Set origin in the Laser panel, or right-click the canvas). Ruida: its own panel origin (D8 11).	Origem do usuário: o ponto de origem do trabalho vai para {}, {} (Definir origem no painel Laser, ou clique direito na tela). Ruida: a origem do próprio painel (D8 11).
+Within ±	Dentro de ±
+bottom	embaixo
+bottom to top	de baixo para cima
+corner	canto
+either way	qualquer sentido
+jump	salto
+left to right	da esquerda para a direita
+middle	meio
+nearest next	o mais próximo
+off	desligar
+on	ligar
+right to left	da direita para a esquerda
+top	em cima
+top to bottom	de cima para baixo
+Mark {}	Marca {}
+design {}	projeto {}
+laser {}	laser {}
+Cut Settings: layer {}	Ajustes de corte: camada {}
+Cells use the current layer's mode ({}).	As células usam o modo da camada atual ({}).

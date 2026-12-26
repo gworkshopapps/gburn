@@ -1272,3 +1272,793 @@ GBurn never saves an older copy over newer work in your account without asking. 
 A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	Değişken bir metin silinmiş bir şekli izliyor: olduğu gibi yakılır, numarası veya adı değişmez
 {font} isn't on this computer: variable text burns in Liberation Sans	{font} bu bilgisayarda yok: değişken metin Liberation Sans ile yakılır
 A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	Bir QR kodun veya barkodun yakılacak bir şeyi yok: metni bu kez boş ya da bu kod türü onu içeremiyor
+Is the laser on and in the same network as this computer, and is its address right (Machine Settings › Controller)? On a Mac: System Settings › Privacy & Security › Local Network must allow GBurn	Lazer açık ve bu bilgisayarla aynı ağda mı, adresi doğru mu (Makine ayarları › Kontrolcü)? Mac'te: Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ, GBurn'e izin vermeli
+Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more	Lazer açık ve USB kablosu takılı mı? Diğer lazer programlarını (LightBurn, LaserGRBL) kapatın, kabloyu çıkarıp yeniden takın ve bir kez daha bağlanın
+The laser starts moving and firing	Lazer hareket etmeye ve ateşlemeye başlar
+Delete it for good?	Kalıcı olarak silinsin mi?
+This can't be undone.	Bu işlem geri alınamaz.
+Drag to any moment of the job	İşin herhangi bir anına sürükleyin
+Slower	Daha yavaş
+How fast the simulation runs against real time	Simülasyonun gerçek zamana göre hızı
+Faster	Daha hızlı
+How it might look on the material: a rough guide (darker = more power for the speed)	Malzemede nasıl görünebileceği: kaba bir tahmin (daha koyu = hıza göre daha fazla güç)
+The moves with the beam off: none, the last 200, or the whole job	Işın kapalıyken yapılan hareketler: hiçbiri, son 200 veya işin tamamı
+Number the cuts in the order they run (fills and pictures aren't numbered)	Kesimleri çalışma sırasına göre numarala (dolgular ve resimler numaralanmaz)
+Run the job from the cut under the slider (to finish a stopped job)	İşi kaydırıcının altındaki kesimden itibaren çalıştır (durdurulan bir işi bitirmek için)
+New rectangles get round corners this big (0 = square)	Yeni dikdörtgenlerin köşeleri bu kadar yuvarlanır (0 = köşeli)
+Sums, units and your variables work: 1/2in, gap * 2. Esc puts the old number back	Toplamlar, birimler ve değişkenleriniz çalışır: 1/2in, gap * 2. Esc eski sayıyı geri getirir
+Click to switch between the bed and the shape you picked first	Tabla ile ilk seçtiğiniz şekil arasında geçiş için tıklayın
+One shape lines up with the bed; several line up with the one you picked first	Tek şekil tablaya hizalanır; birden çok şekil ilk seçtiğinize hizalanır
+Paused: press Resume to go on	Duraklatıldı: devam etmek için Devam'a basın
+Move the laser here	Lazeri buraya taşı
+Set the user origin here	Kullanıcı orijinini buraya ayarla
+Start the Cut Here	Kesime buradan başla
+The selected shape's cut begins at the outline point nearest this spot	Seçili şeklin kesimi bu noktaya en yakın kontur noktasından başlar
+Add a Tab Here	Buraya tutucu ekle
+A bridge the cut leaves at the outline point nearest this spot (the layer's tab length)	Kesimin bu noktaya en yakın kontur noktasında bıraktığı köprü (katmanın tutucu uzunluğu)
+Clear the Tabs	Tutucuları temizle
+Clear the Start Point	Başlangıç noktasını temizle
+Click: work on this layer · ⇧-click: select its shapes · double-click: name it · right-click: more	Tık: bu katmanda çalış · ⇧-tık: şekillerini seç · çift tık: adlandır · sağ tık: daha fazlası
+What's on this layer: its groups and shapes. Click one to select it, double-click to name it.	Bu katmandakiler: grupları ve şekilleri. Seçmek için birine tıklayın, adlandırmak için çift tıklayın.
+This layer's burn settings, in their own window	Bu katmanın yakma ayarları, kendi penceresinde
+Show / hide what's in this group	Bu gruptakileri göster / gizle
+Locked or hidden: right-click to delete it, or unlock it (Edit › Unlock All) or show its layer to pick it	Kilitli veya gizli: silmek için sağ tıklayın ya da seçebilmek için kilidini açın (Düzen › Tümünün kilidini aç) veya katmanını gösterin
+Click: select · ⇧-click: add · double-click: name it · drag onto a layer to move it there, or between lines to reorder	Tık: seç · ⇧-tık: ekle · çift tık: adlandır · taşımak için bir katmanın üstüne, sıralamak için satırların arasına sürükleyin
+How strongly pictures that don't burn show under the design	Yanmayan resimlerin tasarımın altında ne kadar belirgin görüneceği
+Choose your machine from the list (work area, home corner, controller)	Listeden makinenizi seçin (çalışma alanı, ana konum köşesi, kontrolcü)
+Remove this layer and its shapes (Undo brings them back)	Bu katmanı ve şekillerini kaldır (Geri al geri getirir)
+Cut later: move the layer down	Sonra kes: katmanı aşağı taşı
+Cut earlier: move the layer up	Önce kes: katmanı yukarı taşı
+Another operation on the same shapes, right after this one (e.g. engrave, then score round it)	Aynı şekillerde bundan hemen sonra bir işlem daha (ör. kazı, sonra çevresini çiz)
+Remove this sub-layer	Bu alt katmanı kaldır
+A copy of this sub-layer, right after it	Bu alt katmanın hemen ardına bir kopyası
+Run this sub-layer earlier	Bu alt katmanı daha önce çalıştır
+Run this sub-layer later	Bu alt katmanı daha sonra çalıştır
+Copy this layer's cut settings, to paste onto another layer	Başka bir katmana yapıştırmak için bu katmanın kesim ayarlarını kopyala
+This layer takes the copied cut settings (keeps its name and colour)	Bu katman kopyalanan kesim ayarlarını alır (adı ve rengi kalır)
+New layers of this mode start with these settings	Bu moddaki yeni katmanlar bu ayarlarla başlar
+Back to the default settings for this mode	Bu modun varsayılan ayarlarına dön
+Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: kafanın yavaşladığı köşelerdeki güç; 0 = Güç ile aynı
+Galvo (fibre) pulse frequency	Galvo (fiber) darbe frekansı
+MOPA pulse width, ns (0 = the source's own)	MOPA darbe genişliği, ns (0 = kaynağın kendi değeri)
+Space between scan lines, and the same as dots per inch	Tarama satırları arasındaki boşluk ve aynısının inç başına nokta karşılığı
+Which head of a two-head Ruida burns this layer (the other gets no power)	İki kafalı Ruida'nın hangi kafasının bu katmanı yaktığı (diğerine güç verilmez)
+Send this layer to the laser	Bu katmanı lazere gönder
+Draw this layer in the design	Bu katmanı tasarımda çiz
+Keep this layer's settings as a named material	Bu katmanın ayarlarını adlandırılmış bir malzeme olarak sakla
+Follows this Material Library entry: saving the entry again updates the layer. Changing a setting here unlinks it	Bu Malzeme kitaplığı kaydını izliyor: kayıt yeniden kaydedilince katman güncellenir. Burada bir ayarı değiştirmek bağlantıyı keser
+This layer's laser on / off / corner / jump delays (µs) instead of Machine Settings'	Makine ayarları'ndakiler yerine bu katmanın lazer açma / kapama / köşe / atlama gecikmeleri (µs)
+Wait this long before the layer starts	Katman başlamadan önce bu kadar bekle
+Wait this long after the layer ends	Katman bittikten sonra bu kadar bekle
+The layer with its sub-layers, run this many times in turn	Alt katmanlarıyla birlikte katman, art arda bu kadar kez çalışır
+G-code lasers with a Z axis: move from the starting height before this layer (− = down)	Z ekseni olan G-code lazerleri: bu katmandan önce başlangıç yüksekliğinden hareket et (− = aşağı)
+Full power through corners and slow spots (dynamic M4 lowers it there); S0 between strokes	Köşelerde ve yavaş yerlerde tam güç (dinamik M4 orada güç düşürür); çizgiler arasında S0
+Each pass moves this much more (− = down into thick stock)	Her geçiş bu kadar daha hareket eder (− = kalın malzemede aşağı)
++ cuts outside the line (the part comes out bigger), − inside	+ çizginin dışından keser (parça daha büyük çıkar), − içinden
+Bridges left uncut so parts stay in the sheet (0 = none)	Parçalar levhada kalsın diye kesilmeden bırakılan köprüler (0 = yok)
+Off: no tabs on shapes inside other shapes (they fall out as waste)	Kapalı: diğer şekillerin içindeki şekillerde tutucu olmaz (atık olarak düşerler)
+Cut shapes inside other shapes before their outline, so parts don't drop early	Parçalar erken düşmesin diye diğer şekillerin içindekileri dış konturdan önce kes
+Closed shapes start this far off the line, in the waste (0 = off)	Kapalı şekiller çizgiden bu kadar uzakta, atık kısmında başlar (0 = kapalı)
+Lead-in and lead-out as a quarter circle that meets the path along it	Giriş ve çıkış, yola teğet birleşen çeyrek daire olur
+0 = straight out into the waste; higher comes in nearer along the path	0 = atığa dik çıkar; yüksek değer yola daha yakın açıyla gelir
+Run on past the start so the loop closes	Döngü kapansın diye başlangıcı geç
+Closed shapes end by running this far off the path, into the waste (0 = off)	Kapalı şekiller yoldan bu kadar uzaklaşıp atıkta biter (0 = kapalı)
+Stand still this long before each cut (ms, G-code)	Her kesimden önce bu kadar dur (ms, G-code)
+… and after it (ms)	… ve sonrasında (ms)
+Beam on at this power while paused, to pierce thick stock (0 = off)	Duraklarken ışın bu güçte açık, kalın malzemeyi delmek için (0 = kapalı)
+Circle diameter (0 = off): a wider, cleaner line on a galvo	Daire çapı (0 = kapalı): galvoda daha geniş, temiz bir çizgi
+How far along the path each circle moves	Her dairenin yol boyunca ne kadar ilerlediği
+Fire this long at each dot (0 = off: dot mode is off)	Her noktada bu kadar ateşle (0 = kapalı: nokta modu kapalı)
+Dots this far apart along the line	Çizgi boyunca noktalar bu aralıkla
+Cut this long (0 = no perforation)	Bu uzunlukta kes (0 = perforasyon yok)
+then skip this long	sonra bu uzunluğu atla
+Run past each end of a scan line so the head is at speed while burning	Yanarken kafa tam hızda olsun diye tarama satırının iki ucundan da taş
+Room to reach this speed at the machine's acceleration (speed² ÷ 2 × acceleration, + 10 %)	Makinenin ivmesiyle bu hıza ulaşacak mesafe (hız² ÷ 2 × ivme, + % 10)
+The beam's spot makes fills and pictures grow: each burn starts and ends half this inside	Işın noktası dolguları ve resimleri büyütür: her yanma bunun yarısı kadar içeride başlar ve biter
+A scan line per picture row, no resampling: for a picture already made at the right DPI	Her resim satırı için bir tarama satırı, yeniden örnekleme yok: zaten doğru DPI'da hazırlanmış resimler için
+After every this many passes, go over the last one again lightly (0 = never)	Her bu kadar geçişten sonra sonuncusunun üstünden hafifçe geç (0 = asla)
+Each pass hatches at a new angle (a hatch family: even shading on a galvo)	Her geçiş yeni bir açıyla tarar (tarama ailesi: galvoda eşit gölgeleme)
+The starting angle also moves on by this every time the job starts	Başlangıç açısı da her iş başlayışında bu kadar ilerler
+Off: all shapes scanned together, line by line. On: each part (an outline with its holes, or a group such as a word) finished before the next	Kapalı: tüm şekiller birlikte, satır satır taranır. Açık: her parça (delikleriyle bir kontur veya sözcük gibi bir grup) bitmeden sonrakine geçilmez
+Each connected area (an arm of a U, a letter) is scanned to the end before the next, so the head doesn't cross the gaps on every line	Kafa her satırda boşlukları geçmesin diye her bağlı alan (U'nun bir kolu, bir harf) sonuna kadar taranıp sonrakine geçilir
+The interval stretches a little on each part so the lines sit evenly from edge to edge	Satırlar kenardan kenara eşit otursun diye aralık her parçada biraz esnetilir
+Outlines burnt round the edge after the fill, each a gap further in: a clean edge (galvo)	Dolgudan sonra kenar çevresine yakılan konturlar, her biri bir boşluk daha içeride: temiz kenar (galvo)
+Keep the hatch this far inside the edge	Taramayı kenardan bu kadar içeride tut
+The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	Dolgu satırları kenardan bu kadar içeride durur (son konturun içinde): döndükleri yerde yanık kenar olmaz
+A second set of lines at 90°	90°'de ikinci bir satır seti
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	Güç her kenarda Min. güç değerinden bu kadar içeride tam güce çıkar: kauçuk mühürler için eğimli omuzlar. GRBL ve galvo (fiber); 0 = kapalı
+Scales the selection about the anchor	Seçimi bağlantı noktasına göre ölçekler
+Turns the selection about the anchor	Seçimi bağlantı noktası etrafında döndürür
+Skews the selection about the anchor	Seçimi bağlantı noktasına göre eğer
+Burns these shapes at this share of their layer's power	Bu şekilleri katman gücünün bu oranıyla yakar
+Lower numbers burn first (all their layers); 0 = the usual order	Küçük sayılar önce yanar (tüm katmanlarıyla); 0 = olağan sıra
+Inner corners, % of the outer (0 = a plain polygon)	İç köşeler, dışın %'si (0 = düz çokgen)
+Dual star: a second star this % of the size, turned half a point (0 = none)	Çift yıldız: boyutun bu %'sinde, yarım uç döndürülmüş ikinci yıldız (0 = yok)
+Under half the scan DPI: the picture will look blocky; use a bigger picture or a coarser line interval	Tarama DPI'sının yarısından az: resim bloklu görünecek; daha büyük bir resim veya daha seyrek satır aralığı kullanın
+One pixel per scan line and dot: a lighter file, and what Pass-through expects	Tarama satırı ve nokta başına bir piksel: daha hafif dosya, Doğrudan'ın beklediği de budur
+Moves the picture to a layer that never burns, locks and fades it, so you can draw on top	Resmi hiç yanmayan bir katmana taşır, kilitler ve soldurur; üstüne çizebilirsiniz
+Drag the picture's edges or corners in; Enter crops, Esc leaves it whole	Resmin kenarlarını veya köşelerini içeri sürükleyin; Enter kırpar, Esc bütün bırakır
+The tone round the picture's edge goes white, so it isn't burnt	Resmin kenar çevresindeki ton beyaz olur, böylece yanmaz
+Remove background: how far from the edge's tone still counts (higher takes more)	Arka planı kaldır: kenar tonundan ne kadar uzağı da sayılsın (yüksek daha çok siler)
+Sets the image mode, negative, contrast and sharpening as a starting point	Başlangıç noktası olarak resim modunu, negatifi, kontrastı ve keskinleştirmeyi ayarlar
+Takes out specks (dust, JPEG noise)	Benekleri temizler (toz, JPEG paraziti)
+Cell 0 = six scan lines; 45° hides the screen best	Hücre 0 = altı tarama satırı; 45° tramı en iyi gizler
+A closed path fills and cuts round; an open one is a line	Kapalı yol doldurulur ve çevresi kesilir; açık yol bir çizgidir
+Swap the start and the direction of the cut	Kesimin başlangıcını ve yönünü değiştir
+Line the picked points up under the first one	Seçilen noktaları ilkinin altında hizala
+Line the picked points up level with the first one	Seçilen noktaları ilkiyle aynı hizaya getir
+The cut of this shape begins at this point (Line layers)	Bu şeklin kesimi bu noktada başlar (Çizgi katmanları)
+Open the path at this point (an open path splits in two)	Yolu bu noktada aç (açık yol ikiye bölünür)
+The segment from this point to the next becomes a straight line	Bu noktadan sonrakine giden parça düz çizgi olur
+The segment from this point to the next becomes a curve (drag its handles)	Bu noktadan sonrakine giden parça eğri olur (tutamaçlarını sürükleyin)
+This corner becomes an arc of the radius beside it (both sides straight)	Bu köşe, yandaki yarıçapla bir yaya dönüşür (iki kenar da düz)
+Remove fillet: the curve at this point goes and the straight sides meet in a corner	Yuvarlatmayı kaldır: bu noktadaki eğri gider, düz kenarlar köşede buluşur
+The next point along the path	Yol boyunca sonraki nokta
+Find My Laser: an EZCAD2 galvo board on USB, and GRBL on every serial port	Lazerimi bul: USB'de bir EZCAD2 galvo kartı ve her seri portta GRBL
+The controller's own numbers, as its screen shows them (from its home corner). GBurn's X / Y count from the bed's front-left, like the design.	Kontrolcünün kendi sayıları, ekranında gösterdiği gibi (kendi ana konum köşesinden). GBurn'ün X / Y'si tasarım gibi tablanın ön solundan sayar.
+Used for the time estimate only. Read from the controller's settings (addresses not yet checked on every Ruida: compare with its panel)	Yalnızca süre tahmini için. Kontrolcü ayarlarından okunur (adresler henüz her Ruida'da doğrulanmadı: paneliyle karşılaştırın)
+Remember the head's position as the user origin (Machine Settings › Start from › User origin)	Kafanın konumunu kullanıcı orijini olarak hatırla (Makine ayarları › Başlangıç › Kullanıcı orijini)
+Move the head to the user origin	Kafayı kullanıcı orijinine taşı
+Forget the user origin	Kullanıcı orijinini unut
+Move the head to the selection's job origin point	Kafayı seçimin iş orijini noktasına taşı
+Remember where the head is	Kafanın yerini hatırla
+−10 % now	Şimdi −%10
++10 % now	Şimdi +%10
+Your own step, e.g. 0.5 or 25	Kendi adımınız, ör. 0.5 veya 25
+Keep a jog button pressed to keep moving; let go to stop	Hareket için hareket düğmesini basılı tutun; durmak için bırakın
+With nothing selected, the arrow keys jog the head by the step (⇧ = ten steps)	Hiçbir şey seçili değilken ok tuşları kafayı adım kadar taşır (⇧ = on adım)
+Stop the laser now	Lazeri şimdi durdur
+FIRES THE LASER: burns the box Frame traces, once, with the first burning layer's speed and power, so you can see where the job will land	LAZERİ ATEŞLER: Çerçeve'nin izlediği kutuyu, ilk yanan katmanın hızı ve gücüyle bir kez yakar; işin nereye denk geleceğini görürsünüz
+Watch the job on screen from the start (the laser doesn't move)	İşi baştan ekranda izle (lazer hareket etmez)
+Which point of the design sits where the head is (user origin: at the saved spot)	Tasarımın hangi noktasının kafanın olduğu yere geleceği (kullanıcı orijini: kayıtlı noktaya)
+Take the job origin from the selected shapes' box (with Burn only the selected shapes: burn one part where the head is)	İş orijinini seçili şekillerin kutusundan al (Yalnızca seçili şekilleri yak ile: kafanın olduğu yerde tek parça yakın)
+The selection's width × height	Seçimin genişliği × yüksekliği
+Remove This Page	Bu sayfayı kaldır
+This page's name	Bu sayfanın adı
+Switch between millimetres and inches	Milimetre ile inç arasında geçiş yap
+Send this problem to GBurn with the details filled in	Bu sorunu ayrıntıları doldurulmuş olarak GBurn'e gönder
+Right-click: favourite / hide	Sağ tık: favori / gizle
+Use a .ttf / .otf file (or drop one on the canvas)	Bir .ttf / .otf dosyası kullanın (veya tuvale bırakın)
+Extra space between letters, % of the height	Harfler arasına ek boşluk, yüksekliğin %'si
+Line to line, × the height	Satırdan satıra, × yükseklik
+When the words change, this edge of the text stays where it is	Sözcükler değişince metnin bu kenarı yerinde kalır
+Narrow (under 100) or wide letters	Dar (100'den az) veya geniş harfler
+Lean the letters (italic); negative leans back	Harfleri eğ (italik); negatif geriye eğer
+A line wider than this is squeezed to fit (names from a CSV, serials); 0 = never	Bundan geniş satır sığması için sıkıştırılır (CSV'den adlar, seri numaraları); 0 = asla
+Shrink the whole line, height too, instead of squeezing the letters narrower	Harfleri daraltmak yerine yüksekliğiyle birlikte tüm satırı küçült
+% of the shape's length	Şekil uzunluğunun %'si
+Round a closed shape: inside it along the bottom (else outside along the top)	Kapalı bir şeklin çevresi: alt kısımda içinden (yoksa üst kısımda dışından)
+The letters bend with the path (else each one stands straight on it)	Harfler yolla birlikte bükülür (yoksa her biri yolun üstünde dik durur)
+Hebrew / Arabic: letters run from the right; numbers and Latin words stay left to right	İbranice / Arapça: harfler sağdan ilerler; sayılar ve Latin sözcükler soldan sağa kalır
+How much the number goes up after each Start	Sayının her Başlat'tan sonra ne kadar artacağı
+0 = no end	0 = sonsuz
+Name tags, numbered parts: the first row names the columns; type {column} in the text	İsim etiketleri, numaralı parçalar: ilk satır sütunları adlandırır; metne {column} yazın
+Previous row	Önceki satır
+Next row	Sonraki satır
+Forget the data file	Veri dosyasını unut
+Burn this file now	Bu dosyayı şimdi yak
+Delete it from the controller	Kontrolcüden sil
+Up to 8 letters or digits	En fazla 8 harf veya rakam
+The digits or letters under the bars	Çubukların altındaki rakam veya harfler
+Go back to before this step	Bu adımdan öncesine dön
+Redo up to this step	Bu adıma kadar yinele
+Its outlines, for any design later	Konturları, sonraki her tasarım için
+SVG, DXF, LightBurn or PDF files, one entry each	SVG, DXF, LightBurn veya PDF dosyaları, her biri bir kayıt
+Remove this variable	Bu değişkeni kaldır
+Delete this template	Bu şablonu sil
+Fade it to see the design over it	Üstünden tasarımı görmek için soldurun
+The computer's or a USB camera above the bed	Bilgisayarın kamerası veya tablanın üstündeki bir USB kamera
+A photo of the bed from above (a phone works)	Tablanın üstten çekilmiş fotoğrafı (telefon yeter)
+A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Geniş açılı kamera düz çizgileri büker: tabla kenarları düz çıkana kadar bunu kaydırın (fıçı bozulması için −), sonra Yeniden yerleştir'e basın
+Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Tablada düz olan kenarlar boyunca tıklayın (raylar, cetvel, petek ızgaranın kenarı), GBurn bükülmeyi hesaplar
+How many, the original counted	Kaç adet, aslı dahil
+The point they turn round (blank = the selection's own centre: they pile up, so type one)	Etrafında döndükleri nokta (boş = seçimin kendi merkezi: üst üste yığılırlar, bu yüzden bir değer yazın)
+The centre of the selected shape(s) is the mark	Seçili şekillerin merkezi işarettir
+Jog the red dot / head onto this mark on the sheet first (Laser panel)	Önce kırmızı noktayı / kafayı levhadaki bu işarete götürün (Lazer paneli)
+Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Kamera katmanının gösterdiği yerde işarete tıklayın (önce Lazer › Kamera katmanı)
+Turn and move the whole design onto the sheet (undo puts it back)	Tüm tasarımı levhaya döndürüp taşır (geri al eski hâline getirir)
+Each copy's serial number / CSV row is one more than the last (LightBurn's Offset)	Her kopyanın seri numarası / CSV satırı öncekinden bir fazladır (LightBurn'ün Offset'i)
+Extra width for every slot. For a tight fit leave 0 and set the layer's Kerf offset to your beam's width	Her yuva için ek genişlik. Sıkı geçme için 0 bırakın ve katmanın Kerf ofsetini ışın genişliğinize ayarlayın
+How many (5), or how far apart (20mm, 1in)	Kaç adet (5) veya hangi aralıkla (20mm, 1in)
+Remove from the library	Kitaplıktan kaldır
+Set the current layer to this	Geçerli katmana bunu uygula
+Line art, handwriting, signatures: one line along each stroke instead of its outline (one pass, or a pen)	Çizgi resmi, el yazısı, imza: konturu yerine her darbe boyunca tek çizgi (tek geçiş veya bir kalem)
+Pick your laser from the list: the work area, home corner and controller fill in	Listeden lazerinizi seçin: çalışma alanı, ana konum köşesi ve kontrolcü doldurulur
+Every change below is kept at once; a saved machine lets you switch between lasers with one pick	Aşağıdaki her değişiklik hemen saklanır; kayıtlı makine sayesinde tek seçimle lazer değiştirirsiniz
+Every controller's settings, not only the device's	Yalnızca cihazınki değil, her kontrolcünün ayarları
+The xTool M1 focuses by height: the head goes to 17 mm less this	xTool M1 yükseklikle odaklar: kafa 17 mm eksi bu değere iner
+Engraving (fills, pictures); 0 = the same as cutting	Kazıma (dolgular, resimler); 0 = kesimle aynı
+Used for the time estimate	Süre tahmini için kullanılır
+0 = no limit; used for the time estimate	0 = sınır yok; süre tahmini için kullanılır
+GRBL diodes without a pointer: a faint beam draws the frame (0 = off, the beam stays off)	İşaretçisi olmayan GRBL diyotlar: çerçeveyi zayıf bir ışın çizer (0 = kapalı, ışın kapalı kalır)
+A pointer beside the lens: Frame moves the head so the dot traces the design. 0, 0 = no offset	Merceğin yanında bir işaretçi: Çerçeve kafayı, nokta tasarımı izleyecek şekilde taşır. 0, 0 = ofset yok
+What kind of controller the laser has: this page then shows its settings, and Connect uses it. A G-code laser's USB port is picked in the Laser tab. Disconnect to change it	Lazerin ne tür bir kontrolcüsü var: bu sayfa onun ayarlarını gösterir ve Bağlan onu kullanır. G-code lazerinin USB portu Lazer sekmesinde seçilir. Değiştirmek için bağlantıyı kesin
+Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd	G-code lazerin hangi yazılımı çalıştırdığı: dosyadaki güç komutlarını ve bekleme birimlerini belirler. GRBL dışındakilerin tümüne satır satır gönderilir; Marlin, RepRapFirmware ve Snapmaker ile Marlin usulü konuşulur (M114, G28, M410). RepRapFirmware ayrıca Başlangıç G-code içinde M452 satırı ister. Klipper, printer.cfg içinde bir [pwm_tool] ve M3 / M5 makroları ister: dosyayı dışa aktarıp Mainsail veya Fluidd'den çalıştırın
+FluidNC / grblHAL over Wi-Fi or Ethernet (Telnet, port 23). The browser reaches it through GBurn Link.	Wi-Fi veya Ethernet üzerinden FluidNC / grblHAL (Telnet, port 23). Tarayıcı ona GBurn Link ile ulaşır.
+Slower; for controllers that lose characters when their buffer is kept full (some ESP32 boards)	Daha yavaş; arabelleği dolu tutulunca karakter kaybeden kontrolcüler için (bazı ESP32 kartları)
+The K40's board has no power control: with this on, the layer's power % pulses the beam (100 % = on all the time, 50 % = every other thousandth of an inch, as MeerK40t's PPI). The knob still sets the top. Off = the knob alone	K40 kartında güç kontrolü yoktur: bu açıkken katmanın güç %'si ışını darbeler (% 100 = sürekli açık, % 50 = her binde bir inçte bir atlayarak, MeerK40t'nin PPI'si gibi). Üst sınırı yine düğme belirler. Kapalı = yalnızca düğme
+The controller's IP (Thunder: the machine's Network settings; LightBurn Bridge is 10.0.3.3)	Kontrolcünün IP'si (Thunder: makinenin Ağ ayarları; LightBurn Bridge 10.0.3.3'tür)
+Each layer then picks laser 1, laser 2 or both (Cut settings › Laser head)	Her katman lazer 1, lazer 2 veya ikisini seçer (Kesim ayarları › Lazer kafası)
+GRBL: the corner where the machine homes and calls 0,0 (most diode lasers: front left)	GRBL: makinenin ana konuma gittiği ve 0,0 dediği köşe (çoğu diyot lazer: ön sol)
+For a machine wired with X and Y the other way round (G-code, jogs, Frame)	X ve Y ters bağlanmış makine için (G-code, hareketler, Çerçeve)
+Overscan and white space in fills and pictures go as fast G0 moves (LightBurn's G0 overscan / fast whitespace)	Dolgu ve resimlerdeki taşma ve boşluklar hızlı G0 hareketleri olarak geçilir (LightBurn'ün G0 overscan / fast whitespace ayarı)
+M73 P… R… lines: percent done and minutes left on machines with a screen (Marlin, Prusa). GRBL doesn't know M73: leave off	M73 P… R… satırları: ekranlı makinelerde (Marlin, Prusa) tamamlanan yüzde ve kalan dakika. GRBL M73 bilmez: kapalı bırakın
+Tags filled at export: {minutes} {seconds} (the estimate), {diameter} (rotary), {bed_w} {bed_h}, {name}, {date} {time} {n}	Dışa aktarırken doldurulan etiketler: {minutes} {seconds} (tahmin), {diameter} (döner eksen), {bed_w} {bed_h}, {name}, {date} {time} {n}
+A Console button that sends these lines	Bu satırları gönderen bir Konsol düğmesi
+Some UV sources mark harder at lower values: tick it when 10 % burns darker than 50 %	Bazı UV kaynakları düşük değerlerde daha güçlü markalar: % 10, % 50'den daha koyu yakıyorsa işaretleyin
+EZCAD's .cor file for your lens	Merceğinizin EZCAD .cor dosyası
+The head is mounted a quarter turn round: a mark's X runs along the machine's Y	Kafa çeyrek tur döndürülerek takılmış: işaretin X'i makinenin Y'si boyunca ilerler
+The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	Kırmızı işaretçiye bağlı kart çıkışı (EZCAD varsayılanı 8). Lazer › Kırmızı işaretçi pinini bul tek tek dener
+Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Kavisli yüzey düzeltmesi: tasarım açılmış yüzeydir, nesnenin üst çizgisinde ortalanır
+The object's diameter	Nesnenin çapı
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Aynalardan odak düzlemine: odak mesafesi artı mercekten ayna merkezine
+Jump speed: the mirrors' speed with the beam off	Atlama hızı: ışın kapalıyken aynaların hızı
+G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: kendi A ekseninde, derece cinsinden hareket eden ayna (grblHAL ve diğer 4 eksenli kartlar); kapalı = döner eksen Y yerine takılır
+Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Bir tam tur için kontrolcünün gerektirdiği Y yolu (test: Y'yi bu kadar hareket ettirin, nesne bir kez dönmeli)
+Jog Y one turn's travel, beam off: the object should turn exactly once	Işın kapalıyken Y'yi bir turluk yol kadar hareket ettir: nesne tam bir kez dönmeli
+How tall (along the turn) you drew a test square	Çizdiğiniz test karesinin (dönüş yönündeki) yüksekliği
+What it measured round the object after burning	Yaktıktan sonra nesnenin çevresinde ölçtüğünüz değer
+Changes mm per turn (A axis: the diameter) so the next burn comes out the drawn size	Sonraki yakma çizilen boyutta çıksın diye tur başına mm'yi (A ekseni: çapı) değiştirir
+File › Export Settings / Import Settings	Dosya › Ayarları dışa aktar / Ayarları içe aktar
+Outlines drawn as separate lines (CAD files) become one closed shape	Ayrı çizgiler olarak çizilen konturlar (CAD dosyaları) tek kapalı şekil olur
+Off: the drawing tool stays on, to draw several shapes in a row	Kapalı: çizim aracı açık kalır, arka arkaya birden çok şekil çizilir
+A card with the machine, time and each layer's settings; Start burning begins the job	Makine, süre ve her katmanın ayarlarını gösteren bir kart; Yakmaya başla işi başlatır
+Every Start: date, time, design, machine, estimate (CSV)	Her Başlat: tarih, saat, tasarım, makine, tahmin (CSV)
+For your own script that changes the file for your machine. GBurn starts the program with the file's path as its last argument. Only after Export G-code, never at Start. It stays on this computer: designs, saved machines and exported settings don't carry it.	Dosyayı makinenize göre değiştiren kendi betiğiniz için. GBurn programı, dosyanın yolu son argüman olarak verilerek başlatır. Yalnızca G-code dışa aktar'dan sonra, asla Başlat'ta değil. Bu bilgisayarda kalır: tasarımlar, kayıtlı makineler ve dışa aktarılan ayarlar onu taşımaz.
+Go before the file's path. Put quotes round anything with spaces in it	Dosya yolundan önce gelir. Boşluk içeren her şeyi tırnak içine alın
+LightBurn's commands: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nFor AI agents and scripts: STATE (JSON), COMMANDS (every command id), CMD:id (runs it like a menu click), SAVE:path.	LightBurn komutları: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nYapay zekâ ajanları ve betikler için: STATE (JSON), COMMANDS (tüm komut kimlikleri), CMD:id (menüden tıklar gibi çalıştırır), SAVE:path.
+Another program can then fire the laser. Only turn this on for your own automation, with someone at the machine.	Bu durumda başka bir program lazeri ateşleyebilir. Bunu yalnızca kendi otomasyonunuz için, makinenin başında biri varken açın.
+Which point of the design the job starts from	İşin tasarımın hangi noktasından başlayacağı
+Play	Oynat
+Output on: this layer is sent to the laser. Click to leave it out.	Çıktı açık: bu katman lazere gönderilir. Dışarıda bırakmak için tıklayın.
+Output off: designed, not burnt. Click to send it.	Çıktı kapalı: tasarlanır, yakılmaz. Göndermek için tıklayın.
+Shown. Click to hide the layer in the design.	Görünür. Katmanı tasarımda gizlemek için tıklayın.
+Hidden. Click to show it.	Gizli. Göstermek için tıklayın.
+Switched off: not burnt	Kapalı: yakılmaz
+Drop the curve handles: straight lines meet here	Eğri tutamaçlarını kaldır: düz çizgiler burada buluşur
+Give the point curve handles along its neighbours	Noktaya komşuları boyunca eğri tutamaçları ver
+Fold the jog pad and Start from away	Hareket tuşlarını ve Başlangıç'ı katla
+Show the jog pad and Start from	Hareket tuşlarını ve Başlangıç'ı göster
+Not a favourite any more	Artık favori değil
+Favourite: keeps this machine at the top of the list	Favori: bu makine listenin başında kalır
+The laser this design is for (saved with it). Click to choose another.	Bu tasarımın hazırlandığı lazer (tasarımla kaydedilir). Başkasını seçmek için tıklayın.
+Pick your laser from the list: work area, controller and lens are filled in	Listeden lazerinizi seçin: çalışma alanı, kontrolcü ve mercek doldurulur
+Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Tasarımı DÖNER EKSENDE yak (Makine ayarları › Döner eksen açık: Y aynayı döndürür). Önce malzemeyi, odağı ve havalandırmayı kontrol edin.
+Burn the design. Check the material, the focus and the ventilation first.	Tasarımı yak. Önce malzemeyi, odağı ve havalandırmayı kontrol edin.
+Ruida (network)	Ruida (ağ)
+Ruida (USB)	Ruida (USB)
+GRBL (network: FluidNC / grblHAL)	GRBL (ağ: FluidNC / grblHAL)
+Galvo (EZCAD2 USB)	Galvo (EZCAD2 USB)
+Simulated galvo	Simüle galvo
+K40 (M2 Nano USB)	K40 (M2 Nano USB)
+xTool M1 (network)	xTool M1 (ağ)
+GRBL over USB (this browser)	USB üzerinden GRBL (bu tarayıcı)
+GBurn closed by itself while the last design opened, so it isn't opened again now. File › Open Recent (or Open from Account) still has it	Son tasarım açılırken GBurn kendiliğinden kapandı, bu yüzden şimdi yeniden açılmadı. Dosya › Son açılanlar (veya Hesaptan aç) onu hâlâ gösterir
+Connect, and no job running, to move the head	Kafayı taşımak için bağlanın ve çalışan iş olmasın
+Moving to {}, {}	{}, {} konumuna gidiliyor
+Take or load a photo first	Önce fotoğraf çekin veya yükleyin
+Click all four marks on the photo	Fotoğrafta dört işaretin tümüne tıklayın
+Those marks are in a line: pick four spread-out points	Bu işaretler aynı doğru üzerinde: birbirine uzak dört nokta seçin
+Camera overlay on the bed (locked, never burnt): place the design on the material	Tabladaki kamera katmanı (kilitli, asla yanmaz): tasarımı malzemeye yerleştirin
+That photo couldn't be read	O fotoğraf okunamadı
+Click the four marks on the photo, in order	Fotoğrafta dört işarete sırayla tıklayın
+{} isn't on this computer: variable text burns in Liberation Sans	{} bu bilgisayarda yok: değişken metin Liberation Sans ile yanar
+the clean-up passes burn	temizleme geçişleri yanar
+Greyscale burns	Gri tonlama yanar
+{} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): Ruida'da katmanın tam gücüyle {}. {}
+Set Clean up every to 0	Temizleme sıklığı değerini 0 yapın
+Pick a dither, such as Stucki	Stucki gibi bir tram (dither) seçin
+Live Power override: this job burns at {} % of its settings (Laser tab › 100 puts it back)	Canlı güç değiştirme: bu iş ayarlarının % {} gücüyle yanar (Lazer sekmesi › 100 geri alır)
+The frame goes {} past the bed's edge: move the design, or press Frame again within 5 s	Çerçeve tabla kenarını {} aşıyor: tasarımı taşıyın veya 5 sn içinde Çerçeve'ye yeniden basın
+The job runs {} past the bed's edge: move it, or press Start again within 5 s to burn anyway	İş tabla kenarını {} aşıyor: taşıyın veya yine de yakmak için 5 sn içinde Başlat'a yeniden basın
+Finishing the update, then GBurn quits…	Güncelleme bitiriliyor, sonra GBurn kapanacak…
+Finishing the save, then GBurn quits…	Kayıt bitiriliyor, sonra GBurn kapanacak…
+Still saving to your account: try again in a moment	Hâlâ hesabınıza kaydediliyor: birazdan yeniden deneyin
+The laser is stopping: wait a moment	Lazer duruyor: biraz bekleyin
+A job is running: Pause or Stop it first	Bir iş çalışıyor: önce Bekleme veya Durdur kullanın
+Not started: the laser hasn't told GBurn its power scale ($30). GBurn asked again: try once more in a moment. If this stays, set S for 100 % in Machine Settings › Controller (often 1000 or 255)	Başlatılmadı: lazer GBurn'e güç ölçeğini ($30) bildirmedi. GBurn yeniden sordu: birazdan tekrar deneyin. Bu sürerse Makine ayarları › Kontrolcü'de % 100 için S değerini ayarlayın (çoğunlukla 1000 veya 255)
+Cut order set	Kesim sırası ayarlandı
+Layer {} set to “{}”	{} numaralı katman “{}” olarak ayarlandı
+Disconnect before switching machines	Makine değiştirmeden önce bağlantıyı kesin
+Type a name for this machine first	Önce bu makine için bir ad yazın
+Saved this machine as “{}”: changes to it are kept as you make them	Bu makine “{}” olarak kaydedildi: yaptığınız değişiklikler anında saklanır
+Removed the machine “{}”	“{}” makinesi kaldırıldı
+Snapping to points, middles and centres of shapes	Şekillerin noktalarına, orta noktalarına ve merkezlerine yapışılıyor
+Object snap off	Nesneye yapışma kapalı
+Opened {} from GCarve	{} GCarve'dan açıldı
+Select a picture first	Önce bir resim seçin
+The picture couldn't be processed	Resim işlenemedi
+Select two or more shapes: the others take the first one's size	İki veya daha çok şekil seçin: diğerleri ilkinin boyutunu alır
+Select shapes and connect the laser	Şekil seçin ve lazeri bağlayın
+Scaled to {} % to fit the bed	Tablaya sığması için % {} ölçeklendi
+Couldn't read: {}	Okunamadı: {}
+{} groups: each outline with what's inside it	{} grup: her kontur içindekilerle birlikte
+Those are one group already	Onlar zaten tek grup
+The last layer stays: a design needs one	Son katman kalır: tasarımda en az bir katman olmalı
+Removed the layer {} and its {} shapes (Undo brings them back)	{} katmanı ve {} şekli kaldırıldı (Geri al geri getirir)
+Removed the layer {}	{} katmanı kaldırıldı
+Select a picture first (Draw › Picture)	Önce bir resim seçin (Çiz › Resim)
+Controller Settings reads a connected Ruida	Kontrolcü ayarları bağlı bir Ruida'dan okunur
+Read the settings first	Önce ayarları okuyun
+Written to the controller: {} = {}	Kontrolcüye yazıldı: {} = {}
+Controller Files lists a connected Ruida's memory	Kontrolcü dosyaları bağlı bir Ruida'nın belleğini listeler
+Sending “{}” to the controller	“{}” kontrolcüye gönderiliyor
+Get Controller Info reads a connected Ruida	Kontrolcü bilgisini al bağlı bir Ruida'dan okur
+Connect a GRBL laser first (USB serial or the simulated laser)	Önce bir GRBL lazeri bağlayın (USB seri veya simüle lazer)
+Stopped trying pins	Pin denemesi durduruldu
+Trying pin 1 for the red pointer: watch the lens; press Stop when the dot shows	Kırmızı işaretçi için 1. pin deneniyor: merceği izleyin; nokta görününce Durdur'a basın
+Connect the galvo first	Önce galvoyu bağlayın
+Mark it at low power, then measure: the square should be {} each side and square (Machine Settings › Galvo › Scale, Bulge, Trapezoid, Skew)	Düşük güçte markalayın, sonra ölçün: karenin her kenarı {} olmalı ve kare olmalı (Makine ayarları › Galvo › Ölçek, Bombe, Yamuk, Eğ)
+Looking for a GRBL laser on {} ports…	{} portta GRBL lazeri aranıyor…
+{} points became {}	{} nokta {} oldu
+Select outlines to save (pictures aren't kept)	Kaydetmek için kontur seçin (resimler saklanmaz)
+“{}” saved to My art	“{}” Çizimlerim'e kaydedildi
+“{}” removed from My art	“{}” Çizimlerim'den kaldırıldı
+{} added, {} wide	{} eklendi, {} genişliğinde
+New {} layers will start with {}'s settings	Yeni {} katmanları {} katmanının ayarlarıyla başlayacak
+Layer reset to its default settings	Katman varsayılan ayarlarına sıfırlandı
+Cut settings copied: pick another layer, Paste settings	Kesim ayarları kopyalandı: başka bir katman seçip Ayarları yapıştır deyin
+Layer {} has {}'s settings now	{} numaralı katman artık {} katmanının ayarlarında
+Lens bend {}: the edges you clicked come out straight	Mercek bükümü {}: tıkladığınız kenarlar düz çıkıyor
+Click at least 3 points along a straight edge first	Önce düz bir kenar boyunca en az 3 noktaya tıklayın
+Couldn't read the photo: {}	Fotoğraf okunamadı: {}
+Taking a photo with the camera…	Kamerayla fotoğraf çekiliyor…
+Asking the browser for the camera…	Tarayıcıdan kamera isteniyor…
+Pick the shapes, then the straight line to mirror them across	Şekilleri, sonra aynalanacakları düz çizgiyi seçin
+{} shapes mirrored across the line	{} şekil çizgiye göre aynalandı
+Layout reset	Düzen sıfırlandı
+Align lines shapes up with the bed	Hizala şekilleri tablaya hizalar
+Align lines shapes up with the one you picked first	Hizala şekilleri ilk seçtiğinize hizalar
+Turning once ({} of Y): mark the object to check	Bir tur dönülüyor (Y'de {}): kontrol için nesneyi işaretleyin
+Running {}	{} çalıştırılıyor
+Connect a GRBL laser first	Önce bir GRBL lazeri bağlayın
+Bent {}°, top {} %	Bükme {}°, üst % {}
+Select shapes; bend up to ±360°, top width 1–1000 %	Şekil seçin; ±360°'ye kadar bükün, üst genişlik % 1–1000
+Sent {}	{} gönderildi
+A macro can be up to 120 characters	Bir makro en fazla 120 karakter olabilir
+Macros go to a connected GRBL laser, not mid-job	Makrolar bağlı bir GRBL lazere gider, iş sırasında değil
+Bed set to {} × {} from the controller	Tabla kontrolcüden {} × {} olarak ayarlandı
+Time estimate uses the controller's acceleration ({} / {} mm/s²) and top speeds	Süre tahmini kontrolcünün ivmesini ({} / {} mm/s²) ve azami hızlarını kullanıyor
+Spot {} saved at {}, {}	{} numaralı nokta {}, {} konumuna kaydedildi
+Connect first: a spot is where the head is	Önce bağlanın: nokta, kafanın olduğu yerdir
+{} of {} open paths closed	{} / {} açık yol kapatıldı
+Picture cut to the shape (the shape is still there: delete it or turn its layer's output off)	Resim şekle göre kırpıldı (şekil hâlâ duruyor: silin veya katmanının çıktısını kapatın)
+Couldn't read the picture	Resim okunamadı
+Select a picture and the closed shape to cut it to	Bir resim ve kırpılacağı kapalı şekli seçin
+Select the shapes to outline	Konturlanacak şekilleri seçin
+Outline added: Shapes › Offset Shapes… gives it a margin	Kontur eklendi: Şekiller › Şekilleri ofsetle… ona pay verir
+Select closed shapes to turn into a picture	Resme dönüştürülecek kapalı şekilleri seçin
+Shapes turned into a {} × {} picture on the {} layer (its dither and interval apply)	Şekiller {} × {} resme dönüştürülüp {} katmanına kondu (tramı ve aralığı geçerlidir)
+Select a shape first	Önce bir şekil seçin
+Select the open lines to extend	Uzatılacak açık çizgileri seçin
+{} of {} lines extended	{} / {} çizgi uzatıldı
+Moved; the cut order follows it with Machine Settings › Cut order › as drawn	Taşındı; Makine ayarları › Kesim sırası › çizildiği gibi ile kesim sırası buna uyar
+{} picture(s) resampled to the scan DPI	{} resim tarama DPI'sına yeniden örneklendi
+Picture locked under the design, not burnt: draw over it (⇧⌘L unlocks)	Resim tasarımın altına kilitlendi, yanmaz: üstüne çizin (⇧⌘L kilidi açar)
+Click the shapes in the order to cut them, Enter when done (Machine Settings › Cut order › as drawn keeps it)	Şekillere kesilecekleri sırayla tıklayın, bitince Enter (Makine ayarları › Kesim sırası › çizildiği gibi bunu korur)
+Click the shapes in the order to cut them, Enter when done	Şekillere kesilecekleri sırayla tıklayın, bitince Enter
+Select a text with {} first	Önce {} içeren bir metin seçin
+{} texts baked	{} metin sabitlendi
+Select a placed text first	Önce yerleştirilmiş bir metin seçin
+The Material Library is empty: save a layer's settings first	Malzeme kitaplığı boş: önce bir katmanın ayarlarını kaydedin
+Drop the .clb file on the canvas to import it	İçe aktarmak için .clb dosyasını tuvale bırakın
+The Fire button is off: switch it on in Machine Settings (a short low-power pulse)	Ateşle düğmesi kapalı: Makine ayarları'ndan açın (kısa, düşük güçlü bir darbe)
+Fire on a Ruida: use the Pulse key on the machine's panel	Ruida'da ateşlemek için: makinenin panelindeki Pulse tuşunu kullanın
+Fire isn't offered on xTool lasers (no known safe pulse command): run a small test job at low power	xTool lazerlerde Ateşle sunulmaz (bilinen güvenli bir darbe komutu yok): düşük güçte küçük bir test işi çalıştırın
+Fire on a K40: use the Test button on the machine's panel (its knob sets the power)	K40'ta ateşlemek için: makinenin panelindeki Test düğmesini kullanın (gücü düğmesi belirler)
+Fired 0.1 s at {}% where the pointer is	İşaretçinin olduğu yerde % {} güçle 0.1 s ateşlendi
+The galvo is busy (a frame or job): Stop it first	Galvo meşgul (çerçeve veya iş): önce Durdur
+Fired a short pulse at {}%	% {} güçle kısa bir darbe ateşlendi
+Connect a laser first	Önce bir lazer bağlayın
+Box Maker: every size is a length (40, 40mm, 1.5in)	Kutu Yapıcı: her ölçü bir uzunluktur (40, 40mm, 1.5in)
+Box Maker: the box must be more than four thicknesses wide and deep, three high	Kutu Yapıcı: kutu genişlik ve derinlikte dört kalınlıktan, yükseklikte üç kalınlıktan büyük olmalı
+{} panels for a box {} × {} × {} outside{}	{} panel, {} × {} × {} dış ölçülü kutu için{}
+Living Hinge: gap, cut and bridge are lengths	Esnek Menteşe: boşluk, kesim ve köprü birer uzunluktur
+Select the shape (a rectangle) the hinge fills first	Önce menteşenin dolduracağı şekli (bir dikdörtgen) seçin
+Living Hinge: the selection is too small for those sizes	Esnek Menteşe: seçim bu ölçüler için çok küçük
+Living Hinge: that is {} cuts. Use a wider gap or longer cuts (20,000 at most)	Esnek Menteşe: bu {} kesim eder. Daha geniş boşluk veya daha uzun kesim kullanın (en çok 20.000)
+{} hinge cuts added, grouped, on the {} layer	{} menteşe kesimi gruplanmış olarak {} katmanına eklendi
+Select one picture to crop	Kırpmak için tek bir resim seçin
+Drag the edges or corners in; Enter or a click elsewhere crops, Esc leaves it whole	Kenarları veya köşeleri içeri sürükleyin; Enter veya başka yere tıklama kırpar, Esc bütün bırakır
+Background removed from {} picture(s): it won't burn	{} resimden arka plan kaldırıldı: yanmayacak
+Nothing to remove: the background is already blank and won't burn. Dark shapes touching the edge are part of the picture: use Crop… for those	Kaldırılacak bir şey yok: arka plan zaten boş ve yanmayacak. Kenara değen koyu şekiller resmin parçasıdır: onlar için Kırp… kullanın
+{}: a starting point — adjust the sliders to taste, and run a small test first	{}: bir başlangıç noktası — kaydırıcıları zevkinize göre ayarlayın ve önce küçük bir test yapın
+Width and spacing are lengths, the angle in degrees	Genişlik ve aralık birer uzunluk, açı derece cinsinden
+The spacing must be more than the width	Aralık genişlikten büyük olmalı
+Select the closed shapes (text, a stencil) to bridge	Köprülenecek kapalı şekilleri seçin (metin, şablon)
+{} shapes became {} pieces	{} şekil {} parça oldu
+Virtual array {} × {}: change or move the original and the copies follow	Sanal dizi {} × {}: aslını değiştirin veya taşıyın, kopyalar izler
+Select the shapes; columns and rows 1–100, gaps as lengths	Şekilleri seçin; sütun ve satır 1–100, boşluklar uzunluk
+The copies are shapes of their own now	Kopyalar artık kendi başına şekiller
+Virtual array removed	Sanal dizi kaldırıldı
+Select a shape of the array first	Önce dizinin bir şeklini seçin
+Thicknesses and tolerance are lengths	Kalınlıklar ve tolerans birer uzunluktur
+No slots or tabs of that size (straight, square-cornered ones only)	O boyutta yuva veya dil yok (yalnızca düz, dik köşeli olanlar)
+{} slots / tabs resized	{} yuva / dil yeniden boyutlandırıldı
+Select two or more closed shapes first	Önce iki veya daha çok kapalı şekil seçin
+Pick the cutting shape first, then the closed shapes it crosses	Önce kesen şekli, sonra kestiği kapalı şekilleri seçin
+Split into {} pieces (the cutting shape is kept)	{} parçaya bölündü (kesen şekil korundu)
+Round corner: pick a corner between two straight sides	Köşeyi yuvarla: iki düz kenar arasındaki bir köşeyi seçin
+Sharp corner: pick a point on a curve between two straight sides	Keskin köşe: iki düz kenar arasındaki eğride bir nokta seçin
+{} letter outlines are plain shapes now	{} harf konturu artık düz şekil
+Select a text first	Önce bir metin seçin
+{} added (the cut settings are shared)	{} eklendi (kesim ayarları ortak)
+Page removed (⌘Z brings it back)	Sayfa kaldırıldı (⌘Z geri getirir)
+Nested over {} pages	{} sayfaya dizildi
+Select exactly three circles	Tam olarak üç daire seçin
+Select the shapes first	Önce şekilleri seçin
+{} paths is too many (a picture?): select fewer shapes	{} yol çok fazla (bir resim mi?): daha az şekil seçin
+{} paths made from the cut, grouped, on the {} layer	Kesimden {} yol yapıldı, gruplanıp {} katmanına kondu
+Select the shapes to warp first	Önce çarpıtılacak şekilleri seçin
+Drag the handles; Enter or a click elsewhere finishes, Esc puts it back	Tutamaçları sürükleyin; Enter veya başka yere tıklama bitirir, Esc eski hâline getirir
+Select the shapes to turn first	Önce döndürülecek şekilleri seçin
+Click the pivot (snaps to points); Esc cancels	Dönüş noktasına tıklayın (noktalara yapışır); Esc iptal eder
+Select paths with more than one segment	Birden çok parçalı yollar seçin
+Guides cleared	Kılavuzlar temizlendi
+Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position	Başlangıç: Ruida'da Kullanıcı orijini lazerin kendi panelinde ayarlanan orijindir, GBurn bunu okuyamaz. Panelden çerçeveleyin veya Geçerli konum kullanın
+The laser hasn't said where its head is yet: try again in a moment	Lazer kafasının yerini henüz bildirmedi: birazdan yeniden deneyin
+The cut starts at the green dot (Line layers)	Kesim yeşil noktada başlar (Çizgi katmanları)
+Tab added ({} long: the layer's tab length)	Tutucu eklendi ({} uzunluk: katmanın tutucu uzunluğu)
+Tab added: tabs apply on Line layers	Tutucu eklendi: tutucular Çizgi katmanlarında geçerlidir
+Opened for printing: print at 100 % (actual size), not fit to page	Yazdırmak için açıldı: sayfaya sığdırmadan % 100 (gerçek boyut) yazdırın
+Couldn't open the print copy: {}	Yazdırma kopyası açılamadı: {}
+No camera overlay yet (Laser › Camera Overlay…)	Henüz kamera katmanı yok (Lazer › Kamera katmanı…)
+The job log is empty (Settings › Keep a job log)	İş kaydı boş (Ayarlar › İş kaydı tut)
+User origin cleared	Kullanıcı orijini temizlendi
+User origin set at {}, {}	Kullanıcı orijini {}, {} konumuna ayarlandı
+Connect a laser (or right-click a spot on the canvas) to set the user origin	Kullanıcı orijinini ayarlamak için bir lazer bağlayın (veya tuvalde bir noktaya sağ tıklayın)
+Type an X and a Y	Bir X ve bir Y yazın
+No user origin yet: Set origin first	Henüz kullanıcı orijini yok: önce Orijini ayarla
+Select shapes first	Önce şekil seçin
+Nothing is selected: click a shape first	Hiçbir şey seçili değil: önce bir şekle tıklayın
+{} shapes locked (Edit › Unlock All brings them back)	{} şekil kilitlendi (Düzen › Tümünün kilidini aç geri getirir)
+{} shapes on {}	{} şekil, katman: {}
+LightBurn project	LightBurn projesi
+Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed	Başlatılmadı: kullanıcı orijini ayarlanmamış. Kafayı oraya götürüp Orijini ayarla'ya basın (Lazer sekmesi) veya Başlangıç'ı Tabla yapın
+Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Başlatılmadı: “Yalnızca seçili şekilleri yak” açık ve hiçbir şey seçili değil (Lazer sekmesi)
+Not started: every row of the data file has been burnt. Text box › Data file: go back to a row, or load the next file	Başlatılmadı: veri dosyasının her satırı yakıldı. Metin kutusu › Veri dosyası: bir satıra geri dönün veya sonraki dosyayı yükleyin
+Not started: the head is still moving, and the job starts where it stands. Press Start again when it has stopped	Başlatılmadı: kafa hâlâ hareket ediyor ve iş bulunduğu yerden başlar. Durunca Başlat'a yeniden basın
+Nothing to burn: the design is empty	Yakılacak bir şey yok: tasarım boş
+The K40 burns where the design sits on the bed (Start from: Bed)	K40, tasarımın tablada durduğu yeri yakar (Başlangıç: Tabla)
+{} strokes lie outside the lens field ({} mm) and were left out	{} çizgi mercek alanının ({} mm) dışında kaldı ve atlandı
+Z goes back by {} first: the stopped job had moved it	Önce Z {} geri alınır: durdurulan iş onu hareket ettirmişti
+Connect a laser first (Laser panel)	Önce bir lazer bağlayın (Lazer paneli)
+Nothing to frame	Çerçevelenecek bir şey yok
+Burning the frame outline	Çerçeve konturu yakılıyor
+Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job	Buradan başlat bu işin nereden başladığını bilemiyor (Başlangıç: Geçerli konum). Başlangıç'ı Tabla veya Kullanıcı orijini yapın ya da kafayı başlangıç noktasına götürüp tüm işi yakın
+The slider is at the end: drag it back to where the job stopped	Kaydırıcı sonda: işin durduğu yere geri sürükleyin
+Started from cut {} of {}	{} / {} numaralı kesimden başlatıldı
+{} preview.png	{} önizleme.png
+Preview picture	Önizleme resmi
+Nothing to draw	Çizilecek bir şey yok
+Stopped. The machine's zero is still where this job put it: press Home before the next job	Durduruldu. Makinenin sıfırı hâlâ bu işin koyduğu yerde: sonraki işten önce Ana konum'a basın
+Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start	Çerçevenin ortasında durduruldu: kafa başlangıcında değil. Başlat'tan önce {}, {} konumuna gidin (Lazer sekmesi › Git)
+Red pointer pin {} saved (Machine Settings › Galvo)	Kırmızı işaretçi pini {} kaydedildi (Makine ayarları › Galvo)
+Stop sent to the laser	Lazere Durdur gönderildi
+Sign in to open designs kept in your account.	Hesabınızda saklanan tasarımları açmak için giriş yapın.
+https://gburn.app	https://gburn.app
+https://gburn.app/{}docs/	https://gburn.app/{}docs/
+https://gburn.app/donate/	https://gburn.app/donate/
+Unknown command: {}	Bilinmeyen komut: {}
+Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd	Klipper dosya çalıştırır, bağlanacak bir şey yok: Dosya › Dışa aktar › G-code, sonra dosyayı Mainsail veya Fluidd'de başlatın
+Connecting to the xTool M1 at {}… Start sends the job, then press the M1's button	{} adresindeki xTool M1'e bağlanılıyor… Başlat işi gönderir, ardından M1'in düğmesine basın
+Couldn't reach the M1: {}. Newer M1 firmware (40.18 and later) doesn't take jobs this way; over USB its address is usually 201.234.3.1 (Machine Settings › GRBL network address)	M1'e ulaşılamadı: {}. Yeni M1 yazılımları (40.18 ve sonrası) işi bu yolla almaz; USB üzerinden adresi genellikle 201.234.3.1'dir (Makine ayarları › GRBL ağ adresi)
+The xTool M1 needs the desktop app	xTool M1 masaüstü uygulaması ister
+K40 connected: it takes the head to be at home (top left). Power is the machine's knob	K40 bağlandı: kafanın ana konumda (sol üstte) olduğunu varsayar. Güç, makinenin düğmesindedir
+Couldn't connect: {}	Bağlanılamadı: {}
+The K40 needs the desktop app (USB)	K40 masaüstü uygulaması ister (USB)
+Galvo: setting up{}	Galvo: kuruluyor{}
+with the lens correction	mercek düzeltmesiyle
+(no correction file: pick one in Machine Settings)	(düzeltme dosyası yok: Makine ayarları'ndan birini seçin)
+The galvo needs the desktop app (USB)	Galvo masaüstü uygulaması ister (USB)
+Connected to the xTool F1 at {}	{} adresindeki xTool F1'e bağlanıldı
+Couldn't find the F1 on USB (201.234.3.1, 172.25.3.1): {}. Type its address in Machine Settings › GRBL network address	F1 USB'de bulunamadı (201.234.3.1, 172.25.3.1): {}. Adresini Makine ayarları › GRBL ağ adresi alanına yazın
+Type the controller's address in Machine Settings › GRBL network address	Kontrolcünün adresini Makine ayarları › GRBL ağ adresi alanına yazın
+Talking to GRBL at {} through GBurn Link on this computer…	Bu bilgisayardaki GBurn Link üzerinden {} adresindeki GRBL ile konuşuluyor…
+Connected to GRBL at {}	{} adresindeki GRBL'ye bağlanıldı
+Type the Ruida's address in Machine Settings › Ruida address (its panel shows it under Network or IP)	Ruida adresini Makine ayarları › Ruida adresi alanına yazın (panelinde Network veya IP altında görünür)
+Talking to the Ruida at {} through GBurn Link on this computer…	Bu bilgisayardaki GBurn Link üzerinden {} adresindeki Ruida ile konuşuluyor…
+Talking to the Ruida at {}…	{} adresindeki Ruida ile konuşuluyor…
+Pick the laser's USB port in the browser's list	Lazerin USB portunu tarayıcının listesinden seçin
+That device is for the browser; pick a port here	Bu cihaz tarayıcı içindir; burada bir port seçin
+Connected to the simulated laser: jog, frame and run jobs without a machine	Simüle lazere bağlanıldı: makine olmadan hareket ettirin, çerçeveleyin ve iş çalıştırın
+Connected to {}	Bağlanıldı: {}
+Driving a laser from the browser comes next (WebSerial); download the G-code or use the desktop app for now	Tarayıcıdan lazer sürmek sırada (WebSerial); şimdilik G-code indirin veya masaüstü uygulamasını kullanın
+Row {} of {} burnt: that was the last row	{} / {} numaralı satır yakıldı: bu son satırdı
+Row {} of {} stamped (next: row {})	{} / {} numaralı satır basıldı (sıradaki: {} numaralı satır)
+Variable text stamped with {} (next: {})	Değişken metin {} ile basıldı (sıradaki: {})
+No rows in that file (the first row names the columns)	O dosyada satır yok (ilk satır sütunları adlandırır)
+{} rows; columns {}	{} satır; sütunlar {}
+That isn't a font file GBurn can read (TrueType, OpenType or SHX)	Bu, GBurn'ün okuyabildiği bir yazı tipi dosyası değil (TrueType, OpenType veya SHX)
+Font loaded: {} (Text box › Font)	Yazı tipi yüklendi: {} (Metin kutusu › Yazı tipi)
+Type a size for the code	Kod için bir boyut yazın
+{} added (engrave it with Fill; test-scan a burnt one){}	{} eklendi (Dolgu ile kazıyın; yakılmış birini okutup deneyin){}
+QR code	QR kod
+Data Matrix	Data Matrix
+Barcode	Barkod
+: its tags change at every Start	: etiketleri her Başlat'ta değişir
+Type a height for the text	Metin için bir yükseklik yazın
+{} isn't on this computer: Liberation Sans used (Font file… loads it)	{} bu bilgisayarda yok: Liberation Sans kullanıldı (Yazı tipi dosyası… onu yükler)
+No letters came out (an empty line?)	Hiç harf çıkmadı (boş satır mı?)
+Lens correction loaded{}	Mercek düzeltmesi yüklendi{}
+: field {} mm	: alan {} mm
+Couldn't read the correction file: {}	Düzeltme dosyası okunamadı: {}
+No cut settings found in that library	O kitaplıkta kesim ayarı bulunamadı
+{} material settings added to the Material Library (Laser › Material Library)	Malzeme kitaplığına {} malzeme ayarı eklendi (Lazer › Malzeme kitaplığı)
+{} uses a controller GBurn doesn't drive yet ({}): design here, export SVG / DXF for its own software	{}, GBurn'ün henüz sürmediği bir kontrolcü kullanıyor ({}): burada tasarlayın, kendi yazılımı için SVG / DXF dışa aktarın
+Disconnect first, then choose the machine	Önce bağlantıyı kesin, sonra makineyi seçin
+{}: {} × {} mm{} set. Save as a new machine keeps it; check the work area against your machine.	{}: {} × {} mm{} ayarlandı. Yeni makine olarak kaydet bunu saklar; çalışma alanını makinenizle karşılaştırın.
+lens field	mercek alanı
+Opened. It was made for {}, but another laser is connected: disconnect to switch	Açıldı. {} için hazırlanmış, ama başka bir lazer bağlı: değiştirmek için bağlantıyı kesin
+Opened. Machine switched to {}, the laser this design is for	Açıldı. Makine, bu tasarımın hazırlandığı lazere geçirildi: {}
+Opened. This design is for {}: choose it under Laser › Choose Your Machine (it isn't one of your saved machines)	Açıldı. Bu tasarım {} için: Lazer › Makinenizi seçin altından seçin (kayıtlı makinelerinizden biri değil)
+Nothing left: the shapes don't overlap, or they aren't closed	Geriye bir şey kalmadı: şekiller örtüşmüyor veya kapalı değil
+No duplicates or specks{}	Yinelenen veya benek yok{}
+({} open paths: Shapes › Close Paths)	({} açık yol: Şekiller › Yolları kapat)
+Deleted {} duplicates and {} specks	{} yinelenen ve {} benek silindi
+Joined into {} paths	{} yol hâline birleştirildi
+Paths closed	Yollar kapatıldı
+{} shapes welded into {}	{} şekil {} şekle kaynaştırıldı
+Simplified: {} points now	Sadeleştirildi: artık {} nokta
+No open paths in the selection	Seçimde açık yol yok
+Nothing to weld: select closed shapes	Kaynaştırılacak bir şey yok: kapalı şekiller seçin
+Nothing to simplify	Sadeleştirilecek bir şey yok
+Select the object and the path	Nesneyi ve yolu seçin
+Select the object as well as the path	Yola ek olarak nesneyi de seçin
+Type how many copies (1 to 2000)	Kopya sayısını yazın (1 ile 2000)
+{} copies along the path	Yol boyunca {} kopya
+Nothing to nest	Dizilecek bir şey yok
+Over 300 parts: use Nest on the Bed (by boxes)	300'den fazla parça: Tablaya diz (kutulara göre) kullanın
+Nested by shape; {} parts didn't fit and stayed where they were	Şekle göre dizildi; {} parça sığmadı ve yerinde kaldı
+{} parts nested by their shapes	{} parça şekillerine göre dizildi
+Nested; {} parts didn't fit on the bed and stayed where they were	Dizildi; {} parça tablaya sığmadı ve yerinde kaldı
+{} parts nested on the bed	{} parça tablaya dizildi
+Sides and radius must be numbers	Kenar sayısı ve yarıçap sayı olmalı
+Type a distance	Bir mesafe yazın
+Nothing came out of the offset (too far inward?)	Ofsetten bir şey çıkmadı (fazla mı içeri?)
+Type a radius	Bir yarıçap yazın
+Nothing to trace: try the other threshold, or trace the light parts	İzlenecek bir şey yok: diğer eşiği deneyin veya açık kısımları izleyin
+Traced {} {} onto the Trace layer (grouped)	{} {} Trace katmanına izlendi (gruplandı)
+centre lines	merkez çizgisi
+Columns and rows are whole numbers, the gap a length	Sütun ve satır tam sayı, boşluk uzunluk olmalı
+Count is a whole number, the radius a length	Adet tam sayı, yarıçap uzunluk olmalı
+Every box needs a number	Her kutuya bir sayı gerekir
+Material test: {} cells, one layer each. Burn it, then read the best cell's settings off its layer.	Malzeme testi: {} hücre, her biri ayrı katman. Yakın, sonra en iyi hücrenin ayarlarını katmanından okuyun.
+Start and end Z are lengths, steps a whole number	Başlangıç ve bitiş Z uzunluk, adım tam sayı olmalı
+Intervals and size are lengths, steps a whole number	Aralıklar ve boyut uzunluk, adım tam sayı olmalı
+That file is over 100 MB: not opened	O dosya 100 MB'tan büyük: açılmadı
+{} as a depth map ({} × {}): Grayscale or 3D slices burns the dark parts deepest	{} derinlik haritası olarak ({} × {}): Gri tonlama veya 3D dilimler koyu yerleri en derin yakar
+Couldn't read {}: {}	{} okunamadı: {}
+Picture replaced with {}	Resim {} ile değiştirildi
+Background photo added (never burnt): size it to the bed or the object, then Edit › Lock it	Arka plan fotoğrafı eklendi (asla yanmaz): tablaya veya nesneye göre boyutlandırın, sonra Düzen › Kilitle
+Traced {}	{} izlendi
+Added {} on the Image layer: set its size in the panel, the dither and interval on the layer	{} Resim katmanına eklendi: boyutunu panelde, tramı ve aralığı katmanda ayarlayın
+Opened {}	{} açıldı
+Couldn't open {}: {}	{} açılamadı: {}
+{} open paths joined or closed	{} açık yol birleştirildi veya kapatıldı
+{}Imported {} shapes from {}{}	{}{} şekil içe aktarıldı: {}{}
+Couldn't import {}: {}	{} içe aktarılamadı: {}
+A job is running: no file window now, it would keep you from pressing Stop. Finish or stop the job first	Bir iş çalışıyor: şu an dosya penceresi açılmaz, Durdur'a basmanızı engellerdi. Önce işi bitirin veya durdurun
+Can't show a file box: this computer has neither xdg-desktop-portal nor zenity. Install one (sudo apt install zenity) and try again	Dosya kutusu gösterilemiyor: bu bilgisayarda ne xdg-desktop-portal ne zenity var. Birini kurup (sudo apt install zenity) yeniden deneyin
+Couldn't open: {}	Açılamadı: {}
+Couldn't save: {}	Kaydedilemedi: {}
+Not saved: {} is there already. Save As… again under another name	Kaydedilmedi: {} zaten var. Farklı kaydet… ile başka bir adla yeniden kaydedin
+Exported {} to {}	{} şuraya dışa aktarıldı: {}
+Couldn't export: {}	Dışa aktarılamadı: {}
+Exported {}; running your program on it…	{} dışa aktarıldı; programınız üzerinde çalıştırılıyor…
+Not a GBurn settings file	GBurn ayar dosyası değil
+Disconnect the laser first: the file replaces its machine settings	Önce lazerin bağlantısını kesin: dosya makine ayarlarının yerini alır
+Settings imported: {} machines, {} materials	Ayarlar içe aktarıldı: {} makine, {} malzeme
+{} has no G-code lines	{} içinde G-code satırı yok
+“{}” added to My art ({} shapes)	“{}” Çizimlerim'e eklendi ({} şekil)
+{} has no outlines	{} içinde kontur yok
+Found {} on {}{}: press Connect	{} bulundu: {}{}: Bağlan'a basın
+(and {} more)	(ve {} tane daha)
+No GRBL laser answered at {} baud: is it on and plugged in? (Ruida lasers on the network aren't found this way: type the address in Machine Settings)	{} baud'da hiçbir GRBL lazeri yanıt vermedi: açık ve takılı mı? (Ağdaki Ruida lazerleri bu yolla bulunmaz: adresi Makine ayarları'na yazın)
+This design is too big for the safety copy a crash would bring back: save it now and then	Bu tasarım, çökme sonrası geri gelecek güvenlik kopyası için çok büyük: ara ara kendiniz kaydedin
+Couldn't save to your account: the design is too big for it (big pictures?). File › Save As… or Download a Copy keeps it on this computer	Hesabınıza kaydedilemedi: tasarım bunun için çok büyük (büyük resimler mi?). Dosya › Farklı kaydet… veya Kopyasını indir onu bu bilgisayarda tutar
+Saving to your account…	Hesabınıza kaydediliyor…
+Saved to your account: {}	Hesabınıza kaydedildi: {}
+Not saved yet: this design was changed somewhere else	Henüz kaydedilmedi: bu tasarım başka bir yerde değiştirilmiş
+Not saved to your account. File › Save to Account asks again	Hesabınıza kaydedilmedi. Dosya › Hesaba kaydet yeniden sorar
+Couldn't save to your account: {}	Hesabınıza kaydedilemedi: {}
+Couldn't open the design from your account: {}	Tasarım hesabınızdan açılamadı: {}
+Couldn't rename: {}	Yeniden adlandırılamadı: {}
+Renamed to {}	Yeni adı: {}
+The design you had open is in your account: sign in to open it (File › Open from Account)	Açık olan tasarımınız hesabınızda: açmak için giriş yapın (Dosya › Hesaptan aç)
+Opening the drawing from GCarve…	GCarve'daki çizim açılıyor…
+The update is installed: it starts when you quit GBurn	Güncelleme yüklendi: GBurn'den çıkınca başlar
+Click right on a line to trim it	Kırpmak için doğrudan bir çizginin üstüne tıklayın
+Automation couldn't listen on port 19840: {}	Otomasyon 19840 portunu dinleyemedi: {}
+Warp done	Çarpıtma bitti
+Cropped to {} × {}	{} × {} boyutuna kırpıldı
+Path closed	Yol kapatıldı
+Paths joined	Yollar birleştirildi
+Circle Ø {} added	Ø {} daire eklendi
+{} in order; Enter when done	Sırada {} tane; bitince Enter
+Mark {} found at {}, {}	{} numaralı işaret {}, {} konumunda bulundu
+Now drag a point of the selection round the pivot (⇧ also scales)	Şimdi seçimin bir noktasını dönüş noktası etrafında sürükleyin (⇧ ölçekler de)
+The picture changed: crop left off	Resim değişti: kırpma uygulanmadı
+Guide at {} = {}	Kılavuz: {} = {}
+Moved Δx {}, Δy {} (at {}, {})	Taşındı Δx {}, Δy {} (konum {}, {})
+Guide removed	Kılavuz kaldırıldı
+{} points picked	{} nokta seçildi
+Crop cancelled	Kırpma iptal edildi
+Warp cancelled	Çarpıtma iptal edildi
+open path	açık yol
+Sizes must be numbers (12, 1/2in, 30mm)	Boyutlar sayı olmalı (12, 1/2in, 30mm)
+X and Y must be numbers (12, 1/2in, 30mm)	X ve Y sayı olmalı (12, 1/2in, 30mm)
+A job is running, so the window stays open (⌘Q stops the job and quits)	Bir iş çalışıyor, bu yüzden pencere açık kalıyor (⌘Q işi durdurup çıkar)
+Not written: settings can't change during a job	Yazılmadı: iş sırasında ayarlar değiştirilemez
+Saved the template “{}”	“{}” şablonu kaydedildi
+User origin set at the centre, {}, {}	Kullanıcı orijini merkeze ayarlandı, {}, {}
+Click mark {} on the camera image	Kamera görüntüsünde {} numaralı işarete tıklayın
+Design lined up with the sheet: Frame to check, then Start	Tasarım levhayla hizalandı: kontrol için Çerçeve, sonra Başlat
+Select the shapes to repeat first	Önce yinelenecek şekilleri seçin
+Saved “{}” to the Material Library	“{}” Malzeme kitaplığına kaydedildi
+Not saved: this browser's storage or the disk is full. Delete old templates or art, then try again	Kaydedilmedi: bu tarayıcının depolaması veya disk dolu. Eski şablon veya çizimleri silip yeniden deneyin
+No board output (1–15) lit a red pointer. Some galvos (Thunder Aurora among them) have a fixed red dot that isn't wired to the board: there Frame only moves the mirrors (the clicks you hear) and no outline lights up	Hiçbir kart çıkışı (1–15) kırmızı işaretçiyi yakmadı. Bazı galvolarda (Thunder Aurora dahil) karta bağlı olmayan sabit bir kırmızı nokta vardır: onlarda Çerçeve yalnızca aynaları hareket ettirir (duyduğunuz tıkırtılar) ve kontur ışıkla görünmez
+Trying pin {} for the red pointer: press Stop when the dot shows	Kırmızı işaretçi için {} numaralı pin deneniyor: nokta görününce Durdur'a basın
+Homing (Machine Settings › Home when connecting)	Ana konuma gidiliyor (Makine ayarları › Bağlanırken ana konuma git)
+Typing W or H, or dragging a corner, keeps the proportions (hold Shift while dragging for the opposite)	W veya H yazmak ya da köşe sürüklemek oranları korur (tersi için sürüklerken Shift'i basılı tutun)
+Your after-export program	Dışa aktarma sonrası programınız
+. The job stopped part way: reconnect, then Preview › ··· › Start here (the slider is where the lines stopped: move it back a little, the controller had some queued)	. İş yarıda kaldı: yeniden bağlanın, sonra Önizleme › ··· › Buradan başlat (kaydırıcı satırların durduğu yerde: biraz geri alın, kontrolcünün kuyruğunda birkaçı vardı)
+If your laser isn't in the browser's list: use a USB data cable (not charge-only), switch the laser on, install its USB driver (CH340 or CP210x on Windows), then Connect again; the GBurn desktop app also works	Lazeriniz tarayıcının listesinde yoksa: veri aktaran bir USB kablosu kullanın (yalnızca şarj kablosu değil), lazeri açın, USB sürücüsünü kurun (Windows'ta CH340 veya CP210x), sonra yeniden Bağlan; GBurn masaüstü uygulaması da olur
+Another tab or program (GBurn, LightBurn, LaserGRBL) may have it: close them, unplug the laser's USB and plug it in again, then try again; if it keeps failing, reinstall the laser's USB driver (CH340 or CP210x) or try the GBurn desktop app	Başka bir sekme veya program (GBurn, LightBurn, LaserGRBL) kullanıyor olabilir: kapatın, lazerin USB'sini çıkarıp yeniden takın ve tekrar deneyin; sürerse lazerin USB sürücüsünü (CH340 veya CP210x) yeniden kurun ya da GBurn masaüstü uygulamasını deneyin
+Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)	Linux: portu başka bir program tutuyor olabilir, dialout grubuna ihtiyacınız olabilir (sudo usermod -aG dialout $USER, sonra oturumu kapatıp açın) veya brltty lazerin USB çipini alıyor olabilir (sudo apt remove brltty, sonra lazeri yeniden takın)
+The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop	İş duraklatıldı: bilgisayar uykudaydı. Önce lazeri ve malzemeyi kontrol edin, sonra Devam veya Durdur'a basın
+Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off	Durdurma doğrulanamadı: lazerin durduğunu kontrol edin. Durmadıysa kendi Stop veya acil durdurma düğmesini kullanın ya da kapatın
+The galvo is still being set up: press Start again in a moment	Galvo hâlâ kuruluyor: birazdan Başlat'a yeniden basın
+this browser has no Web Serial: use Chrome, Edge or Brave on a computer, or the desktop app	bu tarayıcıda Web Serial yok: bilgisayarda Chrome, Edge veya Brave ya da masaüstü uygulamasını kullanın
+this browser has no Web Serial: use Chrome or Edge on a computer, or the desktop app	bu tarayıcıda Web Serial yok: bilgisayarda Chrome veya Edge ya da masaüstü uygulamasını kullanın
+Frame stopped: the computer was asleep	Çerçeve durduruldu: bilgisayar uykudaydı
+Stopping the laser, then disconnecting…	Lazer durduruluyor, sonra bağlantı kesilecek…
+The M1 homes by itself at each job	M1 her işte kendisi ana konuma gider
+Jogging isn't available on the M1 from GBurn (its single commands aren't confirmed)	M1'de GBurn'den elle hareket yok (tekil komutları doğrulanmadı)
+The controller hasn't said where the head is yet: try again in a moment	Kontrolcü kafanın yerini henüz bildirmedi: birazdan yeniden deneyin
+The galvo is still being set up: press Frame again in a moment	Galvo hâlâ kuruluyor: birazdan Çerçeve'ye yeniden basın
+Frame isn't available on the M1 from GBurn: check the placement with xTool's camera view or Simulate	M1'de GBurn'den Çerçeve yok: yerleşimi xTool'un kamera görünümüyle veya Simüle et ile kontrol edin
+Pause the M1 with its own button	M1'i kendi düğmesiyle duraklatın
+Resume the M1 with its own button	M1'i kendi düğmesiyle devam ettirin
+Resumed	Devam edildi
+Stopped	Durduruldu
+Frame stopped: the browser tab was hidden	Çerçeve durduruldu: tarayıcı sekmesi gizlendi
+The job is paused: the browser tab was hidden or the computer slept, and then it can't feed the laser. Check the laser, then press Resume and keep this tab in view	İş duraklatıldı: tarayıcı sekmesi gizlendi veya bilgisayar uyudu, bu durumda lazeri besleyemez. Lazeri kontrol edin, Devam'a basın ve bu sekmeyi görünür tutun
+Stopped and disconnected	Durduruldu ve bağlantı kesildi
+Talking to the Ruida on {}…	{} üzerindeki Ruida ile konuşuluyor…
+No port picked. {PORT_LIST_HINT}	Port seçilmedi. {PORT_LIST_HINT}
+Couldn't open the port: {}. {}	Port açılamadı: {}. {}
+The laser's board restarted when its port opened: connecting again…	Portu açılınca lazerin kartı yeniden başladı: yeniden bağlanılıyor…
+Lost the port after {} s: {}.{}	{} sn sonra port kayboldu: {}.{}
+Galvo ready	Galvo hazır
+Galvo failed: {}	Galvo hatası: {}
+The job is on the M1: press its button when it lights blue	İş M1'de: düğmesi mavi yanınca basın
+Couldn't open {} again after the board restarted: {}	Kart yeniden başladıktan sonra {} yeniden açılamadı: {}
+The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?	Port açık ama lazerden yanıt yok: açık mı, portu bu mu ve baud hızı doğru mu (Makine ayarları › Kontrolcü, çoğunlukla 115200)?
+Lost the laser: {}{}.{}	Lazer kayboldu: {}{}.{}
+The laser hasn't answered for 5 s and the job may have stopped anywhere. Go and look at it now: is it on, is the cable or Wi-Fi fine? Stop ends the job here	Lazer 5 sn'dir yanıt vermedi ve iş herhangi bir yerde durmuş olabilir. Hemen gidip bakın: açık mı, kablo veya Wi-Fi sağlam mı? Durdur işi burada bitirir
+Paused, beam off. Laser mode is off on the controller ($32=0), so Resume can leave a mark: for the next job set $32 to 1 (Laser › Controller › GRBL Settings)	Duraklatıldı, ışın kapalı. Kontrolcüde lazer modu kapalı ($32=0), bu yüzden Devam iz bırakabilir: sonraki iş için $32 değerini 1 yapın (Lazer › Kontrolcü › GRBL ayarları)
+The xTool F1 stopped answering (no ok in {} s): job stopped. Is it on firmware before 40.51?	xTool F1 yanıt vermeyi kesti ({} sn'de ok yok): iş durduruldu. Yazılımı 40.51'den eski mi?
+Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its power). Home it, or check where the head is, before the next Start	İş durdu: lazer kendiliğinden yeniden başladı (acil durdurma, reset düğmesi veya güç düşmesi). Sonraki Başlat'tan önce ana konuma gönderin veya kafanın yerini kontrol edin
+Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	İşi lazer durdurdu ({} {}). Sıfırlamak için Durdur'a, sonra Ana konum veya Kilidi aç'a basın
+xTool: the lid is open (close it to jog, frame or burn)	xTool: kapak açık (hareket, çerçeve veya yakma için kapatın)
+xTool: FLAME ALARM	xTool: ALEV ALARMI
+The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool işi iptal etti: kapak kapalı ve taban / yükseltici anahtarı yerinde mi?
+Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	İş durdu: lazer kendiliğinden yeniden başladı (reset düğmesi veya güç düşmesi). Sonraki Başlat'tan önce ana konuma gönderin veya kafanın yerini kontrol edin
+Job stopped by the laser: {}	İşi lazer durdurdu: {}
+Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	Kontrolcüde lazer modu kapalı ($32=0): köşeler ve başlangıçlar koyu noktalar yakacak. Lazer › Kontrolcü › GRBL ayarları: $32 değerini 1 yapın
+Frame stopped: the laser refused a line ({})	Çerçeve durdu: lazer bir satırı reddetti ({})
+No answer. Is it on, and really a Ruida? For a diode laser: Disconnect, then pick GRBL over USB	Yanıt yok. Açık mı ve gerçekten bir Ruida mı? Diyot lazer için: Bağlantıyı kes, sonra USB üzerinden GRBL'yi seçin
+Run	Çalışıyor
+Jog	Elle hareket
+Idle	Boşta
+The controller keeps refusing the data (checksum): a bad cable or Wi-Fi bridge, or a controller that scrambles differently (Machine Settings › Ruida)	Kontrolcü veriyi sürekli reddediyor (checksum): kötü kablo veya Wi-Fi köprüsü ya da farklı karıştıran bir kontrolcü (Makine ayarları › Ruida)
+USB write: no answer from the board	USB yazma: karttan yanıt yok
+USB read: {} bytes	USB okuma: {} bayt
+its set-up didn't finish, so nothing was started. Disconnect, then Connect again	kurulumu tamamlanmadı, bu yüzden hiçbir şey başlatılmadı. Bağlantıyı kes, sonra yeniden Bağlan
+Setting up…	Kuruluyor…
+Failed	Başarısız
+Moving	Hareket ediyor
+Hold	Beklemede
+The head stopped part way through the last move: press Home first, then Start	Kafa son hareketin ortasında durdu: önce Ana konum'a, sonra Başlat'a basın
+The Pause didn't reach the K40: check that it has stopped. If not, switch it off	Bekleme komutu K40'a ulaşmadı: durduğunu kontrol edin. Durmadıysa kapatın
+Lost the K40: {}	K40 kayboldu: {}
+The K40 board keeps refusing the data (checksum): try another USB cable or port	K40 kartı veriyi sürekli reddediyor (checksum): başka bir USB kablosu veya portu deneyin
+No answer from the K40 board (status {}): is it switched on?	K40 kartından yanıt yok (durum {}): açık mı?
+The K40 board never reported the job done	K40 kartı işin bittiğini hiç bildirmedi
+Still connecting to the M1: try again in a moment	M1'e hâlâ bağlanılıyor: birazdan yeniden deneyin
+The M1 is busy ({}): wait for it to finish or Stop	M1 meşgul ({}): bitmesini bekleyin veya Durdur
+Press the button on the M1 when it lights blue	M1'in düğmesi mavi yanınca basın
+Sending the job…	İş gönderiliyor…
+Running	Çalışıyor
+Asleep	Uykuda
+Working	Meşgul
+{} answered {} but not like an xTool M1	{} {} yanıtını verdi ama xTool M1 gibi değil
+The M1 reports {}	M1'in bildirdiği: {}
+Couldn't reach the M1 at {}: {}	{} adresindeki M1'e ulaşılamadı: {}
+The M1 stopped answering: {}	M1 yanıt vermeyi kesti: {}
+The M1 refused the job ({}): {}	M1 işi reddetti ({}): {}
+the file name has no extension (.svg, .dxf, .png…) and GBurn can't tell its type	dosya adının uzantısı yok (.svg, .dxf, .png…) ve GBurn türünü anlayamıyor
+can't open .{} files	.{} dosyaları açılamıyor
+there is nothing in it to cut or engrave{}	içinde kesilecek veya kazınacak bir şey yok{}
+Gerber	Gerber
+it is damaged or not a GBurn design ({})	dosya hasarlı veya bir GBurn tasarımı değil ({})
+it was made with a newer GBurn: update GBurn (Help › Check for Updates), then open it	daha yeni bir GBurn ile yapılmış: GBurn'ü güncelleyip (Yardım › Güncellemeleri denetle) açın
+its pictures don't burn: they need an Image layer	resimleri yakılmaz: Resim katmanı gerekir
+its outlines don't burn: they need a Line or Fill layer	konturları yakılmaz: Çizgi veya Dolgu katmanı gerekir
+On the layer {}: only pictures burn on an Image layer	{} katmanında: Resim katmanında yalnızca resimler yakılır
+{} shapes smoothed	{} şekil yumuşatıldı
+Sign in (a free account is enough) to keep designs in your account.	Tasarımları hesabınızda saklamak için giriş yapın (ücretsiz hesap yeterli).
+You were signed out after a while without use. Sign in again to save or open designs; your design is still here.	Bir süre kullanılmadığı için oturumunuz kapatıldı. Tasarım kaydetmek veya açmak için yeniden giriş yapın; tasarımınız hâlâ burada.
+Travel (beam off)	Boşta yol (ışın kapalı)
+{name} delay, µs	{name} gecikmesi, µs
+points	nokta
+not set	ayarlanmadı
+Loading…	Yükleniyor…
+No designs saved yet: File › Save to Account.	Henüz kayıtlı tasarım yok: Dosya › Hesaba kaydet.
+in	in
+in / pass	in / geçiş
+in Ø	in Ø
+in X, Y on the bed	in X, Y tabla üzerinde
+mm X, Y on the bed	mm X, Y tabla üzerinde
+Update	Güncelle
+Make the array	Diziyi oluştur
+Focus Test	Odak testi
+Interval Test	Aralık testi
+in from the beam	in ışından
+in (GRBL)	in (GRBL)
+A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Her biri kendi katmanında, geçerli katmanın ayarlarını ve değiştirilen iki değeri taşıyan hücrelerden oluşan bir ızgara. Malzemede yakın ve en iyi hücrenin ayarlarını katmanından okuyun.
+Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Geçerli katmanda çubuklar (Dolgu kullanın), her iki yanda 10 çubukluk sessiz bölge ile. Geniş çubuklar daha kolay okunur: ahşapta 0,3 mm ve üstü.
+Centre	Orta
+Closed path	Kapalı yol
+Distance (+ out, − in)	Mesafe (+ dışa, − içe)
+Dual Star	Çift yıldız
+End Z	Bitiş Z
+Exclude	Hariç tut
+First − rest	İlk − kalan
+G-code laser (GRBL, Marlin, xTool…)	G-code lazer (GRBL, Marlin, xTool…)
+GRBL, grblHAL or FluidNC	GRBL, grblHAL veya FluidNC
+Gap	Boşluk
+Gap across	Yatay boşluk
+Gap up	Dikey boşluk
+Hexagon	Altıgen
+Largest interval	En büyük aralık
+Left	Sol
+New thickness	Yeni kalınlık
+No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.	Henüz kullanıcı orijini yok: bağlanın, noktaya gidin ve Lazer panelinde Orijini ayarla'ya basın ya da tuvalde bir noktaya sağ tıklayın.
+Octagon	Sekizgen
+Offset Shapes	Şekilleri ofsetle
+Old thickness	Eski kalınlık
+Overlap	Çakışma
+Pentagon	Beşgen
+Rest − first	Kalan − ilk
+Right	Sağ
+Round Corners	Köşeleri yuvarla
+Smallest interval	En küçük aralık
+Square size	Kare boyutu
+Squares	Kareler
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Geçerli katmanda kareler (Dolgu kullanın). Aynı metnin QR kodundan daha küçüktür: metal parçalarda seri numaraları. Fiber lazerde 0,25 mm kare ve üstü.
+Squares on the current layer (use Fill); the quiet zone is included in the size.	Geçerli katmanda kareler (Dolgu kullanın); sessiz bölge boyuta dahildir.
+Start Z	Başlangıç Z
+Steps	Adım sayısı
+Triangle	Üçgen
+User origin: the job's origin point goes to {}, {} (Set origin in the Laser panel, or right-click the canvas). Ruida: its own panel origin (D8 11).	Kullanıcı orijini: işin orijin noktası {}, {} konumuna gider (Lazer panelinde Orijini ayarla veya tuvalde sağ tık). Ruida: kendi panelindeki orijin (D8 11).
+Within ±	± içinde
+bottom	alt
+bottom to top	alttan üste
+corner	köşe
+either way	herhangi yönde
+jump	sıçrama
+left to right	soldan sağa
+middle	orta
+nearest next	sıradaki en yakın
+off	kapanma
+on	açılma
+right to left	sağdan sola
+top	üst
+top to bottom	üstten alta
+Mark {}	İşaret {}
+design {}	tasarım {}
+laser {}	lazer {}
+Cut Settings: layer {}	Kesim ayarları: katman {}
+Cells use the current layer's mode ({}).	Hücreler geçerli katmanın modunu kullanır ({}).

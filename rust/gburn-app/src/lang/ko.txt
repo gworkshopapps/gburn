@@ -1272,3 +1272,793 @@ GBurn never saves an older copy over newer work in your account without asking. 
 A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	가변 텍스트가 따라가던 도형이 삭제되었습니다: 번호나 이름이 바뀌지 않고 지금 그대로 가공됩니다
 {font} isn't on this computer: variable text burns in Liberation Sans	이 컴퓨터에 {font} 글꼴이 없습니다: 가변 텍스트는 Liberation Sans로 가공됩니다
 A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	QR 코드 또는 바코드에 가공할 내용이 없습니다: 이번에는 텍스트가 비어 있거나 그 종류의 코드에 담을 수 없습니다
+Is the laser on and in the same network as this computer, and is its address right (Machine Settings › Controller)? On a Mac: System Settings › Privacy & Security › Local Network must allow GBurn	레이저가 켜져 있고 이 컴퓨터와 같은 네트워크에 있으며 주소가 맞습니까(장비 설정 › 컨트롤러)? Mac: 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 GBurn을 허용해야 합니다
+Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more	레이저가 켜져 있고 USB 케이블이 꽂혀 있습니까? 다른 레이저 프로그램(LightBurn, LaserGRBL)을 닫고, 케이블을 뽑았다가 다시 꽂은 뒤 한 번 더 연결하세요
+The laser starts moving and firing	레이저가 움직이며 발사를 시작합니다
+Delete it for good?	영구히 삭제할까요?
+This can't be undone.	이 작업은 되돌릴 수 없습니다.
+Drag to any moment of the job	끌어서 작업의 원하는 시점으로 이동
+Slower	느리게
+How fast the simulation runs against real time	실제 시간 대비 시뮬레이션 속도
+Faster	빠르게
+How it might look on the material: a rough guide (darker = more power for the speed)	재료에서 어떻게 보일지: 대략적인 안내(진할수록 속도 대비 출력이 큼)
+The moves with the beam off: none, the last 200, or the whole job	빔이 꺼진 이동 표시: 없음, 최근 200개, 또는 전체 작업
+Number the cuts in the order they run (fills and pictures aren't numbered)	컷에 실행 순서 번호 매기기(채우기와 이미지는 번호 없음)
+Run the job from the cut under the slider (to finish a stopped job)	슬라이더 아래의 컷부터 작업 실행(중단된 작업을 마칠 때)
+New rectangles get round corners this big (0 = square)	새 사각형의 모서리를 이 크기로 둥글게(0 = 직각)
+Sums, units and your variables work: 1/2in, gap * 2. Esc puts the old number back	합, 단위, 변수를 쓸 수 있습니다: 1/2in, gap * 2. Esc를 누르면 원래 숫자로 돌아갑니다
+Click to switch between the bed and the shape you picked first	클릭하면 베드와 처음 선택한 도형 사이를 전환
+One shape lines up with the bed; several line up with the one you picked first	도형이 하나면 베드에, 여러 개면 처음 선택한 도형에 정렬됩니다
+Paused: press Resume to go on	일시 정지됨: 재개를 눌러 계속하세요
+Move the laser here	레이저를 여기로 이동
+Set the user origin here	여기를 사용자 원점으로 설정
+Start the Cut Here	여기서 컷 시작
+The selected shape's cut begins at the outline point nearest this spot	선택한 도형의 컷이 이 지점에서 가장 가까운 윤곽점에서 시작합니다
+Add a Tab Here	여기에 탭 추가
+A bridge the cut leaves at the outline point nearest this spot (the layer's tab length)	이 지점에서 가장 가까운 윤곽점에 남기는 브리지(길이는 레이어의 탭 길이)
+Clear the Tabs	탭 지우기
+Clear the Start Point	시작점 지우기
+Click: work on this layer · ⇧-click: select its shapes · double-click: name it · right-click: more	클릭: 이 레이어 작업 · ⇧클릭: 도형 선택 · 더블 클릭: 이름 지정 · 오른쪽 클릭: 더 보기
+What's on this layer: its groups and shapes. Click one to select it, double-click to name it.	이 레이어의 내용: 그룹과 도형. 클릭하면 선택, 더블 클릭하면 이름을 지정합니다.
+This layer's burn settings, in their own window	이 레이어의 가공 설정(별도 창)
+Show / hide what's in this group	이 그룹의 내용 표시 / 숨기기
+Locked or hidden: right-click to delete it, or unlock it (Edit › Unlock All) or show its layer to pick it	잠기거나 숨겨짐: 오른쪽 클릭으로 삭제하거나, 잠금 해제(편집 › 모두 잠금 해제) 또는 레이어를 표시하면 선택할 수 있습니다
+Click: select · ⇧-click: add · double-click: name it · drag onto a layer to move it there, or between lines to reorder	클릭: 선택 · ⇧클릭: 추가 · 더블 클릭: 이름 지정 · 레이어로 끌어 옮기거나 줄 사이로 끌어 순서 변경
+How strongly pictures that don't burn show under the design	가공하지 않는 이미지가 디자인 아래에 보이는 진하기
+Choose your machine from the list (work area, home corner, controller)	목록에서 장비 선택(작업 영역, 원점 모서리, 컨트롤러)
+Remove this layer and its shapes (Undo brings them back)	이 레이어와 도형 제거(실행 취소로 복원)
+Cut later: move the layer down	나중에 컷: 레이어를 아래로
+Cut earlier: move the layer up	먼저 컷: 레이어를 위로
+Another operation on the same shapes, right after this one (e.g. engrave, then score round it)	같은 도형에 대한 다른 작업을 이 작업 바로 뒤에 실행(예: 각인 후 둘레에 금 긋기)
+Remove this sub-layer	이 하위 레이어 제거
+A copy of this sub-layer, right after it	이 하위 레이어의 사본을 바로 뒤에 만들기
+Run this sub-layer earlier	이 하위 레이어를 더 먼저 실행
+Run this sub-layer later	이 하위 레이어를 더 나중에 실행
+Copy this layer's cut settings, to paste onto another layer	이 레이어의 컷 설정을 복사해 다른 레이어에 붙여넣기
+This layer takes the copied cut settings (keeps its name and colour)	이 레이어에 복사한 컷 설정 적용(이름과 색상은 유지)
+New layers of this mode start with these settings	이 모드의 새 레이어는 이 설정으로 시작
+Back to the default settings for this mode	이 모드의 기본 설정으로 되돌리기
+Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: 헤드가 감속하는 모서리의 출력. 0 = 출력과 동일
+Galvo (fibre) pulse frequency	갈바노(파이버) 펄스 주파수
+MOPA pulse width, ns (0 = the source's own)	MOPA 펄스 폭, ns (0 = 소스 기본값)
+Space between scan lines, and the same as dots per inch	스캔 라인 간격, 인치당 도트 수로도 표시
+Which head of a two-head Ruida burns this layer (the other gets no power)	2헤드 Ruida에서 이 레이어를 가공하는 헤드(다른 헤드는 출력 없음)
+Send this layer to the laser	이 레이어를 레이저로 보내기
+Draw this layer in the design	이 레이어를 디자인에 표시
+Keep this layer's settings as a named material	이 레이어의 설정을 이름 있는 재료로 저장
+Follows this Material Library entry: saving the entry again updates the layer. Changing a setting here unlinks it	이 재료 라이브러리 항목을 따름: 항목을 다시 저장하면 레이어가 갱신됩니다. 여기서 설정을 바꾸면 연결이 끊깁니다
+This layer's laser on / off / corner / jump delays (µs) instead of Machine Settings'	장비 설정 대신 사용하는 이 레이어의 레이저 켜짐 / 꺼짐 / 모서리 / 점프 지연(µs)
+Wait this long before the layer starts	레이어 시작 전에 이만큼 대기
+Wait this long after the layer ends	레이어 종료 후에 이만큼 대기
+The layer with its sub-layers, run this many times in turn	하위 레이어를 포함한 이 레이어를 차례로 이 횟수만큼 실행
+G-code lasers with a Z axis: move from the starting height before this layer (− = down)	Z축이 있는 G-code 레이저: 이 레이어 전에 시작 높이에서 이동(− = 아래)
+Full power through corners and slow spots (dynamic M4 lowers it there); S0 between strokes	모서리와 느린 구간에서도 최대 출력(동적 M4는 그곳에서 낮춤). 획 사이는 S0
+Each pass moves this much more (− = down into thick stock)	패스마다 이만큼 더 이동(− = 두꺼운 재료 속으로 아래)
++ cuts outside the line (the part comes out bigger), − inside	+는 선 바깥쪽을 컷(부품이 커짐), −는 안쪽
+Bridges left uncut so parts stay in the sheet (0 = none)	부품이 판에 남도록 자르지 않는 브리지(0 = 없음)
+Off: no tabs on shapes inside other shapes (they fall out as waste)	끔: 다른 도형 안쪽의 도형에는 탭 없음(폐재로 떨어짐)
+Cut shapes inside other shapes before their outline, so parts don't drop early	부품이 일찍 떨어지지 않도록 안쪽 도형을 외곽선보다 먼저 컷
+Closed shapes start this far off the line, in the waste (0 = off)	닫힌 도형은 선에서 이만큼 떨어진 폐재 쪽에서 시작(0 = 끔)
+Lead-in and lead-out as a quarter circle that meets the path along it	리드인과 리드아웃을 경로를 따라 이어지는 사분원으로
+0 = straight out into the waste; higher comes in nearer along the path	0 = 폐재 쪽으로 곧장 바깥으로. 값이 클수록 경로 방향에 가깝게 들어옵니다
+Run on past the start so the loop closes	시작점을 지나 더 진행해 고리를 닫기
+Closed shapes end by running this far off the path, into the waste (0 = off)	닫힌 도형은 끝에서 경로를 벗어나 폐재 쪽으로 이만큼 더 진행(0 = 끔)
+Stand still this long before each cut (ms, G-code)	각 컷 전에 이만큼 정지(ms, G-code)
+… and after it (ms)	… 컷 후 정지(ms)
+Beam on at this power while paused, to pierce thick stock (0 = off)	일시 정지 중 이 출력으로 빔을 켜 두꺼운 재료를 관통(0 = 끔)
+Circle diameter (0 = off): a wider, cleaner line on a galvo	원 지름(0 = 끔): 갈바노에서 더 넓고 깨끗한 선
+How far along the path each circle moves	원 하나마다 경로를 따라 이동하는 거리
+Fire this long at each dot (0 = off: dot mode is off)	점마다 이만큼 발사(0 = 끔: 도트 모드 사용 안 함)
+Dots this far apart along the line	선을 따라 이 간격으로 점 찍기
+Cut this long (0 = no perforation)	이 길이만큼 컷(0 = 타공 없음)
+then skip this long	그다음 이 길이만큼 건너뜀
+Run past each end of a scan line so the head is at speed while burning	스캔 라인 양 끝을 지나 더 달려 가공할 때 헤드가 정속이 되게 함
+Room to reach this speed at the machine's acceleration (speed² ÷ 2 × acceleration, + 10 %)	장비 가속도로 이 속도에 도달하는 데 필요한 거리(속도² ÷ 2 × 가속도, + 10 %)
+The beam's spot makes fills and pictures grow: each burn starts and ends half this inside	빔의 점 크기 때문에 채우기와 이미지가 굵어집니다: 각 가공의 시작과 끝을 이 값의 절반만큼 안으로
+A scan line per picture row, no resampling: for a picture already made at the right DPI	이미지 행당 스캔 라인 하나, 리샘플링 없음: 알맞은 DPI로 만든 이미지용
+After every this many passes, go over the last one again lightly (0 = never)	이 패스 수마다 직전 패스를 약하게 한 번 더 지나감(0 = 안 함)
+Each pass hatches at a new angle (a hatch family: even shading on a galvo)	패스마다 새 각도로 해칭(해치 방향 묶음: 갈바노에서 고른 음영)
+The starting angle also moves on by this every time the job starts	작업을 시작할 때마다 시작 각도도 이만큼 이동
+Off: all shapes scanned together, line by line. On: each part (an outline with its holes, or a group such as a word) finished before the next	끔: 모든 도형을 함께 한 줄씩 스캔. 켬: 각 부분(구멍을 포함한 윤곽, 또는 단어 같은 그룹)을 끝내고 다음으로
+Each connected area (an arm of a U, a letter) is scanned to the end before the next, so the head doesn't cross the gaps on every line	연결된 영역(U의 한 팔, 글자 하나)을 끝까지 스캔한 뒤 다음으로, 헤드가 줄마다 빈 곳을 건너지 않음
+The interval stretches a little on each part so the lines sit evenly from edge to edge	각 부분에서 간격을 조금 늘려 끝에서 끝까지 선이 고르게 놓임
+Outlines burnt round the edge after the fill, each a gap further in: a clean edge (galvo)	채우기 후 가장자리를 둘러 태우는 윤곽, 각각 간격만큼 더 안쪽: 깨끗한 가장자리(갈바노)
+Keep the hatch this far inside the edge	해치를 가장자리에서 이만큼 안쪽으로 유지
+The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	채우기 선이 가장자리에서 이만큼 안쪽(마지막 고리 안)에서 멈춤: 방향을 바꾸는 곳의 탄 테두리 방지
+A second set of lines at 90°	90°의 두 번째 선 묶음
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	모든 가장자리에서 최소 출력부터 이만큼 안쪽에서 최대 출력까지 올라감: 고무 도장의 비스듬한 어깨. GRBL과 갈바노(파이버). 0 = 끔
+Scales the selection about the anchor	기준점을 중심으로 선택 항목 배율 조정
+Turns the selection about the anchor	기준점을 중심으로 선택 항목 회전
+Skews the selection about the anchor	기준점을 중심으로 선택 항목 기울이기
+Burns these shapes at this share of their layer's power	이 도형을 레이어 출력의 이 비율로 가공
+Lower numbers burn first (all their layers); 0 = the usual order	낮은 숫자부터 먼저 가공(모든 레이어). 0 = 일반 순서
+Inner corners, % of the outer (0 = a plain polygon)	안쪽 꼭짓점 위치, 바깥쪽의 %(0 = 일반 다각형)
+Dual star: a second star this % of the size, turned half a point (0 = none)	이중 별: 이 % 크기의 두 번째 별을 반 꼭짓점 돌려 추가(0 = 없음)
+Under half the scan DPI: the picture will look blocky; use a bigger picture or a coarser line interval	스캔 DPI의 절반 미만: 이미지가 거칠게 보입니다. 더 큰 이미지를 쓰거나 라인 간격을 넓히세요
+One pixel per scan line and dot: a lighter file, and what Pass-through expects	스캔 라인과 점마다 1픽셀: 파일이 가벼워지고 그대로 통과가 기대하는 형태입니다
+Moves the picture to a layer that never burns, locks and fades it, so you can draw on top	이미지를 절대 가공하지 않는 레이어로 옮겨 잠그고 흐리게 해서 위에 그릴 수 있게 함
+Drag the picture's edges or corners in; Enter crops, Esc leaves it whole	이미지의 모서리나 가장자리를 안으로 끌기. Enter로 자르기, Esc로 그대로 두기
+The tone round the picture's edge goes white, so it isn't burnt	이미지 가장자리 주변 톤을 흰색으로 만들어 태우지 않음
+Remove background: how far from the edge's tone still counts (higher takes more)	배경 제거: 가장자리 톤에서 얼마나 떨어진 것까지 배경으로 볼지(높을수록 더 많이 제거)
+Sets the image mode, negative, contrast and sharpening as a starting point	이미지 모드, 반전, 대비, 선명하게를 시작값으로 설정
+Takes out specks (dust, JPEG noise)	작은 점(먼지, JPEG 노이즈) 제거
+Cell 0 = six scan lines; 45° hides the screen best	셀 0 = 스캔 라인 6줄. 45°가 망점을 가장 잘 감춥니다
+A closed path fills and cuts round; an open one is a line	닫힌 경로는 채우고 둘레를 컷하며, 열린 경로는 선입니다
+Swap the start and the direction of the cut	컷의 시작점과 방향 바꾸기
+Line the picked points up under the first one	선택한 점을 첫 번째 점 아래에 맞추기
+Line the picked points up level with the first one	선택한 점을 첫 번째 점과 같은 높이로 맞추기
+The cut of this shape begins at this point (Line layers)	이 도형의 컷은 이 점에서 시작(선 레이어)
+Open the path at this point (an open path splits in two)	이 점에서 경로 열기(열린 경로는 둘로 나뉨)
+The segment from this point to the next becomes a straight line	이 점에서 다음 점까지의 구간을 직선으로
+The segment from this point to the next becomes a curve (drag its handles)	이 점에서 다음 점까지의 구간을 곡선으로(핸들 끌기)
+This corner becomes an arc of the radius beside it (both sides straight)	이 모서리를 옆의 반지름을 가진 호로(양쪽 변이 직선일 때)
+Remove fillet: the curve at this point goes and the straight sides meet in a corner	필렛 제거: 이 점의 곡선을 없애고 직선 변이 모서리에서 만나게 함
+The next point along the path	경로의 다음 점
+Find My Laser: an EZCAD2 galvo board on USB, and GRBL on every serial port	내 레이저 찾기: USB의 EZCAD2 갈바노 보드와 모든 직렬 포트의 GRBL
+The controller's own numbers, as its screen shows them (from its home corner). GBurn's X / Y count from the bed's front-left, like the design.	컨트롤러 화면에 표시되는 자체 수치(원점 모서리 기준). GBurn의 X / Y는 디자인처럼 베드의 왼쪽 앞에서 셉니다.
+Used for the time estimate only. Read from the controller's settings (addresses not yet checked on every Ruida: compare with its panel)	시간 예측에만 사용. 컨트롤러 설정에서 읽음(주소는 아직 모든 Ruida에서 확인되지 않았으므로 패널과 비교하세요)
+Remember the head's position as the user origin (Machine Settings › Start from › User origin)	헤드 위치를 사용자 원점으로 기억(장비 설정 › 시작 위치 › 사용자 원점)
+Move the head to the user origin	헤드를 사용자 원점으로 이동
+Forget the user origin	사용자 원점 잊기
+Move the head to the selection's job origin point	헤드를 선택 항목의 작업 원점으로 이동
+Remember where the head is	헤드의 현재 위치 기억
+−10 % now	지금 −10 %
++10 % now	지금 +10 %
+Your own step, e.g. 0.5 or 25	직접 정하는 단계, 예: 0.5 또는 25
+Keep a jog button pressed to keep moving; let go to stop	조그 버튼을 누르고 있으면 계속 이동하고, 놓으면 멈춤
+With nothing selected, the arrow keys jog the head by the step (⇧ = ten steps)	선택한 것이 없으면 화살표 키가 단계만큼 헤드를 조그(⇧ = 10단계)
+Stop the laser now	지금 레이저 정지
+FIRES THE LASER: burns the box Frame traces, once, with the first burning layer's speed and power, so you can see where the job will land	레이저가 발사됩니다: 프레임이 따라가는 상자를 첫 가공 레이어의 속도와 출력으로 한 번 태워 작업 위치를 확인합니다
+Watch the job on screen from the start (the laser doesn't move)	처음부터 화면에서 작업 보기(레이저는 움직이지 않음)
+Which point of the design sits where the head is (user origin: at the saved spot)	디자인의 어느 점을 헤드 위치에 둘지(사용자 원점: 저장한 지점)
+Take the job origin from the selected shapes' box (with Burn only the selected shapes: burn one part where the head is)	작업 원점을 선택한 도형의 상자에서 가져오기(선택한 도형만 가공과 함께: 헤드가 있는 곳에 부품 하나 가공)
+The selection's width × height	선택 항목의 너비 × 높이
+Remove This Page	이 페이지 제거
+This page's name	이 페이지의 이름
+Switch between millimetres and inches	밀리미터와 인치 전환
+Send this problem to GBurn with the details filled in	세부 정보를 채워 이 문제를 GBurn에 보내기
+Right-click: favourite / hide	오른쪽 클릭: 즐겨찾기 / 숨기기
+Use a .ttf / .otf file (or drop one on the canvas)	.ttf / .otf 파일 사용(또는 캔버스에 놓기)
+Extra space between letters, % of the height	글자 사이 추가 간격, 높이의 %
+Line to line, × the height	줄 간격, 높이의 배수
+When the words change, this edge of the text stays where it is	문구가 바뀌면 텍스트의 이 가장자리는 제자리에 유지
+Narrow (under 100) or wide letters	좁은(100 미만) 또는 넓은 글자
+Lean the letters (italic); negative leans back	글자 기울이기(이탤릭). 음수는 뒤로 기울임
+A line wider than this is squeezed to fit (names from a CSV, serials); 0 = never	이보다 넓은 줄은 맞도록 압축(CSV의 이름, 일련번호). 0 = 안 함
+Shrink the whole line, height too, instead of squeezing the letters narrower	글자를 좁히는 대신 높이까지 줄 전체를 축소
+% of the shape's length	도형 길이의 %
+Round a closed shape: inside it along the bottom (else outside along the top)	닫힌 도형을 한 바퀴: 아래쪽은 안쪽을 따라(그 외에는 위쪽 바깥을 따라)
+The letters bend with the path (else each one stands straight on it)	글자가 경로를 따라 휘어짐(그렇지 않으면 각 글자가 똑바로 섬)
+Hebrew / Arabic: letters run from the right; numbers and Latin words stay left to right	히브리어 / 아랍어: 글자가 오른쪽부터 진행. 숫자와 라틴 단어는 왼쪽에서 오른쪽
+How much the number goes up after each Start	시작할 때마다 숫자가 올라가는 양
+0 = no end	0 = 끝 없음
+Name tags, numbered parts: the first row names the columns; type {column} in the text	이름표, 번호 부품: 첫 행이 열 이름입니다. 텍스트에 {column}을 입력
+Previous row	이전 행
+Next row	다음 행
+Forget the data file	데이터 파일 지우기
+Burn this file now	이 파일 지금 가공
+Delete it from the controller	컨트롤러에서 삭제
+Up to 8 letters or digits	영문자 또는 숫자 최대 8자
+The digits or letters under the bars	막대 아래의 숫자나 글자
+Go back to before this step	이 단계 이전으로 돌아가기
+Redo up to this step	이 단계까지 다시 실행
+Its outlines, for any design later	윤곽을 저장해 나중에 어느 디자인에서나 사용
+SVG, DXF, LightBurn or PDF files, one entry each	SVG, DXF, LightBurn 또는 PDF 파일, 파일당 항목 하나
+Remove this variable	이 변수 제거
+Delete this template	이 템플릿 삭제
+Fade it to see the design over it	디자인이 위에 보이도록 흐리게
+The computer's or a USB camera above the bed	베드 위의 컴퓨터 카메라 또는 USB 카메라
+A photo of the bed from above (a phone works)	위에서 찍은 베드 사진(휴대폰 가능)
+A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	광각 카메라는 직선을 휘게 합니다: 베드 가장자리가 곧게 나올 때까지 조정한 뒤(−는 술통형) 다시 배치
+Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	베드에서 곧은 가장자리(레일, 자, 허니컴 끝)를 따라 클릭하면 GBurn이 휨을 계산합니다
+How many, the original counted	개수(원본 포함)
+The point they turn round (blank = the selection's own centre: they pile up, so type one)	회전 중심점(비움 = 선택 항목 자체의 중심: 겹치므로 값을 입력하세요)
+The centre of the selected shape(s) is the mark	선택한 도형의 중심이 마크입니다
+Jog the red dot / head onto this mark on the sheet first (Laser panel)	먼저 빨간 점 / 헤드를 판의 이 마크로 조그(레이저 패널)
+Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	카메라 오버레이에 보이는 마크를 클릭(먼저 레이저 › 카메라 오버레이)
+Turn and move the whole design onto the sheet (undo puts it back)	디자인 전체를 판에 맞춰 회전하고 이동(실행 취소로 복원)
+Each copy's serial number / CSV row is one more than the last (LightBurn's Offset)	각 사본의 일련번호 / CSV 행이 앞의 것보다 하나 큼(LightBurn의 Offset)
+Extra width for every slot. For a tight fit leave 0 and set the layer's Kerf offset to your beam's width	모든 슬롯의 추가 폭. 꼭 끼우려면 0으로 두고 레이어의 커프 보정을 빔 폭으로 설정
+How many (5), or how far apart (20mm, 1in)	개수(5) 또는 간격(20mm, 1in)
+Remove from the library	라이브러리에서 제거
+Set the current layer to this	현재 레이어를 이것으로 설정
+Line art, handwriting, signatures: one line along each stroke instead of its outline (one pass, or a pen)	선화, 손글씨, 서명: 윤곽 대신 각 획을 따라 선 하나(1패스 또는 펜)
+Pick your laser from the list: the work area, home corner and controller fill in	목록에서 레이저를 고르면 작업 영역, 원점 모서리, 컨트롤러가 채워집니다
+Every change below is kept at once; a saved machine lets you switch between lasers with one pick	아래의 모든 변경은 즉시 저장됩니다. 장비를 저장해 두면 한 번에 레이저를 바꿀 수 있습니다
+Every controller's settings, not only the device's	장치의 것뿐 아니라 모든 컨트롤러의 설정
+The xTool M1 focuses by height: the head goes to 17 mm less this	xTool M1은 높이로 초점을 맞춥니다: 헤드가 17 mm에서 이 값을 뺀 위치로 이동
+Engraving (fills, pictures); 0 = the same as cutting	각인(채우기, 이미지). 0 = 컷과 동일
+Used for the time estimate	시간 예측에 사용
+0 = no limit; used for the time estimate	0 = 제한 없음. 시간 예측에 사용
+GRBL diodes without a pointer: a faint beam draws the frame (0 = off, the beam stays off)	포인터 없는 GRBL 다이오드: 약한 빔으로 프레임을 그립니다(0 = 끔, 빔은 꺼진 상태)
+A pointer beside the lens: Frame moves the head so the dot traces the design. 0, 0 = no offset	렌즈 옆의 포인터: 프레임이 점이 디자인을 따라가도록 헤드를 움직입니다. 0, 0 = 오프셋 없음
+What kind of controller the laser has: this page then shows its settings, and Connect uses it. A G-code laser's USB port is picked in the Laser tab. Disconnect to change it	레이저의 컨트롤러 종류: 이 페이지에 해당 설정이 표시되고 연결이 이를 사용합니다. G-code 레이저의 USB 포트는 레이저 탭에서 선택합니다. 바꾸려면 연결을 끊으세요
+Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd	G-code 레이저가 실행하는 펌웨어: 파일의 출력 명령과 일시 정지 단위를 결정합니다. GRBL 외에는 모두 한 줄씩 전송합니다. Marlin, RepRapFirmware, Snapmaker는 Marlin 방식으로 통신합니다(M114, G28, M410). RepRapFirmware는 시작 G-code에 M452 줄도 필요합니다. Klipper는 printer.cfg에 [pwm_tool]과 M3 / M5 매크로가 필요합니다: 파일을 내보내 Mainsail이나 Fluidd에서 실행하세요
+FluidNC / grblHAL over Wi-Fi or Ethernet (Telnet, port 23). The browser reaches it through GBurn Link.	Wi-Fi나 이더넷을 통한 FluidNC / grblHAL(Telnet, 포트 23). 브라우저는 GBurn Link를 통해 연결합니다.
+Slower; for controllers that lose characters when their buffer is kept full (some ESP32 boards)	느림: 버퍼를 가득 채우면 문자를 잃는 컨트롤러(일부 ESP32 보드)용
+The K40's board has no power control: with this on, the layer's power % pulses the beam (100 % = on all the time, 50 % = every other thousandth of an inch, as MeerK40t's PPI). The knob still sets the top. Off = the knob alone	K40 보드에는 출력 제어가 없습니다: 켜면 레이어의 출력 %가 빔을 단속합니다(100 % = 항상 켜짐, 50 % = 1/1000인치마다 하나 걸러, MeerK40t의 PPI와 동일). 최대치는 여전히 손잡이가 정합니다. 끔 = 손잡이만 사용
+The controller's IP (Thunder: the machine's Network settings; LightBurn Bridge is 10.0.3.3)	컨트롤러의 IP(Thunder: 장비의 네트워크 설정. LightBurn Bridge는 10.0.3.3)
+Each layer then picks laser 1, laser 2 or both (Cut settings › Laser head)	그러면 각 레이어에서 레이저 1, 레이저 2 또는 둘 다 선택(컷 설정 › 레이저 헤드)
+GRBL: the corner where the machine homes and calls 0,0 (most diode lasers: front left)	GRBL: 장비가 원점 복귀해 0,0이라고 하는 모서리(대부분의 다이오드 레이저: 왼쪽 앞)
+For a machine wired with X and Y the other way round (G-code, jogs, Frame)	X와 Y가 반대로 배선된 장비용(G-code, 조그, 프레임)
+Overscan and white space in fills and pictures go as fast G0 moves (LightBurn's G0 overscan / fast whitespace)	채우기와 이미지의 오버스캔과 여백을 빠른 G0 이동으로 처리(LightBurn의 G0 오버스캔 / 빠른 여백)
+M73 P… R… lines: percent done and minutes left on machines with a screen (Marlin, Prusa). GRBL doesn't know M73: leave off	M73 P… R… 줄: 화면 있는 장비(Marlin, Prusa)에서 진행률과 남은 분 표시. GRBL은 M73을 모릅니다: 끄세요
+Tags filled at export: {minutes} {seconds} (the estimate), {diameter} (rotary), {bed_w} {bed_h}, {name}, {date} {time} {n}	내보낼 때 채워지는 태그: {minutes} {seconds}(예측), {diameter}(로터리), {bed_w} {bed_h}, {name}, {date} {time} {n}
+A Console button that sends these lines	이 줄들을 보내는 콘솔 버튼
+Some UV sources mark harder at lower values: tick it when 10 % burns darker than 50 %	일부 UV 소스는 값이 낮을수록 더 진하게 마킹합니다: 10 %가 50 %보다 진하면 체크하세요
+EZCAD's .cor file for your lens	사용 렌즈용 EZCAD .cor 파일
+The head is mounted a quarter turn round: a mark's X runs along the machine's Y	헤드가 90도 돌아가 장착됨: 마킹의 X가 장비의 Y 방향
+The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	빨간 포인터에 배선된 보드 출력(EZCAD 기본값은 8). 레이저 › 빨간 포인터 핀 찾기가 하나씩 시험합니다
+Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	곡면 보정: 디자인은 펼친 표면이며 물체의 맨 위 선이 중심
+The object's diameter	물체의 지름
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	거울에서 초점면까지: 초점 거리에 렌즈에서 거울 중심까지의 거리를 더한 값
+Jump speed: the mirrors' speed with the beam off	점프 속도: 빔이 꺼진 상태의 거울 속도
+G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: 자체 A축의 척을 각도로 이동(grblHAL 등 4축 보드). 끔 = 로터리를 Y 대신 연결
+Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	한 바퀴에 컨트롤러가 필요한 Y 이동량(시험: 이 값만큼 Y를 조그하면 물체가 정확히 한 번 돌아야 함)
+Jog Y one turn's travel, beam off: the object should turn exactly once	빔을 끈 채 Y를 한 바퀴 이동량만큼 조그: 물체가 정확히 한 번 돌아야 합니다
+How tall (along the turn) you drew a test square	그린 시험 정사각형의 높이(회전 방향)
+What it measured round the object after burning	가공 후 물체 둘레를 따라 잰 길이
+Changes mm per turn (A axis: the diameter) so the next burn comes out the drawn size	회전당 mm(A축: 지름)를 바꿔 다음 가공이 그린 크기로 나오게 함
+File › Export Settings / Import Settings	파일 › 설정 내보내기 / 설정 가져오기
+Outlines drawn as separate lines (CAD files) become one closed shape	별개의 선으로 그린 윤곽(CAD 파일)이 하나의 닫힌 도형이 됨
+Off: the drawing tool stays on, to draw several shapes in a row	끔: 그리기 도구가 켜진 채로 여러 도형을 이어 그림
+A card with the machine, time and each layer's settings; Start burning begins the job	장비, 시간, 각 레이어 설정을 담은 카드. 가공 시작을 누르면 작업이 시작됩니다
+Every Start: date, time, design, machine, estimate (CSV)	모든 시작 기록: 날짜, 시간, 디자인, 장비, 예측 시간(CSV)
+For your own script that changes the file for your machine. GBurn starts the program with the file's path as its last argument. Only after Export G-code, never at Start. It stays on this computer: designs, saved machines and exported settings don't carry it.	장비에 맞게 파일을 바꾸는 직접 만든 스크립트용. GBurn은 파일 경로를 마지막 인수로 프로그램을 실행합니다. G-code 내보내기 후에만 실행하며, 시작 시에는 절대 실행하지 않습니다. 이 컴퓨터에만 남으며 디자인, 저장한 장비, 내보낸 설정에는 담기지 않습니다.
+Go before the file's path. Put quotes round anything with spaces in it	파일 경로 앞에 넣습니다. 공백이 있는 것은 따옴표로 묶으세요
+LightBurn's commands: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nFor AI agents and scripts: STATE (JSON), COMMANDS (every command id), CMD:id (runs it like a menu click), SAVE:path.	LightBurn 명령: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nAI 에이전트와 스크립트용: STATE (JSON), COMMANDS(모든 명령 ID), CMD:id(메뉴 클릭처럼 실행), SAVE:path.
+Another program can then fire the laser. Only turn this on for your own automation, with someone at the machine.	그러면 다른 프로그램이 레이저를 발사할 수 있습니다. 본인의 자동화에서, 장비 옆에 사람이 있을 때만 켜세요.
+Which point of the design the job starts from	작업이 디자인의 어느 점에서 시작하는지
+Play	재생
+Output on: this layer is sent to the laser. Click to leave it out.	출력 켬: 이 레이어는 레이저로 보냅니다. 클릭하면 제외.
+Output off: designed, not burnt. Click to send it.	출력 끔: 디자인만 하고 가공하지 않음. 클릭하면 보냅니다.
+Shown. Click to hide the layer in the design.	표시 중. 클릭하면 디자인에서 레이어를 숨깁니다.
+Hidden. Click to show it.	숨김. 클릭하면 표시합니다.
+Switched off: not burnt	꺼짐: 가공하지 않음
+Drop the curve handles: straight lines meet here	곡선 핸들 없애기: 여기서 직선이 만납니다
+Give the point curve handles along its neighbours	점에 이웃 점을 따르는 곡선 핸들 주기
+Fold the jog pad and Start from away	조그 패드와 시작 위치 접기
+Show the jog pad and Start from	조그 패드와 시작 위치 표시
+Not a favourite any more	즐겨찾기 해제
+Favourite: keeps this machine at the top of the list	즐겨찾기: 이 장비를 목록 맨 위에 유지
+The laser this design is for (saved with it). Click to choose another.	이 디자인의 대상 레이저(디자인과 함께 저장). 클릭해 다른 것을 선택.
+Pick your laser from the list: work area, controller and lens are filled in	목록에서 레이저를 고르면 작업 영역, 컨트롤러, 렌즈가 채워집니다
+Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	디자인을 로터리에서 가공합니다(장비 설정 › 로터리 켬: Y가 척을 돌림). 먼저 재료, 초점, 환기를 확인하세요.
+Burn the design. Check the material, the focus and the ventilation first.	디자인을 가공합니다. 먼저 재료, 초점, 환기를 확인하세요.
+Ruida (network)	Ruida (네트워크)
+Ruida (USB)	Ruida (USB)
+GRBL (network: FluidNC / grblHAL)	GRBL (네트워크: FluidNC / grblHAL)
+Galvo (EZCAD2 USB)	갈바노 (EZCAD2 USB)
+Simulated galvo	시뮬레이션 갈바노
+K40 (M2 Nano USB)	K40 (M2 Nano USB)
+xTool M1 (network)	xTool M1 (네트워크)
+GRBL over USB (this browser)	USB 연결 GRBL (이 브라우저)
+GBurn closed by itself while the last design opened, so it isn't opened again now. File › Open Recent (or Open from Account) still has it	지난번 디자인을 여는 동안 GBurn이 저절로 닫혀서 이번에는 다시 열지 않았습니다. 파일 › 최근 파일(또는 계정에서 열기)에 남아 있습니다
+Connect, and no job running, to move the head	헤드를 움직이려면 연결하고 작업이 실행 중이지 않아야 합니다
+Moving to {}, {}	{}, {}(으)로 이동 중
+Take or load a photo first	먼저 사진을 찍거나 불러오세요
+Click all four marks on the photo	사진의 네 마크를 모두 클릭하세요
+Those marks are in a line: pick four spread-out points	마크가 일직선상에 있습니다: 퍼진 네 점을 고르세요
+Camera overlay on the bed (locked, never burnt): place the design on the material	베드에 카메라 오버레이를 놓았습니다(잠금, 가공 안 함): 재료 위에 디자인을 놓으세요
+That photo couldn't be read	그 사진을 읽을 수 없습니다
+Click the four marks on the photo, in order	사진의 네 마크를 순서대로 클릭하세요
+{} isn't on this computer: variable text burns in Liberation Sans	{} 글꼴이 이 컴퓨터에 없습니다: 가변 텍스트는 Liberation Sans로 가공됩니다
+the clean-up passes burn	정리 패스가
+Greyscale burns	그레이스케일이
+{} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): Ruida에서는 {} 레이어의 최대 출력으로 가공됩니다. {}
+Set Clean up every to 0	정리 주기를 0으로 설정하세요
+Pick a dither, such as Stucki	Stucki 같은 디더를 선택하세요
+Live Power override: this job burns at {} % of its settings (Laser tab › 100 puts it back)	실시간 출력 조정 중: 이 작업은 설정의 {} %로 가공됩니다(레이저 탭 › 100으로 되돌림)
+The frame goes {} past the bed's edge: move the design, or press Frame again within 5 s	프레임이 베드 가장자리를 {} 벗어납니다: 디자인을 옮기거나 5초 안에 프레임을 다시 누르세요
+The job runs {} past the bed's edge: move it, or press Start again within 5 s to burn anyway	작업이 베드 가장자리를 {} 벗어납니다: 옮기거나, 그래도 가공하려면 5초 안에 시작을 다시 누르세요
+Finishing the update, then GBurn quits…	업데이트를 마친 뒤 GBurn을 종료합니다…
+Finishing the save, then GBurn quits…	저장을 마친 뒤 GBurn을 종료합니다…
+Still saving to your account: try again in a moment	아직 계정에 저장 중: 잠시 후 다시 시도하세요
+The laser is stopping: wait a moment	레이저를 멈추는 중: 잠시 기다리세요
+A job is running: Pause or Stop it first	작업 실행 중: 먼저 일시 정지하거나 정지하세요
+Not started: the laser hasn't told GBurn its power scale ($30). GBurn asked again: try once more in a moment. If this stays, set S for 100 % in Machine Settings › Controller (often 1000 or 255)	시작 안 됨: 레이저가 아직 출력 눈금($30)을 알려주지 않았습니다. GBurn이 다시 물었으니 잠시 후 다시 시도하세요. 계속되면 장비 설정 › 컨트롤러에서 100 %의 S 값을 설정하세요(보통 1000 또는 255)
+Cut order set	컷 순서를 설정했습니다
+Layer {} set to “{}”	레이어 {}: “{}”(으)로 설정
+Disconnect before switching machines	장비를 바꾸기 전에 연결을 끊으세요
+Type a name for this machine first	먼저 이 장비의 이름을 입력하세요
+Saved this machine as “{}”: changes to it are kept as you make them	이 장비를 “{}”(으)로 저장했습니다: 이후 변경은 바로 반영됩니다
+Removed the machine “{}”	장비 “{}” 제거됨
+Snapping to points, middles and centres of shapes	도형의 점, 중점, 중심에 스냅
+Object snap off	객체 스냅 끔
+Opened {} from GCarve	GCarve에서 {} 열림
+Select a picture first	먼저 이미지를 선택하세요
+The picture couldn't be processed	이미지를 처리할 수 없습니다
+Select two or more shapes: the others take the first one's size	도형을 두 개 이상 선택: 나머지는 첫 번째 크기를 따릅니다
+Select shapes and connect the laser	도형을 선택하고 레이저를 연결하세요
+Scaled to {} % to fit the bed	베드에 맞게 {} %로 배율 조정
+Couldn't read: {}	읽을 수 없음: {}
+{} groups: each outline with what's inside it	그룹 {}개: 각 윤곽과 그 안의 것
+Those are one group already	이미 하나의 그룹입니다
+The last layer stays: a design needs one	마지막 레이어는 남습니다: 디자인에는 하나가 필요합니다
+Removed the layer {} and its {} shapes (Undo brings them back)	레이어 {}와(과) 도형 {}개를 제거했습니다(실행 취소로 복원)
+Removed the layer {}	레이어 {} 제거됨
+Select a picture first (Draw › Picture)	먼저 이미지를 선택하세요(그리기 › 이미지)
+Controller Settings reads a connected Ruida	컨트롤러 설정은 연결된 Ruida에서 읽습니다
+Read the settings first	먼저 설정을 읽으세요
+Written to the controller: {} = {}	컨트롤러에 기록: {} = {}
+Controller Files lists a connected Ruida's memory	컨트롤러의 파일은 연결된 Ruida의 메모리를 보여 줍니다
+Sending “{}” to the controller	“{}” 컨트롤러로 보내는 중
+Get Controller Info reads a connected Ruida	컨트롤러 정보 가져오기는 연결된 Ruida에서 읽습니다
+Connect a GRBL laser first (USB serial or the simulated laser)	먼저 GRBL 레이저를 연결하세요(USB 직렬 또는 시뮬레이션 레이저)
+Stopped trying pins	핀 시험을 중지했습니다
+Trying pin 1 for the red pointer: watch the lens; press Stop when the dot shows	빨간 포인터용 핀 1 시험 중: 렌즈를 보고 점이 보이면 정지를 누르세요
+Connect the galvo first	먼저 갈바노를 연결하세요
+Mark it at low power, then measure: the square should be {} each side and square (Machine Settings › Galvo › Scale, Bulge, Trapezoid, Skew)	낮은 출력으로 마킹한 뒤 재 보세요: 정사각형은 각 변이 {}이고 직각이어야 합니다(장비 설정 › 갈바노 › 배율, 볼록, 사다리꼴, 기울이기)
+Looking for a GRBL laser on {} ports…	{}개 포트에서 GRBL 레이저를 찾는 중…
+{} points became {}	점 {}개가 {}개가 되었습니다
+Select outlines to save (pictures aren't kept)	저장할 윤곽을 선택하세요(이미지는 저장되지 않음)
+“{}” saved to My art	“{}” 내 아트에 저장됨
+“{}” removed from My art	“{}” 내 아트에서 제거됨
+{} added, {} wide	{} 추가됨, 너비 {}
+New {} layers will start with {}'s settings	새 {} 레이어는 {}의 설정으로 시작합니다
+Layer reset to its default settings	레이어를 기본 설정으로 되돌렸습니다
+Cut settings copied: pick another layer, Paste settings	컷 설정 복사됨: 다른 레이어를 고르고 설정 붙여넣기
+Layer {} has {}'s settings now	레이어 {}에 {}의 설정 적용됨
+Lens bend {}: the edges you clicked come out straight	렌즈 왜곡 {}: 클릭한 가장자리가 곧게 나옵니다
+Click at least 3 points along a straight edge first	먼저 곧은 가장자리를 따라 점을 3개 이상 클릭하세요
+Couldn't read the photo: {}	사진을 읽을 수 없음: {}
+Taking a photo with the camera…	카메라로 사진을 찍는 중…
+Asking the browser for the camera…	브라우저에 카메라를 요청하는 중…
+Pick the shapes, then the straight line to mirror them across	도형을 고른 다음 대칭 기준이 될 직선을 고르세요
+{} shapes mirrored across the line	도형 {}개를 선에 대해 대칭 이동
+Layout reset	레이아웃 초기화
+Align lines shapes up with the bed	정렬이 도형을 베드에 맞춥니다
+Align lines shapes up with the one you picked first	정렬이 도형을 처음 선택한 도형에 맞춥니다
+Turning once ({} of Y): mark the object to check	한 바퀴 회전 중(Y {}): 물체에 표시를 해 확인하세요
+Running {}	{} 실행 중
+Connect a GRBL laser first	먼저 GRBL 레이저를 연결하세요
+Bent {}°, top {} %	{}° 구부림, 위쪽 {} %
+Select shapes; bend up to ±360°, top width 1–1000 %	도형을 선택하세요. 구부림은 ±360°까지, 위쪽 너비는 1–1000 %
+Sent {}	{} 보냄
+A macro can be up to 120 characters	매크로는 최대 120자입니다
+Macros go to a connected GRBL laser, not mid-job	매크로는 연결된 GRBL 레이저로 보냅니다(작업 중에는 불가)
+Bed set to {} × {} from the controller	컨트롤러에서 베드를 {} × {}(으)로 설정
+Time estimate uses the controller's acceleration ({} / {} mm/s²) and top speeds	시간 예측에 컨트롤러의 가속도({} / {} mm/s²)와 최고 속도를 사용
+Spot {} saved at {}, {}	위치 {} 저장: {}, {}
+Connect first: a spot is where the head is	먼저 연결하세요: 위치 메모는 헤드가 있는 곳입니다
+{} of {} open paths closed	열린 경로 {} / {}개 닫음
+Picture cut to the shape (the shape is still there: delete it or turn its layer's output off)	이미지를 도형대로 잘랐습니다(도형은 남아 있음: 삭제하거나 해당 레이어의 가공 출력을 끄세요)
+Couldn't read the picture	이미지를 읽을 수 없습니다
+Select a picture and the closed shape to cut it to	이미지와 자를 닫힌 도형을 선택하세요
+Select the shapes to outline	외곽선을 그릴 도형을 선택하세요
+Outline added: Shapes › Offset Shapes… gives it a margin	외곽선 추가됨: 도형 › 도형 오프셋…으로 여백을 줄 수 있습니다
+Select closed shapes to turn into a picture	이미지로 바꿀 닫힌 도형을 선택하세요
+Shapes turned into a {} × {} picture on the {} layer (its dither and interval apply)	도형을 {} × {} 이미지로 바꿈, {} 레이어(해당 디더와 간격 적용)
+Select a shape first	먼저 도형을 선택하세요
+Select the open lines to extend	연장할 열린 선을 선택하세요
+{} of {} lines extended	선 {} / {}개를 연장했습니다
+Moved; the cut order follows it with Machine Settings › Cut order › as drawn	이동됨. 장비 설정 › 컷 순서 › 그린 순서이면 컷 순서가 따라갑니다
+{} picture(s) resampled to the scan DPI	이미지 {}개를 스캔 DPI로 리샘플링
+Picture locked under the design, not burnt: draw over it (⇧⌘L unlocks)	이미지를 디자인 아래에 잠금, 가공 안 함: 위에 따라 그리세요(⇧⌘L로 잠금 해제)
+Click the shapes in the order to cut them, Enter when done (Machine Settings › Cut order › as drawn keeps it)	컷할 순서대로 도형을 클릭하고 끝나면 Enter(장비 설정 › 컷 순서 › 그린 순서가 유지)
+Click the shapes in the order to cut them, Enter when done	컷할 순서대로 도형을 클릭하고 끝나면 Enter
+Select a text with {} first	먼저 {}이(가) 있는 텍스트를 선택하세요
+{} texts baked	텍스트 {}개를 확정했습니다
+Select a placed text first	먼저 배치한 텍스트를 선택하세요
+The Material Library is empty: save a layer's settings first	재료 라이브러리가 비어 있음: 먼저 레이어 설정을 저장하세요
+Drop the .clb file on the canvas to import it	가져오려면 .clb 파일을 캔버스에 놓으세요
+The Fire button is off: switch it on in Machine Settings (a short low-power pulse)	발사 버튼이 꺼져 있습니다: 장비 설정에서 켜세요(짧은 저출력 펄스)
+Fire on a Ruida: use the Pulse key on the machine's panel	Ruida에서 발사: 장비 패널의 Pulse 키를 사용하세요
+Fire isn't offered on xTool lasers (no known safe pulse command): run a small test job at low power	xTool 레이저에서는 발사를 제공하지 않습니다(안전한 펄스 명령이 알려지지 않음): 낮은 출력으로 작은 시험 작업을 실행하세요
+Fire on a K40: use the Test button on the machine's panel (its knob sets the power)	K40에서 발사: 장비 패널의 Test 버튼을 사용하세요(출력은 손잡이로 설정)
+Fired 0.1 s at {}% where the pointer is	포인터 위치에 {}%로 0.1초 발사
+The galvo is busy (a frame or job): Stop it first	갈바노가 사용 중(프레임 또는 작업): 먼저 정지하세요
+Fired a short pulse at {}%	{}%로 짧은 펄스 발사
+Connect a laser first	먼저 레이저를 연결하세요
+Box Maker: every size is a length (40, 40mm, 1.5in)	상자 만들기: 모든 치수는 길이입니다(40, 40mm, 1.5in)
+Box Maker: the box must be more than four thicknesses wide and deep, three high	상자 만들기: 상자의 너비와 깊이는 두께의 4배, 높이는 3배를 넘어야 합니다
+{} panels for a box {} × {} × {} outside{}	상자 패널 {}개, 바깥 치수 {} × {} × {}{}
+Living Hinge: gap, cut and bridge are lengths	리빙 힌지: 간격, 컷, 브리지는 길이입니다
+Select the shape (a rectangle) the hinge fills first	먼저 힌지를 채울 도형(사각형)을 선택하세요
+Living Hinge: the selection is too small for those sizes	리빙 힌지: 선택 항목이 이 치수에는 너무 작습니다
+Living Hinge: that is {} cuts. Use a wider gap or longer cuts (20,000 at most)	리빙 힌지: 컷이 {}개가 됩니다. 간격을 넓히거나 컷을 길게 하세요(최대 20,000)
+{} hinge cuts added, grouped, on the {} layer	힌지 컷 {}개를 그룹으로 {} 레이어에 추가
+Select one picture to crop	자를 이미지를 하나 선택하세요
+Drag the edges or corners in; Enter or a click elsewhere crops, Esc leaves it whole	모서리나 가장자리를 안으로 끌기. Enter나 다른 곳 클릭으로 자르기, Esc로 그대로 두기
+Background removed from {} picture(s): it won't burn	이미지 {}개의 배경 제거: 배경은 태우지 않습니다
+Nothing to remove: the background is already blank and won't burn. Dark shapes touching the edge are part of the picture: use Crop… for those	제거할 것이 없음: 배경은 이미 비어 있어 태우지 않습니다. 가장자리에 닿은 어두운 모양은 그림의 일부입니다: 자르기…를 사용하세요
+{}: a starting point — adjust the sliders to taste, and run a small test first	{}: 시작값입니다. 취향에 맞게 슬라이더를 조정하고 먼저 작은 시험을 하세요
+Width and spacing are lengths, the angle in degrees	너비와 간격은 길이, 각도는 도 단위입니다
+The spacing must be more than the width	간격은 너비보다 커야 합니다
+Select the closed shapes (text, a stencil) to bridge	브리지를 넣을 닫힌 도형(글자, 스텐실)을 선택하세요
+{} shapes became {} pieces	도형 {}개가 조각 {}개가 됨
+Virtual array {} × {}: change or move the original and the copies follow	가상 배열 {} × {}: 원본을 바꾸거나 옮기면 사본이 따라갑니다
+Select the shapes; columns and rows 1–100, gaps as lengths	도형을 선택하세요. 열과 행은 1–100, 간격은 길이
+The copies are shapes of their own now	사본이 이제 독립된 도형입니다
+Virtual array removed	가상 배열 제거됨
+Select a shape of the array first	먼저 배열의 도형을 선택하세요
+Thicknesses and tolerance are lengths	두께와 공차는 길이입니다
+No slots or tabs of that size (straight, square-cornered ones only)	그 크기의 슬롯이나 탭이 없습니다(직선이고 직각인 것만)
+{} slots / tabs resized	슬롯 / 탭 {}개의 크기를 변경
+Select two or more closed shapes first	먼저 닫힌 도형을 두 개 이상 선택하세요
+Pick the cutting shape first, then the closed shapes it crosses	먼저 자르는 도형을 고른 다음 그것이 가로지르는 닫힌 도형을 고르세요
+Split into {} pieces (the cutting shape is kept)	조각 {}개로 분할(자르는 도형은 유지)
+Round corner: pick a corner between two straight sides	모서리 둥글게: 직선 두 변 사이의 모서리를 고르세요
+Sharp corner: pick a point on a curve between two straight sides	뾰족한 모서리: 직선 두 변 사이의 곡선 위 점을 고르세요
+{} letter outlines are plain shapes now	글자 윤곽 {}개가 일반 도형이 됨
+Select a text first	먼저 텍스트를 선택하세요
+{} added (the cut settings are shared)	{} 추가됨(컷 설정은 공유)
+Page removed (⌘Z brings it back)	페이지 제거됨(⌘Z로 복원)
+Nested over {} pages	{}개 페이지에 네스팅
+Select exactly three circles	원을 정확히 세 개 선택하세요
+Select the shapes first	먼저 도형을 선택하세요
+{} paths is too many (a picture?): select fewer shapes	경로 {}개는 너무 많음(이미지인가요?): 도형을 적게 선택하세요
+{} paths made from the cut, grouped, on the {} layer	컷에서 경로 {}개를 만들어 그룹으로 {} 레이어에 추가
+Select the shapes to warp first	먼저 변형할 도형을 선택하세요
+Drag the handles; Enter or a click elsewhere finishes, Esc puts it back	핸들을 끄세요. Enter나 다른 곳 클릭으로 완료, Esc로 되돌리기
+Select the shapes to turn first	먼저 돌릴 도형을 선택하세요
+Click the pivot (snaps to points); Esc cancels	회전축을 클릭(점에 스냅). Esc는 취소
+Select paths with more than one segment	구간이 둘 이상인 경로를 선택하세요
+Guides cleared	가이드를 지웠습니다
+Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position	시작 위치: Ruida의 사용자 원점은 레이저 자체 패널에서 설정한 원점이며 GBurn은 읽을 수 없습니다. 패널에서 프레임하거나 현재 위치를 사용하세요
+The laser hasn't said where its head is yet: try again in a moment	레이저가 아직 헤드 위치를 알려주지 않았습니다: 잠시 후 다시 시도하세요
+The cut starts at the green dot (Line layers)	컷은 녹색 점에서 시작(선 레이어)
+Tab added ({} long: the layer's tab length)	탭 추가됨(길이 {}: 레이어의 탭 길이)
+Tab added: tabs apply on Line layers	탭 추가됨: 탭은 선 레이어에 적용됩니다
+Opened for printing: print at 100 % (actual size), not fit to page	인쇄용으로 열림: 페이지에 맞춤이 아니라 100 %(실제 크기)로 인쇄하세요
+Couldn't open the print copy: {}	인쇄용 사본을 열 수 없음: {}
+No camera overlay yet (Laser › Camera Overlay…)	아직 카메라 오버레이가 없음(레이저 › 카메라 오버레이…)
+The job log is empty (Settings › Keep a job log)	작업 기록이 비어 있음(설정 › 작업 기록 남기기)
+User origin cleared	사용자 원점 지움
+User origin set at {}, {}	사용자 원점 설정: {}, {}
+Connect a laser (or right-click a spot on the canvas) to set the user origin	사용자 원점을 설정하려면 레이저를 연결하세요(또는 캔버스의 지점을 오른쪽 클릭)
+Type an X and a Y	X와 Y를 입력하세요
+No user origin yet: Set origin first	아직 사용자 원점이 없음: 먼저 원점 설정
+Select shapes first	먼저 도형을 선택하세요
+Nothing is selected: click a shape first	선택한 것이 없음: 먼저 도형을 클릭하세요
+{} shapes locked (Edit › Unlock All brings them back)	도형 {}개 잠금(편집 › 모두 잠금 해제로 복원)
+{} shapes on {}	도형 {}개, {}
+LightBurn project	LightBurn 프로젝트
+Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed	시작 안 됨: 사용자 원점이 설정되지 않았습니다. 헤드를 그곳으로 조그하고 원점 설정(레이저 탭)을 누르거나 시작 위치를 베드로 설정하세요
+Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	시작 안 됨: “선택한 도형만 가공”이 켜져 있고 선택한 것이 없습니다(레이저 탭)
+Not started: every row of the data file has been burnt. Text box › Data file: go back to a row, or load the next file	시작 안 됨: 데이터 파일의 모든 행을 가공했습니다. 텍스트 상자 › 데이터 파일: 행을 되돌리거나 다음 파일을 불러오세요
+Not started: the head is still moving, and the job starts where it stands. Press Start again when it has stopped	시작 안 됨: 헤드가 아직 움직이는 중이며 작업은 헤드가 멈춘 곳에서 시작합니다. 멈춘 뒤 시작을 다시 누르세요
+Nothing to burn: the design is empty	가공할 것이 없음: 디자인이 비어 있습니다
+The K40 burns where the design sits on the bed (Start from: Bed)	K40은 베드 위 디자인 위치에 가공합니다(시작 위치: 베드)
+{} strokes lie outside the lens field ({} mm) and were left out	획 {}개가 렌즈 필드({} mm) 밖이라 제외됨
+Z goes back by {} first: the stopped job had moved it	Z가 먼저 {}만큼 되돌아갑니다: 중단된 작업이 이동시켰습니다
+Connect a laser first (Laser panel)	먼저 레이저를 연결하세요(레이저 패널)
+Nothing to frame	프레임할 것이 없음
+Burning the frame outline	프레임 외곽선을 가공하는 중
+Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job	여기서 시작은 이 작업이 어디서 시작했는지 알 수 없습니다(시작 위치: 현재 위치). 시작 위치를 베드나 사용자 원점으로 하거나, 헤드를 시작점으로 되돌려 전체 작업을 가공하세요
+The slider is at the end: drag it back to where the job stopped	슬라이더가 끝에 있습니다: 작업이 멈춘 곳까지 되돌리세요
+Started from cut {} of {}	컷 {} / {}부터 시작
+{} preview.png	{} preview.png
+Preview picture	미리보기 이미지
+Nothing to draw	그릴 것이 없음
+Stopped. The machine's zero is still where this job put it: press Home before the next job	정지됨. 장비의 원점(0)이 아직 이 작업이 둔 곳에 있습니다: 다음 작업 전에 원점 복귀를 누르세요
+Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start	프레임 도중 정지: 헤드가 시작점에 돌아오지 않았습니다. 시작 전에 {}, {}(으)로 이동하세요(레이저 탭 › 이동)
+Red pointer pin {} saved (Machine Settings › Galvo)	빨간 포인터 핀 {} 저장됨(장비 설정 › 갈바노)
+Stop sent to the laser	레이저에 정지를 보냄
+Sign in to open designs kept in your account.	계정에 보관한 디자인을 열려면 로그인하세요.
+https://gburn.app	https://gburn.app
+https://gburn.app/{}docs/	https://gburn.app/{}docs/
+https://gburn.app/donate/	https://gburn.app/donate/
+Unknown command: {}	알 수 없는 명령: {}
+Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd	Klipper는 파일을 실행하므로 연결할 것이 없습니다: 파일 › 내보내기 › G-code 후 Mainsail이나 Fluidd에서 파일을 시작하세요
+Connecting to the xTool M1 at {}… Start sends the job, then press the M1's button	xTool M1에 연결 중({})… 시작하면 작업을 보내니 그런 다음 M1의 버튼을 누르세요
+Couldn't reach the M1: {}. Newer M1 firmware (40.18 and later) doesn't take jobs this way; over USB its address is usually 201.234.3.1 (Machine Settings › GRBL network address)	M1에 연결할 수 없음: {}. 최신 M1 펌웨어(40.18 이상)는 이 방식의 작업을 받지 않습니다. USB에서는 보통 주소가 201.234.3.1입니다(장비 설정 › GRBL 네트워크 주소)
+The xTool M1 needs the desktop app	xTool M1은 데스크톱 앱이 필요합니다
+K40 connected: it takes the head to be at home (top left). Power is the machine's knob	K40 연결됨: 헤드가 원점(왼쪽 위)에 있다고 간주합니다. 출력은 장비 손잡이로 조절
+Couldn't connect: {}	연결할 수 없음: {}
+The K40 needs the desktop app (USB)	K40은 데스크톱 앱이 필요합니다(USB)
+Galvo: setting up{}	갈바노: 설정 중{}
+with the lens correction	(렌즈 보정 사용)
+(no correction file: pick one in Machine Settings)	(보정 파일 없음: 장비 설정에서 선택하세요)
+The galvo needs the desktop app (USB)	갈바노는 데스크톱 앱이 필요합니다(USB)
+Connected to the xTool F1 at {}	xTool F1에 연결됨({})
+Couldn't find the F1 on USB (201.234.3.1, 172.25.3.1): {}. Type its address in Machine Settings › GRBL network address	USB에서 F1을 찾을 수 없음(201.234.3.1, 172.25.3.1): {}. 장비 설정 › GRBL 네트워크 주소에 주소를 입력하세요
+Type the controller's address in Machine Settings › GRBL network address	장비 설정 › GRBL 네트워크 주소에 컨트롤러 주소를 입력하세요
+Talking to GRBL at {} through GBurn Link on this computer…	이 컴퓨터의 GBurn Link를 통해 {}의 GRBL과 통신 중…
+Connected to GRBL at {}	{}의 GRBL에 연결됨
+Type the Ruida's address in Machine Settings › Ruida address (its panel shows it under Network or IP)	장비 설정 › Ruida 주소에 Ruida 주소를 입력하세요(장비 패널의 Network 또는 IP에 표시됨)
+Talking to the Ruida at {} through GBurn Link on this computer…	이 컴퓨터의 GBurn Link를 통해 {}의 Ruida와 통신 중…
+Talking to the Ruida at {}…	{}의 Ruida와 통신 중…
+Pick the laser's USB port in the browser's list	브라우저 목록에서 레이저의 USB 포트를 선택하세요
+That device is for the browser; pick a port here	그 장치는 브라우저용입니다. 여기서 포트를 선택하세요
+Connected to the simulated laser: jog, frame and run jobs without a machine	시뮬레이션 레이저에 연결됨: 장비 없이 조그, 프레임, 작업 실행
+Connected to {}	{}에 연결됨
+Driving a laser from the browser comes next (WebSerial); download the G-code or use the desktop app for now	브라우저에서 레이저 구동은 다음에 지원됩니다(WebSerial). 지금은 G-code를 다운로드하거나 데스크톱 앱을 사용하세요
+Row {} of {} burnt: that was the last row	행 {} / {} 가공됨: 마지막 행이었습니다
+Row {} of {} stamped (next: row {})	행 {} / {} 새김(다음: 행 {})
+Variable text stamped with {} (next: {})	가변 텍스트를 {}(으)로 새김(다음: {})
+No rows in that file (the first row names the columns)	그 파일에는 행이 없습니다(첫 행이 열 이름)
+{} rows; columns {}	행 {}개, 열 {}
+That isn't a font file GBurn can read (TrueType, OpenType or SHX)	GBurn이 읽을 수 있는 글꼴 파일이 아닙니다(TrueType, OpenType 또는 SHX)
+Font loaded: {} (Text box › Font)	글꼴 불러옴: {}(텍스트 상자 › 글꼴)
+Type a size for the code	코드 크기를 입력하세요
+{} added (engrave it with Fill; test-scan a burnt one){}	{} 추가됨(채우기로 각인하고, 태운 것을 시험 스캔하세요){}
+QR code	QR 코드
+Data Matrix	Data Matrix
+Barcode	바코드
+: its tags change at every Start	: 태그는 시작할 때마다 바뀝니다
+Type a height for the text	텍스트 높이를 입력하세요
+{} isn't on this computer: Liberation Sans used (Font file… loads it)	{} 글꼴이 이 컴퓨터에 없음: Liberation Sans 사용(글꼴 파일…로 불러오기)
+No letters came out (an empty line?)	글자가 나오지 않았습니다(빈 줄?)
+Lens correction loaded{}	렌즈 보정 불러옴{}
+: field {} mm	: 필드 {} mm
+Couldn't read the correction file: {}	보정 파일을 읽을 수 없음: {}
+No cut settings found in that library	그 라이브러리에 컷 설정이 없습니다
+{} material settings added to the Material Library (Laser › Material Library)	재료 설정 {}개를 재료 라이브러리에 추가함(레이저 › 재료 라이브러리)
+{} uses a controller GBurn doesn't drive yet ({}): design here, export SVG / DXF for its own software	{}은(는) GBurn이 아직 구동하지 못하는 컨트롤러({})를 씁니다: 여기서 디자인하고 SVG / DXF를 내보내 자체 소프트웨어에서 사용하세요
+Disconnect first, then choose the machine	먼저 연결을 끊은 뒤 장비를 선택하세요
+{}: {} × {} mm{} set. Save as a new machine keeps it; check the work area against your machine.	{}: {} × {} mm{} 설정됨. 새 장비로 저장하면 유지됩니다. 작업 영역을 장비와 비교해 확인하세요.
+lens field	렌즈 필드
+Opened. It was made for {}, but another laser is connected: disconnect to switch	열림. {}용으로 만든 디자인인데 다른 레이저가 연결되어 있습니다: 바꾸려면 연결을 끊으세요
+Opened. Machine switched to {}, the laser this design is for	열림. 장비를 이 디자인의 대상 레이저인 {}(으)로 전환했습니다
+Opened. This design is for {}: choose it under Laser › Choose Your Machine (it isn't one of your saved machines)	열림. 이 디자인은 {}용입니다: 레이저 › 장비 선택에서 고르세요(저장한 장비에 없습니다)
+Nothing left: the shapes don't overlap, or they aren't closed	남는 것이 없음: 도형이 겹치지 않거나 닫혀 있지 않습니다
+No duplicates or specks{}	중복이나 작은 점 없음{}
+({} open paths: Shapes › Close Paths)	(열린 경로 {}개: 도형 › 경로 닫기)
+Deleted {} duplicates and {} specks	중복 {}개와 작은 점 {}개 삭제
+Joined into {} paths	경로 {}개로 연결
+Paths closed	경로 닫음
+{} shapes welded into {}	도형 {}개를 {}개로 용접
+Simplified: {} points now	단순화함: 이제 점 {}개
+No open paths in the selection	선택 항목에 열린 경로 없음
+Nothing to weld: select closed shapes	용접할 것이 없음: 닫힌 도형을 선택하세요
+Nothing to simplify	단순화할 것이 없음
+Select the object and the path	물체와 경로를 선택하세요
+Select the object as well as the path	경로와 함께 물체도 선택하세요
+Type how many copies (1 to 2000)	사본 수를 입력하세요(1~2000)
+{} copies along the path	경로를 따라 사본 {}개
+Nothing to nest	네스팅할 것이 없음
+Over 300 parts: use Nest on the Bed (by boxes)	부품 300개 초과: 베드에 네스팅(상자 기준)을 사용하세요
+Nested by shape; {} parts didn't fit and stayed where they were	형상 네스팅함. 부품 {}개는 들어가지 않아 그 자리에 남음
+{} parts nested by their shapes	부품 {}개를 형상대로 네스팅
+Nested; {} parts didn't fit on the bed and stayed where they were	네스팅함. 부품 {}개는 베드에 들어가지 않아 그 자리에 남음
+{} parts nested on the bed	부품 {}개를 베드에 네스팅
+Sides and radius must be numbers	변 수와 반지름은 숫자여야 합니다
+Type a distance	거리를 입력하세요
+Nothing came out of the offset (too far inward?)	오프셋 결과가 없음(안쪽으로 너무 많이?)
+Type a radius	반지름을 입력하세요
+Nothing to trace: try the other threshold, or trace the light parts	트레이스할 것이 없음: 다른 임계값을 쓰거나 밝은 부분을 트레이스하세요
+Traced {} {} onto the Trace layer (grouped)	{} {}개를 Trace 레이어에 트레이스(그룹)
+centre lines	중심선
+Columns and rows are whole numbers, the gap a length	열과 행은 정수, 간격은 길이
+Count is a whole number, the radius a length	개수는 정수, 반지름은 길이
+Every box needs a number	모든 칸에 숫자가 필요합니다
+Material test: {} cells, one layer each. Burn it, then read the best cell's settings off its layer.	재료 테스트: 칸 {}개, 칸마다 레이어 하나. 가공한 뒤 가장 좋은 칸의 레이어에서 설정을 읽으세요.
+Start and end Z are lengths, steps a whole number	시작과 끝 Z는 길이, 단계는 정수
+Intervals and size are lengths, steps a whole number	간격과 크기는 길이, 단계는 정수
+That file is over 100 MB: not opened	파일이 100 MB를 넘어 열지 않았습니다
+{} as a depth map ({} × {}): Grayscale or 3D slices burns the dark parts deepest	{}: 깊이 맵({} × {}), 그레이스케일이나 3D 슬라이스는 어두운 부분을 가장 깊게 태웁니다
+Couldn't read {}: {}	{}을(를) 읽을 수 없음: {}
+Picture replaced with {}	이미지를 {}(으)로 교체
+Background photo added (never burnt): size it to the bed or the object, then Edit › Lock it	배경 사진 추가됨(가공 안 함): 베드나 물체에 맞게 크기를 조정한 뒤 편집 › 잠금
+Traced {}	{} 트레이스함
+Added {} on the Image layer: set its size in the panel, the dither and interval on the layer	이미지 레이어에 {} 추가: 크기는 패널에서, 디더와 간격은 레이어에서 설정
+Opened {}	{} 열림
+Couldn't open {}: {}	{}을(를) 열 수 없음: {}
+{} open paths joined or closed	열린 경로 {}개를 연결하거나 닫음
+{}Imported {} shapes from {}{}	{}도형 {}개를 {}에서 가져왔습니다{}
+Couldn't import {}: {}	{}을(를) 가져올 수 없음: {}
+A job is running: no file window now, it would keep you from pressing Stop. Finish or stop the job first	작업 실행 중: 지금은 파일 창을 열지 않습니다. 정지를 누를 수 없게 되기 때문입니다. 먼저 작업을 마치거나 정지하세요
+Can't show a file box: this computer has neither xdg-desktop-portal nor zenity. Install one (sudo apt install zenity) and try again	파일 상자를 표시할 수 없음: 이 컴퓨터에는 xdg-desktop-portal도 zenity도 없습니다. 하나를 설치(sudo apt install zenity)한 뒤 다시 시도하세요
+Couldn't open: {}	열 수 없음: {}
+Couldn't save: {}	저장할 수 없음: {}
+Not saved: {} is there already. Save As… again under another name	저장 안 됨: {}이(가) 이미 있습니다. 다른 이름으로 저장…에서 다른 이름을 쓰세요
+Exported {} to {}	{}을(를) {}(으)로 내보냄
+Couldn't export: {}	내보낼 수 없음: {}
+Exported {}; running your program on it…	{} 내보냄. 프로그램 실행 중…
+Not a GBurn settings file	GBurn 설정 파일이 아닙니다
+Disconnect the laser first: the file replaces its machine settings	먼저 레이저 연결을 끊으세요: 이 파일은 장비 설정을 바꿉니다
+Settings imported: {} machines, {} materials	설정 가져옴: 장비 {}개, 재료 {}개
+{} has no G-code lines	{}에 G-code 줄이 없음
+“{}” added to My art ({} shapes)	“{}” 내 아트에 추가됨(도형 {}개)
+{} has no outlines	{}에 윤곽이 없음
+Found {} on {}{}: press Connect	{} 발견: {}{}. 연결을 누르세요
+(and {} more)	(외 {}개)
+No GRBL laser answered at {} baud: is it on and plugged in? (Ruida lasers on the network aren't found this way: type the address in Machine Settings)	{} 보드에서 응답한 GRBL 레이저가 없음: 켜져 있고 꽂혀 있습니까? (네트워크의 Ruida는 이렇게 찾을 수 없습니다: 장비 설정에 주소를 입력하세요)
+This design is too big for the safety copy a crash would bring back: save it now and then	이 디자인은 너무 커서 충돌 시 복구할 안전 사본을 만들 수 없습니다: 가끔 직접 저장하세요
+Couldn't save to your account: the design is too big for it (big pictures?). File › Save As… or Download a Copy keeps it on this computer	계정에 저장할 수 없음: 디자인이 너무 큽니다(큰 이미지?). 파일 › 다른 이름으로 저장… 또는 사본 다운로드로 이 컴퓨터에 보관하세요
+Saving to your account…	계정에 저장 중…
+Saved to your account: {}	계정에 저장됨: {}
+Not saved yet: this design was changed somewhere else	아직 저장 안 됨: 이 디자인이 다른 곳에서 변경되었습니다
+Not saved to your account. File › Save to Account asks again	계정에 저장되지 않았습니다. 파일 › 계정에 저장에서 다시 묻습니다
+Couldn't save to your account: {}	계정에 저장할 수 없음: {}
+Couldn't open the design from your account: {}	계정에서 디자인을 열 수 없음: {}
+Couldn't rename: {}	이름을 바꿀 수 없음: {}
+Renamed to {}	{}(으)로 이름 변경
+The design you had open is in your account: sign in to open it (File › Open from Account)	열어 두었던 디자인은 계정에 있습니다: 로그인해 여세요(파일 › 계정에서 열기)
+Opening the drawing from GCarve…	GCarve에서 도면을 여는 중…
+The update is installed: it starts when you quit GBurn	업데이트가 설치되었습니다: GBurn을 종료하면 적용됩니다
+Click right on a line to trim it	트림하려면 선 위를 정확히 클릭하세요
+Automation couldn't listen on port 19840: {}	자동화가 포트 19840에서 대기할 수 없음: {}
+Warp done	변형 완료
+Cropped to {} × {}	{} × {}(으)로 자름
+Path closed	경로 닫음
+Paths joined	경로 연결됨
+Circle Ø {} added	지름 {} 원 추가됨
+{} in order; Enter when done	{}개 순서대로 지정. 끝나면 Enter
+Mark {} found at {}, {}	마크 {} 찾음: {}, {}
+Now drag a point of the selection round the pivot (⇧ also scales)	이제 선택 항목의 점을 끌어 회전축 둘레로 돌리세요(⇧는 배율도)
+The picture changed: crop left off	이미지가 바뀌어 자르기를 취소함
+Guide at {} = {}	가이드: {} = {}
+Moved Δx {}, Δy {} (at {}, {})	Δx {}, Δy {} 이동({}, {})
+Guide removed	가이드 제거됨
+{} points picked	점 {}개 선택
+Crop cancelled	자르기 취소
+Warp cancelled	변형 취소
+open path	열린 경로
+Sizes must be numbers (12, 1/2in, 30mm)	크기는 숫자여야 합니다(12, 1/2in, 30mm)
+X and Y must be numbers (12, 1/2in, 30mm)	X와 Y는 숫자여야 합니다(12, 1/2in, 30mm)
+A job is running, so the window stays open (⌘Q stops the job and quits)	작업 실행 중이라 창이 열린 채로 유지됩니다(⌘Q는 작업을 정지하고 종료)
+Not written: settings can't change during a job	기록 안 됨: 작업 중에는 설정을 바꿀 수 없습니다
+Saved the template “{}”	템플릿 “{}” 저장됨
+User origin set at the centre, {}, {}	사용자 원점을 중앙에 설정: {}, {}
+Click mark {} on the camera image	카메라 이미지에서 마크 {}을(를) 클릭하세요
+Design lined up with the sheet: Frame to check, then Start	디자인을 판에 맞췄습니다: 프레임으로 확인한 뒤 시작
+Select the shapes to repeat first	먼저 반복할 도형을 선택하세요
+Saved “{}” to the Material Library	“{}” 재료 라이브러리에 저장됨
+Not saved: this browser's storage or the disk is full. Delete old templates or art, then try again	저장 안 됨: 브라우저 저장 공간이나 디스크가 가득 찼습니다. 오래된 템플릿이나 아트를 지우고 다시 시도하세요
+No board output (1–15) lit a red pointer. Some galvos (Thunder Aurora among them) have a fixed red dot that isn't wired to the board: there Frame only moves the mirrors (the clicks you hear) and no outline lights up	빨간 포인터가 켜지는 보드 출력(1–15)이 없습니다. 일부 갈바노(Thunder Aurora 포함)는 보드에 배선되지 않은 고정식 빨간 점을 씁니다: 그 경우 프레임은 거울만 움직이고(딸깍 소리) 윤곽은 켜지지 않습니다
+Trying pin {} for the red pointer: press Stop when the dot shows	빨간 포인터용 핀 {} 시험 중: 점이 보이면 정지를 누르세요
+Homing (Machine Settings › Home when connecting)	원점 복귀 중(장비 설정 › 연결할 때 원점 복귀)
+Typing W or H, or dragging a corner, keeps the proportions (hold Shift while dragging for the opposite)	W나 H를 입력하거나 모서리를 끌면 비율이 유지됩니다(끄는 동안 Shift를 누르면 반대)
+Your after-export program	내보내기 후 프로그램
+. The job stopped part way: reconnect, then Preview › ··· › Start here (the slider is where the lines stopped: move it back a little, the controller had some queued)	. 작업이 중간에 멈췄습니다: 다시 연결한 뒤 미리보기 › ··· › 여기서 시작(슬라이더는 줄이 멈춘 곳입니다. 컨트롤러에 대기 중인 것이 있었으니 조금 뒤로 옮기세요)
+If your laser isn't in the browser's list: use a USB data cable (not charge-only), switch the laser on, install its USB driver (CH340 or CP210x on Windows), then Connect again; the GBurn desktop app also works	브라우저 목록에 레이저가 없으면: USB 데이터 케이블(충전 전용 아님)을 쓰고, 레이저를 켜고, USB 드라이버(Windows는 CH340 또는 CP210x)를 설치한 뒤 다시 연결하세요. GBurn 데스크톱 앱도 됩니다
+Another tab or program (GBurn, LightBurn, LaserGRBL) may have it: close them, unplug the laser's USB and plug it in again, then try again; if it keeps failing, reinstall the laser's USB driver (CH340 or CP210x) or try the GBurn desktop app	다른 탭이나 프로그램(GBurn, LightBurn, LaserGRBL)이 점유 중일 수 있습니다: 모두 닫고 레이저의 USB를 뽑았다 다시 꽂은 뒤 시도하세요. 계속 실패하면 레이저의 USB 드라이버(CH340 또는 CP210x)를 다시 설치하거나 GBurn 데스크톱 앱을 사용해 보세요
+Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)	Linux: 다른 프로그램이 포트를 점유 중이거나, dialout 그룹이 필요하거나(sudo usermod -aG dialout $USER 후 로그아웃했다가 다시 로그인), brltty가 레이저의 USB 칩을 차지하고 있을 수 있습니다(sudo apt remove brltty 후 레이저를 다시 꽂으세요)
+The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop	작업 일시 정지: 컴퓨터가 절전 상태였습니다. 먼저 레이저와 재료를 확인한 뒤 재개나 정지를 누르세요
+Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off	정지를 확인할 수 없음: 레이저가 멈췄는지 확인하세요. 멈추지 않았다면 장비의 정지나 비상 정지를 쓰거나 전원을 끄세요
+The galvo is still being set up: press Start again in a moment	갈바노 설정 중: 잠시 후 시작을 다시 누르세요
+this browser has no Web Serial: use Chrome, Edge or Brave on a computer, or the desktop app	이 브라우저에는 Web Serial이 없습니다: 컴퓨터의 Chrome, Edge 또는 Brave, 또는 데스크톱 앱을 사용하세요
+this browser has no Web Serial: use Chrome or Edge on a computer, or the desktop app	이 브라우저에는 Web Serial이 없습니다: 컴퓨터의 Chrome 또는 Edge, 또는 데스크톱 앱을 사용하세요
+Frame stopped: the computer was asleep	프레임 정지: 컴퓨터가 절전 상태였습니다
+Stopping the laser, then disconnecting…	레이저를 정지한 뒤 연결을 끊는 중…
+The M1 homes by itself at each job	M1은 작업마다 스스로 원점 복귀합니다
+Jogging isn't available on the M1 from GBurn (its single commands aren't confirmed)	GBurn에서는 M1 조그를 할 수 없습니다(단일 명령이 확인되지 않음)
+The controller hasn't said where the head is yet: try again in a moment	컨트롤러가 아직 헤드 위치를 알려주지 않았습니다: 잠시 후 다시 시도하세요
+The galvo is still being set up: press Frame again in a moment	갈바노 설정 중: 잠시 후 프레임을 다시 누르세요
+Frame isn't available on the M1 from GBurn: check the placement with xTool's camera view or Simulate	GBurn에서는 M1 프레임을 할 수 없습니다: xTool의 카메라 보기나 시뮬레이션으로 위치를 확인하세요
+Pause the M1 with its own button	M1은 자체 버튼으로 일시 정지하세요
+Resume the M1 with its own button	M1은 자체 버튼으로 재개하세요
+Resumed	재개됨
+Stopped	정지됨
+Frame stopped: the browser tab was hidden	프레임 정지: 브라우저 탭이 숨겨졌습니다
+The job is paused: the browser tab was hidden or the computer slept, and then it can't feed the laser. Check the laser, then press Resume and keep this tab in view	작업 일시 정지: 브라우저 탭이 숨겨졌거나 컴퓨터가 절전되어 레이저에 데이터를 보낼 수 없습니다. 레이저를 확인한 뒤 재개를 누르고 이 탭을 계속 보이게 두세요
+Stopped and disconnected	정지하고 연결을 끊음
+Talking to the Ruida on {}…	{}의 Ruida와 통신 중…
+No port picked. {PORT_LIST_HINT}	선택한 포트 없음. {PORT_LIST_HINT}
+Couldn't open the port: {}. {}	포트를 열 수 없음: {}. {}
+The laser's board restarted when its port opened: connecting again…	포트를 열 때 레이저 보드가 재시작됨: 다시 연결 중…
+Lost the port after {} s: {}.{}	{}초 후 포트 끊김: {}.{}
+Galvo ready	갈바노 준비됨
+Galvo failed: {}	갈바노 실패: {}
+The job is on the M1: press its button when it lights blue	작업이 M1에 있습니다: 파란 불이 켜지면 버튼을 누르세요
+Couldn't open {} again after the board restarted: {}	보드 재시작 후 {}을(를) 다시 열 수 없음: {}
+The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?	포트는 열렸지만 레이저 응답이 없습니다: 켜져 있고, 이 포트가 맞고, 보드레이트가 맞습니까(장비 설정 › 컨트롤러, 대개 115200)?
+Lost the laser: {}{}.{}	레이저 연결 끊김: {}{}.{}
+The laser hasn't answered for 5 s and the job may have stopped anywhere. Go and look at it now: is it on, is the cable or Wi-Fi fine? Stop ends the job here	레이저가 5초 동안 응답하지 않았으며 작업이 어디에서든 멈췄을 수 있습니다. 지금 가서 확인하세요: 켜져 있습니까, 케이블이나 Wi-Fi는 정상입니까? 정지를 누르면 여기서 작업이 끝납니다
+Paused, beam off. Laser mode is off on the controller ($32=0), so Resume can leave a mark: for the next job set $32 to 1 (Laser › Controller › GRBL Settings)	일시 정지, 빔 꺼짐. 컨트롤러의 레이저 모드가 꺼져 있어($32=0) 재개하면 자국이 남을 수 있습니다: 다음 작업에는 $32를 1로 설정하세요(레이저 › 컨트롤러 › GRBL 설정)
+The xTool F1 stopped answering (no ok in {} s): job stopped. Is it on firmware before 40.51?	xTool F1이 응답을 멈춤({}초 동안 ok 없음): 작업을 정지했습니다. 펌웨어가 40.51 이전입니까?
+Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its power). Home it, or check where the head is, before the next Start	작업 정지: 레이저가 스스로 재시작했습니다(비상 정지, 리셋 버튼 또는 전원 강하). 다음 시작 전에 원점 복귀하거나 헤드 위치를 확인하세요
+Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	레이저가 작업을 정지함({} {}). 정지를 눌러 리셋한 뒤 원점 복귀나 잠금 해제
+xTool: the lid is open (close it to jog, frame or burn)	xTool: 뚜껑이 열려 있습니다(조그, 프레임, 가공하려면 닫으세요)
+xTool: FLAME ALARM	xTool: 화염 경보
+The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool이 작업을 취소함: 뚜껑이 닫혀 있고 받침대 / 라이저 스위치가 제자리에 있습니까?
+Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	작업 정지: 레이저가 스스로 재시작했습니다(리셋 버튼 또는 전원 강하). 다음 시작 전에 원점 복귀하거나 헤드 위치를 확인하세요
+Job stopped by the laser: {}	레이저가 작업을 정지함: {}
+Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	컨트롤러의 레이저 모드가 꺼져 있습니다($32=0): 모서리와 시작점에 진한 점이 탑니다. 레이저 › 컨트롤러 › GRBL 설정: $32를 1로 설정하세요
+Frame stopped: the laser refused a line ({})	프레임 정지: 레이저가 줄을 거부함({})
+No answer. Is it on, and really a Ruida? For a diode laser: Disconnect, then pick GRBL over USB	응답 없음. 켜져 있고 정말 Ruida입니까? 다이오드 레이저라면: 연결을 끊고 USB 연결 GRBL을 선택하세요
+Run	실행
+Jog	조그
+Idle	대기
+The controller keeps refusing the data (checksum): a bad cable or Wi-Fi bridge, or a controller that scrambles differently (Machine Settings › Ruida)	컨트롤러가 데이터를 계속 거부함(체크섬): 케이블이나 Wi-Fi 브리지 불량이거나 컨트롤러의 스크램블 방식이 다름(장비 설정 › Ruida)
+USB write: no answer from the board	USB 쓰기: 보드 응답 없음
+USB read: {} bytes	USB 읽기: {}바이트
+its set-up didn't finish, so nothing was started. Disconnect, then Connect again	설정이 끝나지 않아 아무것도 시작하지 않았습니다. 연결을 끊은 뒤 다시 연결하세요
+Setting up…	설정 중…
+Failed	실패
+Moving	이동 중
+Hold	보류
+The head stopped part way through the last move: press Home first, then Start	헤드가 마지막 이동 도중 멈춤: 먼저 원점 복귀를 누른 뒤 시작
+The Pause didn't reach the K40: check that it has stopped. If not, switch it off	일시 정지가 K40에 전달되지 않음: 멈췄는지 확인하세요. 멈추지 않았다면 전원을 끄세요
+Lost the K40: {}	K40 연결 끊김: {}
+The K40 board keeps refusing the data (checksum): try another USB cable or port	K40 보드가 데이터를 계속 거부함(체크섬): 다른 USB 케이블이나 포트를 사용해 보세요
+No answer from the K40 board (status {}): is it switched on?	K40 보드 응답 없음(상태 {}): 켜져 있습니까?
+The K40 board never reported the job done	K40 보드가 작업 완료를 알리지 않았습니다
+Still connecting to the M1: try again in a moment	M1에 아직 연결 중: 잠시 후 다시 시도하세요
+The M1 is busy ({}): wait for it to finish or Stop	M1이 사용 중({}): 끝날 때까지 기다리거나 정지하세요
+Press the button on the M1 when it lights blue	M1에 파란 불이 켜지면 버튼을 누르세요
+Sending the job…	작업 보내는 중…
+Running	실행 중
+Asleep	절전
+Working	작업 중
+{} answered {} but not like an xTool M1	{}이(가) {}(으)로 응답했지만 xTool M1 같지 않음
+The M1 reports {}	M1 보고: {}
+Couldn't reach the M1 at {}: {}	{}의 M1에 연결할 수 없음: {}
+The M1 stopped answering: {}	M1이 응답을 멈춤: {}
+The M1 refused the job ({}): {}	M1이 작업을 거부함({}): {}
+the file name has no extension (.svg, .dxf, .png…) and GBurn can't tell its type	파일 이름에 확장자(.svg, .dxf, .png…)가 없어 GBurn이 종류를 알 수 없습니다
+can't open .{} files	.{} 파일은 열 수 없음
+there is nothing in it to cut or engrave{}	컷하거나 각인할 것이 없습니다{}
+Gerber	Gerber
+it is damaged or not a GBurn design ({})	손상되었거나 GBurn 디자인이 아닙니다({})
+it was made with a newer GBurn: update GBurn (Help › Check for Updates), then open it	더 새로운 GBurn으로 만들었습니다: GBurn을 업데이트한 뒤(도움말 › 업데이트 확인) 여세요
+its pictures don't burn: they need an Image layer	이 레이어의 그림은 가공되지 않습니다: 이미지 레이어가 필요합니다
+its outlines don't burn: they need a Line or Fill layer	이 레이어의 윤곽선은 가공되지 않습니다: 선 또는 채우기 레이어가 필요합니다
+On the layer {}: only pictures burn on an Image layer	레이어 {}에 배치: 이미지 레이어에서는 그림만 가공됩니다
+{} shapes smoothed	도형 {}개를 매끄럽게 했습니다
+Sign in (a free account is enough) to keep designs in your account.	디자인을 계정에 저장하려면 로그인하세요(무료 계정이면 됩니다).
+You were signed out after a while without use. Sign in again to save or open designs; your design is still here.	한동안 사용하지 않아 로그아웃되었습니다. 디자인을 저장하거나 열려면 다시 로그인하세요. 디자인은 그대로 있습니다.
+Travel (beam off)	이동 (빔 꺼짐)
+{name} delay, µs	{name} 지연, µs
+points	점
+not set	설정 안 됨
+Loading…	불러오는 중…
+No designs saved yet: File › Save to Account.	아직 저장한 디자인이 없습니다: 파일 › 계정에 저장.
+in	in
+in / pass	in / 패스
+in Ø	in Ø
+in X, Y on the bed	in X, Y (베드 위)
+mm X, Y on the bed	mm X, Y (베드 위)
+Update	업데이트
+Make the array	배열 만들기
+Focus Test	초점 테스트
+Interval Test	간격 테스트
+in from the beam	in (빔에서)
+in (GRBL)	in (GRBL)
+A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	칸마다 별도 레이어를 쓰는 격자로, 현재 레이어의 설정에서 두 값만 바꿉니다. 재료에 가공한 뒤 가장 좋은 칸의 레이어에서 설정을 읽으세요.
+Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	현재 레이어(채우기 사용)에 막대를 만들며, 양쪽에 막대 10개 너비의 여백을 둡니다. 막대가 넓을수록 스캔이 쉽습니다: 나무에서는 0.3 mm 이상.
+Centre	가운데
+Closed path	닫힌 경로
+Distance (+ out, − in)	거리 (+ 바깥, − 안쪽)
+Dual Star	이중 별
+End Z	끝 Z
+Exclude	제외
+First − rest	첫 번째 − 나머지
+G-code laser (GRBL, Marlin, xTool…)	G-code 레이저 (GRBL, Marlin, xTool…)
+GRBL, grblHAL or FluidNC	GRBL, grblHAL 또는 FluidNC
+Gap	간격
+Gap across	가로 간격
+Gap up	세로 간격
+Hexagon	육각형
+Largest interval	최대 간격
+Left	왼쪽
+New thickness	새 두께
+No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.	아직 사용자 원점이 없습니다: 연결한 뒤 그 위치로 조그하고 레이저 패널에서 원점 설정을 누르거나, 캔버스의 지점을 오른쪽 클릭하세요.
+Octagon	팔각형
+Offset Shapes	도형 오프셋
+Old thickness	기존 두께
+Overlap	겹침
+Pentagon	오각형
+Rest − first	나머지 − 첫 번째
+Right	오른쪽
+Round Corners	모서리 둥글게
+Smallest interval	최소 간격
+Square size	정사각형 크기
+Squares	정사각형 수
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	현재 레이어(채우기 사용)에 정사각형을 만듭니다. 같은 텍스트의 QR 코드보다 작습니다: 금속 부품의 일련번호용. 파이버 레이저에서는 0.25 mm 이상.
+Squares on the current layer (use Fill); the quiet zone is included in the size.	현재 레이어(채우기 사용)에 정사각형을 만듭니다. 여백은 크기에 포함됩니다.
+Start Z	시작 Z
+Steps	단계 수
+Triangle	삼각형
+User origin: the job's origin point goes to {}, {} (Set origin in the Laser panel, or right-click the canvas). Ruida: its own panel origin (D8 11).	사용자 원점: 작업의 원점이 {}, {}(으)로 갑니다(레이저 패널의 원점 설정 또는 캔버스 오른쪽 클릭). Ruida: 본체 패널의 원점(D8 11).
+Within ±	허용 ±
+bottom	아래
+bottom to top	아래에서 위로
+corner	코너
+either way	어느 방향이든
+jump	점프
+left to right	왼쪽에서 오른쪽으로
+middle	중간
+nearest next	가까운 것부터
+off	끄기
+on	켜기
+right to left	오른쪽에서 왼쪽으로
+top	위
+top to bottom	위에서 아래로
+Mark {}	마크 {}
+design {}	디자인 {}
+laser {}	레이저 {}
+Cut Settings: layer {}	컷 설정: 레이어 {}
+Cells use the current layer's mode ({}).	칸은 현재 레이어의 모드({})를 사용합니다.

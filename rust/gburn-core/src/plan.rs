@@ -190,8 +190,9 @@ type Closed = (i32, usize, crate::Rect, Vec<Pt>);
 
 pub fn plan(doc: &Document, m: Machine) -> Plan {
     // burnt in several turns: every turn has to know the whole layer's outlines to tell a hole (flattened once)
-    let closed: Vec<Closed> = if m.by_group || doc.shapes.windows(2).any(|w| w[0].priority != w[1].priority) {
-        let line = |s: &&crate::Shape| s.contour.closed && doc.layers.get(s.layer).is_some_and(|l| l.output && l.mode == Mode::Line);
+    let split = doc.layers.iter().enumerate().any(|(i, l)| l.op != 0 && doc.layers[..i].iter().any(|o| o.op == l.op));
+    let closed: Vec<Closed> = if split || m.by_group || doc.shapes.windows(2).any(|w| w[0].priority != w[1].priority) {
+        let line = |s: &&crate::Shape| s.contour.closed && s.raster.is_none() && doc.layers.get(s.layer).is_some_and(|l| l.output && l.mode == Mode::Line);
         doc.shapes.iter().filter(line).map(|s| (s.id, s.layer, bounds(&s.contour), flatten(&s.contour, TOL))).filter(|c| c.3.len() > 2).collect()
     } else {
         Vec::new()
@@ -254,7 +255,7 @@ pub fn plan(doc: &Document, m: Machine) -> Plan {
         pri.sort_unstable();
         pri.dedup();
         if pri.len() <= 1 {
-            job_strokes(doc, m, &[], &|_| true)
+            job_strokes(doc, m, &closed, &|_| true)
         } else {
             let (mut strokes, mut z) = (Vec::new(), Vec::new());
             for p in pri {
@@ -308,7 +309,7 @@ fn job_strokes(doc: &Document, m: Machine, closed: &[Closed], keep: &dyn Fn(&cra
         }
         let shapes: Vec<&crate::Shape> = doc.shapes.iter().filter(|s| s.layer == li && s.contour.nodes.len() >= 2 && keep(s)).collect();
         // the layer's closed outlines that burn in another turn (priority, group by group): they still say what is a hole
-        let others: Vec<&Closed> = closed.iter().filter(|c| c.1 == li && !shapes.is_empty() && !shapes.iter().any(|s| s.id == c.0)).collect();
+        let others: Vec<&Closed> = closed.iter().filter(|c| (c.1 == li || layer.op != 0 && doc.layers[c.1].op == layer.op) && !shapes.is_empty() && !shapes.iter().any(|s| s.id == c.0)).collect();
         let mut layer_strokes = layer_strokes(&shapes, &others, li, layer, m, layer.angle);
         // (3D slices look at the picture anew each pass: a light one shows nothing here)
         if layer_strokes.is_empty() && !(layer.mode == Mode::Image && layer.dither == crate::raster::Dither::Slices) {
@@ -746,6 +747,14 @@ pub fn print_cut_transform(d1: Pt, d2: Pt, m1: Pt, m2: Pt, scale: bool) -> gcarv
 /// One layer's strokes for one pass; `angle` = the hatch angle (degrees) for Fill modes; `others` = the layer's closed
 /// outlines that aren't burnt in this turn.
 fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer: &crate::Layer, m: Machine, angle: f64) -> Vec<Stroke> {
+    // a picture burns on an Image layer only: on another one its frame was cut, or filled as a solid block
+    let vectors: Vec<&crate::Shape>;
+    let shapes = if layer.mode != Mode::Image && shapes.iter().any(|s| s.raster.is_some()) {
+        vectors = shapes.iter().copied().filter(|s| s.raster.is_none()).collect();
+        &vectors[..]
+    } else {
+        shapes
+    };
     match layer.mode {
         Mode::Line => {
             // kerf: closed shapes grow / shrink by half the beam; a kerf makes polylines of curves (clipper)
@@ -754,9 +763,14 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
             let cut: Vec<Contour> = if layer.kerf.abs() > 1e-6 {
                 let (closed, open): (Vec<Contour>, Vec<Contour>) = contours.into_iter().partition(|c| c.closed);
                 // a hole whose part burns in another turn shrinks all the same
-                let (parts, holes): (Vec<Contour>, Vec<Contour>) = closed.into_iter().partition(|c| others.is_empty() || flatten(c, TOL).first().is_none_or(|p| round(*p) % 2 == 0));
-                let mut v = kerf_offset(&parts, layer.kerf / 2.0);
-                v.extend(kerf_offset(&holes, -layer.kerf / 2.0));
+                let mut v = if others.is_empty() {
+                    kerf_offset(&closed, layer.kerf / 2.0)
+                } else {
+                    // (counted with the outlines of this turn: a part inside a hole of it is a part again)
+                    let polys: Vec<Vec<Pt>> = closed.iter().map(|c| flatten(c, TOL)).collect();
+                    let depth = |i: usize| polys[i].first().map_or(0, |p| round(*p) + polys.iter().enumerate().filter(|(j, q)| *j != i && q.len() > 2 && within(*p, q)).count());
+                    (0..closed.len()).flat_map(|i| kerf_offset(&closed[i..=i], if depth(i) % 2 == 0 { layer.kerf / 2.0 } else { -layer.kerf / 2.0 })).collect()
+                };
                 v.extend(open);
                 v
             } else {
@@ -2594,5 +2608,52 @@ mod tests {
         let id = d.add(geom::make_rect(0.0, 0.0, 4.0, 1.0), 0);
         d.find_mut(id).unwrap().raster = Some(crate::raster::Raster::from_gray(4, 1, &[170, 170, 255, 255]));
         assert!((plan(&d, Machine::default()).cut_mm - 2.0).abs() < 1e-6);
+    }
+
+    fn sq(a: f64, b: f64) -> Contour {
+        geom::make_rect(a, a, b, b)
+    }
+    fn sizes(p: &Plan) -> Vec<f64> {
+        let mut v: Vec<f64> = p.strokes.iter().map(|s| (bounds_of(&s.pts).w() * 100.0).round() / 100.0).collect();
+        v.sort_by(f64::total_cmp);
+        v
+    }
+
+    #[test]
+    fn a_kerf_knows_a_part_inside_a_hole_that_burns_in_another_turn() {
+        // part, hole, and a small part in the hole; the hole goes first
+        let mut d = Document::default();
+        (d.layers[0].mode, d.layers[0].kerf) = (Mode::Line, 1.0);
+        let ids = [d.add(sq(0.0, 100.0), 0), d.add(sq(20.0, 80.0), 0), d.add(sq(40.0, 60.0), 0)];
+        assert_eq!(sizes(&plan(&d, Machine::default())), [21.0, 59.0, 101.0]);
+        d.find_mut(ids[1]).unwrap().priority = -1;
+        assert_eq!(sizes(&plan(&d, Machine::default())), [21.0, 59.0, 101.0]);
+    }
+
+    #[test]
+    fn a_hole_with_its_own_power_is_still_a_hole_and_goes_first() {
+        for own in [0, 1] {
+            let mut d = Document::default();
+            (d.layers[0].mode, d.layers[0].kerf) = (Mode::Line, 1.0);
+            let ids = [d.add(sq(0.0, 100.0), 0), d.add(sq(20.0, 80.0), 0)];
+            d.find_mut(ids[own]).unwrap().power = Some(50.0);
+            let job = d.for_job();
+            let p = plan(&job, Machine::default());
+            assert_eq!(sizes(&p), [59.0, 101.0], "own power on {own}");
+            assert!(bounds_of(&p.strokes[0].pts).w() < 60.0, "the hole before the part drops out ({own})");
+            let half = p.strokes.iter().position(|s| (job.layers[s.layer].power - d.layers[0].power / 2.0).abs() < 1e-9);
+            assert_eq!(half, Some(if own == 1 { 0 } else { 1 }));
+        }
+    }
+
+    #[test]
+    fn a_picture_on_a_line_or_fill_layer_burns_no_frame() {
+        for mode in [Mode::Line, Mode::Fill, Mode::FillLine, Mode::Offset] {
+            let mut d = Document::default();
+            d.layers[0].mode = mode;
+            let id = d.add(sq(0.0, 10.0), 0);
+            d.find_mut(id).unwrap().raster = Some(crate::raster::Raster::from_gray(1, 1, &[0]));
+            assert!(plan(&d, Machine::default()).strokes.is_empty(), "{mode:?}");
+        }
     }
 }

@@ -24,6 +24,9 @@ pub struct TextSpec {
     /// laid along this shape's outline (0 = none)
     #[serde(default)]
     pub path_id: i32,
+    /// on a path: what was done to the text without its path (moved off it, a copy beside it), after it is laid there
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path_move: Option<[f64; 6]>,
     /// the serial number this copy was made with (for `{n}`)
     #[serde(default)]
     pub serial: u32,
@@ -88,6 +91,28 @@ fn turned(turn: &[f64; 4], m: &gcarve_core::geom::Affine) -> ([f64; 4], bool) {
 impl TextSpec {
     /// The words' outlines were moved by `m`: a rebuild (new serial number, other words) must come out the same way. A
     /// text on a path follows its path instead.
+    /// what `path_move` does, as a matrix
+    pub fn moved_off(&self) -> gcarve_core::geom::Affine {
+        let [a, b, c, d, e, f] = self.path_move.unwrap_or([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]);
+        gcarve_core::geom::Affine { a, b, c, d, e, f }
+    }
+    /// `m` was done to this text on a path, to its path, or to both: what is shown stays what a restamp makes. Laid on the
+    /// moved path a text comes out moved itself, so that is taken off again: off' = [text: m] · off · [path: m⁻¹]
+    pub fn move_on_path(&mut self, m: &gcarve_core::geom::Affine, text: bool, path: bool) {
+        let det = m.a * m.d - m.b * m.c;
+        if (text && path && self.path_move.is_none()) || (path && det.abs() < 1e-12) {
+            return;
+        }
+        let mut t = self.moved_off();
+        if text {
+            t = m.then(&t);
+        }
+        if path {
+            t = t.then(&gcarve_core::geom::Affine { a: m.d / det, b: -m.b / det, c: -m.c / det, d: m.a / det, e: (m.c * m.f - m.d * m.e) / det, f: (m.b * m.e - m.a * m.f) / det });
+        }
+        let v = [t.a, t.b, t.c, t.d, t.e, t.f];
+        self.path_move = v.iter().zip([1.0, 0.0, 0.0, 1.0, 0.0, 0.0]).any(|(x, y)| (x - y).abs() > 1e-9).then_some(v);
+    }
     pub fn turn_with(&mut self, m: &gcarve_core::geom::Affine) {
         if self.path_id != 0 {
             return;
@@ -659,6 +684,7 @@ mod tests {
             line_gap: 1.0,
             align: 0,
             path_id: 0,
+            path_move: None,
             serial: 0,
             offset: 0,
             fit_keep: false,
@@ -720,6 +746,7 @@ mod tests {
             line_gap: 1.0,
             align: 0,
             path_id: 0,
+            path_move: None,
             serial: 0,
             offset: 0,
             fit_keep: false,

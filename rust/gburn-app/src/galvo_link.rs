@@ -446,7 +446,14 @@ impl Galvo {
                         self.status_now();
                         return;
                     }
+                    if self.executing && self.status_now() & galvo::STATUS_BUSY == 0 {
+                        // it has burnt all it held (a slow moment here): the list starts anew, or EXECUTE_LIST burns the old
+                        // one again (that is how a frame goes round)
+                        self.single(galvo::RESET_LIST, [0; 5]);
+                        self.executing = false;
+                    }
                     let Some(p) = self.packets.pop_front() else { break };
+                    let going = self.executing;
                     if let Err(e) = self.usb.write(&p) {
                         self.fail(e);
                         return;
@@ -461,7 +468,7 @@ impl Galvo {
                         self.executing = true;
                     }
                     self.status_now();
-                    if self.executing && !self.busy() && self.phase == Phase::Sending {
+                    if going && !self.busy() && self.phase == Phase::Sending {
                         // it had burnt all it held before this list came (a slow moment here): it doesn't go on by itself,
                         // and the rest of the job was left out
                         self.single(galvo::EXECUTE_LIST, [0; 5]);

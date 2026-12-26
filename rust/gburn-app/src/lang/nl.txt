@@ -1272,3 +1272,793 @@ GBurn never saves an older copy over newer work in your account without asking. 
 A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	Een variabele tekst volgt een vorm die verwijderd is: hij wordt gebrand zoals hij is, nummer of naam verandert niet
 {font} isn't on this computer: variable text burns in Liberation Sans	{font} staat niet op deze computer: variabele tekst wordt in Liberation Sans gebrand
 A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	Een QR- of streepjescode heeft niets te branden: de tekst is deze keer leeg, of dat soort code kan hem niet bevatten
+Is the laser on and in the same network as this computer, and is its address right (Machine Settings › Controller)? On a Mac: System Settings › Privacy & Security › Local Network must allow GBurn	Staat de laser aan, in hetzelfde netwerk als deze computer, en klopt zijn adres (Machine-instellingen › Controller)? Op een Mac: Systeeminstellingen › Privacy en beveiliging › Lokaal netwerk moet GBurn toestaan
+Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more	Staat de laser aan en zit de USB-kabel erin? Sluit andere laserprogramma's (LightBurn, LaserGRBL), trek de kabel eruit, steek hem er weer in en verbind nog een keer
+The laser starts moving and firing	De laser begint te bewegen en te vuren
+Delete it for good?	Definitief verwijderen?
+This can't be undone.	Dit kan niet ongedaan gemaakt worden.
+Drag to any moment of the job	Sleep naar elk moment van de taak
+Slower	Langzamer
+How fast the simulation runs against real time	Hoe snel de simulatie loopt ten opzichte van de echte tijd
+Faster	Sneller
+How it might look on the material: a rough guide (darker = more power for the speed)	Hoe het er op het materiaal uit kan zien: een grove indicatie (donkerder = meer vermogen voor de snelheid)
+The moves with the beam off: none, the last 200, or the whole job	De bewegingen met de straal uit: geen, de laatste 200 of de hele taak
+Number the cuts in the order they run (fills and pictures aren't numbered)	Nummer de sneden in de volgorde waarin ze lopen (vullingen en afbeeldingen worden niet genummerd)
+Run the job from the cut under the slider (to finish a stopped job)	Voer de taak uit vanaf de snede onder de schuifregelaar (om een gestopte taak af te maken)
+New rectangles get round corners this big (0 = square)	Nieuwe rechthoeken krijgen zulke grote ronde hoeken (0 = vierkant)
+Sums, units and your variables work: 1/2in, gap * 2. Esc puts the old number back	Sommen, eenheden en je variabelen werken: 1/2in, gap * 2. Esc zet het oude getal terug
+Click to switch between the bed and the shape you picked first	Klik om te wisselen tussen het bed en de vorm die je het eerst koos
+One shape lines up with the bed; several line up with the one you picked first	Eén vorm lijnt uit op het bed; meerdere lijnen uit op de vorm die je het eerst koos
+Paused: press Resume to go on	Gepauzeerd: druk op Hervatten om door te gaan
+Move the laser here	Laser hierheen bewegen
+Set the user origin here	Gebruikersoorsprong hier zetten
+Start the Cut Here	De snede hier laten beginnen
+The selected shape's cut begins at the outline point nearest this spot	De snede van de gekozen vorm begint bij het punt van de omtrek dat het dichtst bij deze plek ligt
+Add a Tab Here	Hier een bruggetje toevoegen
+A bridge the cut leaves at the outline point nearest this spot (the layer's tab length)	Een brug die de snede laat staan bij het punt van de omtrek dat het dichtst bij deze plek ligt (bruglengte van de laag)
+Clear the Tabs	De bruggetjes wissen
+Clear the Start Point	Het startpunt wissen
+Click: work on this layer · ⇧-click: select its shapes · double-click: name it · right-click: more	Klik: op deze laag werken · ⇧-klik: de vormen kiezen · dubbelklik: naam geven · rechtsklik: meer
+What's on this layer: its groups and shapes. Click one to select it, double-click to name it.	Wat er op deze laag staat: groepen en vormen. Klik om te selecteren, dubbelklik om een naam te geven.
+This layer's burn settings, in their own window	De brandinstellingen van deze laag, in een eigen venster
+Show / hide what's in this group	Inhoud van deze groep tonen / verbergen
+Locked or hidden: right-click to delete it, or unlock it (Edit › Unlock All) or show its layer to pick it	Vergrendeld of verborgen: rechtsklik om te verwijderen, of ontgrendel (Bewerken › Alles ontgrendelen) of toon de laag om te kiezen
+Click: select · ⇧-click: add · double-click: name it · drag onto a layer to move it there, or between lines to reorder	Klik: selecteren · ⇧-klik: toevoegen · dubbelklik: naam geven · sleep op een laag om het daarheen te verplaatsen, of tussen regels om te herordenen
+How strongly pictures that don't burn show under the design	Hoe sterk afbeeldingen die niet gebrand worden onder het ontwerp te zien zijn
+Choose your machine from the list (work area, home corner, controller)	Kies je machine uit de lijst (werkgebied, home-hoek, controller)
+Remove this layer and its shapes (Undo brings them back)	Deze laag en de vormen erop verwijderen (Ongedaan maken brengt ze terug)
+Cut later: move the layer down	Later snijden: de laag naar beneden
+Cut earlier: move the layer up	Eerder snijden: de laag naar boven
+Another operation on the same shapes, right after this one (e.g. engrave, then score round it)	Nog een bewerking op dezelfde vormen, direct na deze (bijv. graveren en dan rondom inkerven)
+Remove this sub-layer	Deze sublaag verwijderen
+A copy of this sub-layer, right after it	Een kopie van deze sublaag, er direct achter
+Run this sub-layer earlier	Deze sublaag eerder uitvoeren
+Run this sub-layer later	Deze sublaag later uitvoeren
+Copy this layer's cut settings, to paste onto another layer	De snij-instellingen van deze laag kopiëren, om op een andere laag te plakken
+This layer takes the copied cut settings (keeps its name and colour)	Deze laag neemt de gekopieerde snij-instellingen over (naam en kleur blijven)
+New layers of this mode start with these settings	Nieuwe lagen in deze modus beginnen met deze instellingen
+Back to the default settings for this mode	Terug naar de standaardinstellingen voor deze modus
+Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: het vermogen in hoeken, waar de kop afremt; 0 = hetzelfde als Vermogen
+Galvo (fibre) pulse frequency	Pulsfrequentie van de galvo (fiber)
+MOPA pulse width, ns (0 = the source's own)	MOPA-pulsbreedte, ns (0 = die van de bron)
+Space between scan lines, and the same as dots per inch	Ruimte tussen de scanlijnen, en hetzelfde als punten per inch
+Which head of a two-head Ruida burns this layer (the other gets no power)	Welke kop van een Ruida met twee koppen deze laag brandt (de andere krijgt geen vermogen)
+Send this layer to the laser	Deze laag naar de laser sturen
+Draw this layer in the design	Deze laag in het ontwerp tekenen
+Keep this layer's settings as a named material	Deze instellingen bewaren als materiaal met een naam
+Follows this Material Library entry: saving the entry again updates the layer. Changing a setting here unlinks it	Volgt dit item in de materiaalbibliotheek: het item opnieuw opslaan werkt de laag bij. Hier een instelling wijzigen ontkoppelt het
+This layer's laser on / off / corner / jump delays (µs) instead of Machine Settings'	De aan- / uit- / hoek- / sprongvertragingen (µs) van deze laag in plaats van die uit de Machine-instellingen
+Wait this long before the layer starts	Zo lang wachten voordat de laag begint
+Wait this long after the layer ends	Zo lang wachten nadat de laag klaar is
+The layer with its sub-layers, run this many times in turn	De laag met zijn sublagen, zo vaak na elkaar uitgevoerd
+G-code lasers with a Z axis: move from the starting height before this layer (− = down)	G-code-lasers met een Z-as: vóór deze laag verplaatsen vanaf de starthoogte (− = omlaag)
+Full power through corners and slow spots (dynamic M4 lowers it there); S0 between strokes	Vol vermogen door hoeken en trage stukken (dynamisch M4 verlaagt het daar); S0 tussen de halen
+Each pass moves this much more (− = down into thick stock)	Elke pass gaat zoveel verder (− = omlaag in dik materiaal)
++ cuts outside the line (the part comes out bigger), − inside	+ snijdt buiten de lijn (het onderdeel wordt groter), − erbinnen
+Bridges left uncut so parts stay in the sheet (0 = none)	Bruggen die ongesneden blijven zodat onderdelen in de plaat blijven (0 = geen)
+Off: no tabs on shapes inside other shapes (they fall out as waste)	Uit: geen bruggetjes op vormen binnen andere vormen (die vallen eruit als afval)
+Cut shapes inside other shapes before their outline, so parts don't drop early	Vormen binnen andere vormen vóór hun omtrek snijden, zodat onderdelen niet te vroeg vallen
+Closed shapes start this far off the line, in the waste (0 = off)	Gesloten vormen beginnen zo ver van de lijn, in het afval (0 = uit)
+Lead-in and lead-out as a quarter circle that meets the path along it	In- en uitloop als kwartcirkel die langs het pad aansluit
+0 = straight out into the waste; higher comes in nearer along the path	0 = recht het afval in; hoger komt dichter langs het pad aan
+Run on past the start so the loop closes	Voorbij het begin doorlopen zodat de lus sluit
+Closed shapes end by running this far off the path, into the waste (0 = off)	Gesloten vormen eindigen door zo ver van het pad het afval in te lopen (0 = uit)
+Stand still this long before each cut (ms, G-code)	Zo lang stilstaan vóór elke snede (ms, G-code)
+… and after it (ms)	… en erna (ms)
+Beam on at this power while paused, to pierce thick stock (0 = off)	Straal aan met dit vermogen tijdens het wachten, om door dik materiaal te prikken (0 = uit)
+Circle diameter (0 = off): a wider, cleaner line on a galvo	Cirkeldiameter (0 = uit): een bredere, strakkere lijn op een galvo
+How far along the path each circle moves	Hoe ver elke cirkel langs het pad opschuift
+Fire this long at each dot (0 = off: dot mode is off)	Zo lang vuren op elke punt (0 = uit: puntmodus staat uit)
+Dots this far apart along the line	Punten zo ver uit elkaar langs de lijn
+Cut this long (0 = no perforation)	Zo lang snijden (0 = geen perforatie)
+then skip this long	daarna zo lang overslaan
+Run past each end of a scan line so the head is at speed while burning	Voorbij elk einde van een scanlijn doorlopen zodat de kop op snelheid is tijdens het branden
+Room to reach this speed at the machine's acceleration (speed² ÷ 2 × acceleration, + 10 %)	Ruimte om deze snelheid te halen met de versnelling van de machine (snelheid² ÷ 2 × versnelling, + 10 %)
+The beam's spot makes fills and pictures grow: each burn starts and ends half this inside	De stip van de straal maakt vullingen en afbeeldingen groter: elke brandstreep begint en eindigt de helft hiervan verder naar binnen
+A scan line per picture row, no resampling: for a picture already made at the right DPI	Een scanlijn per beeldregel, zonder herberekenen: voor een afbeelding die al op de juiste DPI gemaakt is
+After every this many passes, go over the last one again lightly (0 = never)	Na elke zoveel passes de laatste nog eens licht overdoen (0 = nooit)
+Each pass hatches at a new angle (a hatch family: even shading on a galvo)	Elke pass arceert onder een nieuwe hoek (een arceerfamilie: gelijkmatige schaduw op een galvo)
+The starting angle also moves on by this every time the job starts	De starthoek schuift ook zoveel op elke keer dat de taak start
+Off: all shapes scanned together, line by line. On: each part (an outline with its holes, or a group such as a word) finished before the next	Uit: alle vormen samen gescand, lijn voor lijn. Aan: elk deel (een omtrek met zijn gaten, of een groep zoals een woord) wordt voltooid vóór het volgende
+Each connected area (an arm of a U, a letter) is scanned to the end before the next, so the head doesn't cross the gaps on every line	Elk aaneengesloten gebied (een poot van een U, een letter) wordt tot het eind gescand vóór het volgende, zodat de kop niet op elke lijn de gaten oversteekt
+The interval stretches a little on each part so the lines sit evenly from edge to edge	De lijnafstand rekt op elk deel iets op zodat de lijnen gelijkmatig van rand tot rand liggen
+Outlines burnt round the edge after the fill, each a gap further in: a clean edge (galvo)	Omtrekken rond de rand gebrand na de vulling, elk een afstand verder naar binnen: een strakke rand (galvo)
+Keep the hatch this far inside the edge	De arcering zo ver binnen de rand houden
+The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	De vullijnen stoppen zo ver binnen de rand (binnen de laatste lus): geen verbrande rand waar ze keren
+A second set of lines at 90°	Een tweede set lijnen op 90°
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	Vermogen loopt op van Min. vermogen aan elke rand tot vol zo ver naar binnen: schuine schouders voor rubberstempels. GRBL en de galvo (fiber); 0 = uit
+Scales the selection about the anchor	Schaalt de selectie rond het ankerpunt
+Turns the selection about the anchor	Draait de selectie rond het ankerpunt
+Skews the selection about the anchor	Trekt de selectie scheef rond het ankerpunt
+Burns these shapes at this share of their layer's power	Brandt deze vormen met dit deel van het vermogen van hun laag
+Lower numbers burn first (all their layers); 0 = the usual order	Lagere nummers branden eerst (al hun lagen); 0 = de gewone volgorde
+Inner corners, % of the outer (0 = a plain polygon)	Binnenhoeken, % van de buitenste (0 = een gewone veelhoek)
+Dual star: a second star this % of the size, turned half a point (0 = none)	Dubbele ster: een tweede ster van dit % van de grootte, een halve punt gedraaid (0 = geen)
+Under half the scan DPI: the picture will look blocky; use a bigger picture or a coarser line interval	Onder de halve scan-DPI: de afbeelding zal blokkerig lijken; gebruik een grotere afbeelding of een grovere lijnafstand
+One pixel per scan line and dot: a lighter file, and what Pass-through expects	Eén pixel per scanlijn en punt: een lichter bestand, en wat Doorgeven verwacht
+Moves the picture to a layer that never burns, locks and fades it, so you can draw on top	Verplaatst de afbeelding naar een laag die nooit brandt, vergrendelt en vervaagt haar, zodat je erboven kunt tekenen
+Drag the picture's edges or corners in; Enter crops, Esc leaves it whole	Sleep de randen of hoeken van de afbeelding naar binnen; Enter snijdt bij, Esc laat haar heel
+The tone round the picture's edge goes white, so it isn't burnt	De tint rond de rand van de afbeelding wordt wit, zodat die niet gebrand wordt
+Remove background: how far from the edge's tone still counts (higher takes more)	Achtergrond verwijderen: hoe ver van de randtint nog meetelt (hoger neemt meer)
+Sets the image mode, negative, contrast and sharpening as a starting point	Zet beeldmodus, negatief, contrast en verscherpen als uitgangspunt
+Takes out specks (dust, JPEG noise)	Haalt spikkels weg (stof, JPEG-ruis)
+Cell 0 = six scan lines; 45° hides the screen best	Cel 0 = zes scanlijnen; 45° verbergt het raster het best
+A closed path fills and cuts round; an open one is a line	Een gesloten pad vult en snijdt rondom; een open pad is een lijn
+Swap the start and the direction of the cut	Begin en richting van de snede omdraaien
+Line the picked points up under the first one	De gekozen punten onder de eerste uitlijnen
+Line the picked points up level with the first one	De gekozen punten op dezelfde hoogte als de eerste zetten
+The cut of this shape begins at this point (Line layers)	De snede van deze vorm begint op dit punt (Lijn-lagen)
+Open the path at this point (an open path splits in two)	Het pad op dit punt openen (een open pad wordt in twee gesplitst)
+The segment from this point to the next becomes a straight line	Het segment van dit punt naar het volgende wordt een rechte lijn
+The segment from this point to the next becomes a curve (drag its handles)	Het segment van dit punt naar het volgende wordt een curve (sleep de handvatten)
+This corner becomes an arc of the radius beside it (both sides straight)	Deze hoek wordt een boog met de straal ernaast (beide zijden recht)
+Remove fillet: the curve at this point goes and the straight sides meet in a corner	Afronding verwijderen: de curve op dit punt verdwijnt en de rechte zijden komen samen in een hoek
+The next point along the path	Het volgende punt langs het pad
+Find My Laser: an EZCAD2 galvo board on USB, and GRBL on every serial port	Find My Laser: een EZCAD2-galvoprint op USB en GRBL op elke seriële poort
+The controller's own numbers, as its screen shows them (from its home corner). GBurn's X / Y count from the bed's front-left, like the design.	De eigen getallen van de controller, zoals zijn scherm ze toont (vanaf zijn home-hoek). GBurns X / Y tellen vanaf linksvoor van het bed, net als het ontwerp.
+Used for the time estimate only. Read from the controller's settings (addresses not yet checked on every Ruida: compare with its panel)	Alleen voor de tijdschatting. Gelezen uit de instellingen van de controller (adressen nog niet op elke Ruida gecontroleerd: vergelijk met zijn scherm)
+Remember the head's position as the user origin (Machine Settings › Start from › User origin)	De plek van de kop onthouden als gebruikersoorsprong (Machine-instellingen › Starten vanaf › Gebruikersoorsprong)
+Move the head to the user origin	De kop naar de gebruikersoorsprong bewegen
+Forget the user origin	De gebruikersoorsprong vergeten
+Move the head to the selection's job origin point	De kop naar het taakoorsprongspunt van de selectie bewegen
+Remember where the head is	Onthouden waar de kop is
+−10 % now	nu −10 %
++10 % now	nu +10 %
+Your own step, e.g. 0.5 or 25	Je eigen stap, bijv. 0.5 of 25
+Keep a jog button pressed to keep moving; let go to stop	Houd een jogknop ingedrukt om te blijven bewegen; loslaten om te stoppen
+With nothing selected, the arrow keys jog the head by the step (⇧ = ten steps)	Zonder selectie bewegen de pijltjestoetsen de kop met de stap (⇧ = tien stappen)
+Stop the laser now	De laser nu stoppen
+FIRES THE LASER: burns the box Frame traces, once, with the first burning layer's speed and power, so you can see where the job will land	DE LASER VUURT: brandt het vak dat Kader volgt, één keer, met de snelheid en het vermogen van de eerste brandende laag, zodat je ziet waar de taak terechtkomt
+Watch the job on screen from the start (the laser doesn't move)	Bekijk de taak op het scherm vanaf het begin (de laser beweegt niet)
+Which point of the design sits where the head is (user origin: at the saved spot)	Welk punt van het ontwerp ligt waar de kop is (gebruikersoorsprong: op de opgeslagen plek)
+Take the job origin from the selected shapes' box (with Burn only the selected shapes: burn one part where the head is)	Neem de taakoorsprong van het vak van de gekozen vormen (met Alleen gekozen vormen branden: brand één deel waar de kop is)
+The selection's width × height	Breedte × hoogte van de selectie
+Remove This Page	Deze pagina verwijderen
+This page's name	Naam van deze pagina
+Switch between millimetres and inches	Wisselen tussen millimeters en inches
+Send this problem to GBurn with the details filled in	Dit probleem naar GBurn sturen met de gegevens ingevuld
+Right-click: favourite / hide	Rechtsklik: favoriet / verbergen
+Use a .ttf / .otf file (or drop one on the canvas)	Een .ttf- / .otf-bestand gebruiken (of sleep er een op het canvas)
+Extra space between letters, % of the height	Extra ruimte tussen letters, % van de hoogte
+Line to line, × the height	Regel tot regel, × de hoogte
+When the words change, this edge of the text stays where it is	Als de woorden veranderen, blijft deze rand van de tekst waar hij is
+Narrow (under 100) or wide letters	Smalle (onder 100) of brede letters
+Lean the letters (italic); negative leans back	Laat de letters hellen (cursief); negatief helt naar achteren
+A line wider than this is squeezed to fit (names from a CSV, serials); 0 = never	Een regel die breder is wordt passend samengeperst (namen uit een CSV, serienummers); 0 = nooit
+Shrink the whole line, height too, instead of squeezing the letters narrower	De hele regel verkleinen, ook in hoogte, in plaats van de letters smaller te persen
+% of the shape's length	% van de lengte van de vorm
+Round a closed shape: inside it along the bottom (else outside along the top)	Rond een gesloten vorm: binnenin langs de onderkant (anders buiten langs de bovenkant)
+The letters bend with the path (else each one stands straight on it)	De letters buigen mee met het pad (anders staat elke recht erop)
+Hebrew / Arabic: letters run from the right; numbers and Latin words stay left to right	Hebreeuws / Arabisch: letters lopen van rechts; cijfers en Latijnse woorden blijven van links naar rechts
+How much the number goes up after each Start	Hoeveel het nummer na elke Start omhoog gaat
+0 = no end	0 = geen einde
+Name tags, numbered parts: the first row names the columns; type {column} in the text	Naamkaartjes, genummerde onderdelen: de eerste rij geeft de kolommen een naam; typ {column} in de tekst
+Previous row	Vorige rij
+Next row	Volgende rij
+Forget the data file	Het gegevensbestand vergeten
+Burn this file now	Dit bestand nu branden
+Delete it from the controller	Van de controller verwijderen
+Up to 8 letters or digits	Maximaal 8 letters of cijfers
+The digits or letters under the bars	De cijfers of letters onder de strepen
+Go back to before this step	Terug naar vóór deze stap
+Redo up to this step	Tot en met deze stap opnieuw doen
+Its outlines, for any design later	De omtrekken ervan, voor later in elk ontwerp
+SVG, DXF, LightBurn or PDF files, one entry each	SVG-, DXF-, LightBurn- of PDF-bestanden, elk één item
+Remove this variable	Deze variabele verwijderen
+Delete this template	Dit sjabloon verwijderen
+Fade it to see the design over it	Vervaag het om het ontwerp erover te zien
+The computer's or a USB camera above the bed	De camera van de computer of een USB-camera boven het bed
+A photo of the bed from above (a phone works)	Een foto van het bed van bovenaf (een telefoon werkt)
+A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Een groothoekcamera buigt rechte lijnen: verschuif dit tot de randen van het bed recht zijn (− voor tonvormig), en plaats dan opnieuw
+Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Klik langs randen die recht zijn op het bed (rails, een liniaal, de rand van de honingraat) en GBurn berekent de buiging
+How many, the original counted	Hoeveel, het origineel meegeteld
+The point they turn round (blank = the selection's own centre: they pile up, so type one)	Het punt waar ze omheen draaien (leeg = het midden van de selectie zelf: dan stapelen ze, dus typ er een)
+The centre of the selected shape(s) is the mark	Het midden van de gekozen vorm(en) is het merkteken
+Jog the red dot / head onto this mark on the sheet first (Laser panel)	Jog eerst de rode stip / kop naar dit merkteken op de plaat (Laserpaneel)
+Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Klik op het merkteken waar de camera-overlay het toont (eerst Laser › Camera-overlay)
+Turn and move the whole design onto the sheet (undo puts it back)	Draai en verplaats het hele ontwerp op de plaat (ongedaan maken zet het terug)
+Each copy's serial number / CSV row is one more than the last (LightBurn's Offset)	Het serienummer / de CSV-rij van elke kopie is één meer dan de vorige (LightBurns Offset)
+Extra width for every slot. For a tight fit leave 0 and set the layer's Kerf offset to your beam's width	Extra breedte voor elke sleuf. Voor een strakke passing: laat 0 en zet de Kerf van de laag op de breedte van je straal
+How many (5), or how far apart (20mm, 1in)	Hoeveel (5), of hoe ver uit elkaar (20mm, 1in)
+Remove from the library	Uit de bibliotheek verwijderen
+Set the current layer to this	De huidige laag hierop zetten
+Line art, handwriting, signatures: one line along each stroke instead of its outline (one pass, or a pen)	Lijntekeningen, handschrift, handtekeningen: één lijn langs elke haal in plaats van de omtrek (één pass, of een pen)
+Pick your laser from the list: the work area, home corner and controller fill in	Kies je laser uit de lijst: het werkgebied, de home-hoek en de controller worden ingevuld
+Every change below is kept at once; a saved machine lets you switch between lasers with one pick	Elke wijziging hieronder wordt meteen bewaard; een opgeslagen machine laat je met één klik tussen lasers wisselen
+Every controller's settings, not only the device's	De instellingen van elke controller, niet alleen die van het apparaat
+The xTool M1 focuses by height: the head goes to 17 mm less this	De xTool M1 stelt scherp op hoogte: de kop gaat naar 17 mm min dit
+Engraving (fills, pictures); 0 = the same as cutting	Graveren (vullingen, afbeeldingen); 0 = hetzelfde als snijden
+Used for the time estimate	Gebruikt voor de tijdschatting
+0 = no limit; used for the time estimate	0 = geen grens; gebruikt voor de tijdschatting
+GRBL diodes without a pointer: a faint beam draws the frame (0 = off, the beam stays off)	GRBL-diodes zonder pointer: een zwakke straal tekent het kader (0 = uit, de straal blijft uit)
+A pointer beside the lens: Frame moves the head so the dot traces the design. 0, 0 = no offset	Een pointer naast de lens: Kader beweegt de kop zo dat de stip het ontwerp volgt. 0, 0 = geen offset
+What kind of controller the laser has: this page then shows its settings, and Connect uses it. A G-code laser's USB port is picked in the Laser tab. Disconnect to change it	Wat voor controller de laser heeft: deze pagina toont dan zijn instellingen, en Verbinden gebruikt hem. De USB-poort van een G-code-laser kies je op de Laser-tab. Verbreek de verbinding om te wijzigen
+Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd	Welke firmware de G-code-laser draait: die bepaalt de vermogenscommando's en de pauze-eenheden in het bestand. Alles behalve GRBL wordt regel voor regel verstuurd; met Marlin, RepRapFirmware en Snapmaker wordt op de manier van Marlin gepraat (M114, G28, M410). RepRapFirmware heeft ook zijn M452-regel in Start-G-code nodig. Klipper heeft een [pwm_tool] en M3 / M5-macro's in printer.cfg nodig: exporteer het bestand en voer het uit vanuit Mainsail of Fluidd
+FluidNC / grblHAL over Wi-Fi or Ethernet (Telnet, port 23). The browser reaches it through GBurn Link.	FluidNC / grblHAL via wifi of ethernet (Telnet, poort 23). De browser bereikt het via GBurn Link.
+Slower; for controllers that lose characters when their buffer is kept full (some ESP32 boards)	Langzamer; voor controllers die tekens verliezen als hun buffer vol gehouden wordt (sommige ESP32-kaarten)
+The K40's board has no power control: with this on, the layer's power % pulses the beam (100 % = on all the time, 50 % = every other thousandth of an inch, as MeerK40t's PPI). The knob still sets the top. Off = the knob alone	De kaart van de K40 heeft geen vermogensregeling: staat dit aan, dan pulst het vermogen % van de laag de straal (100 % = steeds aan, 50 % = om de andere duizendste inch, zoals MeerK40ts PPI). De knop bepaalt nog steeds het maximum. Uit = alleen de knop
+The controller's IP (Thunder: the machine's Network settings; LightBurn Bridge is 10.0.3.3)	Het IP van de controller (Thunder: de netwerkinstellingen van de machine; LightBurn Bridge is 10.0.3.3)
+Each layer then picks laser 1, laser 2 or both (Cut settings › Laser head)	Elke laag kiest dan laser 1, laser 2 of beide (Snij-instellingen › Laserkop)
+GRBL: the corner where the machine homes and calls 0,0 (most diode lasers: front left)	GRBL: de hoek waar de machine referentie zoekt en 0,0 noemt (de meeste diodelasers: linksvoor)
+For a machine wired with X and Y the other way round (G-code, jogs, Frame)	Voor een machine met X en Y andersom bedraad (G-code, joggen, Kader)
+Overscan and white space in fills and pictures go as fast G0 moves (LightBurn's G0 overscan / fast whitespace)	Overscan en witruimte in vullingen en afbeeldingen gaan als snelle G0-bewegingen (LightBurns G0-overscan / snelle witruimte)
+M73 P… R… lines: percent done and minutes left on machines with a screen (Marlin, Prusa). GRBL doesn't know M73: leave off	M73 P… R…-regels: procent klaar en minuten resterend op machines met een scherm (Marlin, Prusa). GRBL kent M73 niet: laat uit
+Tags filled at export: {minutes} {seconds} (the estimate), {diameter} (rotary), {bed_w} {bed_h}, {name}, {date} {time} {n}	Tags die bij export worden ingevuld: {minutes} {seconds} (de schatting), {diameter} (rotary), {bed_w} {bed_h}, {name}, {date} {time} {n}
+A Console button that sends these lines	Een knop in de Console die deze regels stuurt
+Some UV sources mark harder at lower values: tick it when 10 % burns darker than 50 %	Sommige UV-bronnen markeren harder bij lagere waarden: vink aan als 10 % donkerder brandt dan 50 %
+EZCAD's .cor file for your lens	Het .cor-bestand van EZCAD voor je lens
+The head is mounted a quarter turn round: a mark's X runs along the machine's Y	De kop is een kwartslag gedraaid gemonteerd: de X van een markering loopt langs de Y van de machine
+The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	De uitgang van de kaart die met de rode pointer is verbonden (standaard bij EZCAD is 8). Laser › Pin rode pointer zoeken probeert ze een voor een
+Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Corrigeer voor een gebogen oppervlak: het ontwerp is het uitgerolde oppervlak, gecentreerd op de bovenste lijn van het object
+The object's diameter	De diameter van het object
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Spiegels tot het brandvlak: de focusafstand plus de lens tot het midden van de spiegels
+Jump speed: the mirrors' speed with the beam off	Sprongsnelheid: de snelheid van de spiegels met de straal uit
+G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: een klauwplaat op een eigen A-as, in graden bewogen (grblHAL en andere 4-assige kaarten); uit = de rotary wordt in plaats van Y aangesloten
+Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Y-afstand die de controller nodig heeft voor één volle omwenteling (test: jog Y zover en het object draait precies één keer)
+Jog Y one turn's travel, beam off: the object should turn exactly once	Jog Y één omwenteling, straal uit: het object hoort precies één keer te draaien
+How tall (along the turn) you drew a test square	Hoe hoog (in de draairichting) je een testvierkant hebt getekend
+What it measured round the object after burning	Wat het na het branden rond het object mat
+Changes mm per turn (A axis: the diameter) so the next burn comes out the drawn size	Wijzigt mm per omwenteling (A-as: de diameter) zodat de volgende brand op de getekende maat uitkomt
+File › Export Settings / Import Settings	Bestand › Instellingen exporteren / Instellingen importeren
+Outlines drawn as separate lines (CAD files) become one closed shape	Omtrekken die als losse lijnen getekend zijn (CAD-bestanden) worden één gesloten vorm
+Off: the drawing tool stays on, to draw several shapes in a row	Uit: het tekengereedschap blijft aan, om meerdere vormen achter elkaar te tekenen
+A card with the machine, time and each layer's settings; Start burning begins the job	Een kaart met de machine, de tijd en de instellingen van elke laag; Branden starten begint de taak
+Every Start: date, time, design, machine, estimate (CSV)	Elke Start: datum, tijd, ontwerp, machine, schatting (CSV)
+For your own script that changes the file for your machine. GBurn starts the program with the file's path as its last argument. Only after Export G-code, never at Start. It stays on this computer: designs, saved machines and exported settings don't carry it.	Voor je eigen script dat het bestand aanpast voor je machine. GBurn start het programma met het pad van het bestand als laatste argument. Alleen na G-code exporteren, nooit bij Start. Het blijft op deze computer: ontwerpen, opgeslagen machines en geëxporteerde instellingen nemen het niet mee.
+Go before the file's path. Put quotes round anything with spaces in it	Komt vóór het pad van het bestand. Zet aanhalingstekens rond alles met spaties
+LightBurn's commands: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nFor AI agents and scripts: STATE (JSON), COMMANDS (every command id), CMD:id (runs it like a menu click), SAVE:path.	LightBurns commando's: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nVoor AI-agenten en scripts: STATE (JSON), COMMANDS (elke commando-id), CMD:id (voert het uit als een menuklik), SAVE:path.
+Another program can then fire the laser. Only turn this on for your own automation, with someone at the machine.	Een ander programma kan dan de laser laten vuren. Zet dit alleen aan voor je eigen automatisering, met iemand bij de machine.
+Which point of the design the job starts from	Bij welk punt van het ontwerp de taak begint
+Play	Afspelen
+Output on: this layer is sent to the laser. Click to leave it out.	Uitvoer aan: deze laag wordt naar de laser gestuurd. Klik om haar over te slaan.
+Output off: designed, not burnt. Click to send it.	Uitvoer uit: ontworpen, niet gebrand. Klik om te sturen.
+Shown. Click to hide the layer in the design.	Zichtbaar. Klik om de laag in het ontwerp te verbergen.
+Hidden. Click to show it.	Verborgen. Klik om te tonen.
+Switched off: not burnt	Uitgeschakeld: wordt niet gebrand
+Drop the curve handles: straight lines meet here	De curvehandvatten weghalen: hier komen rechte lijnen samen
+Give the point curve handles along its neighbours	Geef het punt curvehandvatten langs zijn buren
+Fold the jog pad and Start from away	Het jogpad en Starten vanaf inklappen
+Show the jog pad and Start from	Het jogpad en Starten vanaf tonen
+Not a favourite any more	Geen favoriet meer
+Favourite: keeps this machine at the top of the list	Favoriet: houdt deze machine boven aan de lijst
+The laser this design is for (saved with it). Click to choose another.	De laser waarvoor dit ontwerp is (mee opgeslagen). Klik om een andere te kiezen.
+Pick your laser from the list: work area, controller and lens are filled in	Kies je laser uit de lijst: werkgebied, controller en lens worden ingevuld
+Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Brand het ontwerp OP DE ROTARY (Machine-instellingen › Rotary staat aan: Y draait de klauwplaat). Controleer eerst het materiaal, de focus en de ventilatie.
+Burn the design. Check the material, the focus and the ventilation first.	Brand het ontwerp. Controleer eerst het materiaal, de focus en de ventilatie.
+Ruida (network)	Ruida (netwerk)
+Ruida (USB)	Ruida (USB)
+GRBL (network: FluidNC / grblHAL)	GRBL (netwerk: FluidNC / grblHAL)
+Galvo (EZCAD2 USB)	Galvo (EZCAD2 USB)
+Simulated galvo	Gesimuleerde galvo
+K40 (M2 Nano USB)	K40 (M2 Nano USB)
+xTool M1 (network)	xTool M1 (netwerk)
+GRBL over USB (this browser)	GRBL via USB (deze browser)
+GBurn closed by itself while the last design opened, so it isn't opened again now. File › Open Recent (or Open from Account) still has it	GBurn sloot vanzelf tijdens het openen van het laatste ontwerp, dus wordt het nu niet opnieuw geopend. Bestand › Recent geopend (of Openen uit account) heeft het nog
+Connect, and no job running, to move the head	Verbinden, en geen lopende taak, om de kop te bewegen
+Moving to {}, {}	Bewegen naar {}, {}
+Take or load a photo first	Maak of laad eerst een foto
+Click all four marks on the photo	Klik alle vier de merktekens op de foto aan
+Those marks are in a line: pick four spread-out points	Die merktekens liggen op één lijn: kies vier punten ver uit elkaar
+Camera overlay on the bed (locked, never burnt): place the design on the material	Camera-overlay op het bed (vergrendeld, nooit gebrand): plaats het ontwerp op het materiaal
+That photo couldn't be read	Die foto kon niet gelezen worden
+Click the four marks on the photo, in order	Klik de vier merktekens op de foto in volgorde aan
+{} isn't on this computer: variable text burns in Liberation Sans	{} staat niet op deze computer: variabele tekst brandt in Liberation Sans
+the clean-up passes burn	branden de nabrandpasses
+Greyscale burns	brandt grijstinten
+{} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): op een Ruida {} op het volle vermogen van de laag. {}
+Set Clean up every to 0	Zet Nabranden elke op 0
+Pick a dither, such as Stucki	Kies een dithering, zoals Stucki
+Live Power override: this job burns at {} % of its settings (Laser tab › 100 puts it back)	Vermogen live aangepast: deze taak brandt met {} % van de instellingen (Laser-tab › 100 zet het terug)
+The frame goes {} past the bed's edge: move the design, or press Frame again within 5 s	Het kader gaat {} voorbij de rand van het bed: verplaats het ontwerp, of druk binnen 5 s nog eens op Kader
+The job runs {} past the bed's edge: move it, or press Start again within 5 s to burn anyway	De taak loopt {} voorbij de rand van het bed: verplaats het, of druk binnen 5 s nog eens op Start om toch te branden
+Finishing the update, then GBurn quits…	De update wordt afgerond, dan sluit GBurn…
+Finishing the save, then GBurn quits…	Het opslaan wordt afgerond, dan sluit GBurn…
+Still saving to your account: try again in a moment	Er wordt nog opgeslagen in je account: probeer het zo weer
+The laser is stopping: wait a moment	De laser stopt: wacht even
+A job is running: Pause or Stop it first	Er loopt een taak: eerst Pauze of Stop
+Not started: the laser hasn't told GBurn its power scale ($30). GBurn asked again: try once more in a moment. If this stays, set S for 100 % in Machine Settings › Controller (often 1000 or 255)	Niet gestart: de laser heeft GBurn zijn vermogensschaal ($30) nog niet gemeld. GBurn heeft opnieuw gevraagd: probeer het zo nog eens. Blijft dit zo, zet dan S voor 100 % in Machine-instellingen › Controller (vaak 1000 of 255)
+Cut order set	Snijvolgorde ingesteld
+Layer {} set to “{}”	Laag {} ingesteld op „{}”
+Disconnect before switching machines	Verbreek de verbinding voordat je van machine wisselt
+Type a name for this machine first	Typ eerst een naam voor deze machine
+Saved this machine as “{}”: changes to it are kept as you make them	Deze machine opgeslagen als „{}”: wijzigingen worden bewaard terwijl je ze maakt
+Removed the machine “{}”	Machine „{}” verwijderd
+Snapping to points, middles and centres of shapes	Snappen op punten, middens en centra van vormen
+Object snap off	Objectsnap uit
+Opened {} from GCarve	{} geopend uit GCarve
+Select a picture first	Selecteer eerst een afbeelding
+The picture couldn't be processed	De afbeelding kon niet verwerkt worden
+Select two or more shapes: the others take the first one's size	Selecteer twee of meer vormen: de andere krijgen de maat van de eerste
+Select shapes and connect the laser	Selecteer vormen en verbind de laser
+Scaled to {} % to fit the bed	Geschaald naar {} % zodat het op het bed past
+Couldn't read: {}	Kon niet lezen: {}
+{} groups: each outline with what's inside it	{} groepen: elke omtrek met wat erin zit
+Those are one group already	Die zijn al één groep
+The last layer stays: a design needs one	De laatste laag blijft: een ontwerp heeft er een nodig
+Removed the layer {} and its {} shapes (Undo brings them back)	Laag {} en de {} vormen verwijderd (Ongedaan maken brengt ze terug)
+Removed the layer {}	Laag {} verwijderd
+Select a picture first (Draw › Picture)	Selecteer eerst een afbeelding (Tekenen › Afbeelding)
+Controller Settings reads a connected Ruida	Controller-instellingen leest een verbonden Ruida
+Read the settings first	Lees eerst de instellingen
+Written to the controller: {} = {}	Naar de controller geschreven: {} = {}
+Controller Files lists a connected Ruida's memory	Controller-bestanden toont het geheugen van een verbonden Ruida
+Sending “{}” to the controller	„{}” wordt naar de controller gestuurd
+Get Controller Info reads a connected Ruida	Controllerinfo ophalen leest een verbonden Ruida
+Connect a GRBL laser first (USB serial or the simulated laser)	Verbind eerst een GRBL-laser (USB-serieel of de gesimuleerde laser)
+Stopped trying pins	Pinnen proberen gestopt
+Trying pin 1 for the red pointer: watch the lens; press Stop when the dot shows	Pin 1 wordt geprobeerd voor de rode pointer: kijk naar de lens; druk op Stop als de stip verschijnt
+Connect the galvo first	Verbind eerst de galvo
+Mark it at low power, then measure: the square should be {} each side and square (Machine Settings › Galvo › Scale, Bulge, Trapezoid, Skew)	Markeer op laag vermogen en meet dan: het vierkant hoort {} per zijde en haaks te zijn (Machine-instellingen › Galvo › Schalen, Bolling, Trapezium, Scheeftrekken)
+Looking for a GRBL laser on {} ports…	Zoeken naar een GRBL-laser op {} poorten…
+{} points became {}	{} punten werden {}
+Select outlines to save (pictures aren't kept)	Selecteer omtrekken om op te slaan (afbeeldingen worden niet bewaard)
+“{}” saved to My art	„{}” opgeslagen in Mijn ontwerpen
+“{}” removed from My art	„{}” uit Mijn ontwerpen verwijderd
+{} added, {} wide	{} toegevoegd, {} breed
+New {} layers will start with {}'s settings	Nieuwe {}-lagen beginnen met de instellingen van {}
+Layer reset to its default settings	Laag teruggezet op de standaardinstellingen
+Cut settings copied: pick another layer, Paste settings	Snij-instellingen gekopieerd: kies een andere laag, Instellingen plakken
+Layer {} has {}'s settings now	Laag {} heeft nu de instellingen van {}
+Lens bend {}: the edges you clicked come out straight	Lensbuiging {}: de aangeklikte randen komen recht uit
+Click at least 3 points along a straight edge first	Klik eerst minstens 3 punten langs een rechte rand
+Couldn't read the photo: {}	Kon de foto niet lezen: {}
+Taking a photo with the camera…	Foto maken met de camera…
+Asking the browser for the camera…	De browser om de camera vragen…
+Pick the shapes, then the straight line to mirror them across	Kies de vormen, dan de rechte lijn om ze in te spiegelen
+{} shapes mirrored across the line	{} vormen in de lijn gespiegeld
+Layout reset	Indeling hersteld
+Align lines shapes up with the bed	Uitlijnen lijnt vormen uit op het bed
+Align lines shapes up with the one you picked first	Uitlijnen lijnt vormen uit op de vorm die je het eerst koos
+Turning once ({} of Y): mark the object to check	Een keer draaien ({} van Y): markeer het object om te controleren
+Running {}	{} wordt uitgevoerd
+Connect a GRBL laser first	Verbind eerst een GRBL-laser
+Bent {}°, top {} %	{}° gebogen, boven {} %
+Select shapes; bend up to ±360°, top width 1–1000 %	Selecteer vormen; buigen tot ±360°, bovenbreedte 1–1000 %
+Sent {}	{} verzonden
+A macro can be up to 120 characters	Een macro mag maximaal 120 tekens zijn
+Macros go to a connected GRBL laser, not mid-job	Macro's gaan naar een verbonden GRBL-laser, niet midden in een taak
+Bed set to {} × {} from the controller	Bed ingesteld op {} × {} uit de controller
+Time estimate uses the controller's acceleration ({} / {} mm/s²) and top speeds	Tijdschatting gebruikt de versnelling van de controller ({} / {} mm/s²) en de topsnelheden
+Spot {} saved at {}, {}	Positie {} opgeslagen op {}, {}
+Connect first: a spot is where the head is	Eerst verbinden: een positie is waar de kop is
+{} of {} open paths closed	{} van {} open paden gesloten
+Picture cut to the shape (the shape is still there: delete it or turn its layer's output off)	Afbeelding bijgesneden op de vorm (de vorm staat er nog: verwijder hem of zet de uitvoer van zijn laag uit)
+Couldn't read the picture	Kon de afbeelding niet lezen
+Select a picture and the closed shape to cut it to	Selecteer een afbeelding en de gesloten vorm om haar op bij te snijden
+Select the shapes to outline	Selecteer de vormen om te omlijnen
+Outline added: Shapes › Offset Shapes… gives it a margin	Omlijning toegevoegd: Vormen › Vormen verschuiven… geeft een marge
+Select closed shapes to turn into a picture	Selecteer gesloten vormen om in een afbeelding te veranderen
+Shapes turned into a {} × {} picture on the {} layer (its dither and interval apply)	Vormen veranderd in een afbeelding van {} × {} op de laag {} (haar dithering en lijnafstand gelden)
+Select a shape first	Selecteer eerst een vorm
+Select the open lines to extend	Selecteer de open lijnen om te verlengen
+{} of {} lines extended	{} van {} lijnen verlengd
+Moved; the cut order follows it with Machine Settings › Cut order › as drawn	Verplaatst; de snijvolgorde volgt met Machine-instellingen › Snijvolgorde › zoals getekend
+{} picture(s) resampled to the scan DPI	{} afbeelding(en) herberekend naar de scan-DPI
+Picture locked under the design, not burnt: draw over it (⇧⌘L unlocks)	Afbeelding vergrendeld onder het ontwerp, niet gebrand: teken erover (⇧⌘L ontgrendelt)
+Click the shapes in the order to cut them, Enter when done (Machine Settings › Cut order › as drawn keeps it)	Klik de vormen aan in de snijvolgorde, Enter als je klaar bent (Machine-instellingen › Snijvolgorde › zoals getekend bewaart die)
+Click the shapes in the order to cut them, Enter when done	Klik de vormen aan in de snijvolgorde, Enter als je klaar bent
+Select a text with {} first	Selecteer eerst een tekst met {}
+{} texts baked	{} teksten vastgezet
+Select a placed text first	Selecteer eerst een geplaatste tekst
+The Material Library is empty: save a layer's settings first	De materiaalbibliotheek is leeg: sla eerst de instellingen van een laag op
+Drop the .clb file on the canvas to import it	Sleep het .clb-bestand op het canvas om het te importeren
+The Fire button is off: switch it on in Machine Settings (a short low-power pulse)	De Vuurknop staat uit: zet hem aan in de Machine-instellingen (een korte puls op laag vermogen)
+Fire on a Ruida: use the Pulse key on the machine's panel	Vuren op een Ruida: gebruik de Pulse-toets op het paneel van de machine
+Fire isn't offered on xTool lasers (no known safe pulse command): run a small test job at low power	Vuren wordt niet aangeboden op xTool-lasers (geen bekend veilig pulscommando): draai een kleine testtaak op laag vermogen
+Fire on a K40: use the Test button on the machine's panel (its knob sets the power)	Vuren op een K40: gebruik de Test-knop op het paneel van de machine (haar knop bepaalt het vermogen)
+Fired 0.1 s at {}% where the pointer is	0,1 s gevuurd met {}% op de plek van de pointer
+The galvo is busy (a frame or job): Stop it first	De galvo is bezig (een kader of taak): eerst Stop
+Fired a short pulse at {}%	Een korte puls gevuurd met {}%
+Connect a laser first	Verbind eerst een laser
+Box Maker: every size is a length (40, 40mm, 1.5in)	Dozenmaker: elke maat is een lengte (40, 40mm, 1.5in)
+Box Maker: the box must be more than four thicknesses wide and deep, three high	Dozenmaker: de doos moet meer dan vier materiaaldiktes breed en diep zijn, en drie hoog
+{} panels for a box {} × {} × {} outside{}	{} panelen voor een doos {} × {} × {} buitenmaat{}
+Living Hinge: gap, cut and bridge are lengths	Buigscharnier: tussenruimte, snede en brug zijn lengtes
+Select the shape (a rectangle) the hinge fills first	Selecteer eerst de vorm (een rechthoek) die het scharnier vult
+Living Hinge: the selection is too small for those sizes	Buigscharnier: de selectie is te klein voor die maten
+Living Hinge: that is {} cuts. Use a wider gap or longer cuts (20,000 at most)	Buigscharnier: dat zijn {} sneden. Gebruik een grotere tussenruimte of langere sneden (maximaal 20.000)
+{} hinge cuts added, grouped, on the {} layer	{} scharniersneden toegevoegd, gegroepeerd, op de laag {}
+Select one picture to crop	Selecteer één afbeelding om bij te snijden
+Drag the edges or corners in; Enter or a click elsewhere crops, Esc leaves it whole	Sleep de randen of hoeken naar binnen; Enter of een klik elders snijdt bij, Esc laat haar heel
+Background removed from {} picture(s): it won't burn	Achtergrond verwijderd uit {} afbeelding(en): die brandt niet
+Nothing to remove: the background is already blank and won't burn. Dark shapes touching the edge are part of the picture: use Crop… for those	Niets te verwijderen: de achtergrond is al leeg en brandt niet. Donkere vormen die de rand raken horen bij de afbeelding: gebruik daarvoor Bijsnijden…
+{}: a starting point — adjust the sliders to taste, and run a small test first	{}: een uitgangspunt — stel de schuiven naar smaak in en draai eerst een kleine test
+Width and spacing are lengths, the angle in degrees	Breedte en afstand zijn lengtes, de hoek in graden
+The spacing must be more than the width	De afstand moet groter zijn dan de breedte
+Select the closed shapes (text, a stencil) to bridge	Selecteer de gesloten vormen (tekst, een stencil) om te overbruggen
+{} shapes became {} pieces	{} vormen werden {} stukken
+Virtual array {} × {}: change or move the original and the copies follow	Virtuele array {} × {}: wijzig of verplaats het origineel en de kopieën volgen
+Select the shapes; columns and rows 1–100, gaps as lengths	Selecteer de vormen; kolommen en rijen 1–100, tussenruimtes als lengtes
+The copies are shapes of their own now	De kopieën zijn nu losse vormen
+Virtual array removed	Virtuele array verwijderd
+Select a shape of the array first	Selecteer eerst een vorm van de array
+Thicknesses and tolerance are lengths	Diktes en tolerantie zijn lengtes
+No slots or tabs of that size (straight, square-cornered ones only)	Geen sleuven of lippen van die maat (alleen rechte met haakse hoeken)
+{} slots / tabs resized	{} sleuven / lippen aangepast
+Select two or more closed shapes first	Selecteer eerst twee of meer gesloten vormen
+Pick the cutting shape first, then the closed shapes it crosses	Kies eerst de snijvorm, dan de gesloten vormen die hij kruist
+Split into {} pieces (the cutting shape is kept)	In {} stukken gesplitst (de snijvorm blijft)
+Round corner: pick a corner between two straight sides	Hoek afronden: kies een hoek tussen twee rechte zijden
+Sharp corner: pick a point on a curve between two straight sides	Scherpe hoek: kies een punt op een curve tussen twee rechte zijden
+{} letter outlines are plain shapes now	{} letteromtrekken zijn nu gewone vormen
+Select a text first	Selecteer eerst een tekst
+{} added (the cut settings are shared)	{} toegevoegd (de snij-instellingen zijn gedeeld)
+Page removed (⌘Z brings it back)	Pagina verwijderd (⌘Z brengt haar terug)
+Nested over {} pages	Genest over {} pagina's
+Select exactly three circles	Selecteer precies drie cirkels
+Select the shapes first	Selecteer eerst de vormen
+{} paths is too many (a picture?): select fewer shapes	{} paden is te veel (een afbeelding?): selecteer minder vormen
+{} paths made from the cut, grouped, on the {} layer	{} paden gemaakt van de snede, gegroepeerd, op de laag {}
+Select the shapes to warp first	Selecteer eerst de vormen om te vervormen
+Drag the handles; Enter or a click elsewhere finishes, Esc puts it back	Sleep de handvatten; Enter of een klik elders rondt af, Esc zet het terug
+Select the shapes to turn first	Selecteer eerst de vormen om te draaien
+Click the pivot (snaps to points); Esc cancels	Klik het draaipunt aan (snapt op punten); Esc annuleert
+Select paths with more than one segment	Selecteer paden met meer dan één segment
+Guides cleared	Hulplijnen gewist
+Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position	Starten vanaf: Gebruikersoorsprong is op een Ruida de oorsprong die op het paneel van de laser is gezet, en die GBurn niet kan lezen. Kader vanaf het paneel, of gebruik Huidige positie
+The laser hasn't said where its head is yet: try again in a moment	De laser heeft nog niet gemeld waar de kop is: probeer het zo nog eens
+The cut starts at the green dot (Line layers)	De snede begint bij de groene stip (Lijn-lagen)
+Tab added ({} long: the layer's tab length)	Bruggetje toegevoegd ({} lang: de bruglengte van de laag)
+Tab added: tabs apply on Line layers	Bruggetje toegevoegd: bruggetjes gelden op Lijn-lagen
+Opened for printing: print at 100 % (actual size), not fit to page	Geopend om af te drukken: druk af op 100 % (ware grootte), niet passend op de pagina
+Couldn't open the print copy: {}	Kon de afdrukkopie niet openen: {}
+No camera overlay yet (Laser › Camera Overlay…)	Nog geen camera-overlay (Laser › Camera-overlay…)
+The job log is empty (Settings › Keep a job log)	Het taaklogboek is leeg (Instellingen › Taaklogboek bijhouden)
+User origin cleared	Gebruikersoorsprong gewist
+User origin set at {}, {}	Gebruikersoorsprong gezet op {}, {}
+Connect a laser (or right-click a spot on the canvas) to set the user origin	Verbind een laser (of rechtsklik een plek op het canvas) om de gebruikersoorsprong te zetten
+Type an X and a Y	Typ een X en een Y
+No user origin yet: Set origin first	Nog geen gebruikersoorsprong: eerst Oorsprong zetten
+Select shapes first	Selecteer eerst vormen
+Nothing is selected: click a shape first	Niets geselecteerd: klik eerst op een vorm
+{} shapes locked (Edit › Unlock All brings them back)	{} vormen vergrendeld (Bewerken › Alles ontgrendelen brengt ze terug)
+{} shapes on {}	{} vormen op {}
+LightBurn project	LightBurn-project
+Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed	Niet gestart: er is geen gebruikersoorsprong gezet. Jog de kop daarheen en druk op Oorsprong zetten (Laser-tab), of zet Starten vanaf op Bed
+Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Niet gestart: „Alleen gekozen vormen branden” staat aan en er is niets geselecteerd (Laser-tab)
+Not started: every row of the data file has been burnt. Text box › Data file: go back to a row, or load the next file	Niet gestart: elke rij van het gegevensbestand is al gebrand. Tekstvak › Gegevensbestand: ga terug naar een rij, of laad het volgende bestand
+Not started: the head is still moving, and the job starts where it stands. Press Start again when it has stopped	Niet gestart: de kop beweegt nog, en de taak begint waar hij staat. Druk opnieuw op Start als hij gestopt is
+Nothing to burn: the design is empty	Niets te branden: het ontwerp is leeg
+The K40 burns where the design sits on the bed (Start from: Bed)	De K40 brandt waar het ontwerp op het bed ligt (Starten vanaf: Bed)
+{} strokes lie outside the lens field ({} mm) and were left out	{} halen liggen buiten het lensveld ({} mm) en zijn weggelaten
+Z goes back by {} first: the stopped job had moved it	Z gaat eerst {} terug: de gestopte taak had hem verplaatst
+Connect a laser first (Laser panel)	Verbind eerst een laser (Laserpaneel)
+Nothing to frame	Niets te omlijnen
+Burning the frame outline	De kaderomtrek wordt gebrand
+Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job	Hier starten weet niet waar deze taak begon (Starten vanaf: Huidige positie). Zet Starten vanaf op Bed of Gebruikersoorsprong, of beweeg de kop terug naar het startpunt en brand de hele taak
+The slider is at the end: drag it back to where the job stopped	De schuifregelaar staat aan het eind: sleep hem terug naar waar de taak stopte
+Started from cut {} of {}	Gestart vanaf snede {} van {}
+{} preview.png	{} voorbeeld.png
+Preview picture	Voorbeeldafbeelding
+Nothing to draw	Niets te tekenen
+Stopped. The machine's zero is still where this job put it: press Home before the next job	Gestopt. Het nulpunt van de machine staat nog waar deze taak het zette: druk op Home vóór de volgende taak
+Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start	Halverwege het kader gestopt: de kop is niet terug bij zijn start. Ga naar {}, {} (Laser-tab › Ga naar) vóór Start
+Red pointer pin {} saved (Machine Settings › Galvo)	Pin {} van de rode pointer opgeslagen (Machine-instellingen › Galvo)
+Stop sent to the laser	Stop naar de laser gestuurd
+Sign in to open designs kept in your account.	Log in om ontwerpen uit je account te openen.
+https://gburn.app	https://gburn.app
+https://gburn.app/{}docs/	https://gburn.app/{}docs/
+https://gburn.app/donate/	https://gburn.app/donate/
+Unknown command: {}	Onbekende opdracht: {}
+Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd	Klipper voert bestanden uit, dus er is niets om te verbinden: Bestand › Exporteren › G-code, en start het bestand dan in Mainsail of Fluidd
+Connecting to the xTool M1 at {}… Start sends the job, then press the M1's button	Verbinden met de xTool M1 op {}… Start stuurt de taak, druk daarna op de knop van de M1
+Couldn't reach the M1: {}. Newer M1 firmware (40.18 and later) doesn't take jobs this way; over USB its address is usually 201.234.3.1 (Machine Settings › GRBL network address)	Kon de M1 niet bereiken: {}. Nieuwere M1-firmware (40.18 en later) neemt zo geen taken aan; via USB is zijn adres meestal 201.234.3.1 (Machine-instellingen › GRBL-netwerkadres)
+The xTool M1 needs the desktop app	De xTool M1 heeft de desktop-app nodig
+K40 connected: it takes the head to be at home (top left). Power is the machine's knob	K40 verbonden: hij gaat ervan uit dat de kop op home staat (linksboven). Het vermogen is de knop van de machine
+Couldn't connect: {}	Kon niet verbinden: {}
+The K40 needs the desktop app (USB)	De K40 heeft de desktop-app nodig (USB)
+Galvo: setting up{}	Galvo: wordt ingesteld{}
+with the lens correction	met de lenscorrectie
+(no correction file: pick one in Machine Settings)	(geen correctiebestand: kies er een in de Machine-instellingen)
+The galvo needs the desktop app (USB)	De galvo heeft de desktop-app nodig (USB)
+Connected to the xTool F1 at {}	Verbonden met de xTool F1 op {}
+Couldn't find the F1 on USB (201.234.3.1, 172.25.3.1): {}. Type its address in Machine Settings › GRBL network address	Kon de F1 niet vinden op USB (201.234.3.1, 172.25.3.1): {}. Typ zijn adres in Machine-instellingen › GRBL-netwerkadres
+Type the controller's address in Machine Settings › GRBL network address	Typ het adres van de controller in Machine-instellingen › GRBL-netwerkadres
+Talking to GRBL at {} through GBurn Link on this computer…	Praten met GRBL op {} via GBurn Link op deze computer…
+Connected to GRBL at {}	Verbonden met GRBL op {}
+Type the Ruida's address in Machine Settings › Ruida address (its panel shows it under Network or IP)	Typ het adres van de Ruida in Machine-instellingen › Ruida-adres (zijn scherm toont het onder Network of IP)
+Talking to the Ruida at {} through GBurn Link on this computer…	Praten met de Ruida op {} via GBurn Link op deze computer…
+Talking to the Ruida at {}…	Praten met de Ruida op {}…
+Pick the laser's USB port in the browser's list	Kies de USB-poort van de laser in de lijst van de browser
+That device is for the browser; pick a port here	Dat apparaat is voor de browser; kies hier een poort
+Connected to the simulated laser: jog, frame and run jobs without a machine	Verbonden met de gesimuleerde laser: joggen, kader en taken draaien zonder machine
+Connected to {}	Verbonden met {}
+Driving a laser from the browser comes next (WebSerial); download the G-code or use the desktop app for now	Een laser besturen vanuit de browser komt hierna (WebSerial); download voorlopig de G-code of gebruik de desktop-app
+Row {} of {} burnt: that was the last row	Rij {} van {} gebrand: dat was de laatste rij
+Row {} of {} stamped (next: row {})	Rij {} van {} gestempeld (volgende: rij {})
+Variable text stamped with {} (next: {})	Variabele tekst gestempeld met {} (volgende: {})
+No rows in that file (the first row names the columns)	Geen rijen in dat bestand (de eerste rij geeft de kolommen een naam)
+{} rows; columns {}	{} rijen; kolommen {}
+That isn't a font file GBurn can read (TrueType, OpenType or SHX)	Dat is geen lettertypebestand dat GBurn kan lezen (TrueType, OpenType of SHX)
+Font loaded: {} (Text box › Font)	Lettertype geladen: {} (Tekstvak › Lettertype)
+Type a size for the code	Typ een maat voor de code
+{} added (engrave it with Fill; test-scan a burnt one){}	{} toegevoegd (graveer met Vullen; test-scan een gebrande){}
+QR code	QR-code
+Data Matrix	Data Matrix
+Barcode	Streepjescode
+: its tags change at every Start	: de tags veranderen bij elke Start
+Type a height for the text	Typ een hoogte voor de tekst
+{} isn't on this computer: Liberation Sans used (Font file… loads it)	{} staat niet op deze computer: Liberation Sans gebruikt (Lettertypebestand… laadt het)
+No letters came out (an empty line?)	Er kwamen geen letters uit (een lege regel?)
+Lens correction loaded{}	Lenscorrectie geladen{}
+: field {} mm	: veld {} mm
+Couldn't read the correction file: {}	Kon het correctiebestand niet lezen: {}
+No cut settings found in that library	Geen snij-instellingen gevonden in die bibliotheek
+{} material settings added to the Material Library (Laser › Material Library)	{} materiaalinstellingen toegevoegd aan de materiaalbibliotheek (Laser › Materiaalbibliotheek)
+{} uses a controller GBurn doesn't drive yet ({}): design here, export SVG / DXF for its own software	{} gebruikt een controller die GBurn nog niet aanstuurt ({}): ontwerp hier, exporteer SVG / DXF voor zijn eigen software
+Disconnect first, then choose the machine	Verbreek eerst de verbinding, kies dan de machine
+{}: {} × {} mm{} set. Save as a new machine keeps it; check the work area against your machine.	{}: {} × {} mm{} ingesteld. Opslaan als nieuwe machine bewaart het; controleer het werkgebied bij je machine.
+lens field	lensveld
+Opened. It was made for {}, but another laser is connected: disconnect to switch	Geopend. Het is gemaakt voor {}, maar een andere laser is verbonden: verbreek de verbinding om te wisselen
+Opened. Machine switched to {}, the laser this design is for	Geopend. Machine gewisseld naar {}, de laser waarvoor dit ontwerp is
+Opened. This design is for {}: choose it under Laser › Choose Your Machine (it isn't one of your saved machines)	Geopend. Dit ontwerp is voor {}: kies hem onder Laser › Kies je machine… (het is niet een van je opgeslagen machines)
+Nothing left: the shapes don't overlap, or they aren't closed	Niets over: de vormen overlappen niet, of zijn niet gesloten
+No duplicates or specks{}	Geen duplicaten of spikkels{}
+({} open paths: Shapes › Close Paths)	({} open paden: Vormen › Paden sluiten)
+Deleted {} duplicates and {} specks	{} duplicaten en {} spikkels verwijderd
+Joined into {} paths	Samengevoegd tot {} paden
+Paths closed	Paden gesloten
+{} shapes welded into {}	{} vormen gelast tot {}
+Simplified: {} points now	Vereenvoudigd: nu {} punten
+No open paths in the selection	Geen open paden in de selectie
+Nothing to weld: select closed shapes	Niets te lassen: selecteer gesloten vormen
+Nothing to simplify	Niets te vereenvoudigen
+Select the object and the path	Selecteer het object en het pad
+Select the object as well as the path	Selecteer naast het pad ook het object
+Type how many copies (1 to 2000)	Typ hoeveel kopieën (1 tot 2000)
+{} copies along the path	{} kopieën langs het pad
+Nothing to nest	Niets te nesten
+Over 300 parts: use Nest on the Bed (by boxes)	Meer dan 300 delen: gebruik Nesten op het bed (op vakken)
+Nested by shape; {} parts didn't fit and stayed where they were	Genest op vorm; {} delen pasten niet en bleven waar ze waren
+{} parts nested by their shapes	{} delen op hun vorm genest
+Nested; {} parts didn't fit on the bed and stayed where they were	Genest; {} delen pasten niet op het bed en bleven waar ze waren
+{} parts nested on the bed	{} delen op het bed genest
+Sides and radius must be numbers	Zijden en straal moeten getallen zijn
+Type a distance	Typ een afstand
+Nothing came out of the offset (too far inward?)	Er kwam niets uit de offset (te ver naar binnen?)
+Type a radius	Typ een straal
+Nothing to trace: try the other threshold, or trace the light parts	Niets om over te trekken: probeer de andere drempel, of trek de lichte delen over
+Traced {} {} onto the Trace layer (grouped)	{} {} overgetrokken op de laag Trace (gegroepeerd)
+centre lines	middellijnen
+Columns and rows are whole numbers, the gap a length	Kolommen en rijen zijn hele getallen, de tussenruimte een lengte
+Count is a whole number, the radius a length	Het aantal is een heel getal, de straal een lengte
+Every box needs a number	Elk vak heeft een getal nodig
+Material test: {} cells, one layer each. Burn it, then read the best cell's settings off its layer.	Materiaaltest: {} cellen, elk een laag. Brand het en lees dan de instellingen van de beste cel van zijn laag.
+Start and end Z are lengths, steps a whole number	Begin- en eind-Z zijn lengtes, stappen een heel getal
+Intervals and size are lengths, steps a whole number	Afstanden en grootte zijn lengtes, stappen een heel getal
+That file is over 100 MB: not opened	Dat bestand is groter dan 100 MB: niet geopend
+{} as a depth map ({} × {}): Grayscale or 3D slices burns the dark parts deepest	{} als dieptekaart ({} × {}): Grijstinten of 3D-plakken branden de donkere delen het diepst
+Couldn't read {}: {}	Kon {} niet lezen: {}
+Picture replaced with {}	Afbeelding vervangen door {}
+Background photo added (never burnt): size it to the bed or the object, then Edit › Lock it	Achtergrondfoto toegevoegd (nooit gebrand): maak haar zo groot als het bed of het object, dan Bewerken › Vergrendelen
+Traced {}	{} overgetrokken
+Added {} on the Image layer: set its size in the panel, the dither and interval on the layer	{} toegevoegd op de Beeld-laag: stel de maat in in het paneel, de dithering en lijnafstand op de laag
+Opened {}	{} geopend
+Couldn't open {}: {}	Kon {} niet openen: {}
+{} open paths joined or closed	{} open paden samengevoegd of gesloten
+{}Imported {} shapes from {}{}	{}{} vormen uit {} geïmporteerd{}
+Couldn't import {}: {}	Kon {} niet importeren: {}
+A job is running: no file window now, it would keep you from pressing Stop. Finish or stop the job first	Er loopt een taak: nu geen bestandsvenster, dat zou je beletten op Stop te drukken. Maak de taak af of stop haar eerst
+Can't show a file box: this computer has neither xdg-desktop-portal nor zenity. Install one (sudo apt install zenity) and try again	Kan geen bestandsvenster tonen: deze computer heeft geen xdg-desktop-portal en geen zenity. Installeer er een (sudo apt install zenity) en probeer opnieuw
+Couldn't open: {}	Kon niet openen: {}
+Couldn't save: {}	Kon niet opslaan: {}
+Not saved: {} is there already. Save As… again under another name	Niet opgeslagen: {} bestaat al. Opslaan als… opnieuw met een andere naam
+Exported {} to {}	{} geëxporteerd naar {}
+Couldn't export: {}	Kon niet exporteren: {}
+Exported {}; running your program on it…	{} geëxporteerd; je programma wordt erop uitgevoerd…
+Not a GBurn settings file	Geen GBurn-instellingenbestand
+Disconnect the laser first: the file replaces its machine settings	Verbreek eerst de verbinding met de laser: het bestand vervangt zijn machine-instellingen
+Settings imported: {} machines, {} materials	Instellingen geïmporteerd: {} machines, {} materialen
+{} has no G-code lines	{} heeft geen G-code-regels
+“{}” added to My art ({} shapes)	„{}” toegevoegd aan Mijn ontwerpen ({} vormen)
+{} has no outlines	{} heeft geen omtrekken
+Found {} on {}{}: press Connect	{} gevonden op {}{}: druk op Verbinden
+(and {} more)	(en {} meer)
+No GRBL laser answered at {} baud: is it on and plugged in? (Ruida lasers on the network aren't found this way: type the address in Machine Settings)	Geen GRBL-laser antwoordde op {} baud: staat hij aan en is hij aangesloten? (Ruida-lasers op het netwerk worden zo niet gevonden: typ het adres in de Machine-instellingen)
+This design is too big for the safety copy a crash would bring back: save it now and then	Dit ontwerp is te groot voor de veiligheidskopie die een crash zou terughalen: sla af en toe op
+Couldn't save to your account: the design is too big for it (big pictures?). File › Save As… or Download a Copy keeps it on this computer	Kon niet in je account opslaan: het ontwerp is er te groot voor (grote afbeeldingen?). Bestand › Opslaan als… of Een kopie downloaden houdt het op deze computer
+Saving to your account…	Opslaan in je account…
+Saved to your account: {}	Opgeslagen in je account: {}
+Not saved yet: this design was changed somewhere else	Nog niet opgeslagen: dit ontwerp is ergens anders gewijzigd
+Not saved to your account. File › Save to Account asks again	Niet in je account opgeslagen. Bestand › Opslaan in account vraagt het opnieuw
+Couldn't save to your account: {}	Kon niet in je account opslaan: {}
+Couldn't open the design from your account: {}	Kon het ontwerp niet uit je account openen: {}
+Couldn't rename: {}	Kon niet hernoemen: {}
+Renamed to {}	Hernoemd naar {}
+The design you had open is in your account: sign in to open it (File › Open from Account)	Het ontwerp dat je open had staat in je account: log in om het te openen (Bestand › Openen uit account)
+Opening the drawing from GCarve…	De tekening uit GCarve wordt geopend…
+The update is installed: it starts when you quit GBurn	De update is geïnstalleerd: hij start wanneer je GBurn sluit
+Click right on a line to trim it	Klik precies op een lijn om die te trimmen
+Automation couldn't listen on port 19840: {}	Automatisering kon niet luisteren op poort 19840: {}
+Warp done	Vervorming klaar
+Cropped to {} × {}	Bijgesneden tot {} × {}
+Path closed	Pad gesloten
+Paths joined	Paden samengevoegd
+Circle Ø {} added	Cirkel Ø {} toegevoegd
+{} in order; Enter when done	{} in volgorde; Enter als je klaar bent
+Mark {} found at {}, {}	Merkteken {} gevonden op {}, {}
+Now drag a point of the selection round the pivot (⇧ also scales)	Sleep nu een punt van de selectie rond het draaipunt (⇧ schaalt ook)
+The picture changed: crop left off	De afbeelding is veranderd: bijsnijden afgebroken
+Guide at {} = {}	Hulplijn op {} = {}
+Moved Δx {}, Δy {} (at {}, {})	Verplaatst Δx {}, Δy {} (op {}, {})
+Guide removed	Hulplijn verwijderd
+{} points picked	{} punten gekozen
+Crop cancelled	Bijsnijden geannuleerd
+Warp cancelled	Vervormen geannuleerd
+open path	open pad
+Sizes must be numbers (12, 1/2in, 30mm)	Maten moeten getallen zijn (12, 1/2in, 30mm)
+X and Y must be numbers (12, 1/2in, 30mm)	X en Y moeten getallen zijn (12, 1/2in, 30mm)
+A job is running, so the window stays open (⌘Q stops the job and quits)	Er loopt een taak, dus het venster blijft open (⌘Q stopt de taak en sluit)
+Not written: settings can't change during a job	Niet geschreven: instellingen kunnen niet veranderen tijdens een taak
+Saved the template “{}”	Sjabloon „{}” opgeslagen
+User origin set at the centre, {}, {}	Gebruikersoorsprong gezet in het midden, {}, {}
+Click mark {} on the camera image	Klik op merkteken {} op het camerabeeld
+Design lined up with the sheet: Frame to check, then Start	Ontwerp uitgelijnd op de plaat: controleer met Kader, dan Start
+Select the shapes to repeat first	Selecteer eerst de vormen om te herhalen
+Saved “{}” to the Material Library	„{}” opgeslagen in de materiaalbibliotheek
+Not saved: this browser's storage or the disk is full. Delete old templates or art, then try again	Niet opgeslagen: de opslag van deze browser of de schijf is vol. Verwijder oude sjablonen of ontwerpen en probeer het opnieuw
+No board output (1–15) lit a red pointer. Some galvos (Thunder Aurora among them) have a fixed red dot that isn't wired to the board: there Frame only moves the mirrors (the clicks you hear) and no outline lights up	Geen uitgang van de kaart (1–15) deed een rode pointer branden. Sommige galvo's (waaronder Thunder Aurora) hebben een vaste rode stip die niet op de kaart is aangesloten: daar beweegt Kader alleen de spiegels (de klikken die je hoort) en licht er geen omtrek op
+Trying pin {} for the red pointer: press Stop when the dot shows	Pin {} wordt geprobeerd voor de rode pointer: druk op Stop als de stip verschijnt
+Homing (Machine Settings › Home when connecting)	Referentie zoeken (Machine-instellingen › Home bij verbinden)
+Typing W or H, or dragging a corner, keeps the proportions (hold Shift while dragging for the opposite)	Als je B of H typt of een hoek sleept, blijven de verhoudingen behouden (houd Shift ingedrukt bij het slepen voor het omgekeerde)
+Your after-export program	Je programma na het exporteren
+. The job stopped part way: reconnect, then Preview › ··· › Start here (the slider is where the lines stopped: move it back a little, the controller had some queued)	. De taak stopte halverwege: verbind opnieuw, dan Voorbeeld › ··· › Hier starten (de schuifregelaar staat waar de regels stopten: zet hem een beetje terug, de controller had er nog een paar in de wachtrij)
+If your laser isn't in the browser's list: use a USB data cable (not charge-only), switch the laser on, install its USB driver (CH340 or CP210x on Windows), then Connect again; the GBurn desktop app also works	Staat je laser niet in de lijst van de browser: gebruik een USB-datakabel (niet alleen laden), zet de laser aan, installeer zijn USB-stuurprogramma (CH340 of CP210x op Windows), dan opnieuw Verbinden; de GBurn-desktop-app werkt ook
+Another tab or program (GBurn, LightBurn, LaserGRBL) may have it: close them, unplug the laser's USB and plug it in again, then try again; if it keeps failing, reinstall the laser's USB driver (CH340 or CP210x) or try the GBurn desktop app	Een ander tabblad of programma (GBurn, LightBurn, LaserGRBL) heeft hem misschien: sluit ze, trek de USB van de laser eruit en steek hem er weer in, probeer dan opnieuw; blijft het mislukken, installeer dan het USB-stuurprogramma van de laser (CH340 of CP210x) opnieuw of probeer de GBurn-desktop-app
+Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)	Linux: een ander programma kan de poort vasthouden, je hebt misschien de groep dialout nodig (sudo usermod -aG dialout $USER, dan uit- en weer inloggen), of brltty pakt de USB-chip van de laser (sudo apt remove brltty, en steek de laser daarna opnieuw in)
+The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop	De taak is gepauzeerd: de computer sliep. Controleer eerst de laser en het materiaal, druk dan op Hervatten of Stop
+Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off	Kon de Stop niet bevestigen: controleer of de laser gestopt is. Zo niet, gebruik de eigen Stop of noodstop, of zet hem uit
+The galvo is still being set up: press Start again in a moment	De galvo wordt nog ingesteld: druk zo nog eens op Start
+this browser has no Web Serial: use Chrome, Edge or Brave on a computer, or the desktop app	deze browser heeft geen Web Serial: gebruik Chrome, Edge of Brave op een computer, of de desktop-app
+this browser has no Web Serial: use Chrome or Edge on a computer, or the desktop app	deze browser heeft geen Web Serial: gebruik Chrome of Edge op een computer, of de desktop-app
+Frame stopped: the computer was asleep	Kader gestopt: de computer sliep
+Stopping the laser, then disconnecting…	De laser wordt gestopt, dan verbroken…
+The M1 homes by itself at each job	De M1 zoekt zelf referentie bij elke taak
+Jogging isn't available on the M1 from GBurn (its single commands aren't confirmed)	Joggen kan niet op de M1 vanuit GBurn (zijn losse commando's zijn niet bevestigd)
+The controller hasn't said where the head is yet: try again in a moment	De controller heeft nog niet gemeld waar de kop is: probeer het zo nog eens
+The galvo is still being set up: press Frame again in a moment	De galvo wordt nog ingesteld: druk zo nog eens op Kader
+Frame isn't available on the M1 from GBurn: check the placement with xTool's camera view or Simulate	Kader kan niet op de M1 vanuit GBurn: controleer de plaatsing met de cameraweergave van xTool of met Simuleren
+Pause the M1 with its own button	Pauzeer de M1 met zijn eigen knop
+Resume the M1 with its own button	Hervat de M1 met zijn eigen knop
+Resumed	Hervat
+Stopped	Gestopt
+Frame stopped: the browser tab was hidden	Kader gestopt: het browsertabblad was verborgen
+The job is paused: the browser tab was hidden or the computer slept, and then it can't feed the laser. Check the laser, then press Resume and keep this tab in view	De taak is gepauzeerd: het browsertabblad was verborgen of de computer sliep, en dan kan hij de laser niet voeden. Controleer de laser, druk dan op Hervatten en houd dit tabblad in beeld
+Stopped and disconnected	Gestopt en verbroken
+Talking to the Ruida on {}…	Praten met de Ruida op {}…
+No port picked. {PORT_LIST_HINT}	Geen poort gekozen. {PORT_LIST_HINT}
+Couldn't open the port: {}. {}	Kon de poort niet openen: {}. {}
+The laser's board restarted when its port opened: connecting again…	De kaart van de laser herstartte toen de poort openging: opnieuw verbinden…
+Lost the port after {} s: {}.{}	Poort kwijt na {} s: {}.{}
+Galvo ready	Galvo klaar
+Galvo failed: {}	Galvo mislukt: {}
+The job is on the M1: press its button when it lights blue	De taak staat op de M1: druk op de knop als die blauw oplicht
+Couldn't open {} again after the board restarted: {}	Kon {} niet opnieuw openen nadat de kaart herstartte: {}
+The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?	De poort is open, maar geen antwoord van een laser: staat hij aan, is dit zijn poort, en klopt de baudrate (Machine-instellingen › Controller, meestal 115200)?
+Lost the laser: {}{}.{}	Laser kwijt: {}{}.{}
+The laser hasn't answered for 5 s and the job may have stopped anywhere. Go and look at it now: is it on, is the cable or Wi-Fi fine? Stop ends the job here	De laser heeft 5 s niet geantwoord en de taak kan overal gestopt zijn. Ga nu kijken: staat hij aan, is de kabel of wifi in orde? Stop beëindigt de taak hier
+Paused, beam off. Laser mode is off on the controller ($32=0), so Resume can leave a mark: for the next job set $32 to 1 (Laser › Controller › GRBL Settings)	Gepauzeerd, straal uit. De lasermodus staat uit op de controller ($32=0), dus Hervatten kan een spoor achterlaten: zet voor de volgende taak $32 op 1 (Laser › Controller › GRBL-instellingen)
+The xTool F1 stopped answering (no ok in {} s): job stopped. Is it on firmware before 40.51?	De xTool F1 antwoordt niet meer (geen ok in {} s): taak gestopt. Heeft hij firmware van vóór 40.51?
+Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its power). Home it, or check where the head is, before the next Start	Taak gestopt: de laser is vanzelf herstart (noodstop, resetknop of een dip in de stroom). Voer Home uit, of controleer waar de kop is, vóór de volgende Start
+Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	Taak door de laser gestopt ({} {}). Druk op Stop om hem te resetten, dan Home of Ontgrendelen
+xTool: the lid is open (close it to jog, frame or burn)	xTool: de klep is open (sluit haar om te joggen, te kaderen of te branden)
+xTool: FLAME ALARM	xTool: VLAMALARM
+The xTool cancelled the job: is the lid shut and the base / riser switch in place?	De xTool heeft de taak afgebroken: is de klep dicht en zit de onder- / verhogingsschakelaar op zijn plaats?
+Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	Taak gestopt: de laser is vanzelf herstart (resetknop of een dip in de stroom). Voer Home uit, of controleer waar de kop is, vóór de volgende Start
+Job stopped by the laser: {}	Taak door de laser gestopt: {}
+Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	De lasermodus staat uit op de controller ($32=0): hoeken en beginpunten branden donkere stippen. Laser › Controller › GRBL-instellingen: zet $32 op 1
+Frame stopped: the laser refused a line ({})	Kader gestopt: de laser weigerde een regel ({})
+No answer. Is it on, and really a Ruida? For a diode laser: Disconnect, then pick GRBL over USB	Geen antwoord. Staat hij aan, en is het echt een Ruida? Voor een diodelaser: Verbreken, kies dan GRBL via USB
+Run	Bezig
+Jog	Joggen
+Idle	Inactief
+The controller keeps refusing the data (checksum): a bad cable or Wi-Fi bridge, or a controller that scrambles differently (Machine Settings › Ruida)	De controller blijft de gegevens weigeren (checksum): een slechte kabel of wifi-bridge, of een controller die anders versleutelt (Machine-instellingen › Ruida)
+USB write: no answer from the board	USB schrijven: geen antwoord van de kaart
+USB read: {} bytes	USB lezen: {} bytes
+its set-up didn't finish, so nothing was started. Disconnect, then Connect again	het instellen is niet voltooid, dus er is niets gestart. Verbreek de verbinding en Verbinden opnieuw
+Setting up…	Instellen…
+Failed	Mislukt
+Moving	In beweging
+Hold	Vasthouden
+The head stopped part way through the last move: press Home first, then Start	De kop stopte halverwege de laatste beweging: eerst Home, dan Start
+The Pause didn't reach the K40: check that it has stopped. If not, switch it off	De Pauze kwam niet bij de K40 aan: controleer of hij gestopt is. Zo niet, zet hem uit
+Lost the K40: {}	K40 kwijt: {}
+The K40 board keeps refusing the data (checksum): try another USB cable or port	De K40-kaart blijft de gegevens weigeren (checksum): probeer een andere USB-kabel of poort
+No answer from the K40 board (status {}): is it switched on?	Geen antwoord van de K40-kaart (status {}): staat hij aan?
+The K40 board never reported the job done	De K40-kaart meldde de taak nooit als klaar
+Still connecting to the M1: try again in a moment	Nog aan het verbinden met de M1: probeer het zo nog eens
+The M1 is busy ({}): wait for it to finish or Stop	De M1 is bezig ({}): wacht tot het klaar is of Stop
+Press the button on the M1 when it lights blue	Druk op de knop van de M1 als die blauw oplicht
+Sending the job…	Taak wordt verzonden…
+Running	Bezig
+Asleep	Slaapt
+Working	Werkt
+{} answered {} but not like an xTool M1	{} antwoordde {} maar niet als een xTool M1
+The M1 reports {}	De M1 meldt {}
+Couldn't reach the M1 at {}: {}	Kon de M1 niet bereiken op {}: {}
+The M1 stopped answering: {}	De M1 antwoordt niet meer: {}
+The M1 refused the job ({}): {}	De M1 weigerde de taak ({}): {}
+the file name has no extension (.svg, .dxf, .png…) and GBurn can't tell its type	de bestandsnaam heeft geen extensie (.svg, .dxf, .png…) en GBurn kan het type niet herkennen
+can't open .{} files	kan geen .{}-bestanden openen
+there is nothing in it to cut or engrave{}	er is niets in te snijden of graveren{}
+Gerber	Gerber
+it is damaged or not a GBurn design ({})	het is beschadigd of geen GBurn-ontwerp ({})
+it was made with a newer GBurn: update GBurn (Help › Check for Updates), then open it	het is gemaakt met een nieuwere GBurn: werk GBurn bij (Help › Check for Updates) en open het dan
+its pictures don't burn: they need an Image layer	de afbeeldingen worden niet gebrand: ze hebben een laag Beeld nodig
+its outlines don't burn: they need a Line or Fill layer	de omtrekken worden niet gebrand: ze hebben een laag Lijn of Vullen nodig
+On the layer {}: only pictures burn on an Image layer	Op de laag {}: op een laag Beeld worden alleen afbeeldingen gebrand
+{} shapes smoothed	{} vormen gladgemaakt
+Sign in (a free account is enough) to keep designs in your account.	Log in (een gratis account is genoeg) om ontwerpen in je account te bewaren.
+You were signed out after a while without use. Sign in again to save or open designs; your design is still here.	Je bent uitgelogd na een tijdje zonder gebruik. Log opnieuw in om ontwerpen op te slaan of te openen; je ontwerp staat er nog.
+Travel (beam off)	Verplaatsing (straal uit)
+{name} delay, µs	Vertraging {name}, µs
+points	punten
+not set	niet ingesteld
+Loading…	Laden…
+No designs saved yet: File › Save to Account.	Nog geen ontwerpen opgeslagen: Bestand › Opslaan in account.
+in	in
+in / pass	in / gang
+in Ø	in Ø
+in X, Y on the bed	in X, Y op het bed
+mm X, Y on the bed	mm X, Y op het bed
+Update	Bijwerken
+Make the array	Array maken
+Focus Test	Focustest
+Interval Test	Lijnafstandtest
+in from the beam	in vanaf de straal
+in (GRBL)	in (GRBL)
+A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Een raster van vakjes, elk op een eigen laag met de instellingen van de huidige laag en twee gewijzigde waarden. Brand het in het materiaal en lees de instellingen van het beste vakje af van zijn laag.
+Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Balken op de huidige laag (gebruik Vullen), met een stille zone van 10 balken aan elke kant. Bredere balken scannen makkelijker: 0.3 mm en meer op hout.
+Centre	Midden
+Closed path	Gesloten pad
+Distance (+ out, − in)	Afstand (+ naar buiten, − naar binnen)
+Dual Star	Dubbele ster
+End Z	Eind-Z
+Exclude	Uitsluiten
+First − rest	Eerste − rest
+G-code laser (GRBL, Marlin, xTool…)	G-code-laser (GRBL, Marlin, xTool…)
+GRBL, grblHAL or FluidNC	GRBL, grblHAL of FluidNC
+Gap	Tussenruimte
+Gap across	Tussenruimte breedte
+Gap up	Tussenruimte hoogte
+Hexagon	Zeshoek
+Largest interval	Grootste lijnafstand
+Left	Links
+New thickness	Nieuwe dikte
+No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.	Nog geen gebruikersoorsprong: verbind, jog naar de plek en druk op Oorsprong zetten in het laserpaneel, of rechtsklik op een plek op het canvas.
+Octagon	Achthoek
+Offset Shapes	Vormen verschuiven
+Old thickness	Oude dikte
+Overlap	Overlap
+Pentagon	Vijfhoek
+Rest − first	Rest − eerste
+Right	Rechts
+Round Corners	Hoeken afronden
+Smallest interval	Kleinste lijnafstand
+Square size	Vakjesgrootte
+Squares	Vakjes
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Vierkantjes op de huidige laag (gebruik Vullen). Kleiner dan een QR-code voor dezelfde tekst: serienummers op metalen onderdelen. Vierkantjes van 0.25 mm en meer met een fiberlaser.
+Squares on the current layer (use Fill); the quiet zone is included in the size.	Vierkantjes op de huidige laag (gebruik Vullen); de stille zone zit bij de grootte inbegrepen.
+Start Z	Start-Z
+Steps	Stappen
+Triangle	Driehoek
+User origin: the job's origin point goes to {}, {} (Set origin in the Laser panel, or right-click the canvas). Ruida: its own panel origin (D8 11).	Gebruikersoorsprong: het oorsprongpunt van de taak gaat naar {}, {} (Oorsprong zetten in het laserpaneel, of rechtsklik op het canvas). Ruida: de oorsprong van zijn eigen paneel (D8 11).
+Within ±	Binnen ±
+bottom	onder
+bottom to top	van onder naar boven
+corner	hoek
+either way	beide kanten op
+jump	sprong
+left to right	van links naar rechts
+middle	midden
+nearest next	dichtstbijzijnde
+off	uit
+on	aan
+right to left	van rechts naar links
+top	boven
+top to bottom	van boven naar onder
+Mark {}	Merkteken {}
+design {}	ontwerp {}
+laser {}	laser {}
+Cut Settings: layer {}	Snij-instellingen: laag {}
+Cells use the current layer's mode ({}).	De vakjes gebruiken de modus van de huidige laag ({}).

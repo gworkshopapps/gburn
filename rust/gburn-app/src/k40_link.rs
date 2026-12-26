@@ -261,6 +261,7 @@ impl K40 {
     /// Drop what's waiting, then `I` (the board's interrupt: it stops and empties its buffer).
     pub fn stop(&mut self) {
         let moving = self.busy() || self.running();
+        self.error.clear(); // an earlier Stop's: this one says for itself how it went
         self.queue.clear();
         (self.pending, self.finishing) = (None, None);
         let sent = self.usb.write(&k40::frame(b"I").bytes);

@@ -1,0 +1,138 @@
+A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.
+Add
+Angle °
+Apply
+Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.
+Between rows
+Centre
+Click it…
+Close path
+Closed path
+Columns
+Connect
+Cut length
+Depth
+Design
+Disconnect
+Distance (+ out, − in)
+Done
+Drop the curve handles: straight lines meet here
+Dual Star
+End Z
+Every
+Exclude
+Favourite: keeps this machine at the top of the list
+Finger width
+First − rest
+Focus Test
+Fold the jog pad and Start from away
+G-code laser (GRBL, Marlin, xTool…)
+GRBL, grblHAL or FluidNC
+Gap
+Gap across
+Gap up
+General
+Give the point curve handles along its neighbours
+Height
+Hexagon
+Hidden. Click to show it.
+Interval Test
+Keyboard shortcuts
+Largest interval
+Laser
+Layers and settings
+Left
+Left between cuts
+Loading…
+Looser fit
+Make corner
+Make smooth
+Make the array
+Material thickness
+New thickness
+Next
+No designs saved yet: File › Save to Account.
+No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.
+Not a favourite any more
+Octagon
+Offset Shapes
+Old thickness
+On the camera
+Open path
+Output off: designed, not burnt. Click to send it.
+Output on: this layer is sent to the laser. Click to leave it out.
+Overlap
+Pause
+Pentagon
+Play
+Polygon
+Rectangle
+Rest − first
+Resume
+Right
+Round Corners
+Rows
+Show the jog pad and Start from
+Show the side panel
+Shown. Click to hide the layer in the design.
+Sign in (a free account is enough) to keep designs in your account.
+Sign in to open designs kept in your account.
+Size
+Skew across
+Skew up
+Smallest interval
+Square size
+Squares
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.
+Squares on the current layer (use Fill); the quiet zone is included in the size.
+Star
+Start
+Start Z
+Start · rotary
+Steps
+Switched off: not burnt
+Travel (beam off)
+Triangle
+Union
+Update
+User origin: the job's origin point goes to {}, {} (Set origin in the Laser panel, or right-click the canvas). Ruida: its own panel origin (D8 11).
+Width
+Within ±
+You were signed out after a while without use. Sign in again to save or open designs; your design is still here.
+bottom
+bottom to top
+corner
+either way
+front left
+front right
+goes to the user origin
+in (GRBL)
+in / pass
+in X, Y on the bed
+in from the beam
+in Ø
+jump
+left to right
+middle
+mm (GRBL)
+mm / pass
+mm X, Y on the bed
+mm from the beam
+mm Ø
+nearest next
+not set
+off
+on
+points
+rear left
+rear right
+right to left
+starts at the head
+top
+top to bottom
+{name} delay, µs
+Mark {}
+design {}
+laser {}
+Cut Settings: layer {}
+Cells use the current layer's mode ({}).

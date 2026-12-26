@@ -848,10 +848,12 @@ impl Ruida {
     fn fail(&mut self, why: &str) {
         self.error = why.to_string();
         self.note(why);
+        // (a paused job that wasn't all over yet: Resume went on with an empty queue, and it "ran" for ever)
+        let cut_short = self.phase == Phase::Sending || self.phase == Phase::Paused && self.acked < self.total;
         self.queue.clear();
         (self.ctrl_front, self.ctrl_next) = (0, 0);
         self.flight = None;
-        if self.phase == Phase::Sending {
+        if cut_short {
             self.phase = Phase::Failed;
         }
     }

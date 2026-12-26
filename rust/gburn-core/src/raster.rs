@@ -149,6 +149,14 @@ impl Raster {
         Ok(Raster::from_gray(w, h, &px))
     }
     /// The picture as it is (no adjustments) as a PNG.
+    /// The picture with its sliders and the layer's Negative worked in: for a program that is told neither (LightBurn)
+    pub fn png_as_burnt(&self, negative: bool) -> Option<Vec<u8>> {
+        let mut px = self.adjusted()?;
+        if negative {
+            px.iter_mut().for_each(|p| *p = 255 - *p);
+        }
+        Raster::from_gray(self.w, self.h, &px).png()
+    }
     pub fn png(&self) -> Option<Vec<u8>> {
         let img = image::GrayImage::from_raw(self.w, self.h, self.pixels()?)?;
         let mut out = std::io::Cursor::new(Vec::new());
@@ -190,7 +198,8 @@ impl Raster {
     /// The picture placed over `r`, moved by `m` when that turns, mirrors or skews it: the pixels are resampled
     /// (nearest) onto a new upright grid round the moved box, white outside, same pixel density. None = nothing to
     /// bake (a plain move / positive scale: the box alone carries it) or no pixels.
-    pub fn transformed(&self, r: &Rect, m: &Affine) -> Option<(Raster, Rect)> {
+    /// `blank`: the shade of what lies outside the old picture: the one that doesn't burn (black on a negative layer)
+    pub fn transformed(&self, r: &Rect, m: &Affine, blank: u8) -> Option<(Raster, Rect)> {
         if m.b.abs() < 1e-12 && m.c.abs() < 1e-12 && m.a > 0.0 && m.d > 0.0 {
             return None;
         }
@@ -215,7 +224,7 @@ impl Raster {
             let (x, y) = (p.x - m.e, p.y - m.f);
             pt((m.d * x - m.c * y) / det, (-m.b * x + m.a * y) / det)
         };
-        let mut out = vec![255u8; nw * nh];
+        let mut out = vec![blank; nw * nh];
         for j in 0..nh {
             for i in 0..nw {
                 let q = inv(pt(nr.x0 + (i as f64 + 0.5) * nr.w() / nw as f64, nr.y1 - (j as f64 + 0.5) * nr.h() / nh as f64));
@@ -228,12 +237,12 @@ impl Raster {
         Some((Raster { gray: gcarve_core::photo::b64_encode(&out).into(), w: nw as u32, h: nh as u32, ..self.clone() }, nr))
     }
     /// The picture (placed over `r`) with every pixel outside the closed `polys` turned white: a picture cut to a shape.
-    pub fn masked(&self, r: &Rect, polys: &[Vec<Pt>]) -> Option<Raster> {
+    pub fn masked(&self, r: &Rect, polys: &[Vec<Pt>], blank: u8) -> Option<Raster> {
         let mut px = self.pixels()?;
         let keep = inside_mask(polys, r, self.w as usize, self.h as usize);
         for (p, k) in px.iter_mut().zip(keep) {
             if !k {
-                *p = 255;
+                *p = blank;
             }
         }
         Some(Raster { gray: gcarve_core::photo::b64_encode(&px).into(), ..self.clone() })
@@ -710,7 +719,7 @@ pub fn raster_strokes_at(raster: &Raster, r: &Rect, interval: f64, mode: Dither,
     let base = Raster { halftone: raster.halftone, ..Raster::from_gray(raster.w, raster.h, &px) };
     let (cx, cy) = ((r.x0 + r.x1) / 2.0, (r.y0 + r.y1) / 2.0);
     let about = |rad: f64| Affine::translate(cx, cy).then(&Affine::rotate(rad)).then(&Affine::translate(-cx, -cy));
-    let Some((t, tr)) = base.transformed(r, &about(-a.to_radians())) else { return Vec::new() };
+    let Some((t, tr)) = base.transformed(r, &about(-a.to_radians()), 255) else { return Vec::new() };
     let back = about(a.to_radians());
     let mut out = raster_strokes(&t, &tr, interval, mode, false, overscan, one_way, layer);
     out.iter_mut().for_each(|s| s.pts.iter_mut().for_each(|p| *p = back.apply(*p)));
@@ -1057,13 +1066,13 @@ mod tests {
         // 2 × 1 px over a 2 × 1 mm box: black left, white right
         let p = Raster::from_gray(2, 1, &[0, 255]);
         let r = Rect { x0: 0.0, y0: 0.0, x1: 2.0, y1: 1.0 };
-        assert!(p.transformed(&r, &Affine::scale(2.0, 3.0)).is_none(), "a plain stretch needs no resampling");
+        assert!(p.transformed(&r, &Affine::scale(2.0, 3.0), 255).is_none(), "a plain stretch needs no resampling");
         let mirror = Affine::translate(2.0, 0.0).then(&Affine::scale(-1.0, 1.0));
-        let (m, mb) = p.transformed(&r, &mirror).unwrap();
+        let (m, mb) = p.transformed(&r, &mirror, 255).unwrap();
         assert_eq!((m.w, m.h, m.pixels().unwrap()), (2, 1, vec![255, 0]));
         assert!((mb.x0, mb.x1) == (0.0, 2.0));
         // a quarter turn anticlockwise: the left (black) end goes to the bottom, row 0 is the top
-        let (t, tb) = p.transformed(&r, &Affine::rotate(std::f64::consts::FRAC_PI_2)).unwrap();
+        let (t, tb) = p.transformed(&r, &Affine::rotate(std::f64::consts::FRAC_PI_2), 255).unwrap();
         assert_eq!((t.w, t.h, t.pixels().unwrap()), (1, 2, vec![255, 0]));
         assert!((tb.w() - 1.0).abs() < 1e-9 && (tb.h() - 2.0).abs() < 1e-9);
     }
@@ -1123,7 +1132,7 @@ mod tests {
         assert_eq!(pic.pixels().unwrap().iter().filter(|p| **p == 0).count(), 48);
         // masking a grey picture to the inner square: only that stays grey
         let grey = Raster::from_gray(10, 10, &[100u8; 100]);
-        let cut = grey.masked(&r, &[sq(3.0, 7.0)]).unwrap().pixels().unwrap();
+        let cut = grey.masked(&r, &[sq(3.0, 7.0)], 255).unwrap().pixels().unwrap();
         assert_eq!(cut.iter().filter(|p| **p == 100).count(), 16);
         assert_eq!(cut.iter().filter(|p| **p == 255).count(), 84);
         // cropping to 2.5..7.5 snaps out to pixels 2..8, rows counted from the top

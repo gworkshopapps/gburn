@@ -1272,3 +1272,793 @@ GBurn never saves an older copy over newer work in your account without asking. 
 A variable text runs along a shape that was deleted: it burns as it stands, its number or name doesn't change	可変テキストが沿っていた図形は削除されています：番号や名前は変わらず、今のまま加工されます
 {font} isn't on this computer: variable text burns in Liberation Sans	{font} はこのコンピューターにありません：可変テキストは Liberation Sans で加工されます
 A QR code or barcode has nothing to burn: its text is empty this time, or that kind of code can't hold it	QRコードまたはバーコードに加工する内容がありません：今回はテキストが空か、その種類のコードでは表せません
+Is the laser on and in the same network as this computer, and is its address right (Machine Settings › Controller)? On a Mac: System Settings › Privacy & Security › Local Network must allow GBurn	レーザーの電源は入っていて、このコンピューターと同じネットワークにあり、アドレスは正しいですか(マシン設定 › コントローラー)? Mac の場合:システム設定 › プライバシーとセキュリティ › ローカルネットワーク で GBurn を許可する必要があります
+Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more	レーザーの電源は入っていて、USB ケーブルは接続されていますか? ほかのレーザーソフト(LightBurn、LaserGRBL)を閉じ、ケーブルを抜き差ししてからもう一度接続してください
+The laser starts moving and firing	レーザーが動き出して照射を始めます
+Delete it for good?	完全に削除しますか?
+This can't be undone.	この操作は元に戻せません。
+Drag to any moment of the job	ドラッグしてジョブの任意の時点へ移動
+Slower	遅く
+How fast the simulation runs against real time	実時間に対するシミュレーションの速度
+Faster	速く
+How it might look on the material: a rough guide (darker = more power for the speed)	材料上の仕上がりのイメージ:大まかな目安です(濃いほど速度に対して出力が大きい)
+The moves with the beam off: none, the last 200, or the whole job	ビームオフの移動の表示:なし、直近 200 本、またはジョブ全体
+Number the cuts in the order they run (fills and pictures aren't numbered)	カットに実行順の番号を付ける(塗りつぶしと画像には付きません)
+Run the job from the cut under the slider (to finish a stopped job)	スライダー位置のカットからジョブを実行(停止したジョブの仕上げ用)
+New rectangles get round corners this big (0 = square)	新しい長方形の角をこの大きさで丸める(0 = 直角)
+Sums, units and your variables work: 1/2in, gap * 2. Esc puts the old number back	足し算、単位、変数が使えます:1/2in、gap * 2。Esc で元の数値に戻ります
+Click to switch between the bed and the shape you picked first	クリックでベッドと最初に選んだ図形を切り替え
+One shape lines up with the bed; several line up with the one you picked first	図形が 1 つならベッドに揃え、複数なら最初に選んだ図形に揃えます
+Paused: press Resume to go on	一時停止中:再開 を押すと続行します
+Move the laser here	レーザーをここへ移動
+Set the user origin here	ここをユーザー原点にする
+Start the Cut Here	ここからカットを開始
+The selected shape's cut begins at the outline point nearest this spot	選択した図形のカットは、この位置に最も近い輪郭の点から始まります
+Add a Tab Here	ここにタブを追加
+A bridge the cut leaves at the outline point nearest this spot (the layer's tab length)	この位置に最も近い輪郭の点にカットせず残すブリッジ(長さはレイヤーのタブの長さ)
+Clear the Tabs	タブを消去
+Clear the Start Point	開始点を消去
+Click: work on this layer · ⇧-click: select its shapes · double-click: name it · right-click: more	クリック:このレイヤーで作業 · ⇧クリック:図形を選択 · ダブルクリック:名前を変更 · 右クリック:その他
+What's on this layer: its groups and shapes. Click one to select it, double-click to name it.	このレイヤーの内容:グループと図形。クリックで選択、ダブルクリックで名前を変更。
+This layer's burn settings, in their own window	このレイヤーの加工設定(別ウィンドウ)
+Show / hide what's in this group	このグループの中身を表示 / 非表示
+Locked or hidden: right-click to delete it, or unlock it (Edit › Unlock All) or show its layer to pick it	ロックまたは非表示:右クリックで削除するか、ロックを解除(編集 › すべてロック解除)またはレイヤーを表示すると選択できます
+Click: select · ⇧-click: add · double-click: name it · drag onto a layer to move it there, or between lines to reorder	クリック:選択 · ⇧クリック:追加 · ダブルクリック:名前を変更 · レイヤーへドラッグで移動、行の間で並べ替え
+How strongly pictures that don't burn show under the design	加工しない画像をデザインの下にどのくらい濃く表示するか
+Choose your machine from the list (work area, home corner, controller)	一覧からマシンを選択(作業エリア、原点の角、コントローラー)
+Remove this layer and its shapes (Undo brings them back)	このレイヤーとその図形を削除(元に戻すで復元できます)
+Cut later: move the layer down	後でカット:レイヤーを下へ移動
+Cut earlier: move the layer up	先にカット:レイヤーを上へ移動
+Another operation on the same shapes, right after this one (e.g. engrave, then score round it)	同じ図形に対する別の加工を、この直後に行う(例:彫刻してから周囲に折り目線)
+Remove this sub-layer	このサブレイヤーを削除
+A copy of this sub-layer, right after it	このサブレイヤーのコピーをすぐ後に作成
+Run this sub-layer earlier	このサブレイヤーを先に実行
+Run this sub-layer later	このサブレイヤーを後で実行
+Copy this layer's cut settings, to paste onto another layer	このレイヤーのカット設定をコピーして、別のレイヤーに貼り付ける
+This layer takes the copied cut settings (keeps its name and colour)	このレイヤーにコピーしたカット設定を適用(名前と色は変わりません)
+New layers of this mode start with these settings	このモードの新しいレイヤーはこの設定で始まります
+Back to the default settings for this mode	このモードの初期設定に戻す
+Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida:ヘッドが減速する角での出力。0 = 出力と同じ
+Galvo (fibre) pulse frequency	ガルバノ(ファイバー)のパルス周波数
+MOPA pulse width, ns (0 = the source's own)	MOPA パルス幅、ns(0 = 光源の既定値)
+Space between scan lines, and the same as dots per inch	スキャン線の間隔(1 インチあたりのドット数でも表示)
+Which head of a two-head Ruida burns this layer (the other gets no power)	2 ヘッドの Ruida でこのレイヤーを加工するヘッド(もう一方には出力されません)
+Send this layer to the laser	このレイヤーをレーザーに送る
+Draw this layer in the design	このレイヤーをデザインに表示する
+Keep this layer's settings as a named material	このレイヤーの設定を名前付きの材料として保存
+Follows this Material Library entry: saving the entry again updates the layer. Changing a setting here unlinks it	この材料ライブラリの項目に連動:項目を保存し直すとレイヤーも更新されます。ここで設定を変えると連動が解除されます
+This layer's laser on / off / corner / jump delays (µs) instead of Machine Settings'	マシン設定の代わりに使う、このレイヤーのレーザーオン / オフ / 角 / ジャンプの遅延(µs)
+Wait this long before the layer starts	レイヤー開始前にこの時間待つ
+Wait this long after the layer ends	レイヤー終了後にこの時間待つ
+The layer with its sub-layers, run this many times in turn	このレイヤーとサブレイヤーをこの回数繰り返して実行
+G-code lasers with a Z axis: move from the starting height before this layer (− = down)	Z 軸のある G-code レーザー:このレイヤーの前に開始高さから移動(− = 下)
+Full power through corners and slow spots (dynamic M4 lowers it there); S0 between strokes	角や低速部でも最大出力(ダイナミック M4 では下がります)。ストローク間は S0
+Each pass moves this much more (− = down into thick stock)	パスごとにこの分ずつ移動(− = 厚い材料の下方向)
++ cuts outside the line (the part comes out bigger), − inside	+ は線の外側をカット(部品が大きくなる)、− は内側
+Bridges left uncut so parts stay in the sheet (0 = none)	部品が板から外れないように残す切り残し(0 = なし)
+Off: no tabs on shapes inside other shapes (they fall out as waste)	オフ:ほかの図形の内側の図形にはタブを付けない(切れ端として落ちます)
+Cut shapes inside other shapes before their outline, so parts don't drop early	部品が早く落ちないように、内側の図形を外形より先にカット
+Closed shapes start this far off the line, in the waste (0 = off)	閉じた図形を線からこの距離だけ離れた捨て部分から開始(0 = オフ)
+Lead-in and lead-out as a quarter circle that meets the path along it	リードインとリードアウトを、線に沿ってつながる四分円にする
+0 = straight out into the waste; higher comes in nearer along the path	0 = 捨て部分へまっすぐ外向き。大きいほど線に沿う向きで入ります
+Run on past the start so the loop closes	開始点を少し越えて走り、ループを閉じる
+Closed shapes end by running this far off the path, into the waste (0 = off)	閉じた図形の終わりを線からこの距離だけ捨て部分へ逃がす(0 = オフ)
+Stand still this long before each cut (ms, G-code)	各カットの前にこの時間静止する(ms、G-code)
+… and after it (ms)	… その後の静止時間 (ms)
+Beam on at this power while paused, to pierce thick stock (0 = off)	一時停止中にこの出力でビームを出し、厚い材料を貫通させる(0 = オフ)
+Circle diameter (0 = off): a wider, cleaner line on a galvo	円の直径(0 = オフ):ガルバノで線が太くきれいになります
+How far along the path each circle moves	線に沿って円が進む間隔
+Fire this long at each dot (0 = off: dot mode is off)	各ドットでこの時間照射(0 = オフ:ドットモード無効)
+Dots this far apart along the line	線に沿ったドットの間隔
+Cut this long (0 = no perforation)	この長さだけカット(0 = ミシン目なし)
+then skip this long	次にこの長さを飛ばす
+Run past each end of a scan line so the head is at speed while burning	スキャン線の両端を越えて走り、加工中はヘッドが定速になるようにする
+Room to reach this speed at the machine's acceleration (speed² ÷ 2 × acceleration, + 10 %)	マシンの加速度でこの速度に達するための距離(速度² ÷ 2 × 加速度、+ 10 %)
+The beam's spot makes fills and pictures grow: each burn starts and ends half this inside	ビームのスポットで塗りや画像が太るため、各加工の始まりと終わりをこの半分だけ内側にします
+A scan line per picture row, no resampling: for a picture already made at the right DPI	画像の 1 行につきスキャン線 1 本、再サンプリングなし:適切な DPI で作った画像用
+After every this many passes, go over the last one again lightly (0 = never)	このパス数ごとに、直前のパスを弱くもう一度なぞる(0 = なし)
+Each pass hatches at a new angle (a hatch family: even shading on a galvo)	パスごとに新しい角度でハッチング(ハッチの向き:ガルバノで均一な陰影)
+The starting angle also moves on by this every time the job starts	ジョブを開始するたびに開始角度もこの分ずれます
+Off: all shapes scanned together, line by line. On: each part (an outline with its holes, or a group such as a word) finished before the next	オフ:すべての図形をまとめて 1 行ずつスキャン。オン:部分(穴を含む輪郭、または単語などのグループ)ごとに仕上げてから次へ
+Each connected area (an arm of a U, a letter) is scanned to the end before the next, so the head doesn't cross the gaps on every line	つながった領域(U 字の腕、文字など)を最後までスキャンしてから次へ進むので、行ごとにヘッドが隙間を横断しません
+The interval stretches a little on each part so the lines sit evenly from edge to edge	端から端まで線が均等になるよう、部分ごとに間隔を少し調整します
+Outlines burnt round the edge after the fill, each a gap further in: a clean edge (galvo)	塗りの後、縁の周りを間隔をあけながら内側へ加工する輪郭:縁がきれいになります(ガルバノ)
+Keep the hatch this far inside the edge	ハッチを縁からこの距離だけ内側にする
+The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	塗りの線を縁からこの距離内側(最後のループの内側)で止める:折り返し部の焦げた縁を防ぎます
+A second set of lines at 90°	90° の 2 組目の線
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	各縁で最小出力から始まり、この距離内側で最大になる:ゴム印の斜面に。GRBL とガルバノ(ファイバー)。0 = オフ
+Scales the selection about the anchor	アンカーを中心に選択範囲を拡大縮小
+Turns the selection about the anchor	アンカーを中心に選択範囲を回転
+Skews the selection about the anchor	アンカーを中心に選択範囲を傾斜
+Burns these shapes at this share of their layer's power	これらの図形をレイヤー出力のこの割合で加工
+Lower numbers burn first (all their layers); 0 = the usual order	数字が小さいほど先に加工(すべてのレイヤー)。0 = 通常の順
+Inner corners, % of the outer (0 = a plain polygon)	内側の角の位置、外側に対する %(0 = ふつうの多角形)
+Dual star: a second star this % of the size, turned half a point (0 = none)	二重星:この % の大きさの星を半頂点ずらして追加(0 = なし)
+Under half the scan DPI: the picture will look blocky; use a bigger picture or a coarser line interval	スキャン DPI の半分未満:画像が粗く見えます。大きい画像を使うか、ライン間隔を広くしてください
+One pixel per scan line and dot: a lighter file, and what Pass-through expects	スキャン線とドットごとに 1 ピクセル:ファイルが軽くなり、パススルーの想定どおりになります
+Moves the picture to a layer that never burns, locks and fades it, so you can draw on top	画像を加工されないレイヤーに移し、ロックして薄くします。上から描けます
+Drag the picture's edges or corners in; Enter crops, Esc leaves it whole	画像の端や角を内側へドラッグ。Enter で切り抜き、Esc でそのまま
+The tone round the picture's edge goes white, so it isn't burnt	画像の縁周辺の色調を白にし、加工しないようにします
+Remove background: how far from the edge's tone still counts (higher takes more)	背景を除去:縁の色調からどのくらい離れた色まで含めるか(大きいほど多く除去)
+Sets the image mode, negative, contrast and sharpening as a starting point	画像モード、反転、コントラスト、シャープの初期値を設定
+Takes out specks (dust, JPEG noise)	小さな汚れ(ほこり、JPEG ノイズ)を除去
+Cell 0 = six scan lines; 45° hides the screen best	セル 0 = スキャン線 6 本。45° が網点を最も目立たなくします
+A closed path fills and cuts round; an open one is a line	閉じたパスは塗りつぶしと周回カット、開いたパスは線になります
+Swap the start and the direction of the cut	カットの開始点と向きを入れ替える
+Line the picked points up under the first one	選んだ点を最初の点の真下(同じ X)に揃える
+Line the picked points up level with the first one	選んだ点を最初の点と同じ高さに揃える
+The cut of this shape begins at this point (Line layers)	この図形のカットはこの点から始まります(ラインレイヤー)
+Open the path at this point (an open path splits in two)	この点でパスを開く(開いたパスは 2 つに分かれます)
+The segment from this point to the next becomes a straight line	この点から次の点までの区間を直線にする
+The segment from this point to the next becomes a curve (drag its handles)	この点から次の点までの区間を曲線にする(ハンドルをドラッグ)
+This corner becomes an arc of the radius beside it (both sides straight)	この角を横の半径の円弧にする(両側が直線の場合)
+Remove fillet: the curve at this point goes and the straight sides meet in a corner	フィレットを除去:この点の曲線をなくし、直線の辺が角で交わるようにします
+The next point along the path	パス上の次の点
+Find My Laser: an EZCAD2 galvo board on USB, and GRBL on every serial port	レーザーを検出:USB の EZCAD2 ガルバノボードと、すべてのシリアルポートの GRBL
+The controller's own numbers, as its screen shows them (from its home corner). GBurn's X / Y count from the bed's front-left, like the design.	コントローラー画面に表示されるそのままの数値(原点の角基準)。GBurn の X / Y はデザインと同じくベッドの左手前から数えます。
+Used for the time estimate only. Read from the controller's settings (addresses not yet checked on every Ruida: compare with its panel)	時間見積もりにのみ使用。コントローラーの設定から読み取ります(アドレスはまだすべての Ruida で確認していないので、パネルと比べてください)
+Remember the head's position as the user origin (Machine Settings › Start from › User origin)	ヘッドの位置をユーザー原点として記憶(マシン設定 › 開始位置 › ユーザー原点)
+Move the head to the user origin	ヘッドをユーザー原点へ移動
+Forget the user origin	ユーザー原点を消去
+Move the head to the selection's job origin point	ヘッドを選択範囲のジョブ原点へ移動
+Remember where the head is	ヘッドの現在位置を記憶
+−10 % now	すぐに −10 %
++10 % now	すぐに +10 %
+Your own step, e.g. 0.5 or 25	任意のステップ(例:0.5 または 25)
+Keep a jog button pressed to keep moving; let go to stop	ジョグボタンを押し続けると移動し、離すと停止
+With nothing selected, the arrow keys jog the head by the step (⇧ = ten steps)	何も選択していないとき、矢印キーでヘッドをステップ分ジョグ(⇧ = 10 ステップ)
+Stop the laser now	今すぐレーザーを停止
+FIRES THE LASER: burns the box Frame traces, once, with the first burning layer's speed and power, so you can see where the job will land	レーザーを照射します:フレームがたどる枠を、最初の加工レイヤーの速度と出力で 1 回焼き、ジョブの位置を確認できます
+Watch the job on screen from the start (the laser doesn't move)	ジョブを最初から画面で確認(レーザーは動きません)
+Which point of the design sits where the head is (user origin: at the saved spot)	デザインのどの点をヘッドの位置にするか(ユーザー原点の場合は保存した位置)
+Take the job origin from the selected shapes' box (with Burn only the selected shapes: burn one part where the head is)	ジョブ原点を選択した図形の枠から取る(選択した図形のみ加工と併用:ヘッドの位置に部品を 1 つ加工)
+The selection's width × height	選択範囲の幅 × 高さ
+Remove This Page	このページを削除
+This page's name	このページの名前
+Switch between millimetres and inches	ミリとインチを切り替え
+Send this problem to GBurn with the details filled in	詳細を入力した状態でこの問題を GBurn に送信
+Right-click: favourite / hide	右クリック:お気に入り / 非表示
+Use a .ttf / .otf file (or drop one on the canvas)	.ttf / .otf ファイルを使う(またはキャンバスにドロップ)
+Extra space between letters, % of the height	文字間の追加の間隔、高さに対する %
+Line to line, × the height	行間、高さの倍数
+When the words change, this edge of the text stays where it is	文章が変わったとき、テキストのこの辺の位置を固定
+Narrow (under 100) or wide letters	細い(100 未満)または太い文字
+Lean the letters (italic); negative leans back	文字を傾ける(斜体)。負の値は後ろに傾きます
+A line wider than this is squeezed to fit (names from a CSV, serials); 0 = never	これより長い行は収まるように縮めます(CSV の名前、連番)。0 = しない
+Shrink the whole line, height too, instead of squeezing the letters narrower	文字を細くせず、行全体を高さも含めて縮小
+% of the shape's length	図形の長さに対する %
+Round a closed shape: inside it along the bottom (else outside along the top)	閉じた図形を一周:下側は内側に(それ以外は上側の外側に)
+The letters bend with the path (else each one stands straight on it)	文字をパスに合わせて曲げる(オフの場合は各文字がまっすぐ立ちます)
+Hebrew / Arabic: letters run from the right; numbers and Latin words stay left to right	ヘブライ語 / アラビア語:文字は右から並びます。数字とラテン語の単語は左から右のまま
+How much the number goes up after each Start	スタートのたびに番号が増える量
+0 = no end	0 = 終了なし
+Name tags, numbered parts: the first row names the columns; type {column} in the text	名札や番号付き部品:1 行目が列名です。テキストに {column} と入力してください
+Previous row	前の行
+Next row	次の行
+Forget the data file	データファイルを解除
+Burn this file now	このファイルを今すぐ加工
+Delete it from the controller	コントローラーから削除
+Up to 8 letters or digits	英数字 8 文字まで
+The digits or letters under the bars	バーの下に表示する数字や文字
+Go back to before this step	この操作の前に戻す
+Redo up to this step	この操作までやり直す
+Its outlines, for any design later	この輪郭を保存し、後でどのデザインでも使えます
+SVG, DXF, LightBurn or PDF files, one entry each	SVG、DXF、LightBurn、PDF ファイル(1 ファイルにつき 1 項目)
+Remove this variable	この変数を削除
+Delete this template	このテンプレートを削除
+Fade it to see the design over it	薄くしてデザインが上に見えるようにする
+The computer's or a USB camera above the bed	ベッドの上のコンピューターのカメラまたは USB カメラ
+A photo of the bed from above (a phone works)	ベッドを上から撮った写真(スマートフォンでも可)
+A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	広角カメラは直線が曲がります:ベッドの縁がまっすぐになるまで調整してから(樽型は −)、もう一度 配置
+Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	ベッド上でまっすぐな縁(レール、定規、ハニカムの端)に沿ってクリックすると、GBurn が歪みを計算します
+How many, the original counted	個数(元の図形を含む)
+The point they turn round (blank = the selection's own centre: they pile up, so type one)	回転の中心点(空欄 = 選択範囲自体の中心:重なってしまうので入力してください)
+The centre of the selected shape(s) is the mark	選択した図形の中心がマークです
+Jog the red dot / head onto this mark on the sheet first (Laser panel)	まずシート上のこのマークに赤色ポインター / ヘッドをジョグで合わせます(レーザーパネル)
+Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	カメラオーバーレイに表示されているマークをクリック(先に レーザー › カメラオーバーレイ)
+Turn and move the whole design onto the sheet (undo puts it back)	デザイン全体を回転・移動してシートに合わせます(元に戻すで復元)
+Each copy's serial number / CSV row is one more than the last (LightBurn's Offset)	各コピーの連番 / CSV の行を 1 つずつ進めます(LightBurn の Offset)
+Extra width for every slot. For a tight fit leave 0 and set the layer's Kerf offset to your beam's width	すべてのスロットに加える幅。きつめにはめる場合は 0 のままにして、レイヤーのカーフ補正をビーム幅にします
+How many (5), or how far apart (20mm, 1in)	個数 (5)、または間隔 (20mm、1in)
+Remove from the library	ライブラリから削除
+Set the current layer to this	現在のレイヤーをこの設定にする
+Line art, handwriting, signatures: one line along each stroke instead of its outline (one pass, or a pen)	線画、手書き、署名:輪郭ではなく各ストロークの中心に 1 本の線(1 パス、またはペン用)
+Pick your laser from the list: the work area, home corner and controller fill in	一覧からレーザーを選択:作業エリア、原点の角、コントローラーが自動入力されます
+Every change below is kept at once; a saved machine lets you switch between lasers with one pick	以下の変更はすべてすぐに保存されます。マシンを保存しておくと 1 回の選択でレーザーを切り替えられます
+Every controller's settings, not only the device's	デバイスだけでなく、すべてのコントローラーの設定
+The xTool M1 focuses by height: the head goes to 17 mm less this	xTool M1 は高さでピントを合わせます:ヘッドは 17 mm からこの値を引いた位置に移動します
+Engraving (fills, pictures); 0 = the same as cutting	彫刻(塗りつぶし、画像)。0 = カットと同じ
+Used for the time estimate	時間見積もりに使用
+0 = no limit; used for the time estimate	0 = 制限なし。時間見積もりに使用
+GRBL diodes without a pointer: a faint beam draws the frame (0 = off, the beam stays off)	ポインターのない GRBL ダイオード:弱いビームで枠を描きます(0 = オフ、ビームは出ません)
+A pointer beside the lens: Frame moves the head so the dot traces the design. 0, 0 = no offset	レンズ横のポインター:フレーム は点がデザインをたどるようにヘッドを動かします。0, 0 = オフセットなし
+What kind of controller the laser has: this page then shows its settings, and Connect uses it. A G-code laser's USB port is picked in the Laser tab. Disconnect to change it	レーザーのコントローラーの種類:このページにはその設定が表示され、接続 はその種類を使います。G-code レーザーの USB ポートはレーザータブで選びます。変更するには切断してください
+Which firmware the G-code laser runs: it decides the power commands and the pause units in the file. All but GRBL are sent one line at a time; Marlin, RepRapFirmware and Snapmaker are talked to Marlin's way (M114, G28, M410). RepRapFirmware also needs its M452 line in Start G-code. Klipper needs a [pwm_tool] and M3 / M5 macros in printer.cfg: export the file and run it from Mainsail or Fluidd	G-code レーザーで動いているファームウェア:ファイル内の出力コマンドと一時停止の単位が決まります。GRBL 以外は 1 行ずつ送信します。Marlin、RepRapFirmware、Snapmaker とは Marlin 方式で通信します(M114、G28、M410)。RepRapFirmware は開始 G-code に M452 の行も必要です。Klipper は printer.cfg に [pwm_tool] と M3 / M5 マクロが必要です:ファイルをエクスポートして Mainsail か Fluidd から実行してください
+FluidNC / grblHAL over Wi-Fi or Ethernet (Telnet, port 23). The browser reaches it through GBurn Link.	Wi-Fi または Ethernet 経由の FluidNC / grblHAL(Telnet、ポート 23)。ブラウザからは GBurn Link を経由します。
+Slower; for controllers that lose characters when their buffer is kept full (some ESP32 boards)	低速:バッファをいっぱいにすると文字が欠けるコントローラー(一部の ESP32 ボード)向け
+The K40's board has no power control: with this on, the layer's power % pulses the beam (100 % = on all the time, 50 % = every other thousandth of an inch, as MeerK40t's PPI). The knob still sets the top. Off = the knob alone	K40 のボードには出力制御がありません:これをオンにすると、レイヤーの出力 % でビームを断続させます(100 % = 常時オン、50 % = 1/1000 インチごとに 1 回おき、MeerK40t の PPI と同じ)。上限はつまみで決まります。オフ = つまみのみ
+The controller's IP (Thunder: the machine's Network settings; LightBurn Bridge is 10.0.3.3)	コントローラーの IP(Thunder:マシンのネットワーク設定。LightBurn Bridge は 10.0.3.3)
+Each layer then picks laser 1, laser 2 or both (Cut settings › Laser head)	各レイヤーでレーザー 1、レーザー 2、両方を選べます(カット設定 › レーザーヘッド)
+GRBL: the corner where the machine homes and calls 0,0 (most diode lasers: front left)	GRBL:マシンが原点復帰して 0,0 とする角(ほとんどのダイオードレーザー:左手前)
+For a machine wired with X and Y the other way round (G-code, jogs, Frame)	X と Y が逆に配線されたマシン用(G-code、ジョグ、フレーム)
+Overscan and white space in fills and pictures go as fast G0 moves (LightBurn's G0 overscan / fast whitespace)	塗りや画像のオーバースキャンと余白は高速な G0 移動にします(LightBurn の G0 オーバースキャン / 余白の高速移動)
+M73 P… R… lines: percent done and minutes left on machines with a screen (Marlin, Prusa). GRBL doesn't know M73: leave off	M73 P… R… の行:画面付きマシン(Marlin、Prusa)で進捗率と残り分数を表示。GRBL は M73 に対応していないのでオフに
+Tags filled at export: {minutes} {seconds} (the estimate), {diameter} (rotary), {bed_w} {bed_h}, {name}, {date} {time} {n}	エクスポート時に置き換わるタグ:{minutes} {seconds}(見積もり)、{diameter}(ロータリー)、{bed_w} {bed_h}、{name}、{date} {time} {n}
+A Console button that sends these lines	これらの行を送るコンソールのボタン
+Some UV sources mark harder at lower values: tick it when 10 % burns darker than 50 %	一部の UV 光源は値が小さいほど強くマーキングします:10 % が 50 % より濃くなる場合はチェックしてください
+EZCAD's .cor file for your lens	お使いのレンズ用の EZCAD .cor ファイル
+The head is mounted a quarter turn round: a mark's X runs along the machine's Y	ヘッドが 90 度回して取り付けられています:マーキングの X がマシンの Y 方向になります
+The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	赤色ポインターに配線されたボード出力(EZCAD の既定は 8)。レーザー › 赤色ポインターのピンを探す で 1 本ずつ試せます
+Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	曲面の補正:デザインは表面の展開図で、対象物の頂上の線が中心です
+The object's diameter	対象物の直径
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	ミラーから焦点面まで:焦点距離 + レンズからミラーの中心までの距離
+Jump speed: the mirrors' speed with the beam off	ジャンプ速度:ビームオフ時のミラーの速度
+G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code:独自の A 軸を持つチャックを角度で動かします(grblHAL などの 4 軸ボード)。オフ = ロータリーを Y の代わりに接続
+Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	1 回転にコントローラーが必要な Y 移動量(テスト:Y をこの分ジョグすると対象物がちょうど 1 回転するはず)
+Jog Y one turn's travel, beam off: the object should turn exactly once	ビームオフで Y を 1 回転分ジョグ:対象物がちょうど 1 回転するはずです
+How tall (along the turn) you drew a test square	テストの正方形を描いた高さ(回転方向)
+What it measured round the object after burning	加工後に対象物の周に沿って測った長さ
+Changes mm per turn (A axis: the diameter) so the next burn comes out the drawn size	1 回転あたりの mm(A 軸は直径)を変更し、次の加工が描いたとおりの大きさになるようにします
+File › Export Settings / Import Settings	ファイル › 設定をエクスポート / 設定をインポート
+Outlines drawn as separate lines (CAD files) become one closed shape	別々の線で描かれた輪郭(CAD ファイル)を 1 つの閉じた図形にします
+Off: the drawing tool stays on, to draw several shapes in a row	オフ:描画ツールを選んだまま、続けて複数の図形を描けます
+A card with the machine, time and each layer's settings; Start burning begins the job	マシン、時間、各レイヤーの設定をまとめたカード。「加工を開始」でジョブが始まります
+Every Start: date, time, design, machine, estimate (CSV)	すべてのスタートの記録:日付、時刻、デザイン、マシン、見積もり (CSV)
+For your own script that changes the file for your machine. GBurn starts the program with the file's path as its last argument. Only after Export G-code, never at Start. It stays on this computer: designs, saved machines and exported settings don't carry it.	お使いのマシン向けにファイルを変更する自作スクリプト用。GBurn はファイルのパスを最後の引数にしてプログラムを起動します。G-code をエクスポートの後のみで、スタート時は実行しません。このコンピューター内にのみ保存され、デザイン、保存したマシン、エクスポートした設定には含まれません。
+Go before the file's path. Put quotes round anything with spaces in it	ファイルのパスの前に渡します。空白を含むものは引用符で囲んでください
+LightBurn's commands: PING, STATUS, LOADFILE:path, FORCELOAD:path, IMPORT:path, LASER:name, CLOSE, FORCECLOSE.\nFor AI agents and scripts: STATE (JSON), COMMANDS (every command id), CMD:id (runs it like a menu click), SAVE:path.	LightBurn のコマンド:PING、STATUS、LOADFILE:path、FORCELOAD:path、IMPORT:path、LASER:name、CLOSE、FORCECLOSE。\nAI エージェントやスクリプト向け:STATE (JSON)、COMMANDS(すべてのコマンド ID)、CMD:id(メニューのクリックと同じ動作)、SAVE:path。
+Another program can then fire the laser. Only turn this on for your own automation, with someone at the machine.	ほかのプログラムがレーザーを照射できるようになります。ご自身の自動化で、人がマシンのそばにいる場合にのみオンにしてください。
+Which point of the design the job starts from	ジョブをデザインのどの点から始めるか
+Play	再生
+Output on: this layer is sent to the laser. Click to leave it out.	出力オン:このレイヤーはレーザーに送られます。クリックで除外。
+Output off: designed, not burnt. Click to send it.	出力オフ:デザインのみで加工しません。クリックで送るようにします。
+Shown. Click to hide the layer in the design.	表示中。クリックでレイヤーをデザインから隠します。
+Hidden. Click to show it.	非表示。クリックで表示します。
+Switched off: not burnt	オフ:加工しません
+Drop the curve handles: straight lines meet here	曲線ハンドルを削除:ここで直線がつながります
+Give the point curve handles along its neighbours	点に隣の点に沿った曲線ハンドルを付ける
+Fold the jog pad and Start from away	ジョグパッドと開始位置を折りたたむ
+Show the jog pad and Start from	ジョグパッドと開始位置を表示
+Not a favourite any more	お気に入りから外す
+Favourite: keeps this machine at the top of the list	お気に入り:このマシンを一覧の先頭に表示
+The laser this design is for (saved with it). Click to choose another.	このデザインの対象レーザー(一緒に保存されます)。クリックで別のものを選択。
+Pick your laser from the list: work area, controller and lens are filled in	一覧からレーザーを選択:作業エリア、コントローラー、レンズが入力されます
+Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	デザインをロータリーで加工します(マシン設定 › ロータリー がオン:Y がチャックを回します)。まず材料、ピント、換気を確認してください。
+Burn the design. Check the material, the focus and the ventilation first.	デザインを加工します。まず材料、ピント、換気を確認してください。
+Ruida (network)	Ruida (ネットワーク)
+Ruida (USB)	Ruida (USB)
+GRBL (network: FluidNC / grblHAL)	GRBL (ネットワーク:FluidNC / grblHAL)
+Galvo (EZCAD2 USB)	ガルバノ (EZCAD2 USB)
+Simulated galvo	シミュレーションガルバノ
+K40 (M2 Nano USB)	K40 (M2 Nano USB)
+xTool M1 (network)	xTool M1 (ネットワーク)
+GRBL over USB (this browser)	USB 接続の GRBL (このブラウザ)
+GBurn closed by itself while the last design opened, so it isn't opened again now. File › Open Recent (or Open from Account) still has it	前回のデザインを開く途中で GBurn が終了したため、今回は開き直していません。ファイル › 最近使ったファイル(または アカウントから開く)に残っています
+Connect, and no job running, to move the head	ヘッドを動かすには接続し、ジョブを実行していない状態にしてください
+Moving to {}, {}	{}, {} へ移動中
+Take or load a photo first	先に写真を撮るか読み込んでください
+Click all four marks on the photo	写真上の 4 つのマークをすべてクリックしてください
+Those marks are in a line: pick four spread-out points	マークが一直線上にあります:散らばった 4 点を選んでください
+Camera overlay on the bed (locked, never burnt): place the design on the material	ベッドにカメラオーバーレイを配置しました(ロック、加工しません):材料の上にデザインを置いてください
+That photo couldn't be read	その写真は読み込めませんでした
+Click the four marks on the photo, in order	写真上の 4 つのマークを順にクリックしてください
+{} isn't on this computer: variable text burns in Liberation Sans	{} はこのコンピューターにありません:変数テキストは Liberation Sans で加工します
+the clean-up passes burn	クリーンアップのパスは
+Greyscale burns	グレースケールは
+{} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}):Ruida では{}レイヤーの最大出力で加工されます。{}
+Set Clean up every to 0	クリーンアップ間隔を 0 にしてください
+Pick a dither, such as Stucki	Stucki などのディザを選んでください
+Live Power override: this job burns at {} % of its settings (Laser tab › 100 puts it back)	出力のライブ調整中:このジョブは設定の {} % で加工します(レーザータブ › 100 で戻ります)
+The frame goes {} past the bed's edge: move the design, or press Frame again within 5 s	フレームがベッドの端を {} 越えます:デザインを移動するか、5 秒以内にもう一度 フレーム を押してください
+The job runs {} past the bed's edge: move it, or press Start again within 5 s to burn anyway	ジョブがベッドの端を {} 越えます:移動するか、そのまま加工するには 5 秒以内にもう一度 スタート を押してください
+Finishing the update, then GBurn quits…	更新を完了してから GBurn を終了します…
+Finishing the save, then GBurn quits…	保存を完了してから GBurn を終了します…
+Still saving to your account: try again in a moment	アカウントへ保存中です:少し待ってからやり直してください
+The laser is stopping: wait a moment	レーザーを停止中です:少しお待ちください
+A job is running: Pause or Stop it first	ジョブの実行中です:先に一時停止か停止をしてください
+Not started: the laser hasn't told GBurn its power scale ($30). GBurn asked again: try once more in a moment. If this stays, set S for 100 % in Machine Settings › Controller (often 1000 or 255)	開始していません:レーザーから出力スケール ($30) がまだ届いていません。GBurn が再度問い合わせたので、少し待ってもう一度お試しください。続く場合は マシン設定 › コントローラー で 100 % の S を設定してください(多くは 1000 または 255)
+Cut order set	カット順序を設定しました
+Layer {} set to “{}”	レイヤー {} を「{}」にしました
+Disconnect before switching machines	マシンを切り替える前に切断してください
+Type a name for this machine first	先にこのマシンの名前を入力してください
+Saved this machine as “{}”: changes to it are kept as you make them	このマシンを「{}」として保存しました:以後の変更は随時保存されます
+Removed the machine “{}”	マシン「{}」を削除しました
+Snapping to points, middles and centres of shapes	図形の点、中点、中心にスナップします
+Object snap off	オブジェクトスナップ オフ
+Opened {} from GCarve	GCarve から {} を開きました
+Select a picture first	先に画像を選択してください
+The picture couldn't be processed	画像を処理できませんでした
+Select two or more shapes: the others take the first one's size	2 つ以上の図形を選択:ほかの図形は最初の図形の大きさになります
+Select shapes and connect the laser	図形を選択してレーザーを接続してください
+Scaled to {} % to fit the bed	ベッドに収まるよう {} % に縮小拡大しました
+Couldn't read: {}	読み込めませんでした:{}
+{} groups: each outline with what's inside it	{} 個のグループ:各輪郭とその内側をまとめました
+Those are one group already	すでに 1 つのグループです
+The last layer stays: a design needs one	最後のレイヤーは残ります:デザインには 1 つ必要です
+Removed the layer {} and its {} shapes (Undo brings them back)	レイヤー {} とその図形 {} 個を削除しました(元に戻すで復元)
+Removed the layer {}	レイヤー {} を削除しました
+Select a picture first (Draw › Picture)	先に画像を選択してください(描画 › 画像)
+Controller Settings reads a connected Ruida	コントローラー設定は接続中の Ruida から読み取ります
+Read the settings first	先に設定を読み取ってください
+Written to the controller: {} = {}	コントローラーに書き込みました:{} = {}
+Controller Files lists a connected Ruida's memory	コントローラーのファイルは接続中の Ruida のメモリを一覧表示します
+Sending “{}” to the controller	「{}」をコントローラーに送信中
+Get Controller Info reads a connected Ruida	コントローラー情報の取得は接続中の Ruida から行います
+Connect a GRBL laser first (USB serial or the simulated laser)	先に GRBL レーザーを接続してください(USB シリアルまたはシミュレーションレーザー)
+Stopped trying pins	ピンの確認を中止しました
+Trying pin 1 for the red pointer: watch the lens; press Stop when the dot shows	赤色ポインターにピン 1 を確認中:レンズを見て、点が出たら 停止 を押してください
+Connect the galvo first	先にガルバノを接続してください
+Mark it at low power, then measure: the square should be {} each side and square (Machine Settings › Galvo › Scale, Bulge, Trapezoid, Skew)	低出力でマーキングして測ります:正方形は各辺 {} で直角のはずです(マシン設定 › ガルバノ › 拡大縮小、膨らみ、台形、傾斜)
+Looking for a GRBL laser on {} ports…	{} 個のポートで GRBL レーザーを検索中…
+{} points became {}	{} 点が {} 点になりました
+Select outlines to save (pictures aren't kept)	保存する輪郭を選択してください(画像は保存されません)
+“{}” saved to My art	「{}」をマイアートに保存しました
+“{}” removed from My art	「{}」をマイアートから削除しました
+{} added, {} wide	{} を追加しました、幅 {}
+New {} layers will start with {}'s settings	新しい{}レイヤーは {} の設定で始まります
+Layer reset to its default settings	レイヤーを初期設定に戻しました
+Cut settings copied: pick another layer, Paste settings	カット設定をコピーしました:別のレイヤーを選んで 設定を貼り付け
+Layer {} has {}'s settings now	レイヤー {} に {} の設定を適用しました
+Lens bend {}: the edges you clicked come out straight	レンズ歪み {}:クリックした縁がまっすぐになります
+Click at least 3 points along a straight edge first	先にまっすぐな縁に沿って 3 点以上クリックしてください
+Couldn't read the photo: {}	写真を読み込めませんでした:{}
+Taking a photo with the camera…	カメラで撮影中…
+Asking the browser for the camera…	ブラウザにカメラの使用を要求中…
+Pick the shapes, then the straight line to mirror them across	図形を選び、次に反転の軸にする直線を選んでください
+{} shapes mirrored across the line	線を軸に {} 個の図形を反転しました
+Layout reset	レイアウトをリセットしました
+Align lines shapes up with the bed	整列は図形をベッドに揃えます
+Align lines shapes up with the one you picked first	整列は最初に選んだ図形に揃えます
+Turning once ({} of Y): mark the object to check	1 回転中(Y {}):対象物に印を付けて確認してください
+Running {}	{} を実行中
+Connect a GRBL laser first	先に GRBL レーザーを接続してください
+Bent {}°, top {} %	{}° 曲げました、上部 {} %
+Select shapes; bend up to ±360°, top width 1–1000 %	図形を選択してください。曲げは ±360° まで、上部の幅は 1–1000 %
+Sent {}	{} を送信しました
+A macro can be up to 120 characters	マクロは 120 文字までです
+Macros go to a connected GRBL laser, not mid-job	マクロは接続中の GRBL レーザーに送ります(ジョブ中は不可)
+Bed set to {} × {} from the controller	コントローラーからベッドを {} × {} に設定しました
+Time estimate uses the controller's acceleration ({} / {} mm/s²) and top speeds	時間見積もりはコントローラーの加速度 ({} / {} mm/s²) と最高速度を使います
+Spot {} saved at {}, {}	位置メモ {} を {}, {} に保存しました
+Connect first: a spot is where the head is	先に接続してください:位置メモはヘッドの現在位置です
+{} of {} open paths closed	開いたパス {} / {} 本を閉じました
+Picture cut to the shape (the shape is still there: delete it or turn its layer's output off)	画像を図形で切り抜きました(図形は残っています:削除するか、そのレイヤーの出力をオフにしてください)
+Couldn't read the picture	画像を読み込めませんでした
+Select a picture and the closed shape to cut it to	画像と、切り抜く閉じた図形を選択してください
+Select the shapes to outline	輪郭を描く図形を選択してください
+Outline added: Shapes › Offset Shapes… gives it a margin	輪郭を追加しました:図形 › 図形をオフセット… で余白を付けられます
+Select closed shapes to turn into a picture	画像に変換する閉じた図形を選択してください
+Shapes turned into a {} × {} picture on the {} layer (its dither and interval apply)	図形を {} × {} の画像にしました({} レイヤー。そのディザと間隔が適用されます)
+Select a shape first	先に図形を選択してください
+Select the open lines to extend	延長する開いた線を選択してください
+{} of {} lines extended	{} / {} 本の線を延長しました
+Moved; the cut order follows it with Machine Settings › Cut order › as drawn	移動しました。マシン設定 › カット順序 › 描いた順 の場合、カット順もこれに従います
+{} picture(s) resampled to the scan DPI	{} 個の画像をスキャン DPI に再サンプリングしました
+Picture locked under the design, not burnt: draw over it (⇧⌘L unlocks)	画像をデザインの下にロックしました(加工しません):上から描けます(⇧⌘L でロック解除)
+Click the shapes in the order to cut them, Enter when done (Machine Settings › Cut order › as drawn keeps it)	カットする順に図形をクリックし、終わったら Enter(マシン設定 › カット順序 › 描いた順 で保持されます)
+Click the shapes in the order to cut them, Enter when done	カットする順に図形をクリックし、終わったら Enter
+Select a text with {} first	先に {} を含むテキストを選択してください
+{} texts baked	{} 個のテキストを確定しました
+Select a placed text first	先に配置済みのテキストを選択してください
+The Material Library is empty: save a layer's settings first	材料ライブラリは空です:先にレイヤーの設定を保存してください
+Drop the .clb file on the canvas to import it	読み込むには .clb ファイルをキャンバスにドロップしてください
+The Fire button is off: switch it on in Machine Settings (a short low-power pulse)	発射ボタンはオフです:マシン設定でオンにしてください(短い低出力パルス)
+Fire on a Ruida: use the Pulse key on the machine's panel	Ruida での発射:マシンのパネルの Pulse キーを使ってください
+Fire isn't offered on xTool lasers (no known safe pulse command): run a small test job at low power	xTool レーザーでは発射を提供していません(安全なパルスコマンドが不明):低出力の小さなテストジョブを実行してください
+Fire on a K40: use the Test button on the machine's panel (its knob sets the power)	K40 での発射:マシンのパネルの Test ボタンを使ってください(出力はつまみで設定)
+Fired 0.1 s at {}% where the pointer is	ポインターの位置を {}% で 0.1 秒照射しました
+The galvo is busy (a frame or job): Stop it first	ガルバノは使用中です(フレームまたはジョブ):先に停止してください
+Fired a short pulse at {}%	{}% で短いパルスを照射しました
+Connect a laser first	先にレーザーを接続してください
+Box Maker: every size is a length (40, 40mm, 1.5in)	ボックスメーカー:寸法はすべて長さで入力(40、40mm、1.5in)
+Box Maker: the box must be more than four thicknesses wide and deep, three high	ボックスメーカー:幅と奥行きは板厚の 4 倍超、高さは 3 倍超が必要です
+{} panels for a box {} × {} × {} outside{}	箱のパネル {} 枚を作成:外寸 {} × {} × {}{}
+Living Hinge: gap, cut and bridge are lengths	リビングヒンジ:間隔、カット、ブリッジは長さです
+Select the shape (a rectangle) the hinge fills first	先にヒンジを入れる図形(長方形)を選択してください
+Living Hinge: the selection is too small for those sizes	リビングヒンジ:選択範囲がその寸法には小さすぎます
+Living Hinge: that is {} cuts. Use a wider gap or longer cuts (20,000 at most)	リビングヒンジ:カットが {} 本になります。間隔を広くするか、カットを長くしてください(最大 20,000)
+{} hinge cuts added, grouped, on the {} layer	ヒンジのカット {} 本をグループ化して {} レイヤーに追加しました
+Select one picture to crop	切り抜く画像を 1 つ選択してください
+Drag the edges or corners in; Enter or a click elsewhere crops, Esc leaves it whole	端や角を内側へドラッグ。Enter か別の場所のクリックで切り抜き、Esc でそのまま
+Background removed from {} picture(s): it won't burn	{} 個の画像の背景を除去しました:その部分は加工されません
+Nothing to remove: the background is already blank and won't burn. Dark shapes touching the edge are part of the picture: use Crop… for those	除去するものがありません:背景はすでに空白で加工されません。縁に接する暗い形は画像の一部です:それには 切り抜き… を使ってください
+{}: a starting point — adjust the sliders to taste, and run a small test first	{}:出発点の値です。好みに合わせてスライダーを調整し、まず小さなテストをしてください
+Width and spacing are lengths, the angle in degrees	幅と間隔は長さ、角度は度で入力
+The spacing must be more than the width	間隔は幅より大きくしてください
+Select the closed shapes (text, a stencil) to bridge	ブリッジを付ける閉じた図形(文字、ステンシル)を選択してください
+{} shapes became {} pieces	{} 個の図形が {} 個のパーツになりました
+Virtual array {} × {}: change or move the original and the copies follow	仮想配列 {} × {}:元の図形を変更・移動するとコピーも追従します
+Select the shapes; columns and rows 1–100, gaps as lengths	図形を選択してください。列と行は 1–100、間隔は長さ
+The copies are shapes of their own now	コピーは独立した図形になりました
+Virtual array removed	仮想配列を削除しました
+Select a shape of the array first	先に配列の図形を選択してください
+Thicknesses and tolerance are lengths	厚さと公差は長さです
+No slots or tabs of that size (straight, square-cornered ones only)	その大きさのスロットやタブがありません(直線で角が直角のものだけ)
+{} slots / tabs resized	{} 個のスロット / タブの寸法を変更しました
+Select two or more closed shapes first	先に閉じた図形を 2 つ以上選択してください
+Pick the cutting shape first, then the closed shapes it crosses	先に切る側の図形を選び、次にそれが横切る閉じた図形を選んでください
+Split into {} pieces (the cutting shape is kept)	{} 個に分割しました(切る側の図形は残ります)
+Round corner: pick a corner between two straight sides	角を丸める:直線の辺 2 本の間の角を選んでください
+Sharp corner: pick a point on a curve between two straight sides	角を尖らせる:直線の辺 2 本の間にある曲線上の点を選んでください
+{} letter outlines are plain shapes now	{} 個の文字の輪郭は通常の図形になりました
+Select a text first	先にテキストを選択してください
+{} added (the cut settings are shared)	{} を追加しました(カット設定は共通です)
+Page removed (⌘Z brings it back)	ページを削除しました(⌘Z で復元)
+Nested over {} pages	{} ページにネスティングしました
+Select exactly three circles	円をちょうど 3 つ選択してください
+Select the shapes first	先に図形を選択してください
+{} paths is too many (a picture?): select fewer shapes	{} 本のパスは多すぎます(画像ですか?):選択する図形を減らしてください
+{} paths made from the cut, grouped, on the {} layer	カットから {} 本のパスを作成し、グループ化して {} レイヤーに置きました
+Select the shapes to warp first	先に変形する図形を選択してください
+Drag the handles; Enter or a click elsewhere finishes, Esc puts it back	ハンドルをドラッグ。Enter か別の場所のクリックで完了、Esc で元に戻します
+Select the shapes to turn first	先に回転する図形を選択してください
+Click the pivot (snaps to points); Esc cancels	回転の中心をクリック(点にスナップ)。Esc でキャンセル
+Select paths with more than one segment	区間が 2 つ以上あるパスを選択してください
+Guides cleared	ガイドを消去しました
+Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position	開始位置:Ruida のユーザー原点はレーザー本体のパネルで設定した原点で、GBurn は読み取れません。パネルからフレームするか、現在位置 を使ってください
+The laser hasn't said where its head is yet: try again in a moment	レーザーがまだヘッドの位置を返していません:少し待ってやり直してください
+The cut starts at the green dot (Line layers)	カットは緑の点から始まります(ラインレイヤー)
+Tab added ({} long: the layer's tab length)	タブを追加しました(長さ {}:レイヤーのタブの長さ)
+Tab added: tabs apply on Line layers	タブを追加しました:タブはラインレイヤーに適用されます
+Opened for printing: print at 100 % (actual size), not fit to page	印刷用に開きました:ページに合わせず 100 %(実寸)で印刷してください
+Couldn't open the print copy: {}	印刷用コピーを開けませんでした:{}
+No camera overlay yet (Laser › Camera Overlay…)	カメラオーバーレイがまだありません(レーザー › カメラオーバーレイ…)
+The job log is empty (Settings › Keep a job log)	ジョブログは空です(設定 › ジョブログを記録)
+User origin cleared	ユーザー原点を消去しました
+User origin set at {}, {}	ユーザー原点を {}, {} に設定しました
+Connect a laser (or right-click a spot on the canvas) to set the user origin	ユーザー原点を設定するにはレーザーを接続してください(またはキャンバス上の位置を右クリック)
+Type an X and a Y	X と Y を入力してください
+No user origin yet: Set origin first	ユーザー原点がまだありません:先に 原点を設定
+Select shapes first	先に図形を選択してください
+Nothing is selected: click a shape first	何も選択されていません:先に図形をクリックしてください
+{} shapes locked (Edit › Unlock All brings them back)	{} 個の図形をロックしました(編集 › すべてロック解除 で戻せます)
+{} shapes on {}	{} 個の図形({} 上)
+LightBurn project	LightBurn プロジェクト
+Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed	開始していません:ユーザー原点が未設定です。ヘッドをその位置へジョグして 原点を設定(レーザータブ)を押すか、開始位置をベッドにしてください
+Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	開始していません:「選択した図形のみ加工」がオンで、何も選択されていません(レーザータブ)
+Not started: every row of the data file has been burnt. Text box › Data file: go back to a row, or load the next file	開始していません:データファイルのすべての行を加工しました。テキストボックス › データファイル:行を戻すか、次のファイルを読み込んでください
+Not started: the head is still moving, and the job starts where it stands. Press Start again when it has stopped	開始していません:ヘッドがまだ移動中で、ジョブはその停止位置から始まります。止まってからもう一度 スタート を押してください
+Nothing to burn: the design is empty	加工するものがありません:デザインが空です
+The K40 burns where the design sits on the bed (Start from: Bed)	K40 はベッド上のデザイン位置に加工します(開始位置:ベッド)
+{} strokes lie outside the lens field ({} mm) and were left out	{} 本のストロークがレンズのフィールド({} mm)の外にあるため除外しました
+Z goes back by {} first: the stopped job had moved it	先に Z を {} 戻します:停止したジョブで移動していました
+Connect a laser first (Laser panel)	先にレーザーを接続してください(レーザーパネル)
+Nothing to frame	フレームするものがありません
+Burning the frame outline	フレームの輪郭を加工中
+Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job	「ここから開始」では、このジョブの開始位置がわかりません(開始位置:現在位置)。開始位置をベッドかユーザー原点にするか、ヘッドを開始点に戻してジョブ全体を加工してください
+The slider is at the end: drag it back to where the job stopped	スライダーが末尾にあります:ジョブが停止した位置まで戻してください
+Started from cut {} of {}	カット {} / {} から開始しました
+{} preview.png	{} preview.png
+Preview picture	プレビュー画像
+Nothing to draw	描くものがありません
+Stopped. The machine's zero is still where this job put it: press Home before the next job	停止しました。マシンのゼロ点はこのジョブが設定したままです:次のジョブの前に 原点復帰 を押してください
+Stopped part way round the frame: the head isn't back at its start. Go to {}, {} (Laser tab › Go to) before Start	フレームの途中で停止しました:ヘッドは開始位置に戻っていません。スタートの前に {}, {} へ移動してください(レーザータブ › 移動)
+Red pointer pin {} saved (Machine Settings › Galvo)	赤色ポインターのピン {} を保存しました(マシン設定 › ガルバノ)
+Stop sent to the laser	レーザーに停止を送りました
+Sign in to open designs kept in your account.	アカウントに保存したデザインを開くにはサインインしてください。
+https://gburn.app	https://gburn.app
+https://gburn.app/{}docs/	https://gburn.app/{}docs/
+https://gburn.app/donate/	https://gburn.app/donate/
+Unknown command: {}	不明なコマンド:{}
+Klipper runs files, so there is nothing to connect: File › Export › G-code, then start the file in Mainsail or Fluidd	Klipper はファイルを実行するので接続するものはありません:ファイル › エクスポート › G-code の後、Mainsail か Fluidd でファイルを開始してください
+Connecting to the xTool M1 at {}… Start sends the job, then press the M1's button	{} の xTool M1 に接続中… スタートでジョブを送り、その後 M1 のボタンを押してください
+Couldn't reach the M1: {}. Newer M1 firmware (40.18 and later) doesn't take jobs this way; over USB its address is usually 201.234.3.1 (Machine Settings › GRBL network address)	M1 に接続できませんでした:{}。新しい M1 ファームウェア(40.18 以降)はこの方法でジョブを受け付けません。USB 経由のアドレスは通常 201.234.3.1 です(マシン設定 › GRBL ネットワークアドレス)
+The xTool M1 needs the desktop app	xTool M1 にはデスクトップアプリが必要です
+K40 connected: it takes the head to be at home (top left). Power is the machine's knob	K40 に接続しました:ヘッドは原点(左奥)にあるとみなします。出力はマシンのつまみで調整します
+Couldn't connect: {}	接続できませんでした:{}
+The K40 needs the desktop app (USB)	K40 にはデスクトップアプリが必要です (USB)
+Galvo: setting up{}	ガルバノ:準備中{}
+with the lens correction	(レンズ補正あり)
+(no correction file: pick one in Machine Settings)	(補正ファイルなし:マシン設定で選んでください)
+The galvo needs the desktop app (USB)	ガルバノにはデスクトップアプリが必要です (USB)
+Connected to the xTool F1 at {}	{} の xTool F1 に接続しました
+Couldn't find the F1 on USB (201.234.3.1, 172.25.3.1): {}. Type its address in Machine Settings › GRBL network address	USB で F1 が見つかりませんでした (201.234.3.1、172.25.3.1):{}。マシン設定 › GRBL ネットワークアドレス にアドレスを入力してください
+Type the controller's address in Machine Settings › GRBL network address	マシン設定 › GRBL ネットワークアドレス にコントローラーのアドレスを入力してください
+Talking to GRBL at {} through GBurn Link on this computer…	このコンピューターの GBurn Link 経由で {} の GRBL と通信中…
+Connected to GRBL at {}	{} の GRBL に接続しました
+Type the Ruida's address in Machine Settings › Ruida address (its panel shows it under Network or IP)	マシン設定 › Ruida アドレス に Ruida のアドレスを入力してください(本体パネルの Network または IP に表示されます)
+Talking to the Ruida at {} through GBurn Link on this computer…	このコンピューターの GBurn Link 経由で {} の Ruida と通信中…
+Talking to the Ruida at {}…	{} の Ruida と通信中…
+Pick the laser's USB port in the browser's list	ブラウザの一覧でレーザーの USB ポートを選んでください
+That device is for the browser; pick a port here	そのデバイスはブラウザ用です。ここではポートを選んでください
+Connected to the simulated laser: jog, frame and run jobs without a machine	シミュレーションレーザーに接続しました:マシンなしでジョグ、フレーム、ジョブの実行ができます
+Connected to {}	{} に接続しました
+Driving a laser from the browser comes next (WebSerial); download the G-code or use the desktop app for now	ブラウザからのレーザー操作は今後対応します (WebSerial)。今は G-code をダウンロードするかデスクトップアプリを使ってください
+Row {} of {} burnt: that was the last row	行 {} / {} を加工しました:これが最後の行でした
+Row {} of {} stamped (next: row {})	行 {} / {} を刻みました(次:行 {})
+Variable text stamped with {} (next: {})	変数テキストを {} で刻みました(次:{})
+No rows in that file (the first row names the columns)	そのファイルには行がありません(1 行目が列名です)
+{} rows; columns {}	{} 行。列 {}
+That isn't a font file GBurn can read (TrueType, OpenType or SHX)	GBurn が読めるフォントファイルではありません(TrueType、OpenType、SHX)
+Font loaded: {} (Text box › Font)	フォントを読み込みました:{}(テキストボックス › フォント)
+Type a size for the code	コードのサイズを入力してください
+{} added (engrave it with Fill; test-scan a burnt one){}	{} を追加しました(塗りつぶしで彫刻し、焼いたものを試しに読み取ってください){}
+QR code	QR コード
+Data Matrix	Data Matrix
+Barcode	バーコード
+: its tags change at every Start	:タグはスタートのたびに変わります
+Type a height for the text	テキストの高さを入力してください
+{} isn't on this computer: Liberation Sans used (Font file… loads it)	{} はこのコンピューターにありません:Liberation Sans を使用しました(フォントファイル… で読み込めます)
+No letters came out (an empty line?)	文字が出力されませんでした(空行ですか?)
+Lens correction loaded{}	レンズ補正を読み込みました{}
+: field {} mm	:フィールド {} mm
+Couldn't read the correction file: {}	補正ファイルを読み込めませんでした:{}
+No cut settings found in that library	そのライブラリにカット設定がありません
+{} material settings added to the Material Library (Laser › Material Library)	材料設定 {} 件を材料ライブラリに追加しました(レーザー › 材料ライブラリ)
+{} uses a controller GBurn doesn't drive yet ({}): design here, export SVG / DXF for its own software	{} のコントローラーは GBurn がまだ対応していません ({}):ここでデザインし、SVG / DXF をエクスポートして付属ソフトで使ってください
+Disconnect first, then choose the machine	先に切断してからマシンを選んでください
+{}: {} × {} mm{} set. Save as a new machine keeps it; check the work area against your machine.	{}:{} × {} mm{} を設定しました。新しいマシンとして保存 で保持されます。作業エリアを実機で確認してください。
+lens field	レンズのフィールド
+Opened. It was made for {}, but another laser is connected: disconnect to switch	開きました。これは {} 用に作られていますが、別のレーザーが接続されています:切り替えるには切断してください
+Opened. Machine switched to {}, the laser this design is for	開きました。このデザインの対象レーザー {} にマシンを切り替えました
+Opened. This design is for {}: choose it under Laser › Choose Your Machine (it isn't one of your saved machines)	開きました。このデザインは {} 用です:レーザー › マシンを選択 で選んでください(保存済みのマシンにはありません)
+Nothing left: the shapes don't overlap, or they aren't closed	何も残りません:図形が重なっていないか、閉じていません
+No duplicates or specks{}	重複や小さな点はありません{}
+({} open paths: Shapes › Close Paths)	(開いたパス {} 本:図形 › パスを閉じる)
+Deleted {} duplicates and {} specks	重複 {} 個と小さな点 {} 個を削除しました
+Joined into {} paths	{} 本のパスに結合しました
+Paths closed	パスを閉じました
+{} shapes welded into {}	{} 個の図形を {} 個に溶接しました
+Simplified: {} points now	単純化しました:現在 {} 点
+No open paths in the selection	選択範囲に開いたパスはありません
+Nothing to weld: select closed shapes	溶接するものがありません:閉じた図形を選択してください
+Nothing to simplify	単純化するものがありません
+Select the object and the path	対象物とパスを選択してください
+Select the object as well as the path	パスに加えて対象物も選択してください
+Type how many copies (1 to 2000)	コピー数を入力してください (1〜2000)
+{} copies along the path	パスに沿って {} 個のコピーを作成しました
+Nothing to nest	ネスティングするものがありません
+Over 300 parts: use Nest on the Bed (by boxes)	300 パーツを超えています:ベッドにネスティング(箱で配置)を使ってください
+Nested by shape; {} parts didn't fit and stayed where they were	形状でネスティングしました。{} 個のパーツは収まらず元の位置のままです
+{} parts nested by their shapes	{} 個のパーツを形状でネスティングしました
+Nested; {} parts didn't fit on the bed and stayed where they were	ネスティングしました。{} 個のパーツはベッドに収まらず元の位置のままです
+{} parts nested on the bed	{} 個のパーツをベッドにネスティングしました
+Sides and radius must be numbers	辺の数と半径は数値で入力してください
+Type a distance	距離を入力してください
+Nothing came out of the offset (too far inward?)	オフセットの結果がありません(内側にしすぎ?)
+Type a radius	半径を入力してください
+Nothing to trace: try the other threshold, or trace the light parts	トレースするものがありません:別のしきい値を試すか、明るい部分をトレースしてください
+Traced {} {} onto the Trace layer (grouped)	{} 個の{}を Trace レイヤーにトレースしました(グループ化)
+centre lines	中心線
+Columns and rows are whole numbers, the gap a length	列と行は整数、間隔は長さ
+Count is a whole number, the radius a length	数は整数、半径は長さ
+Every box needs a number	すべての欄に数値が必要です
+Material test: {} cells, one layer each. Burn it, then read the best cell's settings off its layer.	材料テスト:{} セル、各セルに 1 レイヤー。加工して、一番よいセルの設定をそのレイヤーから読み取ってください。
+Start and end Z are lengths, steps a whole number	開始と終了の Z は長さ、ステップは整数
+Intervals and size are lengths, steps a whole number	間隔とサイズは長さ、ステップは整数
+That file is over 100 MB: not opened	ファイルが 100 MB を超えています:開きませんでした
+{} as a depth map ({} × {}): Grayscale or 3D slices burns the dark parts deepest	{} を深度マップにしました ({} × {}):グレースケールか 3D スライスで暗い部分ほど深く加工されます
+Couldn't read {}: {}	{} を読み込めませんでした:{}
+Picture replaced with {}	画像を {} に差し替えました
+Background photo added (never burnt): size it to the bed or the object, then Edit › Lock it	背景写真を追加しました(加工しません):ベッドや対象物に合わせて大きさを調整し、編集 › ロック してください
+Traced {}	{} をトレースしました
+Added {} on the Image layer: set its size in the panel, the dither and interval on the layer	画像レイヤーに {} を追加しました:サイズはパネルで、ディザと間隔はレイヤーで設定してください
+Opened {}	{} を開きました
+Couldn't open {}: {}	{} を開けませんでした:{}
+{} open paths joined or closed	開いたパス {} 本を結合または閉じました
+{}Imported {} shapes from {}{}	{}{} 個の図形を {} から読み込みました{}
+Couldn't import {}: {}	{} を読み込めませんでした:{}
+A job is running: no file window now, it would keep you from pressing Stop. Finish or stop the job first	ジョブの実行中です:今はファイル画面を開きません。停止を押せなくなるためです。先にジョブを終了するか停止してください
+Can't show a file box: this computer has neither xdg-desktop-portal nor zenity. Install one (sudo apt install zenity) and try again	ファイル画面を表示できません:このコンピューターには xdg-desktop-portal も zenity もありません。どちらかをインストール (sudo apt install zenity) してやり直してください
+Couldn't open: {}	開けませんでした:{}
+Couldn't save: {}	保存できませんでした:{}
+Not saved: {} is there already. Save As… again under another name	保存していません:{} はすでにあります。名前を付けて保存… で別の名前にしてください
+Exported {} to {}	{} を {} にエクスポートしました
+Couldn't export: {}	エクスポートできませんでした:{}
+Exported {}; running your program on it…	{} をエクスポートしました。プログラムを実行中…
+Not a GBurn settings file	GBurn の設定ファイルではありません
+Disconnect the laser first: the file replaces its machine settings	先にレーザーを切断してください:このファイルはマシン設定を置き換えます
+Settings imported: {} machines, {} materials	設定をインポートしました:マシン {} 台、材料 {} 件
+{} has no G-code lines	{} に G-code の行がありません
+“{}” added to My art ({} shapes)	「{}」をマイアートに追加しました(図形 {} 個)
+{} has no outlines	{} に輪郭がありません
+Found {} on {}{}: press Connect	{} が見つかりました:{}{}。接続 を押してください
+(and {} more)	(ほか {} 件)
+No GRBL laser answered at {} baud: is it on and plugged in? (Ruida lasers on the network aren't found this way: type the address in Machine Settings)	{} ボーで応答する GRBL レーザーはありません:電源と接続を確認してください(ネットワーク上の Ruida はこの方法では見つかりません:マシン設定にアドレスを入力してください)
+This design is too big for the safety copy a crash would bring back: save it now and then	このデザインは大きすぎて、クラッシュ時に復元する安全コピーを作れません:ときどき保存してください
+Couldn't save to your account: the design is too big for it (big pictures?). File › Save As… or Download a Copy keeps it on this computer	アカウントに保存できませんでした:デザインが大きすぎます(大きな画像?)。ファイル › 名前を付けて保存… または コピーをダウンロード でこのコンピューターに保存できます
+Saving to your account…	アカウントに保存中…
+Saved to your account: {}	アカウントに保存しました:{}
+Not saved yet: this design was changed somewhere else	まだ保存していません:このデザインは別の場所で変更されています
+Not saved to your account. File › Save to Account asks again	アカウントに保存していません。ファイル › アカウントに保存 でもう一度確認します
+Couldn't save to your account: {}	アカウントに保存できませんでした:{}
+Couldn't open the design from your account: {}	アカウントからデザインを開けませんでした:{}
+Couldn't rename: {}	名前を変更できませんでした:{}
+Renamed to {}	{} に名前を変更しました
+The design you had open is in your account: sign in to open it (File › Open from Account)	開いていたデザインはアカウントにあります:開くにはサインインしてください(ファイル › アカウントから開く)
+Opening the drawing from GCarve…	GCarve から図面を開いています…
+The update is installed: it starts when you quit GBurn	更新をインストールしました:GBurn を終了すると適用されます
+Click right on a line to trim it	トリムするには線の上を正確にクリックしてください
+Automation couldn't listen on port 19840: {}	自動化用のポート 19840 を使用できませんでした:{}
+Warp done	変形が完了しました
+Cropped to {} × {}	{} × {} に切り抜きました
+Path closed	パスを閉じました
+Paths joined	パスを結合しました
+Circle Ø {} added	直径 {} の円を追加しました
+{} in order; Enter when done	{} 個を順に指定。終わったら Enter
+Mark {} found at {}, {}	マーク {} を {}, {} で検出しました
+Now drag a point of the selection round the pivot (⇧ also scales)	選択範囲の点をドラッグして中心の周りに回転(⇧ で拡大縮小も)
+The picture changed: crop left off	画像が変わったため、切り抜きを中止しました
+Guide at {} = {}	{} = {} のガイド
+Moved Δx {}, Δy {} (at {}, {})	Δx {}, Δy {} 移動しました({}, {})
+Guide removed	ガイドを削除しました
+{} points picked	{} 点を選択
+Crop cancelled	切り抜きをキャンセルしました
+Warp cancelled	変形をキャンセルしました
+open path	開いたパス
+Sizes must be numbers (12, 1/2in, 30mm)	サイズは数値で入力してください (12、1/2in、30mm)
+X and Y must be numbers (12, 1/2in, 30mm)	X と Y は数値で入力してください (12、1/2in、30mm)
+A job is running, so the window stays open (⌘Q stops the job and quits)	ジョブの実行中なのでウィンドウは開いたままです(⌘Q でジョブを停止して終了)
+Not written: settings can't change during a job	書き込んでいません:ジョブ中は設定を変更できません
+Saved the template “{}”	テンプレート「{}」を保存しました
+User origin set at the centre, {}, {}	ユーザー原点を中心 {}, {} に設定しました
+Click mark {} on the camera image	カメラ画像でマーク {} をクリックしてください
+Design lined up with the sheet: Frame to check, then Start	デザインをシートに合わせました:フレームで確認してからスタート
+Select the shapes to repeat first	先に繰り返す図形を選択してください
+Saved “{}” to the Material Library	「{}」を材料ライブラリに保存しました
+Not saved: this browser's storage or the disk is full. Delete old templates or art, then try again	保存していません:ブラウザの保存領域かディスクがいっぱいです。古いテンプレートやアートを削除してやり直してください
+No board output (1–15) lit a red pointer. Some galvos (Thunder Aurora among them) have a fixed red dot that isn't wired to the board: there Frame only moves the mirrors (the clicks you hear) and no outline lights up	赤色ポインターが点灯するボード出力 (1–15) はありません。一部のガルバノ(Thunder Aurora など)の赤い点はボードに配線されていない固定式です:フレームはミラーを動かすだけ(カチカチ音)で、輪郭は光りません
+Trying pin {} for the red pointer: press Stop when the dot shows	赤色ポインターにピン {} を確認中:点が出たら 停止 を押してください
+Homing (Machine Settings › Home when connecting)	原点復帰中(マシン設定 › 接続時に原点復帰)
+Typing W or H, or dragging a corner, keeps the proportions (hold Shift while dragging for the opposite)	W や H を入力するか角をドラッグすると縦横比を保ちます(ドラッグ中に Shift を押すと逆になります)
+Your after-export program	エクスポート後のプログラム
+. The job stopped part way: reconnect, then Preview › ··· › Start here (the slider is where the lines stopped: move it back a little, the controller had some queued)	。ジョブは途中で停止しました:再接続してから プレビュー › ··· › ここからスタート(スライダーは行が止まった位置です。コントローラーにいくつか残っていたので少し戻してください)
+If your laser isn't in the browser's list: use a USB data cable (not charge-only), switch the laser on, install its USB driver (CH340 or CP210x on Windows), then Connect again; the GBurn desktop app also works	ブラウザの一覧にレーザーがない場合:USB データケーブル(充電専用でないもの)を使い、レーザーの電源を入れ、USB ドライバー(Windows では CH340 か CP210x)をインストールしてからもう一度 接続 してください。GBurn デスクトップアプリも使えます
+Another tab or program (GBurn, LightBurn, LaserGRBL) may have it: close them, unplug the laser's USB and plug it in again, then try again; if it keeps failing, reinstall the laser's USB driver (CH340 or CP210x) or try the GBurn desktop app	ほかのタブやプログラム(GBurn、LightBurn、LaserGRBL)が使用中かもしれません:閉じて、レーザーの USB を抜き差ししてからやり直してください。失敗が続く場合は USB ドライバー(CH340 か CP210x)を再インストールするか、GBurn デスクトップアプリをお試しください
+Linux: another program may hold the port, you may need the dialout group (sudo usermod -aG dialout $USER, then log out and in), or brltty may be taking the laser's USB chip (sudo apt remove brltty, then plug the laser in again)	Linux:別のプログラムがポートを使用している、dialout グループが必要(sudo usermod -aG dialout $USER の後、ログアウトしてログイン)、または brltty がレーザーの USB チップを占有している可能性があります(sudo apt remove brltty の後、レーザーを接続し直してください)
+The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop	ジョブは一時停止中:コンピューターがスリープしていました。まずレーザーと材料を確認してから、再開か停止を押してください
+Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off	停止を確認できませんでした:レーザーが止まっているか確認してください。止まっていない場合は本体の停止か非常停止を使うか、電源を切ってください
+The galvo is still being set up: press Start again in a moment	ガルバノはまだ準備中です:少し待ってもう一度 スタート を押してください
+this browser has no Web Serial: use Chrome, Edge or Brave on a computer, or the desktop app	このブラウザは Web Serial に対応していません:コンピューターの Chrome、Edge、Brave かデスクトップアプリを使ってください
+this browser has no Web Serial: use Chrome or Edge on a computer, or the desktop app	このブラウザは Web Serial に対応していません:コンピューターの Chrome か Edge、またはデスクトップアプリを使ってください
+Frame stopped: the computer was asleep	フレーム停止:コンピューターがスリープしていました
+Stopping the laser, then disconnecting…	レーザーを停止してから切断します…
+The M1 homes by itself at each job	M1 はジョブごとに自動で原点復帰します
+Jogging isn't available on the M1 from GBurn (its single commands aren't confirmed)	GBurn からの M1 のジョグはできません(単独コマンドが未確認です)
+The controller hasn't said where the head is yet: try again in a moment	コントローラーがまだヘッドの位置を返していません:少し待ってやり直してください
+The galvo is still being set up: press Frame again in a moment	ガルバノはまだ準備中です:少し待ってもう一度 フレーム を押してください
+Frame isn't available on the M1 from GBurn: check the placement with xTool's camera view or Simulate	GBurn からの M1 のフレームはできません:xTool のカメラ表示かシミュレートで位置を確認してください
+Pause the M1 with its own button	M1 は本体のボタンで一時停止してください
+Resume the M1 with its own button	M1 は本体のボタンで再開してください
+Resumed	再開しました
+Stopped	停止しました
+Frame stopped: the browser tab was hidden	フレーム停止:ブラウザのタブが非表示になりました
+The job is paused: the browser tab was hidden or the computer slept, and then it can't feed the laser. Check the laser, then press Resume and keep this tab in view	ジョブは一時停止中:ブラウザのタブが非表示になったかコンピューターがスリープし、レーザーにデータを送れません。レーザーを確認してから 再開 を押し、このタブを表示したままにしてください
+Stopped and disconnected	停止して切断しました
+Talking to the Ruida on {}…	{} の Ruida と通信中…
+No port picked. {PORT_LIST_HINT}	ポートが選ばれていません。{PORT_LIST_HINT}
+Couldn't open the port: {}. {}	ポートを開けませんでした:{}。{}
+The laser's board restarted when its port opened: connecting again…	ポートを開いたときにレーザーのボードが再起動しました:再接続中…
+Lost the port after {} s: {}.{}	{} 秒後にポートが切れました:{}。{}
+Galvo ready	ガルバノの準備完了
+Galvo failed: {}	ガルバノに失敗しました:{}
+The job is on the M1: press its button when it lights blue	ジョブは M1 に送りました:青く点灯したらボタンを押してください
+Couldn't open {} again after the board restarted: {}	ボードの再起動後、{} を開き直せませんでした:{}
+The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?	ポートは開きましたが、レーザーの応答がありません:電源は入っていますか、正しいポートですか、ボーレートは正しいですか(マシン設定 › コントローラー、通常は 115200)?
+Lost the laser: {}{}.{}	レーザーとの接続が切れました:{}{}。{}
+The laser hasn't answered for 5 s and the job may have stopped anywhere. Go and look at it now: is it on, is the cable or Wi-Fi fine? Stop ends the job here	レーザーが 5 秒間応答せず、ジョブがどこかで止まった可能性があります。今すぐ確認してください:電源は入っていますか、ケーブルや Wi-Fi は正常ですか? 停止 でここでジョブを終了します
+Paused, beam off. Laser mode is off on the controller ($32=0), so Resume can leave a mark: for the next job set $32 to 1 (Laser › Controller › GRBL Settings)	一時停止、ビームオフ。コントローラーのレーザーモードがオフ ($32=0) のため、再開で跡が残ることがあります:次のジョブでは $32 を 1 にしてください(レーザー › コントローラー › GRBL 設定)
+The xTool F1 stopped answering (no ok in {} s): job stopped. Is it on firmware before 40.51?	xTool F1 が応答しなくなりました({} 秒間 ok なし):ジョブを停止しました。ファームウェアは 40.51 より前ですか?
+Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its power). Home it, or check where the head is, before the next Start	ジョブ停止:レーザーが勝手に再起動しました(非常停止、リセットボタン、または電源の瞬断)。次の スタート の前に原点復帰するか、ヘッドの位置を確認してください
+Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	レーザーがジョブを停止しました ({} {})。停止を押してリセットし、原点復帰かロック解除をしてください
+xTool: the lid is open (close it to jog, frame or burn)	xTool:蓋が開いています(ジョグ、フレーム、加工するには閉じてください)
+xTool: FLAME ALARM	xTool:火災警報
+The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool がジョブを取り消しました:蓋は閉まっていて、ベース / ライザーのスイッチは正しい位置ですか?
+Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	ジョブ停止:レーザーが勝手に再起動しました(リセットボタンまたは電源の瞬断)。次の スタート の前に原点復帰するか、ヘッドの位置を確認してください
+Job stopped by the laser: {}	レーザーがジョブを停止しました:{}
+Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	コントローラーのレーザーモードがオフです ($32=0):角や開始点に濃い点が焼けます。レーザー › コントローラー › GRBL 設定:$32 を 1 にしてください
+Frame stopped: the laser refused a line ({})	フレーム停止:レーザーが行を拒否しました ({})
+No answer. Is it on, and really a Ruida? For a diode laser: Disconnect, then pick GRBL over USB	応答がありません。電源は入っていますか、本当に Ruida ですか? ダイオードレーザーの場合:切断してから USB 接続の GRBL を選んでください
+Run	実行中
+Jog	ジョグ
+Idle	待機中
+The controller keeps refusing the data (checksum): a bad cable or Wi-Fi bridge, or a controller that scrambles differently (Machine Settings › Ruida)	コントローラーがデータを拒否し続けています(チェックサム):ケーブルか Wi-Fi ブリッジの不良、またはスクランブル方式の違いです(マシン設定 › Ruida)
+USB write: no answer from the board	USB 書き込み:ボードから応答がありません
+USB read: {} bytes	USB 読み取り:{} バイト
+its set-up didn't finish, so nothing was started. Disconnect, then Connect again	準備が完了しなかったため、何も開始していません。切断してから もう一度 接続 してください
+Setting up…	準備中…
+Failed	失敗
+Moving	移動中
+Hold	保持中
+The head stopped part way through the last move: press Home first, then Start	直前の移動の途中でヘッドが止まりました:先に 原点復帰 を押してから スタート
+The Pause didn't reach the K40: check that it has stopped. If not, switch it off	一時停止が K40 に届きませんでした:停止しているか確認してください。止まっていなければ電源を切ってください
+Lost the K40: {}	K40 との接続が切れました:{}
+The K40 board keeps refusing the data (checksum): try another USB cable or port	K40 のボードがデータを拒否し続けています(チェックサム):別の USB ケーブルかポートを試してください
+No answer from the K40 board (status {}): is it switched on?	K40 のボードから応答がありません(状態 {}):電源は入っていますか?
+The K40 board never reported the job done	K40 のボードからジョブ完了の報告がありませんでした
+Still connecting to the M1: try again in a moment	M1 に接続中です:少し待ってやり直してください
+The M1 is busy ({}): wait for it to finish or Stop	M1 は使用中です ({}):終了を待つか停止してください
+Press the button on the M1 when it lights blue	M1 が青く点灯したらボタンを押してください
+Sending the job…	ジョブを送信中…
+Running	実行中
+Asleep	スリープ中
+Working	作業中
+{} answered {} but not like an xTool M1	{} は {} と応答しましたが、xTool M1 の応答ではありません
+The M1 reports {}	M1 の報告:{}
+Couldn't reach the M1 at {}: {}	{} の M1 に接続できませんでした:{}
+The M1 stopped answering: {}	M1 が応答しなくなりました:{}
+The M1 refused the job ({}): {}	M1 がジョブを拒否しました ({}):{}
+the file name has no extension (.svg, .dxf, .png…) and GBurn can't tell its type	ファイル名に拡張子(.svg、.dxf、.png…)がないため、GBurn は種類を判別できません
+can't open .{} files	.{} ファイルは開けません
+there is nothing in it to cut or engrave{}	カットや彫刻をする内容がありません{}
+Gerber	Gerber
+it is damaged or not a GBurn design ({})	破損しているか、GBurn のデザインではありません ({})
+it was made with a newer GBurn: update GBurn (Help › Check for Updates), then open it	新しい GBurn で作られたファイルです:GBurn を更新してから(ヘルプ › アップデートを確認)開いてください
+its pictures don't burn: they need an Image layer	このレイヤーの画像は加工されません：「画像」レイヤーが必要です
+its outlines don't burn: they need a Line or Fill layer	このレイヤーの輪郭は加工されません：「ライン」または「塗りつぶし」レイヤーが必要です
+On the layer {}: only pictures burn on an Image layer	レイヤー {} に配置：「画像」レイヤーで加工されるのは画像だけです
+{} shapes smoothed	{} 個の図形を滑らかにしました
+Sign in (a free account is enough) to keep designs in your account.	サインイン(無料アカウントで OK)すると、デザインをアカウントに保存できます。
+You were signed out after a while without use. Sign in again to save or open designs; your design is still here.	しばらく操作がなかったためサインアウトされました。デザインの保存や読み込みには再度サインインしてください。デザインはそのまま残っています。
+Travel (beam off)	移動(ビームオフ)
+{name} delay, µs	{name}遅延、µs
+points	点
+not set	未設定
+Loading…	読み込み中…
+No designs saved yet: File › Save to Account.	保存したデザインはまだありません:ファイル › アカウントに保存。
+in	in
+in / pass	in / パス
+in Ø	in Ø
+in X, Y on the bed	in X、Y(ベッド上)
+mm X, Y on the bed	mm X、Y(ベッド上)
+Update	更新
+Make the array	配列を作成
+Focus Test	焦点テスト
+Interval Test	間隔テスト
+in from the beam	in(ビームから)
+in (GRBL)	in(GRBL)
+A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	セルを格子状に並べ、各セルを別々のレイヤーにして、現在のレイヤー設定のうち 2 つの値を変えます。材料に加工し、一番よいセルの設定をそのレイヤーから読み取ってください。
+Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	現在のレイヤー(塗りつぶしを使用)にバーを描き、左右にバー 10 本分の余白を取ります。太いバーほど読み取りやすくなります:木材では 0.3 mm 以上。
+Centre	中央
+Closed path	閉じたパス
+Distance (+ out, − in)	距離(+ 外側、− 内側)
+Dual Star	二重星形
+End Z	終了 Z
+Exclude	除外
+First − rest	最初 − 残り
+G-code laser (GRBL, Marlin, xTool…)	G-code レーザー(GRBL、Marlin、xTool…)
+GRBL, grblHAL or FluidNC	GRBL、grblHAL、FluidNC
+Gap	間隔
+Gap across	横の間隔
+Gap up	縦の間隔
+Hexagon	六角形
+Largest interval	最大間隔
+Left	左
+New thickness	新しい厚さ
+No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.	ユーザー原点が未設定です:接続してその位置へジョグし、レーザーパネルの 原点を設定 を押すか、キャンバス上の位置を右クリックしてください。
+Octagon	八角形
+Offset Shapes	図形をオフセット
+Old thickness	元の厚さ
+Overlap	重なり
+Pentagon	五角形
+Rest − first	残り − 最初
+Right	右
+Round Corners	角を丸める
+Smallest interval	最小間隔
+Square size	四角のサイズ
+Squares	四角
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	現在のレイヤー(塗りつぶしを使用)に四角を描きます。同じ文字列の QR コードより小さくできます:金属部品の連番向け。ファイバーレーザーでは四角 0.25 mm 以上。
+Squares on the current layer (use Fill); the quiet zone is included in the size.	現在のレイヤー(塗りつぶしを使用)に四角を描きます。余白はサイズに含まれます。
+Start Z	開始 Z
+Steps	ステップ数
+Triangle	三角形
+User origin: the job's origin point goes to {}, {} (Set origin in the Laser panel, or right-click the canvas). Ruida: its own panel origin (D8 11).	ユーザー原点:ジョブの原点は {}, {} になります(レーザーパネルの 原点を設定、またはキャンバスを右クリック)。Ruida:本体パネルの原点(D8 11)。
+Within ±	許容 ±
+bottom	下
+bottom to top	下から上
+corner	コーナー
+either way	どちら向きでも
+jump	ジャンプ
+left to right	左から右
+middle	中央
+nearest next	近い順
+off	オフ
+on	オン
+right to left	右から左
+top	上
+top to bottom	上から下
+Mark {}	マーク {}
+design {}	デザイン {}
+laser {}	レーザー {}
+Cut Settings: layer {}	カット設定:レイヤー {}
+Cells use the current layer's mode ({}).	セルには現在のレイヤーのモード({})を使います。
