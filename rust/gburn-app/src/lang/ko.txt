@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	사본 수를 입력하세요(1~2000)
 {} copies along the path	경로를 따라 사본 {}개
 Nothing to nest	네스팅할 것이 없음
 Over 300 parts: use Nest on the Bed (by boxes)	부품 300개 초과: 베드에 네스팅(상자 기준)을 사용하세요
-Nested by shape; {} parts didn't fit and stayed where they were	형상 네스팅함. 부품 {}개는 들어가지 않아 그 자리에 남음
 {} parts nested by their shapes	부품 {}개를 형상대로 네스팅
-Nested; {} parts didn't fit on the bed and stayed where they were	네스팅함. 부품 {}개는 베드에 들어가지 않아 그 자리에 남음
 {} parts nested on the bed	부품 {}개를 베드에 네스팅
 Sides and radius must be numbers	변 수와 반지름은 숫자여야 합니다
 Type a distance	거리를 입력하세요
@@ -2062,3 +2060,11 @@ design {}	디자인 {}
 laser {}	레이저 {}
 Cut Settings: layer {}	컷 설정: 레이어 {}
 Cells use the current layer's mode ({}).	칸은 현재 레이어의 모드({})를 사용합니다.
+The laser has confirmed the Stop now	레이저가 이제 정지를 확인했습니다
+Nesting	네스팅
+{} of {} parts	부품 {} / {}
+{} parts nested; didn't fit: {} (now to the right of the bed)	부품 {}개를 네스팅했습니다. 들어가지 않은 부품: {}(이제 베드 오른쪽에 있음)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	네스팅하지 않음: 베드({} × {})에 맞는 부품이 없어 아무것도 이동하지 않았습니다. 베드 크기가 맞습니까?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	부품이 하나뿐이라 배치할 것이 없었습니다(도형 안에 있는 것은 함께 움직입니다. 부품만 선택하세요)
+Nesting stopped: the design changed meanwhile	네스팅 중지됨: 그사이 디자인이 변경되었습니다
+Nesting cancelled: nothing was moved	네스팅 취소됨: 아무것도 이동하지 않았습니다

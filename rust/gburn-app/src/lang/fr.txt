@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Tapez le nombre de copies (1 à 2000)
 {} copies along the path	{} copies le long du trajet
 Nothing to nest	Rien à imbriquer
 Over 300 parts: use Nest on the Bed (by boxes)	Plus de 300 pièces : utilisez Imbriquer sur le plateau (par boîtes)
-Nested by shape; {} parts didn't fit and stayed where they were	Imbriqué selon la forme ; {} pièces ne rentraient pas et sont restées en place
 {} parts nested by their shapes	{} pièces imbriquées selon leur forme
-Nested; {} parts didn't fit on the bed and stayed where they were	Imbriqué ; {} pièces ne tenaient pas sur le plateau et sont restées en place
 {} parts nested on the bed	{} pièces imbriquées sur le plateau
 Sides and radius must be numbers	Les côtés et le rayon doivent être des nombres
 Type a distance	Tapez une distance
@@ -2062,3 +2060,11 @@ design {}	design {}
 laser {}	laser {}
 Cut Settings: layer {}	Réglages de coupe : calque {}
 Cells use the current layer's mode ({}).	Les cases utilisent le mode du calque courant ({}).
+The laser has confirmed the Stop now	Le laser a maintenant confirmé l'arrêt
+Nesting	Imbrication
+{} of {} parts	{} pièces sur {}
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} pièces imbriquées ; n'ont pas tenu : {} (maintenant à droite du plateau)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Pas d'imbrication : aucune pièce ne tient sur le plateau ({} × {}), rien n'a été déplacé. La taille du plateau est-elle correcte ?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Une seule pièce, il n'y avait rien à répartir (ce qui est dans une forme va avec elle ; sélectionnez seulement les pièces)
+Nesting stopped: the design changed meanwhile	Imbrication arrêtée : le dessin a changé entre-temps
+Nesting cancelled: nothing was moved	Imbrication annulée : rien n'a été déplacé

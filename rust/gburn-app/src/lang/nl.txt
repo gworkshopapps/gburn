@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Typ hoeveel kopieën (1 tot 2000)
 {} copies along the path	{} kopieën langs het pad
 Nothing to nest	Niets te nesten
 Over 300 parts: use Nest on the Bed (by boxes)	Meer dan 300 delen: gebruik Nesten op het bed (op vakken)
-Nested by shape; {} parts didn't fit and stayed where they were	Genest op vorm; {} delen pasten niet en bleven waar ze waren
 {} parts nested by their shapes	{} delen op hun vorm genest
-Nested; {} parts didn't fit on the bed and stayed where they were	Genest; {} delen pasten niet op het bed en bleven waar ze waren
 {} parts nested on the bed	{} delen op het bed genest
 Sides and radius must be numbers	Zijden en straal moeten getallen zijn
 Type a distance	Typ een afstand
@@ -2062,3 +2060,11 @@ design {}	ontwerp {}
 laser {}	laser {}
 Cut Settings: layer {}	Snij-instellingen: laag {}
 Cells use the current layer's mode ({}).	De vakjes gebruiken de modus van de huidige laag ({}).
+The laser has confirmed the Stop now	De laser heeft het stoppen nu bevestigd
+Nesting	Nesten
+{} of {} parts	{} van {} delen
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} delen genest; pasten niet: {} (nu rechts van het bed)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Niet genest: geen enkel deel past op het bed ({} × {}), er is niets verplaatst. Klopt de bedgrootte?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Eén deel, dus er viel niets te verdelen (wat in een vorm ligt, gaat mee; selecteer alleen de delen)
+Nesting stopped: the design changed meanwhile	Nesten gestopt: het ontwerp is intussen veranderd
+Nesting cancelled: nothing was moved	Nesten geannuleerd: er is niets verplaatst

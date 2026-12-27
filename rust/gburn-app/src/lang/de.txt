@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Anzahl der Kopien eingeben (1 bis 2000)
 {} copies along the path	{} Kopien entlang des Pfads
 Nothing to nest	Nichts zu verschachteln
 Over 300 parts: use Nest on the Bed (by boxes)	Über 300 Teile: Auf dem Bett verschachteln verwenden (nach Rahmen)
-Nested by shape; {} parts didn't fit and stayed where they were	Nach Form verschachtelt; {} Teile passten nicht und blieben, wo sie waren
 {} parts nested by their shapes	{} Teile nach ihrer Form verschachtelt
-Nested; {} parts didn't fit on the bed and stayed where they were	Verschachtelt; {} Teile passten nicht aufs Bett und blieben, wo sie waren
 {} parts nested on the bed	{} Teile auf dem Bett verschachtelt
 Sides and radius must be numbers	Seiten und Radius müssen Zahlen sein
 Type a distance	Einen Abstand eingeben
@@ -2062,3 +2060,11 @@ design {}	Entwurf {}
 laser {}	Laser {}
 Cut Settings: layer {}	Schnitteinstellungen: Ebene {}
 Cells use the current layer's mode ({}).	Die Zellen verwenden den Modus der aktuellen Ebene ({}).
+The laser has confirmed the Stop now	Der Laser hat den Stopp jetzt bestätigt
+Nesting	Verschachteln
+{} of {} parts	{} von {} Teilen
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} Teile verschachtelt; passten nicht: {} (jetzt rechts neben dem Bett)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Nicht verschachtelt: Kein Teil passt aufs Bett ({} × {}), es wurde nichts bewegt. Stimmt die Bettgröße?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Nur ein Teil, es gab also nichts zu verteilen (was in einer Form liegt, gehört zu ihr; nur die Teile auswählen)
+Nesting stopped: the design changed meanwhile	Verschachteln beendet: Der Entwurf hat sich inzwischen geändert
+Nesting cancelled: nothing was moved	Verschachteln abgebrochen: Es wurde nichts bewegt

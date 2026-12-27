@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Kopya sayısını yazın (1 ile 2000)
 {} copies along the path	Yol boyunca {} kopya
 Nothing to nest	Dizilecek bir şey yok
 Over 300 parts: use Nest on the Bed (by boxes)	300'den fazla parça: Tablaya diz (kutulara göre) kullanın
-Nested by shape; {} parts didn't fit and stayed where they were	Şekle göre dizildi; {} parça sığmadı ve yerinde kaldı
 {} parts nested by their shapes	{} parça şekillerine göre dizildi
-Nested; {} parts didn't fit on the bed and stayed where they were	Dizildi; {} parça tablaya sığmadı ve yerinde kaldı
 {} parts nested on the bed	{} parça tablaya dizildi
 Sides and radius must be numbers	Kenar sayısı ve yarıçap sayı olmalı
 Type a distance	Bir mesafe yazın
@@ -2062,3 +2060,11 @@ design {}	tasarım {}
 laser {}	lazer {}
 Cut Settings: layer {}	Kesim ayarları: katman {}
 Cells use the current layer's mode ({}).	Hücreler geçerli katmanın modunu kullanır ({}).
+The laser has confirmed the Stop now	Lazer durdurmayı şimdi onayladı
+Nesting	Dizme
+{} of {} parts	Parça: {} / {}
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} parça dizildi; sığmayan: {} (şimdi tablanın sağında)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Dizilmedi: hiçbir parça tablaya sığmıyor ({} × {}), hiçbir şey taşınmadı. Tabla boyutu doğru mu?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Tek parça var, dağıtılacak bir şey yoktu (bir şeklin içindekiler onunla birlikte gider; yalnızca parçaları seçin)
+Nesting stopped: the design changed meanwhile	Dizme durduruldu: tasarım bu arada değişti
+Nesting cancelled: nothing was moved	Dizme iptal edildi: hiçbir şey taşınmadı

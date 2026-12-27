@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	コピー数を入力してください (1〜20
 {} copies along the path	パスに沿って {} 個のコピーを作成しました
 Nothing to nest	ネスティングするものがありません
 Over 300 parts: use Nest on the Bed (by boxes)	300 パーツを超えています:ベッドにネスティング(箱で配置)を使ってください
-Nested by shape; {} parts didn't fit and stayed where they were	形状でネスティングしました。{} 個のパーツは収まらず元の位置のままです
 {} parts nested by their shapes	{} 個のパーツを形状でネスティングしました
-Nested; {} parts didn't fit on the bed and stayed where they were	ネスティングしました。{} 個のパーツはベッドに収まらず元の位置のままです
 {} parts nested on the bed	{} 個のパーツをベッドにネスティングしました
 Sides and radius must be numbers	辺の数と半径は数値で入力してください
 Type a distance	距離を入力してください
@@ -2062,3 +2060,11 @@ design {}	デザイン {}
 laser {}	レーザー {}
 Cut Settings: layer {}	カット設定:レイヤー {}
 Cells use the current layer's mode ({}).	セルには現在のレイヤーのモード({})を使います。
+The laser has confirmed the Stop now	レーザーが停止を確認しました
+Nesting	ネスティング
+{} of {} parts	パーツ {} / {}
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} 個のパーツをネスティングしました。入らなかったパーツ: {}(ベッドの右側にあります)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	ネスティングしていません: ベッド ({} × {}) に入るパーツがないため、何も移動していません。ベッドサイズは正しいですか?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	パーツが 1 つだけなので、並べるものがありませんでした (図形の内側にあるものは一緒に動きます。パーツだけを選択してください)
+Nesting stopped: the design changed meanwhile	ネスティングを停止しました: 途中でデザインが変更されました
+Nesting cancelled: nothing was moved	ネスティングをキャンセルしました: 何も移動していません

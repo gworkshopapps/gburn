@@ -22,6 +22,9 @@ use gcarve_ui::{conflict, recover, store, theme};
 use std::collections::HashMap;
 use std::sync::mpsc::{channel, Receiver, Sender};
 
+#[path = "nesting.rs"]
+mod nesting;
+
 /// files bigger than this are refused
 const MAX_FILE: usize = 100 << 20;
 
@@ -826,6 +829,7 @@ pub struct App {
     reported: String,
     /// the job checklist while it's open (one tick per item); `check_ok` lets the next Start through
     show_check: Option<Vec<bool>>,
+    nesting: Option<nesting::NestJob>,
     frame_oob_until: f64,
     check_ok: bool,
     /// the review card before Start is open; `review_ok` lets the next Start through
@@ -1161,7 +1165,6 @@ pub struct App {
     ask_name: Option<(String, String)>,
     /// a rename on its way to the account: (id, new name)
     renaming: Option<(String, String)>,
-    designs_stale: bool,
     /// the review card has stamped the variable text for the job it shows: (generation, next number, next row)
     stamped: Option<(u64, u32, usize)>,
     /// the last file read in, so its name can be kept out of the error log
@@ -1697,6 +1700,7 @@ impl App {
             last_head: None,
             reported: String::new(),
             show_check: None,
+            nesting: None,
             frame_oob_until: 0.0,
             check_ok: false,
             show_review: false,
@@ -1994,7 +1998,6 @@ impl App {
             design_del: None,
             ask_name: None,
             renaming: None,
-            designs_stale: false,
             stamped: None,
             last_file: String::new(),
             plan_box: std::cell::Cell::new(None),
@@ -2765,6 +2768,11 @@ impl App {
             self.status = "A job is running: Pause or Stop it first".into();
             return;
         }
+        // a port that never answered: a Frame "ran" there, and its Stop couldn't be confirmed (a report of December 25, 2026)
+        if drives && self.laser.unheard() && !matches!(cmd, "unlock" | "settings-import") {
+            self.status = laser::UNHEARD.into();
+            return;
+        }
         // never a guessed power scale: on a $30=255 laser every power sent as "of 1000" burns far too strong
         let beam = matches!(cmd, "start" | "starthere" | "frameburn" | "fire") || (cmd == "frame" && self.machine.frame_power > 0.0);
         if beam && self.power_scale_unknown() {
@@ -3182,6 +3190,7 @@ impl App {
                 if !b.is_empty() {
                     let m = Affine::translate(self.doc.bed[0] / 2.0 - (b.x0 + b.x1) / 2.0, self.doc.bed[1] / 2.0 - (b.y0 + b.y1) / 2.0);
                     self.edit(|d, sel| d.transform(sel, &m));
+                    self.show_sel();
                 }
             }
             c if c.starts_with("bedpos:") => {
@@ -3191,6 +3200,7 @@ impl App {
                 if let (false, &[fx, fy]) = (b.is_empty(), &f[..]) {
                     let m = Affine::translate(fx * (self.doc.bed[0] - b.w()) - b.x0, fy * (self.doc.bed[1] - b.h()) - b.y0);
                     self.edit(|d, sel| d.transform(sel, &m));
+                    self.show_sel();
                 }
             }
             "tohead" => {
@@ -3204,6 +3214,7 @@ impl App {
                 let o = pt([b.x0, (b.x0 + b.x1) / 2.0, b.x1][k % 3], [b.y0, (b.y0 + b.y1) / 2.0, b.y1][k / 3]);
                 let (hx, hy) = self.laser.pos_mm();
                 self.edit(|d, sel| d.transform(sel, &Affine::translate(hx - o.x, hy - o.y)));
+                self.show_sel();
             }
             "fitbed" => {
                 // scale the selection (proportions kept) to fill the bed, centred
@@ -3213,6 +3224,7 @@ impl App {
                     let (cx, cy) = ((b.x0 + b.x1) / 2.0, (b.y0 + b.y1) / 2.0);
                     let m = Affine::translate(self.doc.bed[0] / 2.0, self.doc.bed[1] / 2.0).then(&Affine::scale(k, k)).then(&Affine::translate(-cx, -cy));
                     self.edit(|d, sel| d.transform(sel, &m));
+                    self.show_sel();
                     self.status = format!("Scaled to {:.0} % to fit the bed", k * 100.0);
                 }
             }
@@ -3488,6 +3500,7 @@ impl App {
                     ids
                 });
                 self.sel = ids;
+                self.show_sel();
                 self.status = format!("Mark it at low power, then measure: the square should be {} each side and square (Machine Settings › Galvo › Scale, Bulge, Trapezoid, Skew)", self.fmt(2.0 * h));
             }
             "findlaser" => {
@@ -4415,7 +4428,13 @@ impl App {
                 }
                 #[cfg(target_arch = "wasm32")]
                 {
-                    self.status = "Drop the .clb file on the canvas to import it".into();
+                    let (tx, ctx) = (self.opened_tx.clone(), ctx.clone());
+                    wasm_bindgen_futures::spawn_local(async move {
+                        if let Some(f) = rfd::AsyncFileDialog::new().add_filter("LightBurn material library", &["clb"]).pick_file().await {
+                            let _ = tx.send(("clb:".into(), f.read().await));
+                            ctx.request_repaint();
+                        }
+                    });
                 }
             }
             "cor" => self.pick_cor(),
@@ -4850,39 +4869,8 @@ impl App {
                 self.status = "Page removed (⌘Z brings it back)".into();
             }
             "nest" => self.nest(),
-            "nestsheets" => {
-                // Nest by Shape, and whatever doesn't fit goes on to new pages until it all fits (at most 20)
-                for _ in 0..20 {
-                    let before: Vec<i32> = if self.sel.is_empty() { self.doc.shapes.iter().filter(|s| !s.locked).map(|s| s.id).collect() } else { self.doc.with_groups(&self.sel) };
-                    self.sel = before.clone();
-                    self.nest_true();
-                    let b = (self.doc.bed[0], self.doc.bed[1]);
-                    let off: Vec<i32> = before
-                        .iter()
-                        .copied()
-                        .filter(|id| {
-                            self.doc.find(*id).is_some_and(|s| {
-                                let r = bounds(&s.contour);
-                                r.x0 < -1e-6 || r.y0 < -1e-6 || r.x1 > b.0 + 1e-6 || r.y1 > b.1 + 1e-6
-                            })
-                        })
-                        .collect();
-                    let off = self.doc.with_groups(&off);
-                    if off.is_empty() || off.len() == before.len() {
-                        break;
-                    }
-                    // the leftovers move to a new page and are nested there
-                    let moved: Vec<gburn_core::Shape> = self.doc.shapes.iter().filter(|s| off.contains(&s.id)).cloned().collect();
-                    self.edit(|d, _| {
-                        d.shapes.retain(|s| !off.contains(&s.id));
-                        d.add_page(false);
-                        d.shapes = moved;
-                    });
-                    self.sel = off;
-                }
-                self.status = format!("Nested over {} pages", self.doc.page_count());
-            }
-            "nestshape" => self.nest_true(),
+            "nestsheets" => self.nest_by_shape(true),
+            "nestshape" => self.nest_by_shape(false),
             "align:left" | "align:hcenter" | "align:right" | "align:top" | "align:vcenter" | "align:bottom" | "align:centre" | "dist:h" | "dist:v" | "distc:h" | "distc:v" | "dock:h" | "dock:v" => {
                 self.align(cmd)
             }
@@ -5651,7 +5639,7 @@ impl App {
             "palette" => self.palette.open(ctx),
             "update" => self.help.open_update(ctx),
             "bug" => self.help.open_report(&self.cloud, "bug"),
-            "idea" => self.help.open_report(&self.cloud, "feature"),
+            "idea" => self.help.open_report(&self.cloud, "suggestion"),
             "site" => ctx.open_url(egui::OpenUrl::new_tab("https://gburn.app")),
             // the help button and How Do I…? open the manual on the website, always the latest (owner 2026-11-19)
             "docs" | "guide" => {
@@ -6745,39 +6733,57 @@ impl App {
             self.status = "Select the shapes first".into();
             return;
         }
-        let layer = self.doc.find(ids[0]).map_or(self.layer, |s| s.layer);
         let before = ids.len();
         let out: Option<Vec<i32>> = self.edit(|d, _| {
-            let take = |d: &Document, f: &dyn Fn(&gburn_core::Shape) -> bool| -> Vec<Contour> { ids.iter().filter_map(|id| d.find(*id)).filter(|s| f(s)).map(|s| s.contour.clone()).collect() };
-            let (gone, made): (Vec<i32>, Vec<Contour>) = match cmd {
-                "join" => {
-                    let open: Vec<i32> = ids.iter().copied().filter(|id| d.find(*id).is_some_and(|s| !s.contour.closed)).collect();
-                    (open.clone(), vecops::join_open(&take(d, &|s| !s.contour.closed), 0.05))
+            let is = |d: &Document, id: i32, closed: bool| d.find(id).is_some_and(|s| s.contour.closed == closed);
+            // one shape stays one shape: changed where it is, on its layer and in its group
+            if cmd == "close" || cmd.starts_with("simplify:") {
+                let tol = match cmd {
+                    "simplify:fine" => 0.02,
+                    "simplify:medium" => 0.1,
+                    _ => 0.5,
+                };
+                let mut some = false;
+                for s in d.shapes.iter_mut().filter(|s| ids.contains(&s.id) && (cmd != "close" || !s.contour.closed)) {
+                    let new = if cmd == "close" { Some(vecops::close_contour(s.contour.clone())) } else { vecops::simplify_contours(std::slice::from_ref(&s.contour), tol).pop() };
+                    if let Some(c) = new {
+                        (s.contour, s.prim, s.text, s.code) = (c, None, None, None);
+                        some = true;
+                    }
                 }
-                "close" => {
-                    let open: Vec<i32> = ids.iter().copied().filter(|id| d.find(*id).is_some_and(|s| !s.contour.closed)).collect();
-                    (open, take(d, &|s| !s.contour.closed).into_iter().map(vecops::close_contour).collect())
-                }
-                "weld" => {
-                    let closed: Vec<i32> = ids.iter().copied().filter(|id| d.find(*id).is_some_and(|s| s.contour.closed)).collect();
-                    (closed, vecops::weld_keep_holes(&take(d, &|s| s.contour.closed)))
-                }
-                _ => {
-                    let tol = match cmd {
-                        "simplify:fine" => 0.02,
-                        "simplify:medium" => 0.1,
-                        _ => 0.5,
-                    };
-                    (ids.clone(), vecops::simplify_contours(&take(d, &|_| true), tol))
-                }
-            };
-            if gone.is_empty() || made.is_empty() {
-                return None;
+                return some.then(|| ids.clone());
             }
-            d.remove(&gone);
-            let mut new: Vec<i32> = made.into_iter().map(|c| d.add(c, layer)).collect();
-            new.extend(ids.iter().copied().filter(|id| !gone.contains(id)));
-            Some(new)
+            // Join and Weld make fewer shapes: layer by layer (everything landed on the first one's layer, so an
+            // engraving was cut), a join within its group too
+            let (join, closed) = (cmd == "join", cmd == "weld");
+            let mut keys: Vec<(usize, i32)> = Vec::new();
+            for s in ids.iter().filter(|id| is(d, **id, closed)).filter_map(|id| d.find(*id)) {
+                let k = (s.layer, if join { s.group } else { 0 });
+                if !keys.contains(&k) {
+                    keys.push(k);
+                }
+            }
+            let mut new: Vec<i32> = ids.iter().copied().filter(|id| !is(d, *id, closed)).collect();
+            let mut some = false;
+            for (layer, group) in keys {
+                let gone: Vec<i32> = ids.iter().copied().filter(|id| is(d, *id, closed) && d.find(*id).is_some_and(|s| s.layer == layer && (!join || s.group == group))).collect();
+                let old: Vec<Contour> = gone.iter().filter_map(|id| d.find(*id)).map(|s| s.contour.clone()).collect();
+                let made = if join { vecops::join_open(&old, 0.05) } else { vecops::weld_keep_holes(&old) };
+                if made.is_empty() {
+                    new.extend(gone);
+                    continue;
+                }
+                some = true;
+                d.remove(&gone);
+                for c in made {
+                    let id = d.add(c, layer);
+                    if let Some(s) = d.shapes.iter_mut().find(|s| s.id == id) {
+                        s.group = group;
+                    }
+                    new.push(id);
+                }
+            }
+            some.then_some(new)
         });
         match out {
             Some(new) => {
@@ -6878,82 +6884,6 @@ impl App {
         self.status = format!("{n} copies along the path");
         self.sel = self.restamp_copies(ids);
         self.show_along = false;
-    }
-
-    /// Pack the selection (or everything) onto the bed by bounding box, groups kept together, 90° turns allowed.
-    /// True-shape nest (gcarve-core's no-fit polygons): each part (a group or a lone shape) by its outline, the
-    /// largest closed outline (else the hull of its points), quarter turns tried, 3 mm apart.
-    fn nest_true(&mut self) {
-        let pool: Vec<i32> = if self.sel.is_empty() { self.doc.shapes.iter().filter(|s| !s.locked).map(|s| s.id).collect() } else { self.sel.clone() };
-        let mut items: Vec<Vec<i32>> = Vec::new();
-        for id in &pool {
-            if !items.iter().any(|g| g.contains(id)) {
-                let g = self.doc.with_groups(&[*id]);
-                items.push(g.into_iter().filter(|i| pool.contains(i)).collect());
-            }
-        }
-        if items.is_empty() || items.len() > 300 {
-            self.status = if items.is_empty() { "Nothing to nest".into() } else { "Over 300 parts: use Nest on the Bed (by boxes)".into() };
-            return;
-        }
-        let parts: Vec<gcarve_core::nest::NestPart> = items
-            .iter()
-            .map(|g| {
-                let shapes: Vec<&gburn_core::Shape> = g.iter().filter_map(|id| self.doc.find(*id)).collect();
-                let outer =
-                    shapes.iter().filter(|s| s.contour.closed).max_by(|a, b| Document::measure(&a.contour).1.abs().total_cmp(&Document::measure(&b.contour).1.abs())).map(|s| flatten(&s.contour, 0.2));
-                let mut outline = outer.unwrap_or_else(|| gburn_core::plan::convex_hull(&shapes.iter().flat_map(|s| flatten(&s.contour, 0.2)).collect::<Vec<_>>()));
-                if outline.len() > 1 && outline.first() == outline.last() {
-                    outline.pop();
-                }
-                gcarve_core::nest::NestPart { outline }
-            })
-            .collect();
-        let places = gcarve_core::nest::nest_shapes(&parts, self.doc.bed[0], self.doc.bed[1], 3.0, 3.0, 90);
-        let skipped = places.iter().filter(|p| !p.placed).count();
-        self.edit(|d, _| {
-            for (g, p) in items.iter().zip(&places).filter(|(_, p)| p.placed) {
-                d.transform(g, &Affine::translate(p.offset.x, p.offset.y).then(&Affine::rotate(p.rotation)));
-            }
-        });
-        self.status = if skipped > 0 { format!("Nested by shape; {skipped} parts didn't fit and stayed where they were") } else { format!("{} parts nested by their shapes", items.len()) };
-        self.zoom_extents();
-    }
-
-    fn nest(&mut self) {
-        let pool: Vec<i32> = if self.sel.is_empty() { self.doc.shapes.iter().filter(|s| !s.locked).map(|s| s.id).collect() } else { self.sel.clone() };
-        // one item per group (ungrouped shapes on their own)
-        let mut items: Vec<Vec<i32>> = Vec::new();
-        for id in &pool {
-            if items.iter().any(|g| g.contains(id)) {
-                continue;
-            }
-            let g = self.doc.with_groups(&[*id]);
-            items.push(g.into_iter().filter(|i| pool.contains(i)).collect());
-        }
-        if items.is_empty() {
-            return;
-        }
-        let gap = 3.0;
-        let boxes: Vec<vecops::NestItem> = items.iter().map(|g| self.doc.bounds_of(g)).map(|b| vecops::NestItem { w: b.w(), h: b.h() }).collect();
-        let places = vecops::nest_boxes(&boxes, self.doc.bed[0], self.doc.bed[1], gap, gap, true);
-        let skipped = places.iter().filter(|p| !p.placed).count();
-        self.edit(|d, _| {
-            for (g, p) in items.iter().zip(&places) {
-                if !p.placed {
-                    continue;
-                }
-                if p.rotated {
-                    let b = d.bounds_of(g);
-                    let c = pt((b.x0 + b.x1) / 2.0, (b.y0 + b.y1) / 2.0);
-                    d.transform(g, &Affine::translate(c.x, c.y).then(&Affine::rotate(std::f64::consts::FRAC_PI_2)).then(&Affine::translate(-c.x, -c.y)));
-                }
-                let b = d.bounds_of(g);
-                d.transform(g, &Affine::translate(p.x - b.x0, p.y - b.y0));
-            }
-        });
-        self.status = if skipped > 0 { format!("Nested; {skipped} parts didn't fit on the bed and stayed where they were") } else { format!("{} parts nested on the bed", items.len()) };
-        self.zoom_extents();
     }
 
     /// Align the selected shapes to each other (one shape or group: to the bed); distribute = equal gaps, dock =
@@ -7107,9 +7037,11 @@ impl App {
         let dists: Vec<f64> = if both { vec![dist.abs(), -dist.abs()] } else { vec![dist] };
         let ids = self.edit(|d, sel| {
             let shapes: Vec<gburn_core::Shape> = sel.iter().filter_map(|id| d.find(*id).filter(|s| s.raster.is_none()).cloned()).collect();
-            // together: one offset of everything, so outlines that grow into each other become one
+            // together: one offset of everything on a layer, so outlines that grow into each other become one
             let batches: Vec<(Vec<Contour>, usize)> = if together {
-                vec![(shapes.iter().map(|s| s.contour.clone()).collect(), shapes.first().map_or(0, |s| s.layer))]
+                let mut layers: Vec<usize> = Vec::new();
+                shapes.iter().for_each(|s| if !layers.contains(&s.layer) { layers.push(s.layer) });
+                layers.into_iter().map(|l| (shapes.iter().filter(|s| s.layer == l).map(|s| s.contour.clone()).collect(), l)).collect()
             } else {
                 shapes.iter().map(|s| (vec![s.contour.clone()], s.layer)).collect()
             };
@@ -8274,6 +8206,10 @@ impl App {
                 self.add_font(bytes);
                 continue;
             }
+            if name == "clb:" {
+                self.import_clb(&String::from_utf8_lossy(&bytes));
+                continue;
+            }
             if let Some(n) = name.strip_prefix("art:") {
                 self.art_file(n, &bytes);
                 continue;
@@ -8738,13 +8674,6 @@ impl App {
         if let Some(m) = self.help.ui(ctx, &mut self.cloud, quiet) {
             self.status = m;
         }
-        if std::mem::take(&mut self.designs_stale) {
-            if self.cloud.busy > 0 {
-                self.designs_stale = true; // the delete is on its way
-            } else {
-                self.cloud.refresh(ctx);
-            }
-        }
         if self.designs_open {
             // gcarve-ui keeps the list and hands no event on: waiting for one left this box empty
             self.designs = self.cloud.projects.clone();
@@ -8752,7 +8681,15 @@ impl App {
             let mut pick: Option<(String, bool)> = None;
             widgets::Dialog::new(tr("Designs in your account")).open(&mut open).width(420.0).show(ctx, |ui| {
                 if self.designs.is_empty() {
-                    ui.label(RichText::new(tr(if self.cloud.busy > 0 { "Loading…" } else { "No designs saved yet: File › Save to Account." })).color(theme::text_dim()));
+                    // "none yet" only when the account said so: offline it read as if everything were gone
+                    let say = if self.cloud.busy > 0 {
+                        tr("Loading…")
+                    } else if self.cloud.no_projects() {
+                        tr("No designs saved yet: File › Save to Account.")
+                    } else {
+                        gcarve_ui::i18n::t("The list could not be loaded. Nothing is lost: close this window and try again when you are online.")
+                    };
+                    ui.label(RichText::new(say).color(theme::text_dim()));
                 }
                 egui::ScrollArea::vertical().max_height(widgets::list_height(ui, 120.0)).show(ui, |ui| {
                     for p in &self.designs {
@@ -8782,8 +8719,8 @@ impl App {
             match pick {
                 Some((id, true)) => self.run(ctx, &format!("designopen:{id}")),
                 Some((id, false)) => {
-                    self.cloud.delete_project(ctx, &id);
-                    (self.design_del, self.designs_stale) = (None, true);
+                    self.cloud.delete_project(ctx, &id); // (asks for the list again itself)
+                    self.design_del = None;
                     if id == self.cloud_id {
                         // the open design's only copy is on the screen now: unsaved, and kept for a crash
                         self.leave_account();
@@ -8821,6 +8758,15 @@ impl App {
     fn zoom_extents(&mut self) {
         let b = self.doc.bounds();
         self.zoom_to(if b.is_empty() || b.w() < 1.0 && b.h() < 1.0 { gburn_core::Rect { x0: 0.0, y0: 0.0, x1: self.doc.bed[0], y1: self.doc.bed[1] } } else { b });
+    }
+    /// The selection was put somewhere else on the bed: when that is out of view, the view shows it, with the bed (the
+    /// canvas went empty after Centre on the Bed)
+    fn show_sel(&mut self) {
+        let b = self.doc.bounds_of(&self.sel);
+        let (p, q) = (self.to_screen(pt(b.x0, b.y0)), self.to_screen(pt(b.x1, b.y1)));
+        if !b.is_empty() && !(self.view.contains(p) && self.view.contains(q)) {
+            self.zoom_to(gburn_core::Rect { x0: b.x0.min(0.0), y0: b.y0.min(0.0), x1: b.x1.max(self.doc.bed[0]), y1: b.y1.max(self.doc.bed[1]) });
+        }
     }
     /// the view fits `b` (with a margin)
     fn zoom_to(&mut self, b: gburn_core::Rect) {
@@ -14859,6 +14805,7 @@ impl App {
         self.delete_dialog(ctx);
         self.confirm_dialog(ctx);
         self.settings_ask_dialog(ctx);
+        self.nest_dialog(ctx);
         self.checklist_dialog(ctx);
         self.review_dialog(ctx);
         // closing the window: on a Mac it only hides GBurn, as Mac apps do (owner, 2026-11-14: "should not close out the
@@ -18996,12 +18943,14 @@ impl App {
         // to the bed's top right corner, then scaled to fill the bed
         let sq = self.doc.add(geom::make_rect(10.0, 10.0, 30.0, 20.0), 0);
         self.sel = vec![sq];
+        let view = (self.center, self.scale); // (the view follows; the clicks below count on this one)
         self.run(&ctx, "bedpos:1,1");
         let bb = self.doc.bounds_of(&[sq]);
         if (bb.x1 - self.doc.bed[0]).abs() > 1e-6 || (bb.y1 - self.doc.bed[1]).abs() > 1e-6 || (bb.w() - 20.0).abs() > 1e-6 {
             return Err(format!("bed top right: {bb:?}"));
         }
         self.run(&ctx, "fitbed");
+        (self.center, self.scale) = view;
         let bb = self.doc.bounds_of(&[sq]);
         if (bb.w() - self.doc.bed[0]).abs() > 1e-6 && (bb.h() - self.doc.bed[1]).abs() > 1e-6 || (bb.w() / bb.h() - 2.0).abs() > 1e-6 {
             return Err(format!("fit to bed: {bb:?}"));
@@ -19941,6 +19890,7 @@ impl App {
             let (l1, l2) = (self.doc.add(lshape(2000.0), 0), self.doc.add(lshape(2100.0), 0));
             self.sel = vec![l1, l2];
             self.run(&ctx, "nestshape");
+            self.nest_tick(60.0);
             let (b1, b2) = (self.doc.bounds_of(&[l1]), self.doc.bounds_of(&[l2]));
             let p1 = flatten(&self.doc.find(l1).unwrap().contour, 0.1);
             let c2 = self.doc.find(l2).unwrap().contour.clone();
@@ -19959,6 +19909,7 @@ impl App {
             let ids: Vec<i32> = (0..4).map(|k| self.doc.add(geom::make_rect(k as f64 * 400.0, 0.0, k as f64 * 400.0 + side, side), 0)).collect();
             self.sel = ids;
             self.run(&ctx, "nestsheets");
+            self.nest_tick(60.0);
             let (pages, here) = (self.doc.page_count(), self.doc.shapes.len());
             self.doc = keep;
             self.sel.clear();
@@ -19967,6 +19918,7 @@ impl App {
                 return Err(format!("nest over pages: {pages} pages, {here} on the last ({})", self.status));
             }
         }
+        let gap = self.nest_check(&ctx)?;
         // a sub-layer burns the same shapes again with its own settings
         self.plan = None;
         self.ensure_plan();
@@ -20210,7 +20162,7 @@ impl App {
         if back != self.doc {
             return Err("the design changed through save and load".into());
         }
-        Ok(format!("{} shapes, {} strokes, {} G-code lines, {:.0} s estimated", self.doc.shapes.len(), n_strokes, lines.len(), secs))
+        Ok(format!("{} shapes, {} strokes, {} G-code lines, {:.0} s estimated, nested parts {gap:.3} mm apart or more", self.doc.shapes.len(), n_strokes, lines.len(), secs))
     }
 }
 
@@ -21950,6 +21902,7 @@ mod tests {
             }
             String::from_utf8_lossy(&std::mem::take(&mut got)).into_owned()
         };
+        c.write_all(b"<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n").unwrap(); // it talks, only its settings are missing
         turn(&mut a, &mut c);
         for cmd in ["start", "starthere", "frameburn", "fire", "frame"] {
             a.run(&ctx, cmd);

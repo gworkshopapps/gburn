@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Digite quantas cópias (1 a 2000)
 {} copies along the path	{} cópias ao longo do trajeto
 Nothing to nest	Nada para aninhar
 Over 300 parts: use Nest on the Bed (by boxes)	Mais de 300 peças: use Aninhar na mesa (por caixas)
-Nested by shape; {} parts didn't fit and stayed where they were	Aninhado por forma; {} peças não couberam e ficaram onde estavam
 {} parts nested by their shapes	{} peças aninhadas pelas formas
-Nested; {} parts didn't fit on the bed and stayed where they were	Aninhado; {} peças não couberam na mesa e ficaram onde estavam
 {} parts nested on the bed	{} peças aninhadas na mesa
 Sides and radius must be numbers	Lados e raio precisam ser números
 Type a distance	Digite uma distância
@@ -2062,3 +2060,11 @@ design {}	projeto {}
 laser {}	laser {}
 Cut Settings: layer {}	Ajustes de corte: camada {}
 Cells use the current layer's mode ({}).	As células usam o modo da camada atual ({}).
+The laser has confirmed the Stop now	O laser confirmou a parada agora
+Nesting	Aninhamento
+{} of {} parts	{} de {} peças
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} peças aninhadas; não couberam: {} (agora à direita da mesa)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Não aninhado: nenhuma peça cabe na mesa ({} × {}), nada foi movido. O tamanho da mesa está certo?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Uma só peça, não havia nada para distribuir (o que está dentro de uma forma vai com ela; selecione só as peças)
+Nesting stopped: the design changed meanwhile	Aninhamento interrompido: o desenho mudou nesse meio-tempo
+Nesting cancelled: nothing was moved	Aninhamento cancelado: nada foi movido

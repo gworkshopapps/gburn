@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	请输入副本数量（1 到 2000）
 {} copies along the path	沿路径生成 {} 个副本
 Nothing to nest	没有可排版的内容
 Over 300 parts: use Nest on the Bed (by boxes)	超过 300 个零件：请使用 在工作台上排版（按方框）
-Nested by shape; {} parts didn't fit and stayed where they were	已按形状排版；{} 个零件放不下，留在原处
 {} parts nested by their shapes	已按形状排版 {} 个零件
-Nested; {} parts didn't fit on the bed and stayed where they were	已排版；{} 个零件工作台上放不下，留在原处
 {} parts nested on the bed	已在工作台上排版 {} 个零件
 Sides and radius must be numbers	边数和半径必须是数字
 Type a distance	请输入距离
@@ -2062,3 +2060,11 @@ design {}	设计 {}
 laser {}	激光 {}
 Cut Settings: layer {}	切割设置：图层 {}
 Cells use the current layer's mode ({}).	格子使用当前图层的模式（{}）。
+The laser has confirmed the Stop now	激光器现在已确认停止
+Nesting	排版
+{} of {} parts	零件 {} / {}
+{} parts nested; didn't fit: {} (now to the right of the bed)	已排版 {} 个零件；放不下：{}（现在位于工作台右侧）
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	未排版：没有零件能放进工作台（{} × {}），未移动任何内容。工作台尺寸正确吗？
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	只有一个零件，没有可排开的内容（形状内部的内容会随它一起移动；请只选择零件）
+Nesting stopped: the design changed meanwhile	排版已停止：设计在此期间发生了更改
+Nesting cancelled: nothing was moved	排版已取消：未移动任何内容

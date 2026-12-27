@@ -793,6 +793,9 @@ pub struct Laser {
     #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
     web_usb: bool,
     told_silent: bool,
+    /// how long the link is open (s); a Stop nothing confirmed, and how long ago that was
+    open_for: f64,
+    unsure: Option<f64>,
     streamer: GrblStreamer,
     pub job: Job,
     last_poll: f64,
@@ -869,6 +872,8 @@ const LEAVE: f64 = 1.5;
 const SLEPT: &str = "The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop";
 /// seconds without a word from a GRBL board in the middle of a job
 const SILENT: f64 = 5.0;
+/// nothing has come from this port yet
+pub const UNHEARD: &str = "The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?";
 pub const STOP_UNSURE: &str = "Couldn't confirm the Stop: check that the laser has stopped. If not, use its own Stop or E-stop, or switch it off";
 
 /// A port or USB device the user may not open: on Linux that is the dialout group (serial) or a udev rule (galvo).
@@ -939,6 +944,8 @@ impl Default for Laser {
             interrupted: false,
             web_usb: false,
             told_silent: false,
+            open_for: 0.0,
+            unsure: None,
             #[cfg(not(target_arch = "wasm32"))]
             reopen_in: None,
             #[cfg(target_arch = "wasm32")]
@@ -1352,7 +1359,7 @@ impl Laser {
         self.disconnect();
         self.link = Some(link);
         self.sim = sim;
-        (self.web_usb, self.told_silent) = (false, false);
+        (self.web_usb, self.told_silent, self.open_for, self.unsure) = (false, false, 0.0, None);
         // the last machine's $30 and settings aren't this one's
         self.s_max = 0.0;
         self.settings.clear();
@@ -1704,7 +1711,21 @@ impl Laser {
         self.send_line("$X");
     }
     /// relative jog, mm, at `feed` mm/min; the laser is off in jogs
+    /// GRBL on a real link that hasn't said a word yet: the wrong port or speed, or a laser that is off
+    pub fn unheard(&self) -> bool {
+        self.is_grbl() && !self.f1 && !self.sim && !self.status.valid
+    }
+    /// a slow board: it says after all that the Stop arrived
+    fn late_stop(&mut self) {
+        if self.unsure.take().is_some() {
+            self.alert = Some("The laser has confirmed the Stop now".into());
+        }
+    }
     pub fn jog(&mut self, dx: f64, dy: f64, feed: f64) {
+        if self.unheard() {
+            self.alert = Some(UNHEARD.into());
+            return;
+        }
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(g) = &mut self.galvo {
             return g.jog(dx, dy, self.bed);
@@ -2180,6 +2201,13 @@ impl Laser {
             keep_awake(matches!(self.job_state(), Job::Running | Job::Paused));
         }
         self.wake();
+        self.open_for += dt;
+        // the port opened, and that is all: the wrong port or speed said "Connected" and then nothing worked
+        if self.unheard() && !self.told_silent && self.open_for > 6.0 && self.leaving.is_none() && !matches!(self.job, Job::Running | Job::Paused) {
+            self.told_silent = true;
+            self.alert = Some(UNHEARD.into());
+        }
+        self.unsure = self.unsure.map(|t| t + dt).filter(|t| *t < 20.0);
         if let Some(t) = &mut self.leaving {
             *t += dt;
             let late = *t > LEAVE;
@@ -2189,6 +2217,7 @@ impl Laser {
                 if !std::mem::replace(&mut self.stop_ok, true) {
                     self.note("No sign from the laser that the Stop arrived");
                     self.alert = Some(STOP_UNSURE.into());
+                    self.unsure = Some(0.0);
                 }
             } else if self.stop_ok || late {
                 let ok = self.stop_ok;
@@ -2364,11 +2393,6 @@ impl Laser {
         #[cfg(not(target_arch = "wasm32"))]
         {
             self.link_age += dt;
-            // the port opened, and that is all: the wrong port or speed said "Connected" and then nothing worked
-            if self.serial.is_some() && !self.xtool && !self.marlin && self.link_age > 6.0 && self.link_age < 60.0 && !self.status.valid && !self.told_silent && self.leaving.is_none() {
-                self.told_silent = true;
-                self.alert = Some("The port is open, but no answer from a laser: is it switched on, is this its port, and is the baud rate right (Machine Settings › Controller, mostly 115200)?".into());
-            }
         }
         if let Some(e) = link.error() {
             #[cfg(not(target_arch = "wasm32"))]
@@ -2539,6 +2563,9 @@ impl Laser {
         if grbl::parse_status(line, &mut self.status, 1.0) {
             // a busy laser that says Idle or Alarm after the Stop got it (some boards print no banner)
             self.stop_ok |= self.leaving.is_some_and(|t| t > 0.3) && ["Idle", "Alarm", "Sleep"].iter().any(|s| self.status.state.starts_with(s));
+            if self.leaving.is_none() && ["Idle", "Alarm", "Sleep"].iter().any(|s| self.status.state.starts_with(s)) {
+                self.late_stop();
+            }
             return; // status reports are not logged (5 a second)
         }
         if (line == "ok" || line.starts_with("error")) && !matches!(self.job, Job::Running | Job::Paused) {
@@ -2552,6 +2579,9 @@ impl Laser {
         // the board restarted by itself (E-stop, a dip in the supply) or stopped with an alarm: the job is over, nothing
         // more of it goes out, and no answer comes for what waited
         let restarted = line.starts_with("Grbl");
+        if restarted && self.leaving.is_none() {
+            self.late_stop();
+        }
         self.stop_ok |= restarted || (self.xtool && !self.f1 && line.starts_with("M108")); // each after the Stop only
         if self.is_grbl() && (restarted || line.starts_with("ALARM")) {
             if let Some(l) = &mut self.link {
@@ -3415,6 +3445,41 @@ mod tests {
         assert_eq!(seen.last().map(String::as_str), Some("M5"), "the beam goes off last");
     }
 
+    /// the report of December 25, 2026: a port that never answered took a Frame, and the Stop after it couldn't be confirmed
+    #[test]
+    fn a_port_that_never_answers_moves_nothing_and_says_so() {
+        let (addr, seen) = stand_in(100, |_, _| String::new());
+        let mut l = Laser::default();
+        l.connect_tcp(&addr).unwrap();
+        let mut t = 0.0;
+        frames(&mut l, &mut t, 5, 10);
+        assert!(l.unheard() && l.alert.is_none(), "{:?}", l.alert);
+        l.jog(10.0, 0.0, 1000.0);
+        assert_eq!(l.alert.take().as_deref(), Some(UNHEARD));
+        frames(&mut l, &mut t, 5, 10);
+        assert!(seen.lock().unwrap().0.iter().all(|s| !s.contains("$J")), "nothing went out");
+        l.open_for = 7.0;
+        frames(&mut l, &mut t, 2, 10);
+        assert_eq!(l.alert.take().as_deref(), Some(UNHEARD), "said by itself");
+        frames(&mut l, &mut t, 5, 10);
+        assert!(l.alert.is_none(), "once");
+        // the first word from it, and everything works
+        l.on_line("<Idle|MPos:0.000,0.000,0.000|FS:0,0>");
+        assert!(!l.unheard());
+        l.jog(10.0, 0.0, 1000.0);
+        assert!(l.alert.is_none());
+        // a Stop nothing confirmed in time, and the board says it after all; without one it says nothing
+        l.on_line("Grbl 1.1h ['$' for help]");
+        assert!(l.alert.is_none());
+        l.unsure = Some(1.0);
+        l.on_line("<Run|MPos:0.000,0.000,0.000|FS:0,0>");
+        assert!(l.alert.is_none(), "still moving");
+        l.on_line("<Alarm|MPos:0.000,0.000,0.000|FS:0,0>");
+        assert_eq!(l.alert.take().as_deref(), Some("The laser has confirmed the Stop now"));
+        l.on_line("<Idle|MPos:0.000,0.000,0.000|FS:0,0>");
+        assert!(l.alert.is_none(), "once");
+    }
+
     /// a frame round a curved outline has more lines than a controller's input buffer holds
     #[test]
     fn a_job_survives_the_settings_box_and_a_silent_or_halted_laser_is_noticed() {
@@ -3614,7 +3679,10 @@ mod tests {
     #[test]
     fn a_job_waits_for_a_person_after_the_computer_slept() {
         use std::sync::{atomic::Ordering, Arc, Mutex};
-        for (marlin, late) in [(false, false), (false, true), (true, false), (true, true)] {
+        // (the four side by side: each waits most of its time)
+        std::thread::scope(|s| {
+            for (marlin, late) in [(false, false), (false, true), (true, false), (true, true)] {
+                s.spawn(move || {
             let what = format!("marlin {marlin} late {late}");
             let (got, nap, mute) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(0.0)), Arc::new(std::sync::atomic::AtomicBool::new(false)));
             let mut l = Laser { marlin, ..Default::default() };
@@ -3647,7 +3715,7 @@ mod tests {
             assert!(last.ends_with(if marlin { "M5\nM107" } else { "M5" }), "{what}: beam off, {:?}", &last[last.len() - 40..]);
             assert!(marlin || got.lock().unwrap().contains(&b'!'), "{what}: the hold");
             l.resume();
-            for _ in 0..200 {
+            for _ in 0..800 { // (real time goes by here: a busy computer needs more turns)
                 frames(&mut l, &mut t, 1, 30);
                 if l.job == Job::Done {
                     break;
@@ -3661,7 +3729,9 @@ mod tests {
             assert_eq!(on.replace(' ', ""), if marlin { "M4S500" } else { "M4" }, "{what}");
             let xs: Vec<usize> = all.lines().filter_map(|l| l.strip_prefix("G1X")?.split('F').next()?.parse().ok()).collect();
             assert!(xs.iter().copied().eq(0..N), "{what}: {} cuts", xs.len());
-        }
+                });
+            }
+        });
         // a sleep with nothing going on holds nothing back
         let (got, nap) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(0.0)));
         let mut l = Laser::default();

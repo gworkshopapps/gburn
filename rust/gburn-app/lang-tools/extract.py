@@ -3,7 +3,7 @@ one per line, \n escaped. Usage: python3 -I extract.py app.rs > strings.txt"""
 import os, re, sys
 base = os.path.dirname(os.path.abspath(sys.argv[1]))
 s = open(sys.argv[1]).read()
-head = s[:s.index('#[cfg(test)]\nmod tests')]
+head = s[:s.index('#[cfg(test)]\nmod tests')] + open(os.path.join(base, 'nesting.rs')).read()
 S = r'"((?:[^"\\]|\\.)*)"'
 keys = []
 keys += [m.group(1) for m in re.finditer(r'(?<![A-Za-z0-9_])tr\(' + S + r'\)', head)]
@@ -55,7 +55,7 @@ def statement(src, i):
         j += 1
     return src[i:j]
 msgs = []
-for f in ['app.rs', 'laser.rs', 'ruida_link.rs', 'galvo_link.rs', 'k40_link.rs', 'm1_link.rs']:
+for f in ['app.rs', 'nesting.rs', 'laser.rs', 'ruida_link.rs', 'galvo_link.rs', 'k40_link.rs', 'm1_link.rs']:
     src = open(os.path.join(base, f)).read()
     src = src[:src.index('#[cfg(test)]\nmod')] if '#[cfg(test)]\nmod' in src else src
     if f == 'app.rs':

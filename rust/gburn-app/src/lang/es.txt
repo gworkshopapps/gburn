@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Escribe cuántas copias (de 1 a 2000)
 {} copies along the path	{} copias a lo largo del trayecto
 Nothing to nest	Nada que anidar
 Over 300 parts: use Nest on the Bed (by boxes)	Más de 300 piezas: usa Anidar en la mesa (por cajas)
-Nested by shape; {} parts didn't fit and stayed where they were	Anidado por forma; {} piezas no cupieron y se quedaron donde estaban
 {} parts nested by their shapes	{} piezas anidadas por su forma
-Nested; {} parts didn't fit on the bed and stayed where they were	Anidado; {} piezas no cupieron en la mesa y se quedaron donde estaban
 {} parts nested on the bed	{} piezas anidadas en la mesa
 Sides and radius must be numbers	Lados y radio deben ser números
 Type a distance	Escribe una distancia
@@ -2062,3 +2060,11 @@ design {}	diseño {}
 laser {}	láser {}
 Cut Settings: layer {}	Ajustes de corte: capa {}
 Cells use the current layer's mode ({}).	Las celdas usan el modo de la capa actual ({}).
+The laser has confirmed the Stop now	El láser ya ha confirmado la parada
+Nesting	Anidado
+{} of {} parts	{} de {} piezas
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} piezas anidadas; no cupieron: {} (ahora a la derecha de la mesa)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	No se ha anidado: ninguna pieza cabe en la mesa ({} × {}), no se ha movido nada. ¿Es correcto el tamaño de la mesa?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Una sola pieza, no había nada que repartir (lo que está dentro de una forma va con ella; selecciona solo las piezas)
+Nesting stopped: the design changed meanwhile	Anidado detenido: el diseño cambió mientras tanto
+Nesting cancelled: nothing was moved	Anidado cancelado: no se ha movido nada

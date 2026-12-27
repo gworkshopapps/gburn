@@ -529,3 +529,218 @@ fn a_layers_row_shows_its_power_whole() {
         assert!(words(&mut w, "Fill · 300 · 40%") || words(&mut w, "300 · 40%"), "{n} shapes");
     }
 }
+
+#[test]
+fn none_saved_yet_is_said_only_when_the_account_said_it() {
+    let mut w = Win::new();
+    w.a.designs_open = true;
+    // offline: nothing has been answered
+    w.a.cloud.error = "No connection".into();
+    assert!(w.find("No designs saved yet: File › Save to Account.").is_none());
+    let lost = "The list could not be loaded. Nothing is lost: close this window and try again when you are online.";
+    let shown = |w: &mut Win, t: &str| w.frame(vec![]).iter().any(|s| matches!(&s.shape, egui::Shape::Text(g) if g.galley.text() == t));
+    assert!(shown(&mut w, lost));
+    // the account answered: really none
+    (w.a.cloud.error, w.a.cloud.listed) = (String::new(), true);
+    assert!(shown(&mut w, "No designs saved yet: File › Save to Account.") && !shown(&mut w, lost));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn a_frame_on_a_port_that_never_answers_says_why() {
+    let lis = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let mut w = Win::new();
+    w.a.laser.connect_tcp(&lis.local_addr().unwrap().to_string()).unwrap();
+    for cmd in ["frame", "home", "start", "frameburn"] {
+        w.run(cmd);
+        assert_eq!(w.a.status, laser::UNHEARD, "{cmd}");
+        assert!(!w.a.job_running() && !w.a.laser.moving() && !w.a.show_review, "{cmd}");
+    }
+}
+
+/// a wavy outline, no two the same (copies share their work and are nested in no time)
+fn blob(k: usize, x: f64, y: f64) -> gburn_core::Contour {
+    let at = |t: f64| 9.0 + 0.05 * k as f64 + 2.0 * (t * (3 + k % 4) as f64).sin();
+    geom::make_polyline(&(0..120).map(|i| i as f64 * std::f64::consts::TAU / 120.0).map(|t| pt(x + at(t) * t.cos(), y + at(t) * t.sin())).collect::<Vec<_>>(), true)
+}
+
+/// ticket #515: Nest by Shape froze the window for minutes. It goes on frame by frame, shows how far it is, and Cancel works
+#[test]
+fn nesting_by_shape_never_holds_the_window_and_can_be_cancelled() {
+    let mut w = Win::new();
+    w.a.doc.shapes.clear();
+    w.a.doc.bed = [300.0, 200.0];
+    for k in 0..40 {
+        w.a.doc.add(blob(k, 500.0 + 30.0 * k as f64, 0.0), 0);
+    }
+    w.a.changed();
+    let before = w.a.doc.clone();
+    w.run("nestshape");
+    assert!(w.a.nesting.is_some() && w.a.doc == before, "one frame doesn't do it all");
+    assert!(w.find("Nesting").is_some());
+    w.key(Key::Delete);
+    assert_eq!(w.a.doc, before, "the drawing is left alone meanwhile");
+    w.click("Cancel");
+    assert!(w.a.nesting.is_none() && w.a.doc == before && w.a.undo.is_empty(), "{}", w.a.status);
+    w.run("nestshape");
+    let (mut slowest, mut frames) = (0.0f64, 0);
+    while w.a.nesting.is_some() {
+        let t = laser::clock();
+        w.frame(vec![]);
+        (slowest, frames) = (slowest.max(laser::clock() - t), frames + 1);
+        assert!(w.ctx.has_requested_repaint(), "the next frame comes by itself, also after the last bit");
+        assert!(frames < 5000, "{:?}", w.a.status);
+    }
+    assert!(slowest < 1.0, "a frame of {slowest:.2} s (25 ms of nesting, the rest is drawing on a busy computer)");
+    assert_eq!(w.a.status, "40 parts nested by their shapes");
+    let b = w.a.doc.bounds();
+    assert!(b.x0 > 2.9 && b.y0 > 2.9 && b.x1 < 297.1 && b.y1 < 197.1, "{b:?}");
+    w.run("undo");
+    assert_eq!(w.a.doc.shapes, before.shapes, "one step back");
+    // a new design while it runs
+    w.a.run(&w.ctx.clone(), "nestshape");
+    w.a.doc.shapes.pop();
+    w.a.changed();
+    w.frame(vec![]);
+    assert!(w.a.nesting.is_none() && w.a.doc.shapes.len() == 39 && w.a.status.starts_with("Nesting stopped"), "{}", w.a.status);
+}
+
+#[test]
+fn nesting_keeps_holes_in_their_parts_and_says_what_does_not_fit() {
+    let mut a = App::headless();
+    let ctx = egui::Context::default();
+    a.doc.bed = [300.0, 200.0];
+    let fresh = a.doc.clone();
+    let done = |a: &mut App, cmd: &str| {
+        a.run(&ctx, cmd);
+        a.nest_tick(60.0);
+        assert!(a.nesting.is_none());
+    };
+    let on_bed = |b: gburn_core::Rect| b.x0 > 0.0 && b.y0 > 0.0 && b.x1 < 300.0 && b.y1 < 200.0;
+    for cmd in ["nest", "nestshape", "nestsheets"] {
+        a.doc = fresh.clone();
+        a.doc.shapes.clear();
+        // five plates with a hole and an engraved line, none grouped; a word of two letters, grouped
+        let plates: Vec<[i32; 3]> = (0..5).map(|k| {
+            let x = 400.0 + 90.0 * k as f64;
+            [geom::make_rect(x, 0.0, x + 80.0, 50.0), geom::make_rect(x + 10.0, 10.0, x + 20.0, 20.0), geom::make_polyline(&[pt(x + 30.0, 30.0), pt(x + 60.0, 30.0)], false)].map(|c| a.doc.add(c, 0))
+        }).collect();
+        let word = [a.doc.add(geom::make_rect(0.0, 900.0, 10.0, 920.0), 0), a.doc.add(geom::make_rect(15.0, 900.0, 25.0, 920.0), 0)];
+        a.doc.group(&word);
+        a.sel.clear();
+        done(&mut a, cmd);
+        for [p, h, l] in &plates {
+            let (p, h, l) = (a.doc.bounds_of(&[*p]), a.doc.bounds_of(&[*h]), a.doc.bounds_of(&[*l]));
+            assert!(on_bed(p) && p.contains(&h) && p.contains(&l), "{cmd}: {p:?} {h:?} ({})", a.status);
+        }
+        let all: Vec<gburn_core::Rect> = plates.iter().map(|p| a.doc.bounds_of(p)).chain([a.doc.bounds_of(&word)]).collect();
+        for (i, p) in all.iter().enumerate() {
+            assert!(all[..i].iter().all(|q| p.x1 < q.x0 || q.x1 < p.x0 || p.y1 < q.y0 || q.y1 < p.y0), "{cmd}: {i} lies on another: {all:?}");
+        }
+        // a lone straight line is a part too
+        a.doc.shapes.clear();
+        let line = a.doc.add(geom::make_polyline(&[pt(500.0, 7.0), pt(560.0, 7.0)], false), 0);
+        a.doc.add(geom::make_rect(700.0, 0.0, 740.0, 30.0), 0);
+        a.sel.clear();
+        done(&mut a, cmd);
+        assert!(on_bed(a.doc.bounds_of(&[line])) && on_bed(a.doc.bounds()), "{cmd}: {} {:?}", a.status, a.doc.bounds());
+        // one part larger than the bed: it waits beside it, the rest is nested
+        a.doc.shapes.clear();
+        let big = a.doc.add(geom::make_rect(0.0, 0.0, 900.0, 700.0), 0);
+        let small: Vec<i32> = (0..3).map(|k| a.doc.add(geom::make_rect(2000.0, 100.0 * k as f64, 2040.0, 100.0 * k as f64 + 30.0), 0)).collect();
+        a.sel = [vec![big], small.clone()].concat();
+        done(&mut a, cmd);
+        assert!(a.doc.bounds_of(&[big]).x0 > 300.0 && small.iter().all(|i| on_bed(a.doc.bounds_of(&[*i]))), "{cmd}");
+        assert_eq!(a.status, "3 parts nested; didn't fit: 1 (now to the right of the bed)", "{cmd}");
+        // nothing fits: nothing moves
+        a.sel = vec![big];
+        let (before, steps) = (a.doc.clone(), a.undo.len());
+        done(&mut a, cmd);
+        assert!(a.doc == before && a.undo.len() == steps && a.status.starts_with("Not nested: no part fits the bed"), "{cmd}: {}", a.status);
+        // a sheet drawn round everything: said, not silently one part
+        a.doc.shapes.clear();
+        a.doc.add(geom::make_rect(0.0, 0.0, 200.0, 150.0), 0);
+        a.doc.add(geom::make_rect(20.0, 20.0, 60.0, 50.0), 0);
+        a.sel.clear();
+        done(&mut a, cmd);
+        assert!(a.status.starts_with("One part"), "{cmd}: {}", a.status);
+    }
+    // five big plates, two a page
+    a.doc = fresh.clone();
+    a.doc.shapes.clear();
+    for k in 0..5 {
+        a.doc.add(geom::make_rect(500.0 * k as f64, 0.0, 500.0 * k as f64 + 140.0, 150.0), 0);
+        a.doc.add(geom::make_rect(500.0 * k as f64 + 50.0, 50.0, 500.0 * k as f64 + 80.0, 80.0), 0);
+    }
+    a.changed();
+    let before = a.doc.clone();
+    a.sel.clear();
+    done(&mut a, "nestsheets");
+    assert_eq!((a.doc.page_count(), a.status.as_str()), (3, "Nested over 3 pages"));
+    for (page, n) in [(0, 4), (1, 4), (2, 2)] {
+        a.doc.switch_page(page);
+        assert_eq!(a.doc.shapes.len(), n);
+        assert!(on_bed(a.doc.bounds()), "page {page}");
+    }
+    a.run(&ctx, "undo");
+    assert_eq!(a.doc.shapes, before.shapes, "one step back");
+}
+
+/// the click-through of December 26, 2026: Simplify put a whole design on its first shape's layer, so engraving was cut
+#[test]
+fn cleaning_up_keeps_every_shape_on_its_layer_and_in_its_group() {
+    let mut a = App::headless();
+    let ctx = egui::Context::default();
+    let fresh = a.doc.clone();
+    for (cmd, want) in [("simplify:fine", 5), ("simplify:medium", 5), ("simplify:coarse", 5), ("smoothcurves", 5), ("optimize", 5), ("smooth", 5), ("closetol", 5), ("close", 5), ("join", 4), ("weld", 4)] {
+        a.doc = fresh.clone();
+        a.doc.shapes.clear();
+        for l in 0..3 {
+            let y = l as f64 * 100.0 + 50.0;
+            a.doc.add(geom::make_polyline(&[pt(10.0, y), pt(30.0, y), pt(30.0, y + 10.0)], false), l);
+            a.doc.add(geom::make_polyline(&[pt(30.02, y + 10.0), pt(10.0, y + 10.0)], false), l);
+            let g = [a.doc.add(geom::make_rect(50.0, y, 80.0, y + 20.0), l), a.doc.add(geom::make_rect(70.0, y + 5.0, 100.0, y + 30.0), l)];
+            a.doc.group(&g);
+            a.doc.add(blob(l, 130.0, y), l);
+        }
+        a.sel = a.doc.shapes.iter().map(|s| s.id).collect();
+        a.run(&ctx, cmd);
+        for l in 0..3 {
+            let on: Vec<&gburn_core::Shape> = a.doc.shapes.iter().filter(|s| s.layer == l).collect();
+            assert_eq!(on.len(), want, "{cmd}, layer {l}: {}", a.status);
+            assert_eq!(on.iter().filter(|s| s.group != 0).count(), if cmd == "weld" { 0 } else { 2 }, "{cmd}");
+            let y = l as f64 * 100.0;
+            assert!(on.iter().all(|s| bounds(&s.contour).y0 > y + 30.0 && bounds(&s.contour).y1 < y + 100.0), "{cmd}: its own shapes");
+        }
+        assert_eq!(a.sel.len(), a.doc.shapes.len(), "{cmd}");
+    }
+    // Offset Shapes, all together, the originals gone
+    a.doc = fresh;
+    a.doc.shapes.clear();
+    a.sel = (0..3).map(|l| a.doc.add(geom::make_rect(0.0, 50.0 * l as f64, 40.0, 50.0 * l as f64 + 30.0), 2 - l)).collect();
+    (a.offset, a.offset_opts) = ("2".into(), [false, true, true, true]);
+    a.offset_shapes();
+    assert_eq!(a.doc.shapes.iter().map(|s| s.layer).collect::<Vec<_>>(), [2, 1, 0]);
+}
+
+#[test]
+fn the_view_follows_a_design_moved_across_the_bed() {
+    let mut w = Win::new();
+    w.a.doc.bed = [600.0, 400.0];
+    for cmd in ["center", "bedpos:1,1", "bedpos:0,0", "fitbed"] {
+        let small = gburn_core::Rect { x0: 100.0, y0: 70.0, x1: 200.0, y1: 170.0 };
+        w.a.sel = w.a.doc.shapes.iter().map(|s| s.id).collect();
+        w.a.zoom_to(small);
+        w.run(cmd);
+        let b = w.a.doc.bounds_of(&w.a.sel);
+        let (p, q) = (w.a.to_screen(pt(b.x0, b.y0)), w.a.to_screen(pt(b.x1, b.y1)));
+        assert!(w.a.view.contains(p) && w.a.view.contains(q), "{cmd}: {p:?} {q:?} in {:?}", w.a.view);
+    }
+}
+
+#[test]
+fn request_a_change_opens_with_its_type() {
+    let mut w = Win::new();
+    w.run("idea");
+    assert!(w.find("Request a change").is_some() && w.find("Feature or change").is_some());
+}

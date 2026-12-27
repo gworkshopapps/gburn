@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Scrivi quante copie (da 1 a 2000)
 {} copies along the path	{} copie lungo il tracciato
 Nothing to nest	Niente da annidare
 Over 300 parts: use Nest on the Bed (by boxes)	Più di 300 pezzi: usa Annida sul piano (a riquadri)
-Nested by shape; {} parts didn't fit and stayed where they were	Annidato per forma; {} pezzi non ci stavano e sono rimasti dov'erano
 {} parts nested by their shapes	{} pezzi annidati secondo la loro forma
-Nested; {} parts didn't fit on the bed and stayed where they were	Annidato; {} pezzi non ci stavano nel piano e sono rimasti dov'erano
 {} parts nested on the bed	{} pezzi annidati sul piano
 Sides and radius must be numbers	Lati e raggio devono essere numeri
 Type a distance	Scrivi una distanza
@@ -2062,3 +2060,11 @@ design {}	disegno {}
 laser {}	laser {}
 Cut Settings: layer {}	Impostazioni di taglio: livello {}
 Cells use the current layer's mode ({}).	Le celle usano la modalità del livello corrente ({}).
+The laser has confirmed the Stop now	Ora il laser ha confermato l'arresto
+Nesting	Annidamento
+{} of {} parts	{} di {} pezzi
+{} parts nested; didn't fit: {} (now to the right of the bed)	{} pezzi annidati; non ci stavano: {} (ora a destra del piano)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Non annidato: nessun pezzo sta sul piano ({} × {}), non è stato spostato nulla. La dimensione del piano è giusta?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Un solo pezzo, non c'era nulla da distribuire (ciò che sta dentro una forma va con essa; seleziona solo i pezzi)
+Nesting stopped: the design changed meanwhile	Annidamento interrotto: nel frattempo il disegno è cambiato
+Nesting cancelled: nothing was moved	Annidamento annullato: non è stato spostato nulla

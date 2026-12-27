@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Nhập số bản sao (1 đến 2000)
 {} copies along the path	{} bản sao dọc đường dẫn
 Nothing to nest	Không có gì để xếp
 Over 300 parts: use Nest on the Bed (by boxes)	Hơn 300 chi tiết: hãy dùng Xếp khít trên bàn (theo hộp bao)
-Nested by shape; {} parts didn't fit and stayed where they were	Đã xếp theo hình dạng; {} chi tiết không vừa nên giữ nguyên chỗ
 {} parts nested by their shapes	Đã xếp {} chi tiết theo hình dạng
-Nested; {} parts didn't fit on the bed and stayed where they were	Đã xếp; {} chi tiết không vừa bàn nên giữ nguyên chỗ
 {} parts nested on the bed	Đã xếp {} chi tiết lên bàn
 Sides and radius must be numbers	Số cạnh và bán kính phải là số
 Type a distance	Nhập một khoảng cách
@@ -2062,3 +2060,11 @@ design {}	thiết kế {}
 laser {}	laser {}
 Cut Settings: layer {}	Thông số cắt: lớp {}
 Cells use the current layer's mode ({}).	Các ô dùng chế độ của lớp hiện tại ({}).
+The laser has confirmed the Stop now	Máy laser đã xác nhận lệnh dừng
+Nesting	Xếp khít
+{} of {} parts	{} trên {} chi tiết
+{} parts nested; didn't fit: {} (now to the right of the bed)	Đã xếp {} chi tiết; không vừa: {} (giờ nằm bên phải bàn)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Chưa xếp: không chi tiết nào vừa bàn ({} × {}), không có gì bị di chuyển. Kích thước bàn có đúng không?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Chỉ có một chi tiết nên không có gì để dàn ra (những gì nằm trong một hình sẽ đi cùng hình đó; chỉ chọn các chi tiết)
+Nesting stopped: the design changed meanwhile	Đã dừng xếp khít: thiết kế đã thay đổi trong lúc đó
+Nesting cancelled: nothing was moved	Đã hủy xếp khít: không có gì bị di chuyển

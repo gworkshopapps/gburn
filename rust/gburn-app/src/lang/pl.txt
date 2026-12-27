@@ -1809,9 +1809,7 @@ Type how many copies (1 to 2000)	Wpisz liczbę kopii (od 1 do 2000)
 {} copies along the path	Kopie wzdłuż ścieżki: {}
 Nothing to nest	Nie ma czego rozmieszczać
 Over 300 parts: use Nest on the Bed (by boxes)	Ponad 300 części: użyj Rozmieść na stole (wg prostokątów)
-Nested by shape; {} parts didn't fit and stayed where they were	Rozmieszczono wg kształtu; części, które się nie zmieściły i zostały na miejscu: {}
 {} parts nested by their shapes	Części rozmieszczone wg kształtu: {}
-Nested; {} parts didn't fit on the bed and stayed where they were	Rozmieszczono; części, które nie zmieściły się na stole i zostały na miejscu: {}
 {} parts nested on the bed	Części rozmieszczone na stole: {}
 Sides and radius must be numbers	Boki i promień muszą być liczbami
 Type a distance	Wpisz odległość
@@ -2062,3 +2060,11 @@ design {}	projekt {}
 laser {}	laser {}
 Cut Settings: layer {}	Ustawienia cięcia: warstwa {}
 Cells use the current layer's mode ({}).	Pola używają trybu bieżącej warstwy ({}).
+The laser has confirmed the Stop now	Laser potwierdził teraz zatrzymanie
+Nesting	Rozmieszczanie
+{} of {} parts	Części: {} z {}
+{} parts nested; didn't fit: {} (now to the right of the bed)	Rozmieszczone części: {}; nie zmieściły się: {} (teraz na prawo od stołu)
+Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Nie rozmieszczono: żadna część nie mieści się na stole ({} × {}), nic nie przesunięto. Czy rozmiar stołu jest poprawny?
+One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Tylko jedna część, nie było czego rozmieszczać (to, co leży wewnątrz kształtu, idzie razem z nim; zaznacz tylko części)
+Nesting stopped: the design changed meanwhile	Rozmieszczanie zatrzymane: projekt się w międzyczasie zmienił
+Nesting cancelled: nothing was moved	Rozmieszczanie anulowane: nic nie przesunięto

@@ -2,6 +2,35 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.52
+
+**In short:** Nest by Shape no longer freezes GBurn, nesting keeps holes in their parts, and cleaning up shapes no longer changes their layers.
+
+**Nesting (Arrange › Nest)**
+
+- **Nest by Shape and Nest by Shape over Pages no longer freeze the window.** With a few curved shapes they could take minutes, with nothing on screen. They are now much faster, show how far they are, and Cancel leaves your design as it was.
+- **Holes, engraving and everything else inside a part stay with it,** also when they aren't grouped. Before, each hole was nested somewhere else as a part of its own.
+- Parts that don't fit are placed to the right of the bed. They used to stay where they were, often under the nested ones.
+- If no part fits, nothing moves and GBurn says so, with your bed size.
+- Words and other groups of separate shapes are nested by their whole outline, so other parts no longer land on them.
+- Two nearly identical parts can no longer end up on top of each other.
+
+**What gets burnt**
+
+- **Simplify, Weld, Join Open Paths, Close Paths and Offset Shapes keep every shape on its layer.** With shapes from several layers selected, everything ended up on one layer, so an engraving could be cut.
+
+**Connecting a GRBL laser**
+
+- **If a laser has never answered, GBurn says so,** with what to check: is it switched on, is it the right port, is the baud rate right. Start, Frame, Home and the arrows then send nothing. The browser version now says it by itself too.
+- When a laser confirms a Stop late, GBurn tells you.
+
+**Easier to use**
+
+- Centre on the Bed and Move to the Bed's… show the design where it is now. It could disappear from view.
+- In the browser, Import Material Library opens the file window.
+- Help › Request a Change opens with its type filled in.
+- "Designs in your account" says so when there is no connection.
+
 ## 0.4.51
 
 **In short:** GBurn now keeps a safety copy while you work without a break, Stop always stays within reach, and what you check in "Review the job" is exactly what burns. Messages and hints now come in all 13 languages. Please update before the next job.
