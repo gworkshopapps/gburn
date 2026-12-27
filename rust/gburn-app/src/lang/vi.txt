@@ -1028,7 +1028,7 @@ Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The cop
 Clean up an imported drawing	Dọn bản vẽ nhập vào
 Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join Open Paths (ends within 0.05 mm), Close Paths, Simplify (fewer points, smoother motion), Weld.	Hình › Xóa bản trùng và đốm nhỏ (bản chồng nhau sẽ cắt hai lần), Nối đường hở (đầu cách nhau trong 0,05 mm), Đóng đường, Đơn giản hóa (ít điểm hơn, chuyển động mượt hơn), Hàn.
 Pack parts onto the material	Xếp các chi tiết lên vật liệu
-Arrange › Nest on the Bed packs the selection (or everything) by its boxes, groups kept together, turned 90° when it fits better.	Sắp xếp › Xếp hình trên bàn xếp vùng chọn (hoặc mọi thứ) theo khung bao, giữ nguyên nhóm, xoay 90° khi vừa hơn.
+Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	Sắp xếp › Xếp hình › Xếp khít theo hình dạng xếp phần đã chọn (hoặc tất cả) theo đường viền: các chi tiết lọt vào chỗ lõm của nhau, và các chi tiết giống nhau được móc thành từng cặp. “Xếp khít theo hình dạng qua nhiều trang” đưa phần còn lại sang trang mới. “Xếp khít trên bàn” xếp theo khung bao, thành hàng. Nhóm và lỗ luôn đi cùng chi tiết của chúng.
 Add text	Thêm chữ
 T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T mở hộp Chữ: nội dung (nhiều dòng), chiều cao, phông (mọi phông trên máy tính này, hoặc Tệp phông…), khoảng cách chữ, giãn dòng, căn lề. Các chữ nằm trên lớp hiện tại, ở giữa khung nhìn, đã nhóm; chọn chúng rồi Sửa chữ… để đổi nội dung sau này.
 Merge names from a spreadsheet (CSV)	Trộn tên từ bảng tính (CSV)
@@ -2068,3 +2068,5 @@ Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed si
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Chỉ có một chi tiết nên không có gì để dàn ra (những gì nằm trong một hình sẽ đi cùng hình đó; chỉ chọn các chi tiết)
 Nesting stopped: the design changed meanwhile	Đã dừng xếp khít: thiết kế đã thay đổi trong lúc đó
 Nesting cancelled: nothing was moved	Đã hủy xếp khít: không có gì bị di chuyển
+{} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	Đã xếp {} chi tiết thành hàng theo khung bao. Khít hơn: Sắp xếp › Xếp hình › Xếp khít theo hình dạng
+{} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	Đã xếp {} chi tiết theo khung bao; không vừa: {} (giờ nằm bên phải bàn). Khít hơn: Sắp xếp › Xếp hình › Xếp khít theo hình dạng

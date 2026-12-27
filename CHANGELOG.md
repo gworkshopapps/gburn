@@ -2,6 +2,20 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.53
+
+**In short:** Nest by Shape hooks copies of a part into each other, so far more of them fit on a sheet.
+
+**Nesting (Arrange › Nest)**
+
+- **Copies of the same part are hooked together in pairs,** one turned to fill the hollow of the other. Hooks, brackets, notes and L-shapes used to fit into each other only by chance. In our test with a pair of eighth notes, 40 fit where 29 did before.
+- GBurn tries several layouts and keeps the one that places the most.
+- Nest by Shape now comes first in the menu. Nest on the Bed packs by boxes, in rows, and says so when Nest by Shape would be tighter.
+
+**Also fixed**
+
+- The first line of an exported G-code file carries the name you saved the design under.
+
 ## 0.4.52
 
 **In short:** Nest by Shape no longer freezes GBurn, nesting keeps holes in their parts, and cleaning up shapes no longer changes their layers.

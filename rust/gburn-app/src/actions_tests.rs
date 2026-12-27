@@ -744,3 +744,51 @@ fn request_a_change_opens_with_its_type() {
     w.run("idea");
     assert!(w.find("Request a change").is_some() && w.find("Feature or change").is_some());
 }
+
+/// ticket #515, the person's own case: pairs of eighth notes with a hole each, from a LightBurn file, thrown about on the bed
+#[test]
+fn notes_from_a_lightburn_file_hook_into_each_other() {
+    let ring = |cx: f64, cy: f64, r: f64, from: f64| (0..=40).map(move |k| (from + (450.0 - from) * k as f64 / 40.0).to_radians()).map(move |a| pt(cx + r * a.cos(), cy + r * a.sin()));
+    let mut note = vec![pt(0.0, 0.0), pt(6.5, -49.4)];
+    note.extend(ring(64.8, -54.7, 11.3, 152.0));
+    note.extend([pt(18.6, -43.4), pt(12.1, -6.0)]);
+    note.extend(ring(59.9, -11.3, 11.3, 152.0));
+    let mut a = App::headless();
+    a.doc.shapes.clear();
+    a.doc.bed = [406.0, 406.0];
+    for k in 0..40 {
+        let m = Affine::translate(37.0 * (k % 9) as f64, 200.0 - 23.0 * (k % 7) as f64).then(&Affine::rotate([0.0, 180.0, 0.0, 90.0][k % 4] * std::f64::consts::PI / 180.0));
+        a.doc.add(transformed(&geom::make_polyline(&note, true), &m), 0);
+        a.doc.add(transformed(&geom::make_ellipse(6.5, -6.5, 3.0, 3.0), &m), 0);
+    }
+    let file = a.doc.export_lbrn2();
+    a.doc.shapes.clear();
+    a.doc.import_bytes("lbrn2", file.as_bytes()).unwrap();
+    // (they lie on each other in the file, as they do when thrown about: each hole belongs to its own note)
+    let ids: Vec<i32> = a.doc.shapes.iter().map(|s| s.id).collect();
+    assert_eq!(ids.len(), 80);
+    a.doc.shapes.iter_mut().enumerate().for_each(|(i, s)| s.group = i as i32 / 2 + 1);
+    a.changed();
+    let ctx = egui::Context::default();
+    a.run(&ctx, "nest");
+    assert!(a.status.contains("Tighter: Arrange › Nest › Nest by Shape"), "{}", a.status);
+    a.run(&ctx, "undo");
+    a.sel.clear();
+    a.run(&ctx, "nestshape");
+    a.nest_tick(300.0);
+    let on = a.doc.shapes.iter().filter(|s| s.contour.nodes.len() > 20).filter(|s| { let b = bounds(&s.contour); b.x0 > 2.9 && b.y0 > 2.9 && b.x1 < 403.1 && b.y1 < 403.1 }).count();
+    assert!(on >= 38, "{on} notes on the bed: {}", a.status);
+    for g in a.doc.shapes.chunks(2) {
+        assert!(bounds(&g[0].contour).contains(&bounds(&g[1].contour)), "the hole goes with its note");
+    }
+}
+
+#[test]
+fn the_exported_file_carries_the_name_it_was_saved_under() {
+    let mut a = App::headless();
+    a.name = "Untitled".into();
+    a.ensure_plan();
+    a.name = "final".into(); // Save As, once the job was worked out
+    a.ensure_plan();
+    assert!(a.plan.as_ref().unwrap().2[0].ends_with("final"), "{}", a.plan.as_ref().unwrap().2[0]);
+}

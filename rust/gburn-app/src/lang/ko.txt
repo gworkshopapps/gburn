@@ -1028,7 +1028,7 @@ Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The cop
 Clean up an imported drawing	가져온 도면 정리하기
 Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join Open Paths (ends within 0.05 mm), Close Paths, Simplify (fewer points, smoother motion), Weld.	도형 › 중복과 작은 점 삭제(겹친 사본은 두 번 잘림), 열린 경로 연결(0.05 mm 이내의 끝), 경로 닫기, 단순화(점을 줄여 더 부드러운 움직임), 용접.
 Pack parts onto the material	재료에 부품 배치하기
-Arrange › Nest on the Bed packs the selection (or everything) by its boxes, groups kept together, turned 90° when it fits better.	배치 › 베드에 네스팅은 선택 영역(또는 전체)을 외곽 박스 기준으로 채워 넣습니다. 그룹은 함께 유지되고, 더 잘 맞으면 90° 회전합니다.
+Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	배치 › 네스팅 › 형상 네스팅은(는) 선택 항목(또는 전체)을 윤곽선대로 배치합니다. 부품이 서로의 빈 곳에 들어가고, 같은 부품은 둘씩 맞물립니다. “여러 페이지에 형상 네스팅”는 나머지를 새 페이지에 놓습니다. “베드에 네스팅”는 외곽 상자 기준으로 줄지어 배치합니다. 그룹과 구멍은 해당 부품과 함께 움직입니다.
 Add text	텍스트 추가하기
 T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T로 텍스트 상자를 엽니다: 문구(여러 줄), 높이, 글꼴(이 컴퓨터의 모든 글꼴 또는 글꼴 파일…), 자간, 줄 간격, 정렬. 글자는 현재 레이어의 화면 중앙에 그룹으로 놓입니다. 나중에 문구를 바꾸려면 선택하고 텍스트 편집….
 Merge names from a spreadsheet (CSV)	스프레드시트(CSV)에서 이름 병합하기
@@ -2068,3 +2068,5 @@ Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed si
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	부품이 하나뿐이라 배치할 것이 없었습니다(도형 안에 있는 것은 함께 움직입니다. 부품만 선택하세요)
 Nesting stopped: the design changed meanwhile	네스팅 중지됨: 그사이 디자인이 변경되었습니다
 Nesting cancelled: nothing was moved	네스팅 취소됨: 아무것도 이동하지 않았습니다
+{} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	부품 {}개를 외곽 상자 기준으로 줄지어 배치했습니다. 더 촘촘하게: 배치 › 네스팅 › 형상 네스팅
+{} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	부품 {}개를 외곽 상자 기준으로 배치했습니다. 들어가지 않은 부품: {}(이제 베드 오른쪽에 있음). 더 촘촘하게: 배치 › 네스팅 › 형상 네스팅

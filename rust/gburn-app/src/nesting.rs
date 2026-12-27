@@ -19,6 +19,10 @@ pub struct NestJob {
     page: usize,
 }
 
+fn area_of(o: &[Pt]) -> f64 {
+    (0..o.len()).map(|k| (o[k], o[(k + 1) % o.len()])).map(|(p, q)| p.x * q.y - q.x * p.y).sum::<f64>().abs() / 2.0
+}
+
 /// The parts among `pool`: a group is one, and what lies inside a closed shape goes with it. (A hole in an ungrouped part
 /// was a part of its own and was nested somewhere else.) With each its outline.
 fn parts_of(doc: &Document, pool: &[i32]) -> Vec<(Vec<i32>, Vec<Pt>)> {
@@ -68,7 +72,7 @@ fn parts_of(doc: &Document, pool: &[i32]) -> Vec<(Vec<i32>, Vec<Pt>)> {
                 // a straight line has no inside: a hair of a box stands for it
                 outline = vec![pt(b.x0 - 0.05, b.y0 - 0.05), pt(b.x1 + 0.05, b.y0 - 0.05), pt(b.x1 + 0.05, b.y1 + 0.05), pt(b.x0 - 0.05, b.y1 + 0.05)];
             }
-            let area = (0..outline.len()).map(|k| (outline[k], outline[(k + 1) % outline.len()])).map(|(p, q)| p.x * q.y - q.x * p.y).sum::<f64>().abs() / 2.0;
+            let area = area_of(&outline);
             let first = shapes.first().and_then(|s| s.contour.nodes.first()).map(|n| n.p);
             Unit { ids, b, first, outline, closed: outer.is_some(), area }
         })
@@ -168,15 +172,20 @@ fn distance(a: &[Pt], b: &[Pt]) -> f64 {
 }
 
 impl App {
-    /// The script (web smoke test too): mixes of 20 and 40 different parts, nested by shape on one bed and over pages; every
+    /// The script (web smoke test too): mixes of 20 and 40 different parts, and six of each of six, nested by shape on one bed and over pages; every
     /// pair keeps the gap and nothing hangs over the edge. Gives the smallest distance found.
     pub fn nest_check(&mut self, ctx: &egui::Context) -> Result<f64, String> {
         let keep = (self.doc.clone(), std::mem::take(&mut self.sel));
         let mut least = f64::MAX;
-        for (n, bed, cmd) in [(20, [300.0, 200.0], "nestshape"), (40, [400.0, 300.0], "nestshape"), (40, [200.0, 150.0], "nestsheets")] {
+        for (n, kinds, bed, cmd) in [(20, 20, [300.0, 200.0], "nestshape"), (40, 40, [400.0, 300.0], "nestshape"), (40, 40, [200.0, 150.0], "nestsheets"), (36, 6, [360.0, 300.0], "nestshape"), (36, 6, [200.0, 150.0], "nestsheets")] {
             self.doc = gburn_core::sample();
             (self.doc.bed, self.doc.shapes) = (bed, Vec::new());
-            for c in mix(n) {
+            for (k, mut c) in mix(kinds).into_iter().cycle().take(n).enumerate() {
+                // copies come apart, every other one turned half round
+                if k >= kinds {
+                    let m = Affine::translate(0.0, 80.0 * (k / kinds) as f64).then(&Affine::rotate(std::f64::consts::PI * (k / kinds % 2) as f64));
+                    c = transformed(&c, &m);
+                }
                 self.doc.add(c, 0);
             }
             self.sel.clear();
@@ -252,6 +261,15 @@ impl App {
             beside(d, &left);
         });
         self.nested_status(parts.len(), left.len(), false);
+        // what the boxes hold is a good part empty: by their outlines the parts reach into each other (ticket #515: they
+        // pressed this one, and judged nesting by it)
+        let (full, held) = parts.iter().zip(&boxes).fold((0.0, 0.0), |(f, h), ((_, o), b)| (f + area_of(o), h + b.w * b.h));
+        if parts.len() > 1 && full < held * 0.7 {
+            self.status = match left.len() {
+                0 => format!("{} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape", parts.len()),
+                n => format!("{} parts nested by their boxes; didn't fit: {n} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape", parts.len() - n),
+            };
+        }
         self.zoom_extents();
     }
     /// by their true outlines; `pages`: what doesn't fit goes on to new pages (at most 20 in all)

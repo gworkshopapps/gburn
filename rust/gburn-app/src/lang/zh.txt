@@ -1028,7 +1028,7 @@ Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The cop
 Clean up an imported drawing	整理导入的图纸
 Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join Open Paths (ends within 0.05 mm), Close Paths, Simplify (fewer points, smoother motion), Weld.	形状 › 删除重复和碎点（叠在一起的副本会被切两次）、连接开放路径（端点相距 0.05 mm 以内）、闭合路径、简化（更少节点，运动更顺滑）、焊接。
 Pack parts onto the material	把零件排到材料上
-Arrange › Nest on the Bed packs the selection (or everything) by its boxes, groups kept together, turned 90° when it fits better.	排列 › 在工作台上排版 按外框排列所选（或全部），编组保持在一起，更合适时旋转 90°。
+Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	排列 › 排版 › 按形状排版 按轮廓排列所选内容（或全部）：零件会伸进彼此的空隙，相同的零件会两两相扣。“按形状跨页排版”把剩下的放到新页面。“在工作台上排版”按外框排成行。群组和孔始终跟随所属零件。
 Add text	添加文字
 T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T 打开文字框：文字（可多行）、高度、字体（本机任意字体，或 字体文件…）、字间距、行距、对齐。文字编组放在当前图层的视图中央；之后选中并 编辑文字… 可修改内容。
 Merge names from a spreadsheet (CSV)	从表格（CSV）合并姓名
@@ -2068,3 +2068,5 @@ Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed si
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	只有一个零件，没有可排开的内容（形状内部的内容会随它一起移动；请只选择零件）
 Nesting stopped: the design changed meanwhile	排版已停止：设计在此期间发生了更改
 Nesting cancelled: nothing was moved	排版已取消：未移动任何内容
+{} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	已按外框把 {} 个零件排成行。想更紧凑：排列 › 排版 › 按形状排版
+{} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	已按外框排版 {} 个零件；放不下：{}（现在位于工作台右侧）。想更紧凑：排列 › 排版 › 按形状排版

@@ -1028,7 +1028,7 @@ Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The cop
 Clean up an imported drawing	インポートした図面を整える
 Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join Open Paths (ends within 0.05 mm), Close Paths, Simplify (fewer points, smoother motion), Weld.	図形 › 重複と小さな点を削除(重なったコピーは 2 回カットされる)、開いたパスを結合(0.05 mm 以内の端)、パスを閉じる、単純化(点を減らし動きを滑らかに)、溶接。
 Pack parts onto the material	部品を材料に詰める
-Arrange › Nest on the Bed packs the selection (or everything) by its boxes, groups kept together, turned 90° when it fits better.	配置 › ベッドにネスティング は選択範囲(またはすべて)を外枠で詰めます。グループはまとめたまま、収まりがよければ 90° 回転します。
+Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	配置 › ネスティング › 形状でネスティング は、選択したもの (またはすべて) を輪郭で詰めます。パーツは互いのくぼみに入り、同じパーツは 2 つずつ組み合わさります。「ページをまたいで形状ネスティング」は残りを新しいページに置きます。「ベッドにネスティング」は外枠で列に並べます。グループと穴はそのパーツと一緒に動きます。
 Add text	テキストを追加する
 T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T でテキストボックスを開きます:文字(複数行可)、高さ、フォント(このコンピューターの任意のフォント、またはフォントファイル…)、文字間隔、行間、揃え。文字は現在のレイヤーの表示中央にグループ化されて置かれます。後で文字を変えるには選択して テキストを編集…。
 Merge names from a spreadsheet (CSV)	表計算(CSV)から名前を差し込む
@@ -2068,3 +2068,5 @@ Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed si
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	パーツが 1 つだけなので、並べるものがありませんでした (図形の内側にあるものは一緒に動きます。パーツだけを選択してください)
 Nesting stopped: the design changed meanwhile	ネスティングを停止しました: 途中でデザインが変更されました
 Nesting cancelled: nothing was moved	ネスティングをキャンセルしました: 何も移動していません
+{} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で列に並べました。もっと詰めるには: 配置 › ネスティング › 形状でネスティング
+{} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で並べました。入らなかったパーツ: {}(ベッドの右側にあります)。もっと詰めるには: 配置 › ネスティング › 形状でネスティング

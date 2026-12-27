@@ -2203,7 +2203,7 @@ impl App {
         let key = {
             use std::hash::{Hash, Hasher};
             let mut h = std::collections::hash_map::DefaultHasher::new();
-            (self.gen, self.machine_key(), self.other_language()).hash(&mut h);
+            (self.gen, self.machine_key(), self.other_language(), &self.name).hash(&mut h); // (the name is in the file's first line)
             if self.only_sel || self.machine.sel_origin {
                 self.sel.hash(&mut h);
             }
@@ -2219,7 +2219,8 @@ impl App {
         } else {
             self.doc.for_job()
         };
-        let job = self.taper_warped(job);
+        let mut job = self.taper_warped(job);
+        job.name = self.name.clone(); // (the design's own field still has the name it was made with)
         let p = plan(&job, self.plan_machine());
         // the estimate, matched to the machine (Machine Settings › Time estimate ×)
         let mut p = p;
@@ -11461,9 +11462,9 @@ impl App {
             });
             m.item("Move to the Laser's Position", "", sel > 0 && connected, "tohead");
             m.sub("Nest", |m| {
-                m.item("Nest on the Bed", "", !empty, "nest");
                 m.item("Nest by Shape", "", !empty, "nestshape");
                 m.item("Nest by Shape over Pages", "", !empty, "nestsheets");
+                m.item("Nest on the Bed", "", !empty, "nest");
             });
             m.sub("Cut order", |m| {
                 m.item("Edit Cut Order (click shapes in turn)", "", !empty, "cutorder");
@@ -17579,9 +17580,9 @@ impl App {
             ("Simplify: medium", "", "simplify:medium"),
             ("Simplify: coarse", "", "simplify:coarse"),
             ("Delete Duplicates and Specks", "", "dedupe"),
-            ("Nest on the Bed", "", "nest"),
             ("Nest by Shape (true outlines)", "", "nestshape"),
             ("Nest by Shape over Pages (the rest on new pages)", "", "nestsheets"),
+            ("Nest on the Bed", "", "nest"),
             ("Add a Page", "", "pageadd"),
             ("Copy This Page", "", "pagedup"),
             ("Remove This Page", "", "pagedel"),
@@ -20613,7 +20614,7 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Line up or repeat shapes", "Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.", "array"),
     ("Make live copies (virtual array)", "Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.", "varray"),
     ("Clean up an imported drawing", "Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join Open Paths (ends within 0.05 mm), Close Paths, Simplify (fewer points, smoother motion), Weld.", "dedupe"),
-    ("Pack parts onto the material", "Arrange › Nest on the Bed packs the selection (or everything) by its boxes, groups kept together, turned 90° when it fits better.", "nest"),
+    ("Pack parts onto the material", "Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.", "nestshape"),
     // text
     ("Add text", "T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.", "text"),
     ("Merge names from a spreadsheet (CSV)", "Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.", "csv"),
