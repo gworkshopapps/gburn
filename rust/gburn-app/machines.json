@@ -2640,6 +2640,22 @@
   "url": "https://sculpfun.com/products/icube-ultra-portable-laser-engraving-machine"
  },
  {
+  "brand": "Sculpfun",
+  "model": "G9",
+  "kind": "other",
+  "source": "diode",
+  "watts": 10,
+  "bed": [
+   105,
+   105
+  ],
+  "home": "",
+  "connect": "usb",
+  "lens_mm": 0,
+  "notes": "Galvo, 10 W blue + 2 W infrared. BSL board (SGD Laser software), not EZCAD2: GBurn can't drive it yet.",
+  "url": "https://sculpfun.com"
+ },
+ {
   "brand": "Creality",
   "model": "Falcon CR-Laser 5W",
   "kind": "grbl",

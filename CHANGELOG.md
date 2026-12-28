@@ -2,6 +2,15 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.55
+
+**In short:** The Mac icon has the same size as other apps in the Dock, and updates put up with a virus scanner.
+
+- **Mac: GBurn's icon is no longer larger than the others in the Dock,** also while GBurn runs.
+- **Updates wait when another program holds GBurn's files.** A virus scanner or a backup looking at the program at the wrong moment made the update give up without a word. It now waits up to 8 seconds, and if it still can't install, the box says why. Your version stays as it was.
+- Windows: the helper program GBurn Link shows GBurn's icon.
+- Choose Your Machine lists the Sculpfun G9 as not supported yet.
+
 ## 0.4.54
 
 **In short:** In the browser, a copy saved under another name no longer changes the original in your account.

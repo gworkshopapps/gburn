@@ -129,9 +129,13 @@ fn main() {
     });
 }
 
-/// The window / taskbar / Dock icon (the same artwork as the Mac bundle's GBurn.icns).
+/// The window / taskbar icon (Windows, Linux). On macOS an empty one: the Dock keeps the bundle's GBurn.icns, which is
+/// drawn smaller (824 of 1024, Apple's grid; this one fills 902).
 #[cfg(not(target_arch = "wasm32"))]
 fn window_icon() -> std::sync::Arc<eframe::egui::IconData> {
+    if cfg!(target_os = "macos") {
+        return Default::default();
+    }
     let (width, height, rgba) = gcarve_ui::shot::png_rgba(include_bytes!("../icon-512.png")).unwrap_or((1, 1, vec![0; 4]));
     std::sync::Arc::new(eframe::egui::IconData { rgba, width, height })
 }

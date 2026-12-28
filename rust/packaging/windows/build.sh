@@ -39,6 +39,9 @@ OBJ="$OUT/obj-$VARIANT"; mkdir -p "$OBJ"
 V4="$(echo "$VERSION" | tr . ,),0"
 sed -e "s#@ICON@#$HERE/gburn.ico#" -e "s/@V4@/$V4/g" -e "s/@VERSION@/$VERSION/g" "$HERE/gburn.rc.in" > "$OBJ/gburn.rc"
 $CC-windres "$OBJ/gburn.rc" -O coff -o "$OBJ/gburn-res.o"
+# GBurn Link: the same icon and version, under its own name
+sed -e 's/"FileDescription", *"[^"]*"/"FileDescription", "GBurn Link"/' -e 's/gburn\.exe/gburn-link.exe/' "$OBJ/gburn.rc" > "$OBJ/link.rc"
+$CC-windres "$OBJ/link.rc" -O coff -o "$OBJ/link-res.o"
 
 TUP="$(echo $T | tr a-z- A-Z_)"
 export CARGO_TARGET_${TUP}_LINKER=$CC-gcc
@@ -51,7 +54,7 @@ if [ $TC = nightly ]; then
 else
   rustup target add $T >/dev/null
   cargo build -p gburn-app --profile dist --features screenshot --target $T
-  env "CARGO_TARGET_${TUP}_RUSTFLAGS=--remap-path-prefix=$HOME=~ --remap-path-prefix=$PARENT=src" cargo build -p gburn-link --profile dist --target $T
+  env "CARGO_TARGET_${TUP}_RUSTFLAGS=-C link-arg=$OBJ/link-res.o --remap-path-prefix=$HOME=~ --remap-path-prefix=$PARENT=src" cargo build -p gburn-link --profile dist --target $T
 fi
 
 NAME="GBurn-$VERSION-Windows-$VARIANT"
