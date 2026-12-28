@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	Dizme durduruldu: tasarım bu arad
 Nesting cancelled: nothing was moved	Dizme iptal edildi: hiçbir şey taşınmadı
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} parça kutularına göre sıralar hâlinde dizildi. Daha sıkı: Yerleştir › Diz › Şekle göre diz
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} parça kutularına göre dizildi; sığmayan: {} (şimdi tablanın sağında). Daha sıkı: Yerleştir › Diz › Şekle göre diz
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} indirildi. Bu artık ayrı bir tasarım; hesabınızdaki olduğu gibi kalır

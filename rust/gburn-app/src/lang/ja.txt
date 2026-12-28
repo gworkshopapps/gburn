@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	ネスティングを停止しま�
 Nesting cancelled: nothing was moved	ネスティングをキャンセルしました: 何も移動していません
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で列に並べました。もっと詰めるには: 配置 › ネスティング › 形状でネスティング
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で並べました。入らなかったパーツ: {}(ベッドの右側にあります)。もっと詰めるには: 配置 › ネスティング › 形状でネスティング
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} をダウンロードしました。これからは別のデザインです。アカウントのデザインはそのまま残ります

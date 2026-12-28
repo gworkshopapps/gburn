@@ -2,6 +2,13 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.54
+
+**In short:** In the browser, a copy saved under another name no longer changes the original in your account.
+
+- **File › Download a Copy under a new name keeps your original safe (browser version).** The open design stayed linked to the original in your account, so your next changes were saved over it, under the new name. Now the copy is a design of its own, and the original stays as it was. Under the same name it is just a backup, and you keep working on the design in your account. The apps for Mac, Windows and Linux didn't have this fault.
+- Nest by Shape over Pages: the progress bar no longer jumps back when a new page starts.
+
 ## 0.4.53
 
 **In short:** Nest by Shape hooks copies of a part into each other, so far more of them fit on a sheet.

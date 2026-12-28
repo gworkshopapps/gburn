@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	Rozmieszczanie zatrzymane: projekt
 Nesting cancelled: nothing was moved	Rozmieszczanie anulowane: nic nie przesunięto
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	Części rozmieszczone w rzędach, według ramek: {}. Ciaśniej: Rozmieść › Rozmieść › Rozmieść wg kształtu
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	Części rozmieszczone według ramek: {}; nie zmieściły się: {} (teraz na prawo od stołu). Ciaśniej: Rozmieść › Rozmieść › Rozmieść wg kształtu
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	Pobrano {}. To teraz osobny projekt; ten na Twoim koncie pozostaje bez zmian

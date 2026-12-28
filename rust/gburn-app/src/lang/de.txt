@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	Verschachteln beendet: Der Entwurf
 Nesting cancelled: nothing was moved	Verschachteln abgebrochen: Es wurde nichts bewegt
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} Teile in Reihen verschachtelt, nach ihren Rahmen. Enger: Anordnen › Verschachteln › Nach Form verschachteln
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} Teile nach ihren Rahmen verschachtelt; passten nicht: {} (jetzt rechts neben dem Bett). Enger: Anordnen › Verschachteln › Nach Form verschachteln
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} heruntergeladen. Das ist ab jetzt ein eigener Entwurf; der in deinem Konto bleibt, wie er ist

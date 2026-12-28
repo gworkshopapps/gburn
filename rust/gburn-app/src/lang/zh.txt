@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	排版已停止：设计在此期�
 Nesting cancelled: nothing was moved	排版已取消：未移动任何内容
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	已按外框把 {} 个零件排成行。想更紧凑：排列 › 排版 › 按形状排版
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	已按外框排版 {} 个零件；放不下：{}（现在位于工作台右侧）。想更紧凑：排列 › 排版 › 按形状排版
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	已下载 {}。它现在是一个独立的设计；账户中的那个保持不变

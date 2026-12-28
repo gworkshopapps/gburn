@@ -7949,6 +7949,30 @@ impl App {
         }
     }
 
+    /// The browser's Save As: `put` downloads the design as `name`. Under another name it is another design from now on, as
+    /// on the desktop (`save_to`): the autosave went on writing to the one in the account, under the new name, so the
+    /// original was gone. Under its own name it is a backup, and nothing changes.
+    #[cfg(any(test, target_arch = "wasm32"))]
+    fn copy_as(&mut self, name: String, put: impl FnOnce(&str, &[u8]) -> Result<(), String>) {
+        let title = self.machine_title();
+        if !title.is_empty() {
+            self.doc.laser = title;
+        }
+        let file = format!("{name}.gburn");
+        if let Err(e) = put(&file, self.doc.to_json().as_bytes()) {
+            self.status = e;
+            return;
+        }
+        let left = !self.cloud_id.is_empty() && name != self.name;
+        if left {
+            self.leave_account();
+            self.after_cloud_save = None; // an autosave still on its way is the original's
+            store::remove("lastdesign");
+        }
+        self.name = name;
+        self.saved(&if left { format!("Downloaded {file}. This is a design of its own now; the one in your account stays as it is") } else { format!("Downloaded {file}") });
+    }
+
     fn save(&mut self, ask: bool) {
         let title = self.machine_title();
         if !title.is_empty() {
@@ -15084,8 +15108,8 @@ impl App {
             });
             let clean = name.trim().trim_end_matches(".gburn").trim().to_string();
             if go && !clean.is_empty() {
-                self.name = clean;
-                self.save(true); // the browser downloads it under the new name
+                #[cfg(target_arch = "wasm32")]
+                self.copy_as(clean, gcarve_ui::webfile::download); // the browser downloads it under the new name
             } else if open && !go {
                 self.save_as = Some(name);
             }
@@ -23401,6 +23425,76 @@ mod tests {
         // the account was only ever read: its copy is the old one, byte for byte
         let writes: Vec<String> = rx.try_iter().map(|r| r.0).filter(|h| !h.starts_with("GET")).collect();
         assert!(writes.is_empty(), "{writes:?}");
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    /// The same in the browser, where Save As is a download: the changes after it went to the original in the account,
+    /// under the new name (GCarve had it on the desktop, December 28, 2026).
+    #[test]
+    fn a_copy_downloaded_under_another_name_leaves_the_account_design_as_it_was() {
+        let (mut a, ctx, rx) = account_box(0);
+        a.saved_gen = a.gen;
+        a.run(&ctx, "designopen:d1");
+        answered(&mut a, &ctx);
+        assert_eq!((a.cloud_id.as_str(), a.name.as_str()), ("d1", "Sign"));
+        let edit = |a: &mut App| {
+            a.doc.add(geom::make_rect(1.0, 1.0, 99.0, 99.0), 0);
+            a.changed();
+            a.t_now += 10.0;
+            a.files_in(&ctx);
+            answered(a, &ctx);
+        };
+        let writes = |rx: &Asked| -> Vec<String> { rx.try_iter().map(|r| format!("{} as {}", r.0, r.1["name"])).filter(|h| !h.starts_with("GET")).collect() };
+        // under the same name it is a backup, and the design stays in the account
+        a.copy_as("Sign".into(), |f, _| { assert_eq!(f, "Sign.gburn"); Ok(()) });
+        edit(&mut a);
+        let w = writes(&rx);
+        assert!(a.cloud_id == "d1" && w.len() == 1 && w[0].contains("/api/burns/d1"), "{w:?}");
+        // under another name it is another design
+        a.copy_as("Sign v2".into(), |f, _| { assert_eq!(f, "Sign v2.gburn"); Ok(()) });
+        assert!(a.name == "Sign v2" && a.gen == a.saved_gen, "{}", a.status);
+        edit(&mut a);
+        let w = writes(&rx);
+        assert!(w.is_empty(), "written over the original: {w:?}");
+        // saved to the account it is a new one there
+        a.cloud_save(&ctx);
+        assert_eq!(a.ask_name.as_ref().map(|n| n.1.as_str()), Some("Sign v2"), "{}", a.status);
+        a.ask_name = None;
+        a.cloud_send(&ctx);
+        answered(&mut a, &ctx);
+        let w = writes(&rx);
+        assert!(w.len() == 1 && w[0].starts_with("POST /api/burns "), "{w:?}");
+        // a download that fails changes nothing
+        a.copy_as("Sign v3".into(), |_, _| Err("Couldn't download".into()));
+        assert_eq!((a.cloud_id.as_str(), a.name.as_str(), a.status.as_str()), ("new", "Sign v2", "Couldn't download"));
+    }
+
+    /// Save As while the autosave to the account is still on its way: its answer doesn't tie the file to the original again
+    #[test]
+    fn a_late_answer_does_not_link_the_copy_to_the_original() {
+        let (mut a, ctx, rx) = account_box(300);
+        a.saved_gen = a.gen;
+        a.run(&ctx, "designopen:d1");
+        answered(&mut a, &ctx);
+        a.doc.add(geom::make_rect(1.0, 1.0, 99.0, 99.0), 0);
+        a.changed();
+        a.run(&ctx, "save"); // on its way
+        assert!(a.cloud_saving.is_some(), "{}", a.status);
+        let dir = std::env::temp_dir().join(format!("gburn-late-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let json = a.doc.to_json();
+        a.save_to(dir.join("Sign v2.gburn"), &json);
+        answered(&mut a, &ctx);
+        assert!(a.cloud_id.is_empty() && a.name == "Sign v2", "{} {}", a.cloud_id, a.name);
+        let _ = rx.try_iter().count();
+        a.doc.add(geom::make_rect(2.0, 2.0, 9.0, 9.0), 0);
+        a.changed();
+        a.t_now += 10.0;
+        a.files_in(&ctx);
+        a.run(&ctx, "save");
+        answered(&mut a, &ctx);
+        let w: Vec<String> = rx.try_iter().map(|r| r.0).filter(|h| !h.starts_with("GET")).collect();
+        assert!(w.is_empty(), "{w:?}");
         let _ = std::fs::remove_dir_all(dir);
     }
 }

@@ -14,6 +14,8 @@ pub struct NestJob {
     pages: bool,
     sheets: Vec<Vec<NestPlacement>>,
     left: usize,
+    /// the bar never goes back (a new page starts with the parts that are left)
+    shown: f32,
     /// the design it was started on
     gen: u64,
     page: usize,
@@ -284,7 +286,7 @@ impl App {
         if (0..items.len()).all(|k| !nester.fits(k)) {
             return self.nothing_fits();
         }
-        self.nesting = Some(NestJob { nester, left: items.len(), items, pages, sheets: Vec::new(), gen: self.gen, page: self.doc.page });
+        self.nesting = Some(NestJob { nester, left: items.len(), shown: 0.0, items, pages, sheets: Vec::new(), gen: self.gen, page: self.doc.page });
         self.status = String::new();
     }
     /// goes on for `budget` seconds (at least one step)
@@ -351,14 +353,16 @@ impl App {
         ctx.request_repaint(); // also after the last bit: this frame was drawn before the parts moved
         // half of each frame where drawing is slow (an old PC, Remote Desktop): a sliver of it took minutes
         self.nest_tick(ctx.input(|i| i.stable_dt as f64 * 0.5).clamp(0.025, 0.25));
-        let Some(job) = &self.nesting else { return };
+        let Some(job) = &mut self.nesting else { return };
         let (done, all) = job.nester.progress();
         let placed = job.items.len() - job.left; // on the sheets before this one
         let (done, all) = (placed + done, placed + all);
         let sheet = job.sheets.len() + 1;
+        job.shown = job.shown.max(done as f32 / all.max(1) as f32);
+        let shown = job.shown;
         let (mut open, mut stop) = (true, false);
         widgets::Dialog::new(tr("Nesting")).open(&mut open).width(300.0).show(ctx, |ui| {
-            ui.add(egui::ProgressBar::new(done as f32 / all.max(1) as f32).fill(theme::accent()));
+            ui.add(egui::ProgressBar::new(shown).fill(theme::accent()));
             ui.add_space(4.0);
             let mut words = crate::i18n::msg(&format!("{done} of {all} parts"));
             if sheet > 1 {

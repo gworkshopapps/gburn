@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	Aninhamento interrompido: o desenh
 Nesting cancelled: nothing was moved	Aninhamento cancelado: nada foi movido
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} peças aninhadas em fileiras, pelas caixas. Mais apertado: Organizar › Aninhar › Aninhar pela forma
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} peças aninhadas pelas caixas; não couberam: {} (agora à direita da mesa). Mais apertado: Organizar › Aninhar › Aninhar pela forma
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} baixado. Agora é um desenho próprio; o da sua conta fica como está

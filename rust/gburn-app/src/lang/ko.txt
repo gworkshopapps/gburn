@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	네스팅 중지됨: 그사이 디
 Nesting cancelled: nothing was moved	네스팅 취소됨: 아무것도 이동하지 않았습니다
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	부품 {}개를 외곽 상자 기준으로 줄지어 배치했습니다. 더 촘촘하게: 배치 › 네스팅 › 형상 네스팅
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	부품 {}개를 외곽 상자 기준으로 배치했습니다. 들어가지 않은 부품: {}(이제 베드 오른쪽에 있음). 더 촘촘하게: 배치 › 네스팅 › 형상 네스팅
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	{}을(를) 다운로드했습니다. 이제 별도의 디자인이며, 계정에 있는 디자인은 그대로 유지됩니다

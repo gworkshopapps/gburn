@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	Annidamento interrotto: nel fratte
 Nesting cancelled: nothing was moved	Annidamento annullato: non è stato spostato nulla
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} pezzi annidati in file, per ingombro. Più stretto: Disponi › Annida › Annida per forma
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} pezzi annidati per ingombro; non ci stavano: {} (ora a destra del piano). Più stretto: Disponi › Annida › Annida per forma
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} scaricato. Ora è un disegno a sé; quello nel tuo account resta com'è

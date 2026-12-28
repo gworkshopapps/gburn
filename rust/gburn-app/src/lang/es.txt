@@ -2070,3 +2070,4 @@ Nesting stopped: the design changed meanwhile	Anidado detenido: el diseño cambi
 Nesting cancelled: nothing was moved	Anidado cancelado: no se ha movido nada
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} piezas anidadas en filas, por sus cajas. Más apretado: Organizar › Anidar › Anidar por forma
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} piezas anidadas por sus cajas; no cupieron: {} (ahora a la derecha de la mesa). Más apretado: Organizar › Anidar › Anidar por forma
+Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} descargado. Ahora es un diseño propio; el de tu cuenta se queda como está
