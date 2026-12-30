@@ -2071,3 +2071,5 @@ Nesting cancelled: nothing was moved	排版已取消：未移动任何内容
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	已按外框把 {} 个零件排成行。想更紧凑：排列 › 排版 › 按形状排版
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	已按外框排版 {} 个零件；放不下：{}（现在位于工作台右侧）。想更紧凑：排列 › 排版 › 按形状排版
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	已下载 {}。它现在是一个独立的设计；账户中的那个保持不变
+Added {} at the size in its file, {} × {}: change it in the panel	已按文件中的尺寸添加 {}，{} × {}：可在面板中更改
+Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	已缩小添加 {}：文件中的尺寸 {} × {} 超出工作台。请在面板中设置尺寸

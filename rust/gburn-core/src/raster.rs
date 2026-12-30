@@ -124,6 +124,97 @@ fn one() -> f64 {
     1.0
 }
 
+/// The size in mm a picture file gives itself: its pixels by the dots per inch it carries (PNG pHYs, JPEG JFIF, BMP,
+/// Exif). None without one, or with a value that says nothing about the size: no real unit, 72 / 96 / 144 (what
+/// programs, cameras and screenshots write when nobody chose one) or an unbelievable one.
+pub fn print_size(bytes: &[u8]) -> Option<[f64; 2]> {
+    use image::ImageDecoder;
+    let mut dec = image::ImageReader::new(std::io::Cursor::new(bytes)).with_guessed_format().ok()?.into_decoder().ok()?;
+    let (w, h) = dec.dimensions();
+    let exif = dec.exif_metadata().ok().flatten().and_then(|e| exif_dpi(&e));
+    let [x, y] = [header_dpi(bytes), exif].into_iter().flatten().find(|d| {
+        let real = |v: f64| (20.0..=5000.0).contains(&v);
+        let default = |v: f64| [72.0, 96.0, 144.0].iter().any(|k| (v - k).abs() < 1.0);
+        real(d[0]) && real(d[1]) && !(default(d[0]) && default(d[1]))
+    })?;
+    let mm = [f64::from(w) / x * 25.4, f64::from(h) / y * 25.4];
+    (mm[0].max(mm[1]) >= 1.0).then_some(mm)
+}
+
+/// Dots per inch from the file's own header: PNG pHYs, JPEG JFIF, BMP pixels per metre.
+fn header_dpi(b: &[u8]) -> Option<[f64; 2]> {
+    let be16 = |i: usize| Some(f64::from(u16::from_be_bytes(b.get(i..i + 2)?.try_into().ok()?)));
+    let be32 = |i: usize| Some(u32::from_be_bytes(b.get(i..i + 4)?.try_into().ok()?));
+    let le32 = |i: usize| Some(f64::from(u32::from_le_bytes(b.get(i..i + 4)?.try_into().ok()?)));
+    if b.starts_with(b"\x89PNG\r\n\x1a\n") {
+        let mut i = 8usize;
+        loop {
+            let len = be32(i)? as usize;
+            match b.get(i + 4..i + 8)? {
+                // unit 1 = per metre; 0 = only the pixels' shape
+                b"pHYs" => return (*b.get(i + 16)? == 1).then_some([f64::from(be32(i + 8)?) * 0.0254, f64::from(be32(i + 12)?) * 0.0254]),
+                b"IDAT" => return None,
+                _ => i = i.checked_add(len)?.checked_add(12)?,
+            }
+        }
+    }
+    if b.starts_with(b"\xff\xd8") {
+        let mut i = 2usize;
+        while *b.get(i)? == 0xff && *b.get(i + 1)? != 0xda {
+            if b[i + 1] == 0xe0 && b.get(i + 4..i + 9)? == b"JFIF\0" {
+                let k = match *b.get(i + 11)? {
+                    1 => 1.0,
+                    2 => 2.54, // per cm
+                    _ => return None,
+                };
+                return Some([be16(i + 12)? * k, be16(i + 14)? * k]);
+            }
+            i += 2 + be16(i + 2)? as usize;
+        }
+        return None;
+    }
+    if b.starts_with(b"BM") && le32(14)? >= 40.0 {
+        return Some([le32(38)? * 0.0254, le32(42)? * 0.0254]);
+    }
+    None
+}
+
+/// Dots per inch from an Exif block (XResolution, YResolution, ResolutionUnit of its first directory).
+fn exif_dpi(e: &[u8]) -> Option<[f64; 2]> {
+    let e = e.strip_prefix(b"Exif\0\0").unwrap_or(e);
+    let le = e.starts_with(b"II");
+    let u16_at = |i: usize| -> Option<u16> {
+        let v: [u8; 2] = e.get(i..i.checked_add(2)?)?.try_into().ok()?;
+        Some(if le { u16::from_le_bytes(v) } else { u16::from_be_bytes(v) })
+    };
+    let u32_at = |i: usize| -> Option<u32> {
+        let v: [u8; 4] = e.get(i..i.checked_add(4)?)?.try_into().ok()?;
+        Some(if le { u32::from_le_bytes(v) } else { u32::from_be_bytes(v) })
+    };
+    let ratio = |i: usize| -> Option<f64> {
+        let at = u32_at(i)? as usize;
+        Some(f64::from(u32_at(at)?) / f64::from(u32_at(at.checked_add(4)?)?))
+    };
+    let dir = u32_at(4)? as usize;
+    let (mut x, mut y, mut k) = (None, None, 1.0);
+    for n in 0..u16_at(dir)? as usize {
+        let i = dir.checked_add(2 + n * 12)?;
+        match u16_at(i)? {
+            0x011a => x = ratio(i + 8),
+            0x011b => y = ratio(i + 8),
+            0x0128 => {
+                k = match u16_at(i + 8)? {
+                    2 => 1.0,
+                    3 => 2.54,
+                    _ => return None,
+                }
+            }
+            _ => {}
+        }
+    }
+    Some([x? * k, y.or(x)? * k])
+}
+
 impl Raster {
     /// From PNG / JPEG / BMP / GIF / WebP bytes, scaled down to `max_px` on the long side (transparent = white).
     pub fn decode(bytes: &[u8], max_px: u32) -> Result<Raster, String> {
@@ -148,7 +239,6 @@ impl Raster {
             .collect();
         Ok(Raster::from_gray(w, h, &px))
     }
-    /// The picture as it is (no adjustments) as a PNG.
     /// The picture with its sliders and the layer's Negative worked in: for a program that is told neither (LightBurn)
     pub fn png_as_burnt(&self, negative: bool) -> Option<Vec<u8>> {
         let mut px = self.adjusted()?;
@@ -157,6 +247,7 @@ impl Raster {
         }
         Raster::from_gray(self.w, self.h, &px).png()
     }
+    /// The picture as it is (no adjustments) as a PNG.
     pub fn png(&self) -> Option<Vec<u8>> {
         let img = image::GrayImage::from_raw(self.w, self.h, self.pixels()?)?;
         let mut out = std::io::Cursor::new(Vec::new());
@@ -973,6 +1064,73 @@ fn simplify_px(p: &[Pt], tol: f64) -> Vec<Pt> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_picture_file_tells_its_size_only_with_a_real_dpi() {
+        let near = |got: Option<[f64; 2]>, want: [f64; 2]| {
+            let g = got.expect("a size");
+            assert!((g[0] - want[0]).abs() < 0.05 && (g[1] - want[1]).abs() < 0.05, "{g:?} {want:?}");
+        };
+        let file = |f| {
+            let mut out = std::io::Cursor::new(Vec::new());
+            image::RgbImage::new(300, 150).write_to(&mut out, f).unwrap();
+            out.into_inner()
+        };
+        // PNG: a pHYs chunk after IHDR (its checksum counts: a broken one is no file at all)
+        let phys = |x: u32, y: u32, unit: u8| {
+            let mut p = file(image::ImageFormat::Png);
+            let mut c = b"pHYs".to_vec();
+            c.extend([x.to_be_bytes(), y.to_be_bytes()].concat());
+            c.push(unit);
+            let crc = c.iter().fold(!0u32, |a, b| (0..8).fold(a ^ u32::from(*b), |a, _| if a & 1 == 1 { (a >> 1) ^ 0xedb8_8320 } else { a >> 1 }));
+            let chunk = [&9u32.to_be_bytes()[..], &c, &(!crc).to_be_bytes()].concat();
+            p.splice(33..33, chunk);
+            p
+        };
+        assert!(print_size(&file(image::ImageFormat::Png)).is_none());
+        near(print_size(&phys(11811, 11811, 1)), [25.4, 12.7]);
+        near(print_size(&phys(11811, 5906, 1)), [25.4, 25.4]); // pixels that aren't square
+        for (x, unit) in [(2835, 1), (3780, 1), (5669, 1), (11811, 0), (0, 1), (u32::MAX, 1)] {
+            assert!(print_size(&phys(x, x, unit)).is_none(), "{x} {unit}");
+        }
+        // JPEG: JFIF's density, then Exif's when that one says nothing
+        let jfif = |unit: u8, d: u8| {
+            let mut j = file(image::ImageFormat::Jpeg);
+            assert_eq!(&j[6..11], b"JFIF\0");
+            (j[13], j[14], j[15], j[16], j[17]) = (unit, d >> 7, d << 1, d >> 7, d << 1);
+            j
+        };
+        near(print_size(&jfif(1, 150)), [25.4, 12.7]);
+        near(print_size(&jfif(2, 50)), [30.0, 15.0]); // 100 per cm
+        assert!(print_size(&jfif(0, 150)).is_none() && print_size(&jfif(1, 36)).is_none());
+        for le in [true, false] {
+            let n2 = |v: u16| if le { v.to_le_bytes() } else { v.to_be_bytes() };
+            let n4 = |v: u32| if le { v.to_le_bytes() } else { v.to_be_bytes() };
+            let mut t = if le { b"II".to_vec() } else { b"MM".to_vec() };
+            t.extend([&n2(42)[..], &n4(8), &n2(3)].concat());
+            for (tag, at) in [(0x011a, 50), (0x011b, 50)] {
+                t.extend([&n2(tag)[..], &n2(5), &n4(1), &n4(at)].concat());
+            }
+            t.extend([&n2(0x0128)[..], &n2(3), &n4(1), &n2(2), &n2(0), &n4(0)].concat());
+            t.extend([n4(3000), n4(10)].concat());
+            let app1 = [&[0xff, 0xe1][..], &(t.len() as u16 + 8).to_be_bytes(), b"Exif\0\0", &t].concat();
+            let mut j = jfif(1, 36);
+            j.splice(20..20, app1);
+            near(print_size(&j), [25.4, 12.7]);
+            for cut in 0..t.len() {
+                exif_dpi(&t[..cut]);
+            }
+        }
+        let mut b = file(image::ImageFormat::Bmp);
+        assert!(print_size(&b).is_none());
+        b[38..46].copy_from_slice(&[11811u32.to_le_bytes(), 11811u32.to_le_bytes()].concat());
+        near(print_size(&b), [25.4, 12.7]);
+        // a file cut anywhere is read without a panic
+        for f in [phys(11811, 11811, 1), jfif(1, 150), b] {
+            for cut in 0..120 {
+                header_dpi(&f[..cut]);
+            }
+        }
+    }
     #[test]
     fn huge_sizes_are_refused_or_scanned_coarser() {
         // w × h past u32 (a crafted file) reads as no pixels, not a panic

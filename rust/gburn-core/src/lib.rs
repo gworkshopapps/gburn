@@ -926,7 +926,7 @@ impl Document {
         Ok(self.add_raster(r, geom::make_rect(at.x, at.y, at.x + width, at.y + h), layer))
     }
     /// a decoded picture filling the rectangle `box_` on `layer` (a fresh layer becomes an Image layer)
-    fn add_raster(&mut self, r: raster::Raster, box_: Contour, layer: usize) -> i32 {
+    pub fn add_raster(&mut self, r: raster::Raster, box_: Contour, layer: usize) -> i32 {
         let id = self.add(box_, layer);
         self.find_mut(id).unwrap().raster = Some(r);
         if self.shapes.iter().filter(|s| s.layer == layer).count() == 1 && self.layers[layer].mode != Mode::Image {

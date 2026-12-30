@@ -2071,3 +2071,5 @@ Nesting cancelled: nothing was moved	Verschachteln abgebrochen: Es wurde nichts 
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} Teile in Reihen verschachtelt, nach ihren Rahmen. Enger: Anordnen › Verschachteln › Nach Form verschachteln
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} Teile nach ihren Rahmen verschachtelt; passten nicht: {} (jetzt rechts neben dem Bett). Enger: Anordnen › Verschachteln › Nach Form verschachteln
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} heruntergeladen. Das ist ab jetzt ein eigener Entwurf; der in deinem Konto bleibt, wie er ist
+Added {} at the size in its file, {} × {}: change it in the panel	{} in der Größe aus der Datei hinzugefügt, {} × {}: im Feld änderbar
+Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} kleiner hinzugefügt: Die Größe aus der Datei, {} × {}, ist größer als das Bett. Größe im Feld einstellen

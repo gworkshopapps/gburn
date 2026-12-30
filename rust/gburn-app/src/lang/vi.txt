@@ -2071,3 +2071,5 @@ Nesting cancelled: nothing was moved	Đã hủy xếp khít: không có gì bị
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	Đã xếp {} chi tiết thành hàng theo khung bao. Khít hơn: Sắp xếp › Xếp hình › Xếp khít theo hình dạng
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	Đã xếp {} chi tiết theo khung bao; không vừa: {} (giờ nằm bên phải bàn). Khít hơn: Sắp xếp › Xếp hình › Xếp khít theo hình dạng
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	Đã tải xuống {}. Từ giờ đây là một thiết kế riêng; thiết kế trong tài khoản của bạn vẫn giữ nguyên
+Added {} at the size in its file, {} × {}: change it in the panel	Đã thêm {} theo kích thước ghi trong tệp, {} × {}: đổi ở bảng bên
+Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	Đã thêm {} nhỏ hơn: kích thước ghi trong tệp, {} × {}, lớn hơn bàn cắt. Đặt kích thước ở bảng bên

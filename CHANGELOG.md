@@ -2,6 +2,17 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.56
+
+**In short:** Pictures come in at the size stored in their file.
+
+- **A PNG, JPEG, BMP or WebP picture with a DPI in its file comes in at that size.** A picture of 600 × 300 pixels at 300 DPI is 50.8 × 25.4 mm. Before, every picture came in 100 mm wide. This goes for Draw › Picture, File › Open and Import, and files dropped on the window, on the desktop and in the browser.
+- A picture without a DPI comes in 100 mm wide, as before. So does one with 72, 96 or 144 DPI: programs, cameras and screenshots write those when nobody chose a size.
+- A picture larger than the bed is made smaller, and the message at the bottom tells you the size in its file.
+
+- Large pictures keep more of their detail (up to 3000 pixels a side, before 2000), and the view shows the whole picture after it is added.
+- A very long, narrow picture could close GBurn on some graphics cards. Fixed.
+
 ## 0.4.55
 
 **In short:** The Mac icon has the same size as other apps in the Dock, and updates put up with a virus scanner.

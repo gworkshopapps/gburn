@@ -7474,16 +7474,26 @@ impl App {
                 self.name = name.rsplit_once('.').map_or(name, |(n, _)| n).to_string();
                 self.center = pt(self.doc.bed[0] / 2.0, self.doc.bed[1] / 2.0);
             }
-            // a picture: 100 mm wide (or a third of the bed), centred on the view, on an Image layer
-            let width = 100f64.min(self.doc.bed[0] / 3.0);
-            let at = pt(self.center.x - width / 2.0, self.center.y - width / 2.0);
-            let layer = self.image_layer(false);
             // a background photo: on its own layer that never burns, locked, under everything
             let bg = std::mem::take(&mut self.bg_next);
-            let layer = if bg { self.background_layer() } else { layer };
-            let width = if bg { self.doc.bed[0].min(400.0) } else { width };
-            let at = if bg { pt(self.center.x - width / 2.0, self.center.y - width / 2.0) } else { at };
-            let r = self.edit(|d, _| d.add_image(bytes, at, width, layer));
+            let layer = if bg { self.background_layer() } else { self.image_layer(false) };
+            // a picture: the size its file gives it (#546); without one 100 mm wide (or a third of the bed), and one
+            // larger than the bed is brought down to that. Centred on the view, on an Image layer
+            let bed = self.doc.bed;
+            let own = if bg { None } else { gburn_core::raster::print_size(bytes) };
+            let fits = own.is_some_and(|s| s[0] <= bed[0] + 0.01 && s[1] <= bed[1] + 0.01);
+            let width = if bg { bed[0].min(400.0) } else { 100f64.min(bed[0] / 3.0) };
+            let c = self.center;
+            // the pixels a 0.1 mm scan can use at that size: 2000 left a large picture coarser than its file
+            let px = own.filter(|_| fits).map_or(2000, |s| (s[0].max(s[1]) * 10.0).clamp(2000.0, 3000.0) as u32); // (3000 x 3000 = 12 MB in the file; an account design holds 20)
+            let r = self.edit(|d, _| {
+                let r = gburn_core::raster::Raster::decode(bytes, px)?;
+                let [w, h] = own.map_or([width, width / r.aspect()], |[w, h]| {
+                    let k = if fits { 1.0 } else { (width / w).min(bed[1] / h) };
+                    [w * k, h * k]
+                });
+                Ok::<_, String>(d.add_raster(r, geom::make_rect(c.x - w / 2.0, c.y - h / 2.0, c.x + w / 2.0, c.y + h / 2.0), layer))
+            });
             if let (true, Ok(id)) = (bg, &r) {
                 let id = *id;
                 if let Some(sh) = self.doc.find_mut(id) {
@@ -7521,8 +7531,14 @@ impl App {
                     self.layer = layer;
                     if fresh {
                         self.zoom_extents();
+                    } else {
+                        self.show_sel(); // a large one reached past the view
                     }
-                    self.status = format!("Added {name} on the Image layer: set its size in the panel, the dither and interval on the layer");
+                    self.status = match own {
+                        Some([w, h]) if fits => format!("Added {name} at the size in its file, {} × {}: change it in the panel", self.fmt(w), self.fmt(h)),
+                        Some([w, h]) => format!("Added {name} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel", self.fmt(w), self.fmt(h)),
+                        None => format!("Added {name} on the Image layer: set its size in the panel, the dither and interval on the layer"),
+                    };
                     self.side_tab = 1; // Properties: where its size is
                 }
                 Err(e) => {
@@ -10873,6 +10889,11 @@ impl App {
             let r = sh.raster.as_ref().unwrap();
             let stamp = (r.w as u64) << 40 ^ (r.h as u64) << 20 ^ r.gray.len() as u64 ^ r.gray.bytes().step_by(r.gray.len() / 64 + 1).fold(0u64, |a, b| a.rotate_left(5) ^ b as u64);
             if self.textures.get(&id).is_none_or(|t| t.0 != stamp) {
+                // no side past what the graphics card takes: egui panics there
+                let side = ui.input(|i| i.max_texture_side) as f64;
+                let k = (side / f64::from(r.w.max(r.h))).min(1.0);
+                let small = if k < 1.0 { r.resampled((f64::from(r.w) * k) as u32, (f64::from(r.h) * k) as u32) } else { None };
+                let r = small.as_ref().unwrap_or(r);
                 if let Some(px) = r.pixels() {
                     let img = egui::ColorImage::from_gray([r.w as usize, r.h as usize], &px);
                     let tex = ui.ctx().load_texture(format!("pic{id}"), img, egui::TextureOptions::LINEAR);
@@ -13692,7 +13713,9 @@ impl App {
             if self.pic_preview.as_ref().map(|p| p.0) != Some(key) {
                 // ponytail: at most a million cells (a coarser interval for the preview of big, fine pictures)
                 let cells = (b.w() / l.interval.max(0.01)) * (b.h() / l.interval.max(0.01));
-                let iv = l.interval.max(0.01) * (cells / 1.0e6).sqrt().max(1.0);
+                // nor a side past what the graphics card takes (a long, thin one): egui panics there
+                let side = ui.input(|i| i.max_texture_side).max(64) as f64 - 1.0;
+                let iv = (l.interval.max(0.01) * (cells / 1.0e6).sqrt().max(1.0)).max(b.w().max(b.h()) / side);
                 self.pic_preview = gburn_core::raster::processed_gray(r, &b, iv, l.dither, l.negative)
                     .map(|(w, h, g)| (key, ui.ctx().load_texture("picpreview", egui::ColorImage::from_gray([w, h], &g), egui::TextureOptions::NEAREST)));
             }

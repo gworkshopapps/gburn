@@ -2071,3 +2071,5 @@ Nesting cancelled: nothing was moved	ネスティングをキャンセルしま�
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で列に並べました。もっと詰めるには: 配置 › ネスティング › 形状でネスティング
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で並べました。入らなかったパーツ: {}(ベッドの右側にあります)。もっと詰めるには: 配置 › ネスティング › 形状でネスティング
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} をダウンロードしました。これからは別のデザインです。アカウントのデザインはそのまま残ります
+Added {} at the size in its file, {} × {}: change it in the panel	{} をファイルのサイズ {} × {} で追加しました:パネルで変更できます
+Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} を小さくして追加しました:ファイルのサイズ {} × {} はベッドより大きいです。サイズはパネルで設定してください

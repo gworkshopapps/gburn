@@ -2071,3 +2071,5 @@ Nesting cancelled: nothing was moved	Nesten geannuleerd: er is niets verplaatst
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} delen in rijen genest, op hun kaders. Dichter: Schikken › Nesten › Nesten op vorm
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} delen op hun kaders genest; pasten niet: {} (nu rechts van het bed). Dichter: Schikken › Nesten › Nesten op vorm
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} gedownload. Dit is nu een eigen ontwerp; dat in je account blijft zoals het is
+Added {} at the size in its file, {} × {}: change it in the panel	{} toegevoegd op de maat uit het bestand, {} × {}: aan te passen in het paneel
+Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} kleiner toegevoegd: de maat uit het bestand, {} × {}, is groter dan het bed. Stel de maat in in het paneel

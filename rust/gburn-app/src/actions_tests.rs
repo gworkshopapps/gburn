@@ -214,6 +214,61 @@ fn an_opened_picture_is_a_new_design_and_lies_on_the_bed() {
     assert!(a.doc.shapes.len() == 2 && a.status.starts_with("Couldn't read"), "{}", a.status);
 }
 
+/// egui stops the program at a texture larger than the graphics card takes (2048 here): long pictures are shown coarser
+#[test]
+fn a_picture_wider_than_a_texture_is_drawn() {
+    let mut w = Win::new();
+    w.a.load("long.png", &png(3000, 30), false);
+    let id = w.a.sel[0];
+    w.a.doc.find_mut(id).unwrap().raster = Some(gburn_core::raster::Raster::from_gray(3000, 30, &[90; 90000]));
+    w.a.doc.transform(&[id], &Affine::scale(5.0, 5.0)); // 500 mm: 5000 cells at 0.1 mm
+    w.a.changed();
+    w.frame(vec![]);
+    w.frame(vec![]);
+    assert!(w.a.textures.contains_key(&id) && w.a.pic_preview.is_some());
+}
+
+/// #546: every picture came in 100 mm wide, whatever its file said
+#[test]
+fn a_picture_comes_in_at_the_size_in_its_file() {
+    // 300 DPI in the file: a pHYs chunk (11811 px a metre) after the header, with its checksum
+    let dpi300 = |w, h| {
+        let mut p = png(w, h);
+        p.splice(33..33, *b"\0\0\0\x09pHYs\0\0\x2e\x23\0\0\x2e\x23\x01\x78\xa5\x3f\x76");
+        p
+    };
+    for import in [false, true] {
+        let mut a = App::headless();
+        let bed = a.doc.bed; // 600 x 400, the machine's: an opened picture is a new design on it
+        a.center = pt(bed[0] / 2.0, bed[1] / 2.0);
+        a.view = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(600.0, 400.0));
+        a.scale = 4.0;
+        let mut size = |f: &[u8]| {
+            a.load("p.png", f, import);
+            let b = a.doc.bounds_of(&a.sel);
+            assert!((b.x0 + b.x1 - bed[0]).abs() < 0.01 && (b.y0 + b.y1 - bed[1]).abs() < 0.01, "in the middle: {b:?}");
+            let (p, q) = (a.to_screen(pt(b.x0, b.y0)), a.to_screen(pt(b.x1, b.y1)));
+            assert!(a.view.contains(p) && a.view.contains(q), "in view: {p:?} {q:?}");
+            let px = a.doc.find(a.sel[0]).unwrap().raster.as_ref().unwrap().w;
+            (b.w(), b.h(), a.status.clone(), px)
+        };
+        let near = |a: f64, b: f64| (a - b).abs() < 0.05;
+        let (w, h, s, _) = size(&dpi300(600, 300));
+        assert!(near(w, 50.8) && near(h, 25.4) && s.contains("size in its file, 50.8 mm × 25.4 mm"), "{w} {h} {s}");
+        // more pixels than are kept: still its own size
+        let (w, h, _, px) = size(&dpi300(3000, 1500));
+        assert!(near(w, 254.0) && near(h, 127.0) && px == 2540, "{w} {h} {px}"); // as fine as a 0.1 mm scan
+        // larger than the bed: 100 mm wide, or as tall as the bed, and it says so
+        let (w, h, s, _) = size(&dpi300(7200, 3600));
+        assert!(near(w, 100.0) && near(h, 50.0) && s.contains("larger than the bed"), "{w} {h} {s}");
+        let (w, h, ..) = size(&dpi300(600, 6000));
+        assert!(near(w, 40.0) && near(h, 400.0), "{w} {h}");
+        // no DPI in the file: as before
+        let (w, h, ..) = size(&png(600, 300));
+        assert!(near(w, 100.0) && near(h, 50.0), "{w} {h}");
+    }
+}
+
 #[test]
 fn a_file_that_does_not_read_leaves_the_design_its_own_file() {
     let mut a = App::headless();

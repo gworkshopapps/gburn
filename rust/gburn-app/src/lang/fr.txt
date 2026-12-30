@@ -2071,3 +2071,5 @@ Nesting cancelled: nothing was moved	Imbrication annulée : rien n'a été dépl
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} pièces imbriquées en rangées, selon leurs cadres. Plus serré : Disposer › Imbriquer › Imbriquer selon la forme
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} pièces imbriquées selon leurs cadres ; n'ont pas tenu : {} (maintenant à droite du plateau). Plus serré : Disposer › Imbriquer › Imbriquer selon la forme
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} téléchargé. C'est maintenant un dessin à part ; celui de votre compte reste tel quel
+Added {} at the size in its file, {} × {}: change it in the panel	{} ajouté à la taille indiquée dans son fichier, {} × {} : modifiable dans le panneau
+Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} ajouté en plus petit : la taille indiquée dans son fichier, {} × {}, dépasse le plateau. Réglez sa taille dans le panneau
