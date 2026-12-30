@@ -11,7 +11,7 @@ Delete	Xóa
 Open	Mở
 Back to the start	Về lúc bắt đầu
 Speed	Tốc độ
-Lines (by layer colour)	Đường nét (theo màu lớp)
+Lines (by layer color)	Đường nét (theo màu lớp)
 Start here	Bắt đầu từ đây
 Save as a picture…	Lưu thành ảnh…
 Corner radius	Bán kính góc
@@ -48,7 +48,7 @@ Machine	Máy
 Size	Kích thước
 Design	Thiết kế
 Part of the design is off the bed	Một phần thiết kế nằm ngoài bàn cắt
-Centre the design	Căn giữa thiết kế
+Center the design	Căn giữa thiết kế
 Fit the view	Vừa khung nhìn
 0,0 is the bed's front-left corner. With Start from › Bed the design burns where it sits here; the grid follows the zoom.	0,0 là góc trước-trái của bàn cắt. Với Bắt đầu từ › Bàn cắt, thiết kế được đốt đúng vị trí đặt ở đây; lưới đi theo mức thu phóng.
 + Sub-layer	+ Lớp con
@@ -290,7 +290,7 @@ Grid	Lưới
 Circle	Tròn
 Copies	Số bản sao
 Round X, Y	Quanh X, Y
-centre	tâm
+center	tâm
 of it	của nó
 Live copies: change or move the original and they follow. They burn as real shapes.	Bản sao trực tiếp: đổi hoặc di chuyển bản gốc thì các bản sao đi theo. Chúng được đốt như hình thật.
 Make the copies real	Biến bản sao thành thật
@@ -301,7 +301,7 @@ Top width	Chiều rộng phía trên
 % of the bottom	% của đáy
 Apply to the selection	Áp dụng cho vùng chọn
 Text in an arc, labels for tapered cups. Curves become fine lines.	Chữ theo vòng cung, nhãn cho ly thon. Đường cong sẽ thành các đoạn thẳng nhỏ.
-Centre Finder	Tìm tâm
+Center Finder	Tìm tâm
 Jog the head (red dot) to three points on the edge of a round part, pressing Here at each.	Di chuyển đầu laser (chấm đỏ) tới ba điểm trên mép chi tiết tròn, nhấn Tại đây ở mỗi điểm.
 Here	Tại đây
 Move the head there	Di chuyển đầu laser tới đó
@@ -350,7 +350,7 @@ Bridges	Cầu nối
 Gaps across the selected shapes, so stencil islands stay attached	Các khe cắt ngang hình đã chọn, để phần đảo của stencil không bị rời
 Add bridges	Thêm cầu nối
 Circular Array	Mảng tròn
-Copies go round a point that far below the selection's centre, each turned to face it.	Các bản sao xoay quanh một điểm nằm dưới tâm vùng chọn theo khoảng cách này, mỗi bản quay mặt về điểm đó.
+Copies go round a point that far below the selection's center, each turned to face it.	Các bản sao xoay quanh một điểm nằm dưới tâm vùng chọn theo khoảng cách này, mỗi bản quay mặt về điểm đó.
 Copy Along Path	Sao chép dọc đường
 Turn each copy with the path	Xoay mỗi bản sao theo đường
 Select the object and the path: the shape with the longest outline is the path. Copies are spread end to end (evenly round a closed path).	Chọn đối tượng và đường dẫn: hình có đường viền dài nhất là đường dẫn. Các bản sao được trải nối đuôi nhau (đều quanh đường khép kín).
@@ -403,7 +403,7 @@ e.g. 192.168.1.50 or fluidnc.local:23	vd. 192.168.1.50 hoặc fluidnc.local:23
 Ruida address	Địa chỉ Ruida
 Ruida home corner	Góc gốc của Ruida
 Galvo lens field	Vùng thấu kính galvo
-Fibre	Fiber
+Fiber	Fiber
 CO2	CO2
 Galvo correction	Hiệu chỉnh galvo
 Pick .cor file…	Chọn tệp .cor…
@@ -551,15 +551,15 @@ Rotate 90° Left	Xoay 90° sang trái
 Two-Point Rotate / Scale	Xoay / co giãn hai điểm
 Rotate 90° Right	Xoay 90° sang phải
 Distribute Across	Phân bố theo chiều ngang
-Distribute Centres Across	Phân bố tâm theo chiều ngang
-Distribute Centres Up	Phân bố tâm theo chiều dọc
+Distribute Centers Across	Phân bố tâm theo chiều ngang
+Distribute Centers Up	Phân bố tâm theo chiều dọc
 Distribute Down	Phân bố theo chiều dọc
 Dock Together Across	Ghép sát theo chiều ngang
 Dock Together Down	Ghép sát theo chiều dọc
 Same Width	Cùng chiều rộng
 Same Size	Cùng kích thước
 Same Height	Cùng chiều cao
-Centre on the Bed	Căn giữa bàn
+Center on the Bed	Căn giữa bàn
 Fit to the Bed (scale)	Vừa với bàn (co giãn)
 Move to the Laser's Position	Chuyển đến vị trí đầu laser
 Nest on the Bed	Xếp khít trên bàn
@@ -620,7 +620,7 @@ Picture…	Ảnh…
 Home	Về home
 Pause / Resume	Tạm dừng / Tiếp tục
 Print & Cut…	In & Cắt…
-Centre Finder…	Tìm tâm…
+Center Finder…	Tìm tâm…
 Camera Overlay…	Lớp phủ camera…
 Save the Camera Capture…	Lưu ảnh chụp camera…
 Galvo Lens Test Pattern	Mẫu thử thấu kính galvo
@@ -679,7 +679,7 @@ Hide the Fills	Ẩn phần tô
 Show the Fills	Hiện phần tô
 Shaded Fills	Tô bóng mờ
 Solid Fills	Tô đặc
-Show Millimetres	Hiện milimét
+Show Millimeters	Hiện milimét
 Show Inches	Hiện inch
 Show the Side Panel	Hiện bảng bên
 Hide the Side Panel	Ẩn bảng bên
@@ -688,11 +688,11 @@ Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio
 Nodes	Điểm nút
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Bấm vào hình, kéo các điểm của nó; nhấp đúp vào một đoạn để thêm điểm; ⌫ xóa điểm đang chọn
 Rectangle	Chữ nhật
-Drag a rectangle (⇧ square, ⌥ from the centre)	Kéo để vẽ hình chữ nhật (⇧ hình vuông, ⌥ từ tâm)
+Drag a rectangle (⇧ square, ⌥ from the center)	Kéo để vẽ hình chữ nhật (⇧ hình vuông, ⌥ từ tâm)
 Ellipse	Elip
-Drag an ellipse (⇧ circle, ⌥ from the centre)	Kéo để vẽ elip (⇧ hình tròn, ⌥ từ tâm)
+Drag an ellipse (⇧ circle, ⌥ from the center)	Kéo để vẽ elip (⇧ hình tròn, ⌥ từ tâm)
 Polygon	Đa giác
-Drag from the centre out to a corner (⇧ 15° turns); sides and star in the Polygon box	Kéo từ tâm ra một đỉnh (⇧ xoay từng 15°); số cạnh và ngôi sao đặt trong hộp Đa giác
+Drag from the center out to a corner (⇧ 15° turns); sides and star in the Polygon box	Kéo từ tâm ra một đỉnh (⇧ xoay từng 15°); số cạnh và ngôi sao đặt trong hộp Đa giác
 Line	Đường
 Click points (⇧ 15° steps); click the first point or press Enter to finish, Esc to drop it	Bấm để đặt điểm (⇧ từng 15°); bấm điểm đầu hoặc nhấn Enter để kết thúc, Esc để hủy
 Measure	Đo
@@ -722,14 +722,14 @@ Language	Ngôn ngữ
 Reverse the wheel's zoom	Đảo chiều thu phóng của con lăn
 inches	inch
 Shade the fills in the design	Tô bóng phần tô trong thiết kế
-Snap to points, middles and centres	Hút vào điểm, trung điểm và tâm
+Snap to points, middles and centers	Hút vào điểm, trung điểm và tâm
 follows the zoom	theo mức thu phóng
 Join loose ends on import (within 0.05 mm)	Nối các đầu hở khi nhập (trong 0,05 mm)
 Beginner mode (only the basic cut settings)	Chế độ người mới (chỉ thông số cắt cơ bản)
 Automation: other programs may open files here (UDP 19840, this computer only)	Tự động hóa: chương trình khác có thể mở tệp tại đây (UDP 19840, chỉ trên máy này)
 Back to Select after drawing a shape	Quay lại công cụ Chọn sau khi vẽ hình
 Crosshair across the canvas at the pointer	Đường chữ thập xuyên khung vẽ tại con trỏ
-Cross at the bed's centre	Dấu chữ thập ở tâm bàn
+Cross at the bed's center	Dấu chữ thập ở tâm bàn
 Show where the head last was after disconnecting	Hiện vị trí đầu laser lần cuối sau khi ngắt kết nối
 Group what's imported	Nhóm những gì được nhập
 Put imports in the middle of the bed	Đặt tệp nhập vào giữa bàn
@@ -753,12 +753,12 @@ Move the head	Di chuyển đầu laser
 Jog the head to where this point of the design should be, then Frame and Start.	Dịch đầu laser đến nơi điểm này của thiết kế cần nằm, rồi chạy Khung và Bắt đầu.
 This point of the design goes to the saved user origin.	Điểm này của thiết kế sẽ đặt vào gốc người dùng đã lưu.
 bottom-left	dưới-trái
-bottom-centre	dưới-giữa
+bottom-center	dưới-giữa
 bottom-right	dưới-phải
 left	trái
 right	phải
 top-left	trên-trái
-top-centre	trên-giữa
+top-center	trên-giữa
 top-right	trên-phải
 No travel	Không hiện di chuyển
 Recent travel	Di chuyển gần đây
@@ -773,12 +773,12 @@ Cork	Bần
 Cardboard	Bìa các-tông
 Leather	Da
 Slate	Đá phiến
-Black anodised aluminium	Nhôm anod hóa đen
+Black anodized aluminum	Nhôm anod hóa đen
 Black acrylic	Acrylic đen
 Clear acrylic	Acrylic trong
-Stainless steel (fibre)	Thép không gỉ (fibre)
-Brass (fibre)	Đồng thau (fibre)
-Black-painted metal (fibre)	Kim loại sơn đen (fibre)
+Stainless steel (fiber)	Thép không gỉ (fibre)
+Brass (fiber)	Đồng thau (fibre)
+Black-painted metal (fiber)	Kim loại sơn đen (fibre)
 Layer	Lớp
 sub	phụ
 Waiting…	Đang chờ…
@@ -815,7 +815,7 @@ Draw rectangles, ellipses, polygons, lines and text here. Select moves and sizes
 The bed	Bàn máy
 Your design sits on the laser's bed. Drag a shape to move it, a corner to resize it; pinch or scroll to zoom. Files and pictures can be dropped here.	Thiết kế của bạn nằm trên bàn của máy laser. Kéo hình để di chuyển, kéo góc để đổi cỡ; chụm hoặc cuộn để thu phóng. Có thể thả tệp và ảnh vào đây.
 Layers	Lớp
-Each colour is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Mỗi màu là một lớp với thông số riêng: Đường cắt hoặc rạch theo viền, Tô khắc phần bên trong, Ảnh khắc hình ảnh. Đặt tốc độ và công suất tại đây.
+Each color is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Mỗi màu là một lớp với thông số riêng: Đường cắt hoặc rạch theo viền, Tô khắc phần bên trong, Ảnh khắc hình ảnh. Đặt tốc độ và công suất tại đây.
 See the whole job in the order it runs, with the travel and the time. Press ▶ to play it.	Xem toàn bộ công việc theo đúng thứ tự chạy, kèm đường di chuyển và thời gian. Nhấn ▶ để chạy mô phỏng.
 Your laser	Máy laser của bạn
 Connect your laser here, or the simulated one to try things out. Move the head and choose where the job starts.	Kết nối máy laser của bạn tại đây, hoặc dùng máy mô phỏng để thử. Di chuyển đầu laser và chọn nơi công việc bắt đầu.
@@ -887,7 +887,7 @@ On every tab: the laser and where its head is, the jog pad, Frame (traces the jo
 Position	Vị trí
 Speed and power now	Tốc độ và công suất hiện tại
 Ruida (USB) or GRBL over USB: Connect, then pick the laser's port in the browser's list (Chrome, Edge, Brave). Ruida over the network needs GBurn Link on this computer (gburn.app/download/). The simulated laser runs any job here.	Ruida (USB) hoặc GRBL qua USB: nhấn Kết nối, rồi chọn cổng của laser trong danh sách của trình duyệt (Chrome, Edge, Brave). Ruida qua mạng cần GBurn Link trên máy tính này (gburn.app/download/). Laser mô phỏng chạy được mọi công việc tại đây.
-Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fibre galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Laser CO2 Ruida (Thunder Nova, hầu hết máy CO2 dạng tủ): Ruida (USB) hoặc Ruida (mạng). Laser diode GRBL: cổng nối tiếp của chúng. Galvo sợi quang (EZCAD2): Galvo (EZCAD2 USB). Tìm sẽ dò giúp bạn. Laser mô phỏng chạy được mọi công việc mà không cần máy thật.
+Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fiber galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Laser CO2 Ruida (Thunder Nova, hầu hết máy CO2 dạng tủ): Ruida (USB) hoặc Ruida (mạng). Laser diode GRBL: cổng nối tiếp của chúng. Galvo sợi quang (EZCAD2): Galvo (EZCAD2 USB). Tìm sẽ dò giúp bạn. Laser mô phỏng chạy được mọi công việc mà không cần máy thật.
 Export .rd	Xuất .rd
 Choose your machine…	Chọn máy của bạn…
 Choose your machine	Chọn máy của bạn
@@ -935,7 +935,7 @@ The controller's acceleration (cut / engrave) is	Gia tốc của bộ điều kh
 top speed	tốc độ tối đa
 UV	UV
 Invert power	Đảo công suất
-UV laser: its light is invisible. Wear glasses rated for 355 nm (fibre or green glasses don't protect) and keep the lid shut	Laser UV: ánh sáng của nó vô hình. Hãy đeo kính chuẩn 355 nm (kính cho sợi quang hoặc laser xanh lá không bảo vệ được) và luôn đóng nắp
+UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut	Laser UV: ánh sáng của nó vô hình. Hãy đeo kính chuẩn 355 nm (kính cho sợi quang hoặc laser xanh lá không bảo vệ được) và luôn đóng nắp
 Stock thickness	Độ dày vật liệu
 The xTool M1 burns where the design sits on the bed (Start from: Bed)	xTool M1 đốt đúng nơi thiết kế nằm trên bàn (Bắt đầu từ: Bàn)
 No machine chosen	Chưa chọn máy
@@ -953,8 +953,8 @@ Fill+Line	Tô+Đường
 Simulated laser	Laser mô phỏng
 Ruida over USB (Thunder, most CO2)	Ruida qua USB (Thunder, hầu hết máy CO2)
 Ruida over the network	Ruida qua mạng
-Fibre galvo over USB (EZCAD2: Thunder Aurora…)	Galvo sợi quang qua USB (EZCAD2: Thunder Aurora…)
-Simulated fibre galvo	Galvo sợi quang mô phỏng
+Fiber galvo over USB (EZCAD2: Thunder Aurora…)	Galvo sợi quang qua USB (EZCAD2: Thunder Aurora…)
+Simulated fiber galvo	Galvo sợi quang mô phỏng
 K40 over USB (M2 / M3 Nano board)	K40 qua USB (bo M2 / M3 Nano)
 Simulated K40	K40 mô phỏng
 xTool M1 over USB network (older firmware)	xTool M1 qua mạng USB (firmware cũ)
@@ -1022,7 +1022,7 @@ Select the shapes, Draw › Shapes Library… › My art, type a name, Save the 
 Repeat a shape along a line	Lặp lại một hình dọc theo đường
 Select the shape and a line or curve, Arrange › Copy Along Path: how many copies, turned with the path or not. The longest selected outline is the path.	Chọn hình và một đường thẳng hoặc đường cong, Sắp xếp › Sao chép theo đường: bao nhiêu bản, xoay theo đường hay không. Đường viền dài nhất trong vùng chọn là đường dẫn.
 Line up or repeat shapes	Căn hàng hoặc lặp lại các hình
-Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Sắp xếp › Căn chỉnh (trái, giữa, phải, trên, giữa, dưới) và Phân bố sẽ căn vùng chọn; Mảng lưới lặp lại nó theo cột và hàng với khoảng cách.
+Arrange › Align (left, center, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Sắp xếp › Căn chỉnh (trái, giữa, phải, trên, giữa, dưới) và Phân bố sẽ căn vùng chọn; Mảng lưới lặp lại nó theo cột và hàng với khoảng cách.
 Make live copies (virtual array)	Tạo bản sao động (mảng ảo)
 Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.	Chọn các hình, Sắp xếp › Mảng ảo…: số cột, hàng và khoảng cách. Các bản sao đi theo bản gốc khi bạn sửa hoặc di chuyển nó và được đốt như hình thật. Mở lại với một bản sao đang chọn để Cập nhật, Biến bản sao thành thật hoặc Xóa.
 Clean up an imported drawing	Dọn bản vẽ nhập vào
@@ -1030,19 +1030,19 @@ Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join O
 Pack parts onto the material	Xếp các chi tiết lên vật liệu
 Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	Sắp xếp › Xếp hình › Xếp khít theo hình dạng xếp phần đã chọn (hoặc tất cả) theo đường viền: các chi tiết lọt vào chỗ lõm của nhau, và các chi tiết giống nhau được móc thành từng cặp. “Xếp khít theo hình dạng qua nhiều trang” đưa phần còn lại sang trang mới. “Xếp khít trên bàn” xếp theo khung bao, thành hàng. Nhóm và lỗ luôn đi cùng chi tiết của chúng.
 Add text	Thêm chữ
-T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T mở hộp Chữ: nội dung (nhiều dòng), chiều cao, phông (mọi phông trên máy tính này, hoặc Tệp phông…), khoảng cách chữ, giãn dòng, căn lề. Các chữ nằm trên lớp hiện tại, ở giữa khung nhìn, đã nhóm; chọn chúng rồi Sửa chữ… để đổi nội dung sau này.
+T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centerd on the view, grouped; select them and Edit text… to change the words later.	T mở hộp Chữ: nội dung (nhiều dòng), chiều cao, phông (mọi phông trên máy tính này, hoặc Tệp phông…), khoảng cách chữ, giãn dòng, căn lề. Các chữ nằm trên lớp hiện tại, ở giữa khung nhìn, đã nhóm; chọn chúng rồi Sửa chữ… để đổi nội dung sau này.
 Merge names from a spreadsheet (CSV)	Trộn tên từ bảng tính (CSV)
 Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.	Hộp Chữ › Tệp dữ liệu (CSV)… (hoặc thả tệp .csv lên canvas): hàng đầu đặt tên các cột. Gõ {name} (cột bất kỳ) trong chữ; ◀ ▶ chọn hàng; mỗi lần Bắt đầu đốt hàng hiện tại rồi chuyển sang hàng kế.
 Text on a path, serial numbers, dates	Chữ theo đường, số seri, ngày tháng
 Select a line or closed shape, open the Text box (T) and tick “Along the selected shape”. Type {n} for a serial number ({n:4} zero-padded), {date} or {time}: every Start stamps the current number and counts up (the next number is in the Text box).	Chọn một đường hoặc hình kín, mở hộp Chữ (T) và đánh dấu “Dọc theo hình đã chọn”. Gõ {n} cho số seri ({n:4} đệm số 0), {date} hoặc {time}: mỗi lần Bắt đầu sẽ in số hiện tại rồi đếm lên (số kế tiếp nằm trong hộp Chữ).
 Put text round a circle	Đặt chữ quanh hình tròn
-Select the circle (or any shape), open Text, tick Along the selected shape: the text centres on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Chọn hình tròn (hoặc hình bất kỳ), mở Chữ, đánh dấu Dọc theo hình đã chọn: chữ căn giữa ở phía trên, bên ngoài. Đánh dấu bên trong để chữ chạy dọc phía dưới bên trong hình tròn; % dịch trượt nó đi vòng quanh.
+Select the circle (or any shape), open Text, tick Along the selected shape: the text centers on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Chọn hình tròn (hoặc hình bất kỳ), mở Chữ, đánh dấu Dọc theo hình đã chọn: chữ căn giữa ở phía trên, bên ngoài. Đánh dấu bên trong để chữ chạy dọc phía dưới bên trong hình tròn; % dịch trượt nó đi vòng quanh.
 Bend text into an arc	Uốn chữ thành cung
 Select the text or shapes, Shapes › Bend / Taper…: Bend is the arc in degrees (180 = a half circle, − bends the other way), Top width narrows or widens the top for a tapered cup. Number boxes take sums too: 100/3, 2in + 5mm.	Chọn chữ hoặc các hình, Hình › Uốn / Thu hẹp…: Uốn là cung tính bằng độ (180 = nửa vòng tròn, − uốn ngược lại), Chiều rộng trên thu hẹp hoặc nới phần trên để làm cốc thon. Ô số nhận cả phép tính: 100/3, 2in + 5mm.
 Make a QR code or barcode	Tạo mã QR hoặc mã vạch
 Draw › QR Code / Barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar or Interleaved 2 of 5; the text and a size. It lands on the current layer as squares or bars (engrave with Fill). Test-scan a burnt one.	Vẽ › Mã QR / Mã vạch: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar hoặc Interleaved 2 of 5; nội dung và kích thước. Nó nằm trên lớp hiện tại dưới dạng ô vuông hoặc vạch (khắc bằng Tô). Hãy quét thử mã đã đốt.
 Engrave a picture	Khắc một bức ảnh
-Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. Set its size in the panel; on the layer pick the image mode (dither, ordered, greyscale), the line interval (DPI), negative and overscan.	Vẽ › Ảnh (hoặc thả PNG / JPEG lên canvas): nó nằm trên một lớp Ảnh. Đặt kích thước trong bảng; trên lớp chọn chế độ ảnh (dither, có thứ tự, thang xám), khoảng cách dòng (DPI), âm bản và vùng chạy thừa.
+Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. It comes in at the size its file gives it (DPI), else 100 mm wide. Set its size in the panel; on the layer pick the image mode (dither, ordered, grayscale), the line interval (DPI), negative and overscan.	Vẽ › Ảnh (hoặc thả PNG / JPEG lên canvas): nó nằm trên một lớp Ảnh. Ảnh vào theo kích thước ghi trong tệp (DPI), nếu không có thì rộng 100 mm. Đặt kích thước trong bảng; trên lớp chọn chế độ ảnh (dither, có thứ tự, thang xám), khoảng cách dòng (DPI), âm bản và vùng chạy thừa.
 Adjust a picture	Chỉnh một bức ảnh
 Select the picture: Brightness, Contrast and Gamma sliders apply before the dither; Negative is on the layer.	Chọn ảnh: các thanh Độ sáng, Độ tương phản và Gamma áp dụng trước dither; Âm bản nằm trên lớp.
 Turn a picture into vectors	Biến ảnh thành vector
@@ -1053,8 +1053,8 @@ Cut a photo to a shape	Cắt ảnh theo một hình
 Select the picture and a closed shape over it (a circle, a heart), Draw › Cut the Picture to the Shape: outside the shape goes white (not burnt).	Chọn ảnh và một hình kín phủ lên nó (hình tròn, hình tim), Vẽ › Cắt ảnh theo hình: phần ngoài hình thành trắng (không đốt).
 Engrave shapes as a picture	Khắc các hình dưới dạng ảnh
 Select closed shapes, Draw › Turn Shapes into a Picture: they become a picture on the Image layer at its line interval, so its dither applies.	Chọn các hình kín, Vẽ › Biến hình thành ảnh: chúng thành một bức ảnh trên lớp Ảnh theo khoảng cách dòng của nó, nên dither của lớp được áp dụng.
-Engrave a relief (3D) on a fibre laser	Khắc phù điêu (3D) trên laser sợi quang
-Put a greyscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Đặt ảnh thang xám lên lớp Ảnh, Chế độ ảnh › Lát cắt 3D, và Số lượt = số mức độ sâu (10–30). Mỗi lượt đốt mọi thứ tối hơn mức của nó, nên phần tối nhất chịu mọi lượt và sâu nhất.
+Engrave a relief (3D) on a fiber laser	Khắc phù điêu (3D) trên laser sợi quang
+Put a grayscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Đặt ảnh thang xám lên lớp Ảnh, Chế độ ảnh › Lát cắt 3D, và Số lượt = số mức độ sâu (10–30). Mỗi lượt đốt mọi thứ tối hơn mức của nó, nên phần tối nhất chịu mọi lượt và sâu nhất.
 Cut, score or engrave	Cắt, vạch dấu hoặc khắc
 Each layer has a mode: Line follows the outline (cut or score), Fill scans the inside (engrave). Click a layer to work on it. The arrow on its row lists its groups and shapes: drag one onto another layer to move it there.	Mỗi lớp có một chế độ: Đường theo viền (cắt hoặc vạch dấu), Tô quét bên trong (khắc). Nhấp một lớp để làm việc trên nó. Mũi tên trên hàng của lớp liệt kê các nhóm và hình: kéo một hình sang lớp khác để chuyển nó.
 Set speed and power	Đặt tốc độ và công suất
@@ -1064,7 +1064,7 @@ On the layer's row: the eye shows or hides it in the design (hidden shapes can't
 Edit every layer setting in one window	Sửa mọi cài đặt lớp trong một cửa sổ
 The settings button on the layer's row, or Laser › Cut Settings Editor.	Nút cài đặt trên hàng của lớp, hoặc Laser › Trình sửa cài đặt cắt.
 See the kerf	Xem độ rộng rãnh cắt (kerf)
-A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.	Lớp Đường có kerf hiển thị đường viền đã dịch bằng nét đứt trên canvas: đó là đường tâm tia sẽ đi theo.
+A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's center will follow.	Lớp Đường có kerf hiển thị đường viền đã dịch bằng nét đứt trên canvas: đó là đường tâm tia sẽ đi theo.
 Kerf, tabs and cut order	Kerf, cầu nối và thứ tự cắt
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	Trên lớp Đường: Dịch kerf nới (+) hoặc thu (−) đường cắt đi một nửa tia; Cầu nối chừa mối nối để chi tiết không rơi; Trong trước cắt lỗ trước đường viền.
 Change the cut order	Đổi thứ tự cắt
@@ -1092,15 +1092,15 @@ Machine Settings › Shared edges: cut once. Where two shapes on a Line layer sh
 Switch between my lasers	Chuyển đổi giữa các laser của tôi
 Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.	Laser › Cài đặt máy: cài một máy, gõ tên và nhấn Lưu thành máy mới; làm máy kế tiếp tương tự. Chọn máy ở đầu Cài đặt máy hoặc trong tab Laser (khi chưa kết nối). Máy đang dùng giữ mọi thay đổi.
 Change the bed (work area)	Đổi bàn (vùng làm việc)
-Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.	Nhấp vào vùng canvas trống (không chọn gì): thẻ Bàn trong bảng có máy (Thunder Nova 63, thấu kính galvo…) hoặc kích thước bất kỳ, vị trí thiết kế trên đó, Căn giữa thiết kế.
+Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Center the design.	Nhấp vào vùng canvas trống (không chọn gì): thẻ Bàn trong bảng có máy (Thunder Nova 63, thấu kính galvo…) hoặc kích thước bất kỳ, vị trí thiết kế trên đó, Căn giữa thiết kế.
 Set the bed size and travel speed	Đặt kích thước bàn và tốc độ di chuyển
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	Laser › Cài đặt máy: bàn, tốc độ di chuyển và gia tốc (ước tính thời gian), S công suất tối đa ($30), tốc độ baud, M4 / M3.
-Run a fibre / galvo marker (EZCAD2)	Chạy máy khắc galvo / sợi quang (EZCAD2)
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	Laser › Cài đặt máy: kích thước trường thấu kính và tệp hiệu chỉnh .cor của EZCAD cho thấu kính của bạn (hỏi nhà sản xuất; nó cũng đặt trường), nguồn sợi quang hoặc CO2. Chọn “Galvo sợi quang qua USB (EZCAD2: Thunder Aurora…)” và Kết nối (Windows cần trình điều khiển WinUSB). Các lớp có tần số (kHz) và độ rộng xung MOPA. Thiết kế được đặt giữa trường. Khung viền chạy đèn chỉ đỏ; Bắt đầu để khắc.
+Run a fiber / galvo marker (EZCAD2)	Chạy máy khắc galvo / sợi quang (EZCAD2)
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fiber or CO2 source. Pick “Fiber galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centerd on the field. Frame runs the red pointer; Start marks.	Laser › Cài đặt máy: kích thước trường thấu kính và tệp hiệu chỉnh .cor của EZCAD cho thấu kính của bạn (hỏi nhà sản xuất; nó cũng đặt trường), nguồn sợi quang hoặc CO2. Chọn “Galvo sợi quang qua USB (EZCAD2: Thunder Aurora…)” và Kết nối (Windows cần trình điều khiển WinUSB). Các lớp có tần số (kHz) và độ rộng xung MOPA. Thiết kế được đặt giữa trường. Khung viền chạy đèn chỉ đỏ; Bắt đầu để khắc.
 Run a Ruida / Thunder CO2 laser	Chạy laser CO2 Ruida / Thunder
 Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	Laser › Cài đặt máy: địa chỉ mạng của bộ điều khiển và góc gốc của nó (Thunder: sau trái), rồi chọn “Ruida qua mạng” và Kết nối. Về gốc, di chuyển đầu, Khung viền (tắt tia), Bắt đầu, Tạm dừng, Dừng hoạt động như GRBL. Trong trình duyệt, hãy bật GBurn Link trên máy tính này trước (gburn.app/download/). Không có mạng? Tệp › Xuất Ruida (.rd) và chạy tệp từ USB.
 Use the galvo on Windows	Dùng galvo trên Windows
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	Trình điều khiển của EZCAD2 và của GBurn không thể cùng giữ bo mạch. Đóng EZCAD2, chạy Zadig (zadig.akeo.ie), Options › List All Devices, chọn USBLMCV2 (9588 9899), WinUSB, Replace Driver. Rồi Galvo sợi quang qua USB (EZCAD2: Thunder Aurora…) › Kết nối. Để quay lại, gỡ thiết bị cùng trình điều khiển trong Device Manager và cài lại của EZCAD2. Linux: một quy tắc udev cho 9588:9899 (gburn.app/docs/connect/).
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fiber galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	Trình điều khiển của EZCAD2 và của GBurn không thể cùng giữ bo mạch. Đóng EZCAD2, chạy Zadig (zadig.akeo.ie), Options › List All Devices, chọn USBLMCV2 (9588 9899), WinUSB, Replace Driver. Rồi Galvo sợi quang qua USB (EZCAD2: Thunder Aurora…) › Kết nối. Để quay lại, gỡ thiết bị cùng trình điều khiển trong Device Manager và cài lại của EZCAD2. Linux: một quy tắc udev cho 9588:9899 (gburn.app/docs/connect/).
 Correct a galvo lens without a .cor file	Hiệu chỉnh thấu kính galvo khi không có tệp .cor
 Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	Laser › Thử nghiệm › Mẫu thử thấu kính galvo thêm một hình vuông bằng 80 % trường; đốt nó với công suất thấp rồi đo. Quá nhỏ: tăng Tỷ lệ. Cạnh võng vào: tăng Độ phồng; võng ra: giảm. Trên rộng hơn dưới: giảm Hình thang X. Bị nghiêng: Độ xiên. Cài đặt máy › Galvo; đốt lại đến khi đo đúng.
 Connect a GRBL laser over Wi-Fi or Ethernet	Kết nối laser GRBL qua Wi-Fi hoặc Ethernet
@@ -1118,23 +1118,23 @@ Laser › Machine Settings › Macros: + Macro, a name and the lines to send. Th
 Find the spot (Fire)	Tìm vị trí (Bắn)
 Machine Settings › Fire button, then Fire in the Laser panel: a short low-power pulse (GRBL). Eye protection on. Ruida: the Pulse key on the machine.	Cài đặt máy › Nút Bắn, rồi Bắn trong bảng Laser: một xung ngắn công suất thấp (GRBL). Nhớ đeo kính bảo hộ. Ruida: phím Pulse trên máy.
 Choose where the laser starts	Chọn nơi laser bắt đầu
-Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Bảng Laser › Bắt đầu từ: Bàn (tuyệt đối) = thiết kế đốt đúng chỗ nó nằm trên bàn; Vị trí hiện tại = bắt đầu từ chỗ đầu đang đứng (Current Position của LightBurn) (chọn gốc công việc trên lưới 3 × 3: góc, cạnh hay tâm); Gốc người dùng = một điểm đã lưu (Đặt gốc). Một chữ thập cam hiện gốc công việc trên canvas.
+Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the center); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Bảng Laser › Bắt đầu từ: Bàn (tuyệt đối) = thiết kế đốt đúng chỗ nó nằm trên bàn; Vị trí hiện tại = bắt đầu từ chỗ đầu đang đứng (Current Position của LightBurn) (chọn gốc công việc trên lưới 3 × 3: góc, cạnh hay tâm); Gốc người dùng = một điểm đã lưu (Đặt gốc). Một chữ thập cam hiện gốc công việc trên canvas.
 Set a user origin	Đặt gốc người dùng
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	Di chuyển đầu tới điểm đó và nhấn Đặt gốc (bảng Laser), hoặc nhấp chuột phải canvas › Đặt gốc người dùng tại đây. Cài đặt máy › Bắt đầu từ › Gốc người dùng đặt điểm gốc công việc ở đó.
 Start the job where the head is	Bắt đầu công việc tại chỗ đầu đang đứng
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	Laser › Cài đặt máy › Bắt đầu từ: Vị trí hiện tại, với một gốc công việc (dưới trái, giữa…). Di chuyển đầu tới điểm đó trên vật liệu rồi Bắt đầu.
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, center…). Jog the head to that spot on the material and Start.	Laser › Cài đặt máy › Bắt đầu từ: Vị trí hiện tại, với một gốc công việc (dưới trái, giữa…). Di chuyển đầu tới điểm đó trên vật liệu rồi Bắt đầu.
 Frame the job	Vẽ khung công việc
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	Khung viền vẽ đường bao của thiết kế (hoặc vùng chọn) khi tắt tia, để bạn đặt vật liệu.
 Burn the design	Đốt thiết kế
 Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.	Bắt đầu gửi công việc đi. Tạm dừng / Tiếp tục (Space) và Dừng luôn có trong bảng; Dừng sẽ đặt lại bộ điều khiển.
 See the order and the time	Xem thứ tự và thời gian
-P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.	P xem trước công việc: các nét theo màu lớp, đường di chuyển nét đứt, ước tính thời gian từ cài đặt máy của bạn.
+P previews the job: strokes in their layer colors, travel dashed, a time estimate from your machine settings.	P xem trước công việc: các nét theo màu lớp, đường di chuyển nét đứt, ước tính thời gian từ cài đặt máy của bạn.
 Simulate the job	Mô phỏng công việc
 In Preview, ▶ plays the job at 1×, 4× or 16× real time: the head moves along the strokes, travel dashed, the clock and the stroke count above. Drag the slider to any moment.	Trong Xem trước, ▶ chạy công việc ở tốc độ thật 1×, 4× hoặc 16×: đầu di chuyển dọc các nét, đường di chuyển nét đứt, đồng hồ và số nét ở phía trên. Kéo thanh trượt tới bất kỳ thời điểm nào.
 Watch the job (simulation)	Xem công việc (mô phỏng)
 Preview (P, or the switch at the top) shows the job; the bar under the canvas plays it. Speed − / + steps from ¼× to 256× real time (the slider goes in between); drag the long slider to any moment.	Xem trước (P, hoặc công tắc ở trên cùng) hiện công việc; thanh dưới canvas chạy nó. Tốc độ − / + chỉnh từ ¼× đến 256× thời gian thật (thanh trượt nằm giữa); kéo thanh trượt dài tới bất kỳ thời điểm nào.
 See how it might look on wood	Xem nó có thể trông thế nào trên gỗ
-Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodised aluminium, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Xem trước › danh sách cuối của thanh: Ván ép bạch dương, Phong, Anh đào, Óc chó, Tre, MDF, Bần, Bìa cứng, Da, Đá phiến, nhôm anod, acrylic. Phần tô hiện thành mảng đặc, đậm hơn nơi công suất cao so với tốc độ. Chỉ là hướng dẫn gần đúng: hãy chạy Thử vật liệu trên vật liệu thật.
+Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodized aluminum, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Xem trước › danh sách cuối của thanh: Ván ép bạch dương, Phong, Anh đào, Óc chó, Tre, MDF, Bần, Bìa cứng, Da, Đá phiến, nhôm anod, acrylic. Phần tô hiện thành mảng đặc, đậm hơn nơi công suất cao so với tốc độ. Chỉ là hướng dẫn gần đúng: hãy chạy Thử vật liệu trên vật liệu thật.
 Burn only part of the design	Chỉ đốt một phần thiết kế
 Select the shapes and tick “Burn only the selected shapes” in the Laser panel; Frame follows the selection too. Machine Settings › Frame: the box or the outline (hull).	Chọn các hình và đánh dấu “Chỉ đốt các hình đã chọn” trong bảng Laser; Khung viền cũng theo vùng chọn. Cài đặt máy › Khung: hộp hoặc đường viền (bao lồi).
 Burn one part where the head is	Đốt một chi tiết tại chỗ đầu đang đứng
@@ -1155,8 +1155,8 @@ Line up on a photo of the bed	Căn theo ảnh chụp của bàn
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	Vẽ › Ảnh nền: một bức ảnh trên lớp không bao giờ đốt. Chỉnh kích thước và vị trí cho khớp với bàn hoặc vật thể, khóa nó (⌘L), thiết kế đè lên trên.
 Cut round a printed sheet (Print & Cut)	Cắt quanh tờ giấy đã in (In & Cắt)
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	Laser › In & Cắt: đặt hai dấu trong thiết kế (chữ thập nhỏ hoặc vòng tròn gần hai góc đối diện), in ra, đặt tờ giấy lên bàn. Chọn dấu 1, Dùng vùng chọn; dấu 2 cũng vậy. Di chuyển laser tới dấu 1 thật, nhấn Laser đang ở trên đó; dấu 2 cũng vậy. Căn xoay và dời cả thiết kế lên tờ giấy. Khung viền để kiểm tra, rồi Bắt đầu.
-Find the centre of a round part	Tìm tâm của chi tiết tròn
-Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	Laser › Camera và căn chỉnh › Tìm tâm…: di chuyển đầu tới ba điểm trên mép chi tiết, nhấn Tại đây ở mỗi điểm; nó hiện tâm và đường kính. Đưa đầu tới đó, hoặc đặt gốc người dùng ở đó và Bắt đầu từ gốc người dùng.
+Find the center of a round part	Tìm tâm của chi tiết tròn
+Laser › Camera and alignment › Center Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the center and diameter. Move the head there, or set the user origin there and Start from the user origin.	Laser › Camera và căn chỉnh › Tìm tâm…: di chuyển đầu tới ba điểm trên mép chi tiết, nhấn Tại đây ở mỗi điểm; nó hiện tâm và đường kính. Đưa đầu tới đó, hoặc đặt gốc người dùng ở đó và Bắt đầu từ gốc người dùng.
 User Manual	Hướng dẫn sử dụng
 Search: power, text, connect, frame…	Tìm: công suất, chữ, kết nối, khung viền…
 Work area	Vùng làm việc
@@ -1179,7 +1179,7 @@ Variables…	Biến…
 Name a size, then type the name in any size box (X, Y, W, H, text height…). Sums and units work: gap * 2 + 1in. Saved with the design.	Đặt tên cho một kích thước, rồi gõ tên đó vào bất kỳ ô kích thước nào (X, Y, W, H, chiều cao chữ…). Dùng được phép tính và đơn vị: gap * 2 + 1in. Lưu cùng thiết kế.
 not a size	không phải kích thước
 Add a variable	Thêm biến
-Favourites	Yêu thích
+Favorites	Yêu thích
 Download a Copy (.gburn)…	Tải xuống bản sao (.gburn)…
 Remove the layer	Xóa lớp
 Appearance	Giao diện
@@ -1218,7 +1218,7 @@ Dark wood (walnut, cherry)	Gỗ sẫm màu (óc chó, anh đào)
 Leather, cork	Da, bần
 Cardboard, paper	Bìa cứng, giấy
 Slate, painted tile	Đá phiến, gạch sơn
-Anodised aluminium	Nhôm anod
+Anodized aluminum	Nhôm anod
 Glass, mirror, acrylic	Kính, gương, acrylic
 Nothing on this layer yet	Chưa có gì trên lớp này
 Aligning to: the Shape Picked First	Căn theo: hình được chọn đầu tiên
@@ -1231,7 +1231,7 @@ Measure the lens	Đo thấu kính
 Click 4 or more points along a straight edge near the photo's side, then Next edge. Two or three edges, spread out, work best.	Nhấp 4 điểm trở lên dọc một cạnh thẳng gần mép ảnh, rồi Cạnh kế tiếp. Hai hoặc ba cạnh, cách xa nhau, cho kết quả tốt nhất.
 Next edge	Cạnh kế tiếp
 Work out the bend	Tính độ méo
-Laser greyed out? Ask us to support it	Laser bị mờ? Hãy nhờ chúng tôi hỗ trợ
+Laser grayed out? Ask us to support it	Laser bị mờ? Hãy nhờ chúng tôi hỗ trợ
 K40 power	Công suất K40
 set by the layer's power (pulses)	đặt theo công suất của lớp (xung)
 Ask Us to Support My Laser…	Nhờ hỗ trợ laser của tôi…
@@ -1315,11 +1315,11 @@ A copy of this sub-layer, right after it	Một bản sao của lớp con này, n
 Run this sub-layer earlier	Chạy lớp con này sớm hơn
 Run this sub-layer later	Chạy lớp con này muộn hơn
 Copy this layer's cut settings, to paste onto another layer	Sao chép cài đặt cắt của lớp này để dán sang lớp khác
-This layer takes the copied cut settings (keeps its name and colour)	Lớp này nhận cài đặt cắt đã sao chép (giữ tên và màu)
+This layer takes the copied cut settings (keeps its name and color)	Lớp này nhận cài đặt cắt đã sao chép (giữ tên và màu)
 New layers of this mode start with these settings	Lớp mới ở chế độ này sẽ bắt đầu với các cài đặt này
 Back to the default settings for this mode	Trở về cài đặt mặc định của chế độ này
 Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: công suất ở các góc, nơi đầu laser chạy chậm lại; 0 = bằng Công suất
-Galvo (fibre) pulse frequency	Tần số xung galvo (sợi quang)
+Galvo (fiber) pulse frequency	Tần số xung galvo (sợi quang)
 MOPA pulse width, ns (0 = the source's own)	Độ rộng xung MOPA, ns (0 = theo nguồn)
 Space between scan lines, and the same as dots per inch	Khoảng cách giữa các dòng quét, và tính theo số chấm mỗi inch
 Which head of a two-head Ruida burns this layer (the other gets no power)	Đầu nào của máy Ruida hai đầu sẽ đốt lớp này (đầu kia không được cấp công suất)
@@ -1366,7 +1366,7 @@ Outlines burnt round the edge after the fill, each a gap further in: a clean edg
 Keep the hatch this far inside the edge	Giữ nét tô cách mép vào trong từng này
 The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	Các dòng tô dừng cách mép từng này (bên trong vòng cuối): không bị cháy viền chỗ quay đầu
 A second set of lines at 90°	Một bộ đường thứ hai ở 90°
-Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	Công suất tăng từ Công suất tối thiểu ở mọi mép đến mức đầy tại khoảng này vào trong: vai dốc cho con dấu cao su. GRBL và galvo (sợi quang); 0 = tắt
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fiber); 0 = off	Công suất tăng từ Công suất tối thiểu ở mọi mép đến mức đầy tại khoảng này vào trong: vai dốc cho con dấu cao su. GRBL và galvo (sợi quang); 0 = tắt
 Scales the selection about the anchor	Co giãn vùng chọn quanh điểm neo
 Turns the selection about the anchor	Xoay vùng chọn quanh điểm neo
 Skews the selection about the anchor	Làm xiên vùng chọn quanh điểm neo
@@ -1415,9 +1415,9 @@ Take the job origin from the selected shapes' box (with Burn only the selected s
 The selection's width × height	Chiều rộng × chiều cao của vùng chọn
 Remove This Page	Gỡ trang này
 This page's name	Tên của trang này
-Switch between millimetres and inches	Đổi giữa milimét và inch
+Switch between millimeters and inches	Đổi giữa milimét và inch
 Send this problem to GBurn with the details filled in	Gửi vấn đề này cho GBurn, đã điền sẵn chi tiết
-Right-click: favourite / hide	Bấm phải: yêu thích / ẩn
+Right-click: favorite / hide	Bấm phải: yêu thích / ẩn
 Use a .ttf / .otf file (or drop one on the canvas)	Dùng tệp .ttf / .otf (hoặc thả lên vùng vẽ)
 Extra space between letters, % of the height	Khoảng cách thêm giữa các chữ, % chiều cao
 Line to line, × the height	Từ dòng này đến dòng kia, × chiều cao
@@ -1452,8 +1452,8 @@ A photo of the bed from above (a phone works)	Ảnh chụp bàn từ trên xuố
 A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Camera góc rộng làm cong đường thẳng: kéo cái này đến khi các mép bàn thẳng ra (− cho méo thùng), rồi Đặt lại
 Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Bấm dọc theo các mép thẳng trên bàn (thanh ray, thước, mép tổ ong), GBurn sẽ tính ra độ cong
 How many, the original counted	Bao nhiêu cái, tính cả bản gốc
-The point they turn round (blank = the selection's own centre: they pile up, so type one)	Điểm mà chúng xoay quanh (để trống = tâm vùng chọn: chúng chồng lên nhau, nên hãy nhập một điểm)
-The centre of the selected shape(s) is the mark	Tâm của (các) hình đã chọn là dấu mốc
+The point they turn round (blank = the selection's own center: they pile up, so type one)	Điểm mà chúng xoay quanh (để trống = tâm vùng chọn: chúng chồng lên nhau, nên hãy nhập một điểm)
+The center of the selected shape(s) is the mark	Tâm của (các) hình đã chọn là dấu mốc
 Jog the red dot / head onto this mark on the sheet first (Laser panel)	Trước hết di chuyển chấm đỏ / đầu laser đến dấu này trên tấm (bảng Laser)
 Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Bấm vào dấu tại chỗ lớp phủ camera hiển thị nó (trước tiên: Laser › Lớp phủ camera)
 Turn and move the whole design onto the sheet (undo puts it back)	Xoay và chuyển toàn bộ thiết kế lên tấm vật liệu (hoàn tác để trả lại)
@@ -1489,9 +1489,9 @@ Some UV sources mark harder at lower values: tick it when 10 % burns darker than
 EZCAD's .cor file for your lens	Tệp .cor của EZCAD cho thấu kính của bạn
 The head is mounted a quarter turn round: a mark's X runs along the machine's Y	Đầu quét được lắp lệch một phần tư vòng: trục X của nét khắc chạy theo trục Y của máy
 The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	Ngõ ra trên bo nối với đèn chỉ đỏ (mặc định của EZCAD là 8). Laser › Tìm chân đèn chỉ đỏ sẽ thử từng ngõ một
-Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Hiệu chỉnh cho bề mặt cong: thiết kế là bề mặt trải phẳng, canh giữa theo đường đỉnh của vật
+Correct for a curved surface: the design is the unrolled surface, centerd on the object's top line	Hiệu chỉnh cho bề mặt cong: thiết kế là bề mặt trải phẳng, canh giữa theo đường đỉnh của vật
 The object's diameter	Đường kính của vật
-Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Từ gương đến mặt phẳng tiêu cự: khoảng cách lấy nét cộng khoảng từ thấu kính đến tâm gương
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' center	Từ gương đến mặt phẳng tiêu cự: khoảng cách lấy nét cộng khoảng từ thấu kính đến tâm gương
 Jump speed: the mirrors' speed with the beam off	Tốc độ nhảy: tốc độ của gương khi tắt tia
 G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: mâm cặp trên trục A riêng, di chuyển theo độ (grblHAL và các bo 4 trục khác); tắt = trục xoay cắm thay vào trục Y
 Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Quãng đi Y mà bộ điều khiển cần cho một vòng đầy (thử: di chuyển Y đúng chừng này, vật phải quay một vòng)
@@ -1519,8 +1519,8 @@ Drop the curve handles: straight lines meet here	Bỏ tay nắm đường cong: 
 Give the point curve handles along its neighbours	Cho điểm này tay nắm đường cong theo các điểm lân cận
 Fold the jog pad and Start from away	Thu gọn cụm nút di chuyển và Bắt đầu từ
 Show the jog pad and Start from	Hiện cụm nút di chuyển và Bắt đầu từ
-Not a favourite any more	Không còn là yêu thích
-Favourite: keeps this machine at the top of the list	Yêu thích: giữ máy này ở đầu danh sách
+Not a favorite any more	Không còn là yêu thích
+Favorite: keeps this machine at the top of the list	Yêu thích: giữ máy này ở đầu danh sách
 The laser this design is for (saved with it). Click to choose another.	Laser mà thiết kế này dành cho (lưu cùng thiết kế). Bấm để chọn máy khác.
 Pick your laser from the list: work area, controller and lens are filled in	Chọn laser của bạn từ danh sách: vùng làm việc, bộ điều khiển và thấu kính được điền sẵn
 Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Đốt thiết kế TRÊN TRỤC XOAY (Cài đặt máy › Trục xoay đang bật: Y quay mâm cặp). Trước hết kiểm tra vật liệu, tiêu cự và thông gió.
@@ -1544,7 +1544,7 @@ That photo couldn't be read	Không đọc được ảnh đó
 Click the four marks on the photo, in order	Bấm bốn dấu trên ảnh theo thứ tự
 {} isn't on this computer: variable text burns in Liberation Sans	{} không có trên máy tính này: văn bản biến đổi đốt bằng Liberation Sans
 the clean-up passes burn	các lượt dọn đốt
-Greyscale burns	Thang xám đốt
+Grayscale burns	Thang xám đốt
 {} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): trên Ruida {} ở công suất đầy của lớp. {}
 Set Clean up every to 0	Đặt Dọn sau mỗi về 0
 Pick a dither, such as Stucki	Hãy chọn một kiểu dither, ví dụ Stucki
@@ -1563,7 +1563,7 @@ Disconnect before switching machines	Ngắt kết nối trước khi đổi máy
 Type a name for this machine first	Trước hết hãy đặt tên cho máy này
 Saved this machine as “{}”: changes to it are kept as you make them	Đã lưu máy này thành “{}”: thay đổi được giữ ngay khi bạn thực hiện
 Removed the machine “{}”	Đã gỡ máy “{}”
-Snapping to points, middles and centres of shapes	Đang hút vào điểm, trung điểm và tâm của hình
+Snapping to points, middles and centers of shapes	Đang hút vào điểm, trung điểm và tâm của hình
 Object snap off	Đã tắt hút vào đối tượng
 Opened {} from GCarve	Đã mở {} từ GCarve
 Select a picture first	Trước hết hãy chọn một ảnh
@@ -1817,7 +1817,7 @@ Nothing came out of the offset (too far inward?)	Dời viền không tạo ra g�
 Type a radius	Nhập bán kính
 Nothing to trace: try the other threshold, or trace the light parts	Không có gì để dò: thử ngưỡng khác, hoặc dò phần sáng
 Traced {} {} onto the Trace layer (grouped)	Đã dò {} {} lên lớp Trace (đã gộp nhóm)
-centre lines	đường tâm
+center lines	đường tâm
 Columns and rows are whole numbers, the gap a length	Cột và hàng là số nguyên, khoảng cách là độ dài
 Count is a whole number, the radius a length	Số lượng là số nguyên, bán kính là độ dài
 Every box needs a number	Ô nào cũng cần một số
@@ -1881,15 +1881,15 @@ Guide at {} = {}	Đường gióng tại {} = {}
 Moved Δx {}, Δy {} (at {}, {})	Đã dời Δx {}, Δy {} (tại {}, {})
 Guide removed	Đã gỡ đường gióng
 {} points picked	Đã chọn {} điểm
-Crop cancelled	Đã hủy cắt xén
-Warp cancelled	Đã hủy bẻ méo
+Crop canceled	Đã hủy cắt xén
+Warp canceled	Đã hủy bẻ méo
 open path	đường hở
 Sizes must be numbers (12, 1/2in, 30mm)	Kích thước phải là số (12, 1/2in, 30mm)
 X and Y must be numbers (12, 1/2in, 30mm)	X và Y phải là số (12, 1/2in, 30mm)
 A job is running, so the window stays open (⌘Q stops the job and quits)	Đang chạy một công việc nên cửa sổ vẫn mở (⌘Q dừng công việc và thoát)
 Not written: settings can't change during a job	Chưa ghi: không thể đổi cài đặt khi đang chạy việc
 Saved the template “{}”	Đã lưu mẫu “{}”
-User origin set at the centre, {}, {}	Đã đặt gốc người dùng tại tâm, {}, {}
+User origin set at the center, {}, {}	Đã đặt gốc người dùng tại tâm, {}, {}
 Click mark {} on the camera image	Bấm dấu {} trên ảnh camera
 Design lined up with the sheet: Frame to check, then Start	Thiết kế đã khớp với tấm vật liệu: chạy Khung để kiểm tra, rồi Bắt đầu
 Select the shapes to repeat first	Trước hết chọn các hình cần lặp lại
@@ -1941,7 +1941,7 @@ Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its
 Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	Laser đã dừng công việc ({} {}). Nhấn Dừng để đặt lại, rồi Về home hoặc Mở khóa
 xTool: the lid is open (close it to jog, frame or burn)	xTool: nắp đang mở (đóng lại để di chuyển, chạy khung hoặc đốt)
 xTool: FLAME ALARM	xTool: BÁO ĐỘNG CHÁY
-The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool đã hủy công việc: nắp đã đóng và công tắc đế / khung nâng đã đúng chỗ chưa?
+The xTool canceled the job: is the lid shut and the base / riser switch in place?	xTool đã hủy công việc: nắp đã đóng và công tắc đế / khung nâng đã đúng chỗ chưa?
 Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	Công việc đã dừng: laser tự khởi động lại (nút reset hoặc sụt nguồn). Cho về home, hoặc kiểm tra vị trí đầu laser, trước lần Bắt đầu tiếp theo
 Job stopped by the laser: {}	Laser đã dừng công việc: {}
 Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	Chế độ laser trên bộ điều khiển đang tắt ($32=0): góc và điểm bắt đầu sẽ bị cháy chấm đậm. Laser › Bộ điều khiển › Cài đặt GRBL: đặt $32 thành 1
@@ -2007,7 +2007,7 @@ in from the beam	in tính từ tia
 in (GRBL)	in (GRBL)
 A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Một lưới ô, mỗi ô trên một lớp riêng với cài đặt của lớp hiện tại và hai giá trị thay đổi. Đốt lên vật liệu rồi xem cài đặt của ô đẹp nhất trên lớp của nó.
 Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Các vạch trên lớp hiện tại (dùng Tô), với vùng trống rộng 10 vạch ở mỗi bên. Vạch rộng hơn dễ quét hơn: từ 0,3 mm trở lên trên gỗ.
-Centre	Giữa
+Center	Giữa
 Closed path	Đường khép kín
 Distance (+ out, − in)	Khoảng cách (+ ra ngoài, − vào trong)
 Dual Star	Sao kép
@@ -2035,7 +2035,7 @@ Round Corners	Bo tròn góc
 Smallest interval	Khoảng cách nhỏ nhất
 Square size	Cỡ ô vuông
 Squares	Ô vuông
-Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Các ô vuông trên lớp hiện tại (dùng Tô). Nhỏ hơn mã QR cho cùng nội dung: số sê-ri trên chi tiết kim loại. Ô từ 0,25 mm trở lên trên laser sợi quang.
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser.	Các ô vuông trên lớp hiện tại (dùng Tô). Nhỏ hơn mã QR cho cùng nội dung: số sê-ri trên chi tiết kim loại. Ô từ 0,25 mm trở lên trên laser sợi quang.
 Squares on the current layer (use Fill); the quiet zone is included in the size.	Các ô vuông trên lớp hiện tại (dùng Tô); vùng trống đã tính trong kích thước.
 Start Z	Z đầu
 Steps	Số bước
@@ -2067,7 +2067,7 @@ Nesting	Xếp khít
 Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Chưa xếp: không chi tiết nào vừa bàn ({} × {}), không có gì bị di chuyển. Kích thước bàn có đúng không?
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Chỉ có một chi tiết nên không có gì để dàn ra (những gì nằm trong một hình sẽ đi cùng hình đó; chỉ chọn các chi tiết)
 Nesting stopped: the design changed meanwhile	Đã dừng xếp khít: thiết kế đã thay đổi trong lúc đó
-Nesting cancelled: nothing was moved	Đã hủy xếp khít: không có gì bị di chuyển
+Nesting canceled: nothing was moved	Đã hủy xếp khít: không có gì bị di chuyển
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	Đã xếp {} chi tiết thành hàng theo khung bao. Khít hơn: Sắp xếp › Xếp hình › Xếp khít theo hình dạng
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	Đã xếp {} chi tiết theo khung bao; không vừa: {} (giờ nằm bên phải bàn). Khít hơn: Sắp xếp › Xếp hình › Xếp khít theo hình dạng
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	Đã tải xuống {}. Từ giờ đây là một thiết kế riêng; thiết kế trong tài khoản của bạn vẫn giữ nguyên

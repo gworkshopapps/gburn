@@ -116,7 +116,7 @@ pub const PHOTO_PRESETS: [(&str, Dither, bool, f64, f64, f64, f64); 7] = [
     ("Leather, cork", Dither::Stucki, false, 10.0, 20.0, 1.0, 20.0),
     ("Cardboard, paper", Dither::FloydSteinberg, false, 20.0, 10.0, 1.0, 10.0),
     ("Slate, painted tile", Dither::Stucki, true, 0.0, 25.0, 1.0, 40.0),
-    ("Anodised aluminium", Dither::Jarvis, true, 0.0, 20.0, 1.0, 30.0),
+    ("Anodized aluminum", Dither::Jarvis, true, 0.0, 20.0, 1.0, 30.0),
     ("Glass, mirror, acrylic", Dither::Halftone, true, 10.0, 30.0, 1.0, 20.0),
 ];
 
@@ -1317,7 +1317,7 @@ mod tests {
         // halftone: a dot is a cluster round the cell centre, not scattered
         let mut d = vec![0.2f32; 36];
         dither(&mut d, 6, 6, Dither::Halftone, [6.0, 0.0]);
-        assert_eq!(d[2 * 6 + 2] + d[3 * 6 + 3], 2.0, "centre burns");
+        assert_eq!(d[2 * 6 + 2] + d[3 * 6 + 3], 2.0, "center burns");
         assert_eq!(d[0] + d[5] + d[30] + d[35], 0.0, "corners don't");
         // a turned, bigger screen keeps the tone too
         for tone in [0.25f32, 0.6] {

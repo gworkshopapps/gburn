@@ -689,7 +689,7 @@ mod tests {
     fn the_numbers_correction_moves_the_field_and_bends_long_lines() {
         let o = GalvoOptions { field_mm: 100.0, ..Default::default() };
         let bed = [100.0, 100.0];
-        assert_eq!(o.to_galvo(crate::pt(50.0, 50.0), bed), Some((32768, 32768)), "the centre stays");
+        assert_eq!(o.to_galvo(crate::pt(50.0, 50.0), bed), Some((32768, 32768)), "the center stays");
         // 2 % bigger in X: a point 40 mm right of the centre lands 0.8 mm further out
         let big = GalvoOptions { fix: LensFix { scale: [1.02, 1.0], ..Default::default() }, ..o.clone() };
         let (gx, _) = big.to_galvo(crate::pt(90.0, 50.0), bed).unwrap();
@@ -731,7 +731,7 @@ mod tests {
         let mut distinct = currents.clone();
         distinct.sort();
         distinct.dedup();
-        assert!(distinct.len() >= 3, "power steps through the greys: {currents:?}");
+        assert!(distinct.len() >= 3, "power steps through the grays: {currents:?}");
         assert!(currents.iter().all(|c| *c <= (0.8 * 4095.0) as u16 + 1), "never over the layer's power");
     }
 
@@ -797,7 +797,7 @@ mod tests {
         let uv = GalvoOptions { source: Source::Uv, field_mm: 110.0, ..Default::default() };
         let w = words(&uv);
         assert!(w.contains(&(LIST_MARK_FREQ, 333, 0)) && w.contains(&(LIST_SET_CO2_FPK, 67, 67)) && w.contains(&(LIST_MARK_POWER_RATIO, 240, 0)), "{w:?}");
-        assert!(!w.iter().any(|x| x.0 == LIST_MARK_CURRENT || x.0 == LIST_QSWITCH_PERIOD), "no fibre commands for UV");
+        assert!(!w.iter().any(|x| x.0 == LIST_MARK_CURRENT || x.0 == LIST_QSWITCH_PERIOD), "no fiber commands for UV");
         assert!(words(&GalvoOptions { uv_invert: true, ..uv.clone() }).contains(&(LIST_MARK_POWER_RATIO, 427, 0)), "64 % at 30 kHz");
         // fire: the beam pin on, one point for the time asked, then every pin off
         let fl = fire_list((32768, 32768), &o, 10.0, 30.0, 100.0);

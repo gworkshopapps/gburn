@@ -2,6 +2,15 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.57
+
+**In short:** A Ruida laser on USB that doesn't connect now tells you what to do.
+
+- **Ruida over USB: GBurn tries again when the laser's port is there but doesn't open yet,** for example right after you switch the laser on.
+- **If it still can't connect, the message says what to check:** the laser, the cable, and other laser programs that may be open.
+- American spelling in GBurn's English texts: color, center, gray, fiber.
+- The user manual says at which size a picture comes in.
+
 ## 0.4.56
 
 **In short:** Pictures come in at the size stored in their file.

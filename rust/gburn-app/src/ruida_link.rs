@@ -116,6 +116,19 @@ impl SerialStream {
     }
 }
 
+/// A laser just switched on or plugged in: its port can be listed a moment before it opens, and a Mac lists one for a
+/// moment after its device went (#548, ENXIO). Look for it and open it again, twice.
+#[cfg(not(target_arch = "wasm32"))]
+fn still_there<T>(mut open: impl FnMut() -> Result<T, String>) -> Result<T, String> {
+    for _ in 0..2 {
+        match open() {
+            Err(e) if e.contains("No such device or address") => std::thread::sleep(std::time::Duration::from_millis(400)),
+            r => return r,
+        }
+    }
+    open()
+}
+
 /// a Stop written just before still goes out; a port that takes nothing gets half a second, and closing doesn't wait for it
 #[cfg(not(target_arch = "wasm32"))]
 impl Drop for SerialStream {
@@ -389,8 +402,11 @@ impl Ruida {
     /// The controller's USB port (the first FTDI port when `path` is empty).
     #[cfg(not(target_arch = "wasm32"))]
     pub fn connect_usb(path: &str, opts: RdOptions) -> Result<Ruida, String> {
-        let path = if path.is_empty() { SerialStream::find().ok_or("No Ruida USB port found: is the cable in and the laser on?")? } else { path.to_string() };
-        Self::with_link(Box::new(SerialStream::open(&path)?), &format!("USB {path}"), opts)
+        let (path, port) = still_there(|| {
+            let path = if path.is_empty() { SerialStream::find().ok_or("No Ruida USB port found: is the cable in and the laser on?")? } else { path.to_string() };
+            SerialStream::open(&path).map(|p| (path, p))
+        })?;
+        Self::with_link(Box::new(port), &format!("USB {path}"), opts)
     }
     /// Bind the Ruida ports and remember the controller's address (nothing is sent until `tick`).
     #[cfg(not(target_arch = "wasm32"))]
@@ -1368,6 +1384,20 @@ mod tests {
     }
 
     /// jogs are absolute moves: before the head's place is known one would send it to the home corner
+    #[test]
+    fn a_port_listed_before_it_opens_is_tried_again() {
+        let run = |fails: usize, why: &str| {
+            let mut n = 0;
+            let r = still_there(|| {
+                n += 1;
+                if n > fails { Ok(n) } else { Err(format!("/dev/cu.usbserial-1: {why}")) }
+            });
+            (r, n)
+        };
+        assert_eq!(run(2, "No such device or address"), (Ok(3), 3));
+        assert!(matches!(run(9, "No such device or address"), (Err(_), 3)));
+        assert!(matches!(run(9, "Device or resource busy"), (Err(_), 1)), "another program has it: said at once");
+    }
     #[test]
     fn no_jog_before_the_position_is_known() {
         let (mut r, io) = by_hand();

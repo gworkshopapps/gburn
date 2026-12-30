@@ -29,13 +29,13 @@ pub const MATERIALS: [Material; 16] = [
     Material { name: "Cardboard", base: [200, 165, 120], grain: None, light: [150, 110, 70], full: [50, 30, 15], sens: 6.0 },
     Material { name: "Leather", base: [140, 90, 58], grain: None, light: [100, 60, 35], full: [35, 20, 12], sens: 5.0 },
     Material { name: "Slate", base: [62, 66, 72], grain: None, light: [150, 152, 155], full: [208, 208, 208], sens: 3.0 },
-    Material { name: "Black anodised aluminium", base: [32, 32, 34], grain: None, light: [120, 120, 125], full: [226, 226, 230], sens: 2.0 },
+    Material { name: "Black anodized aluminum", base: [32, 32, 34], grain: None, light: [120, 120, 125], full: [226, 226, 230], sens: 2.0 },
     Material { name: "Black acrylic", base: [22, 22, 24], grain: None, light: [90, 90, 92], full: [172, 172, 174], sens: 3.0 },
     Material { name: "Clear acrylic", base: [196, 206, 212], grain: None, light: [222, 230, 234], full: [246, 248, 250], sens: 3.0 },
     // fibre marking: fast (1000–3000 mm/s), so they darken (or ablate) at much less energy per mm
-    Material { name: "Stainless steel (fibre)", base: [178, 180, 184], grain: None, light: [128, 118, 108], full: [34, 30, 32], sens: 90.0 },
-    Material { name: "Brass (fibre)", base: [200, 164, 84], grain: None, light: [150, 112, 52], full: [52, 40, 26], sens: 70.0 },
-    Material { name: "Black-painted metal (fibre)", base: [28, 28, 30], grain: None, light: [130, 130, 135], full: [206, 206, 210], sens: 70.0 },
+    Material { name: "Stainless steel (fiber)", base: [178, 180, 184], grain: None, light: [128, 118, 108], full: [34, 30, 32], sens: 90.0 },
+    Material { name: "Brass (fiber)", base: [200, 164, 84], grain: None, light: [150, 112, 52], full: [52, 40, 26], sens: 70.0 },
+    Material { name: "Black-painted metal (fiber)", base: [28, 28, 30], grain: None, light: [130, 130, 135], full: [206, 206, 210], sens: 70.0 },
 ];
 
 fn mix(a: [u8; 3], b: [u8; 3], t: f64) -> [u8; 3] {

@@ -11,7 +11,7 @@ Delete	Verwijderen
 Open	Openen
 Back to the start	Terug naar het begin
 Speed	Snelheid
-Lines (by layer colour)	Lijnen (op laagkleur)
+Lines (by layer color)	Lijnen (op laagkleur)
 Start here	Hier starten
 Save as a picture…	Opslaan als afbeelding…
 Corner radius	Hoekradius
@@ -48,7 +48,7 @@ Machine	Machine
 Size	Grootte
 Design	Ontwerp
 Part of the design is off the bed	Een deel van het ontwerp ligt buiten het bed
-Centre the design	Ontwerp centreren
+Center the design	Ontwerp centreren
 Fit the view	Weergave passend
 0,0 is the bed's front-left corner. With Start from › Bed the design burns where it sits here; the grid follows the zoom.	0,0 is de linkervoorhoek van het bed. Met Starten vanaf › Bed wordt het ontwerp gebrand waar het hier staat; het raster volgt de zoom.
 + Sub-layer	+ Sublaag
@@ -290,7 +290,7 @@ Grid	Raster
 Circle	Cirkel
 Copies	Kopieën
 Round X, Y	Rond X, Y
-centre	midden
+center	midden
 of it	ervan
 Live copies: change or move the original and they follow. They burn as real shapes.	Live kopieën: wijzig of verplaats het origineel en ze volgen. Ze branden als echte vormen.
 Make the copies real	Kopieën echt maken
@@ -301,7 +301,7 @@ Top width	Breedte boven
 % of the bottom	% van de onderkant
 Apply to the selection	Op selectie toepassen
 Text in an arc, labels for tapered cups. Curves become fine lines.	Tekst in een boog, labels voor taps toelopende bekers. Curven worden fijne lijnen.
-Centre Finder	Middelpuntzoeker
+Center Finder	Middelpuntzoeker
 Jog the head (red dot) to three points on the edge of a round part, pressing Here at each.	Beweeg de kop (rode stip) naar drie punten op de rand van een rond onderdeel en druk telkens op Hier.
 Here	Hier
 Move the head there	Kop daarheen bewegen
@@ -350,7 +350,7 @@ Bridges	Bruggen
 Gaps across the selected shapes, so stencil islands stay attached	Onderbrekingen door de gekozen vormen, zodat sjablooneilandjes vast blijven
 Add bridges	Bruggen toevoegen
 Circular Array	Cirkel-array
-Copies go round a point that far below the selection's centre, each turned to face it.	Kopieën draaien rond een punt zo ver onder het midden van de selectie, elk ernaartoe gedraaid.
+Copies go round a point that far below the selection's center, each turned to face it.	Kopieën draaien rond een punt zo ver onder het midden van de selectie, elk ernaartoe gedraaid.
 Copy Along Path	Kopiëren langs pad
 Turn each copy with the path	Elke kopie met het pad meedraaien
 Select the object and the path: the shape with the longest outline is the path. Copies are spread end to end (evenly round a closed path).	Kies het object en het pad: de vorm met de langste omtrek is het pad. Kopieën worden van begin tot eind verdeeld (gelijkmatig rond een gesloten pad).
@@ -403,7 +403,7 @@ e.g. 192.168.1.50 or fluidnc.local:23	bv. 192.168.1.50 of fluidnc.local:23
 Ruida address	Ruida-adres
 Ruida home corner	Ruida-thuishoek
 Galvo lens field	Galvo-lensveld
-Fibre	Fiber
+Fiber	Fiber
 CO2	CO2
 Galvo correction	Galvo-correctie
 Pick .cor file…	.cor-bestand kiezen…
@@ -551,15 +551,15 @@ Rotate 90° Left	90° naar links draaien
 Two-Point Rotate / Scale	Tweepunts draaien / schalen
 Rotate 90° Right	90° naar rechts draaien
 Distribute Across	Horizontaal verdelen
-Distribute Centres Across	Middens horizontaal verdelen
-Distribute Centres Up	Middens verticaal verdelen
+Distribute Centers Across	Middens horizontaal verdelen
+Distribute Centers Up	Middens verticaal verdelen
 Distribute Down	Verticaal verdelen
 Dock Together Across	Horizontaal aansluiten
 Dock Together Down	Verticaal aansluiten
 Same Width	Zelfde breedte
 Same Size	Zelfde grootte
 Same Height	Zelfde hoogte
-Centre on the Bed	Centreren op het bed
+Center on the Bed	Centreren op het bed
 Fit to the Bed (scale)	Passend op het bed (schalen)
 Move to the Laser's Position	Naar de laserpositie
 Nest on the Bed	Nesten op het bed
@@ -620,7 +620,7 @@ Picture…	Afbeelding…
 Home	Home
 Pause / Resume	Pauze / hervatten
 Print & Cut…	Printen & snijden…
-Centre Finder…	Middelpuntzoeker…
+Center Finder…	Middelpuntzoeker…
 Camera Overlay…	Camera-overlay…
 Save the Camera Capture…	Camera-opname opslaan…
 Galvo Lens Test Pattern	Galvo-lenstestpatroon
@@ -679,7 +679,7 @@ Hide the Fills	Vullingen verbergen
 Show the Fills	Vullingen tonen
 Shaded Fills	Gearceerde vullingen
 Solid Fills	Volle vullingen
-Show Millimetres	Millimeters tonen
+Show Millimeters	Millimeters tonen
 Show Inches	Inches tonen
 Show the Side Panel	Zijpaneel tonen
 Hide the Side Panel	Zijpaneel verbergen
@@ -688,11 +688,11 @@ Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio
 Nodes	Knooppunten
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Klik een vorm, sleep de punten; dubbelklik een segment om een punt toe te voegen; ⌫ verwijdert het gekozen punt
 Rectangle	Rechthoek
-Drag a rectangle (⇧ square, ⌥ from the centre)	Sleep een rechthoek (⇧ vierkant, ⌥ vanuit het midden)
+Drag a rectangle (⇧ square, ⌥ from the center)	Sleep een rechthoek (⇧ vierkant, ⌥ vanuit het midden)
 Ellipse	Ellips
-Drag an ellipse (⇧ circle, ⌥ from the centre)	Sleep een ellips (⇧ cirkel, ⌥ vanuit het midden)
+Drag an ellipse (⇧ circle, ⌥ from the center)	Sleep een ellips (⇧ cirkel, ⌥ vanuit het midden)
 Polygon	Veelhoek
-Drag from the centre out to a corner (⇧ 15° turns); sides and star in the Polygon box	Sleep vanuit het midden naar een hoek (⇧ draaien per 15°); zijden en ster in het veelhoekvenster
+Drag from the center out to a corner (⇧ 15° turns); sides and star in the Polygon box	Sleep vanuit het midden naar een hoek (⇧ draaien per 15°); zijden en ster in het veelhoekvenster
 Line	Lijn
 Click points (⇧ 15° steps); click the first point or press Enter to finish, Esc to drop it	Klik punten (⇧ stappen van 15°); klik het eerste punt of druk Enter om te stoppen, Esc om te verwerpen
 Measure	Meten
@@ -722,14 +722,14 @@ Language	Taal
 Reverse the wheel's zoom	Zoomrichting wiel omkeren
 inches	inch
 Shade the fills in the design	Vullingen in het ontwerp arceren
-Snap to points, middles and centres	Snappen aan punten, middens en centra
+Snap to points, middles and centers	Snappen aan punten, middens en centra
 follows the zoom	volgt de zoom
 Join loose ends on import (within 0.05 mm)	Losse uiteinden verbinden bij import (binnen 0.05 mm)
 Beginner mode (only the basic cut settings)	Beginnersmodus (alleen de basis-snij-instellingen)
 Automation: other programs may open files here (UDP 19840, this computer only)	Automatisering: andere programma's mogen hier bestanden openen (UDP 19840, alleen deze computer)
 Back to Select after drawing a shape	Terug naar Selecteren na tekenen van een vorm
 Crosshair across the canvas at the pointer	Dradenkruis over het canvas bij de aanwijzer
-Cross at the bed's centre	Kruis in het midden van het bed
+Cross at the bed's center	Kruis in het midden van het bed
 Show where the head last was after disconnecting	Laatste kop-positie tonen na verbreken
 Group what's imported	Geïmporteerde groeperen
 Put imports in the middle of the bed	Imports in het midden van het bed
@@ -753,12 +753,12 @@ Move the head	Kop bewegen
 Jog the head to where this point of the design should be, then Frame and Start.	Beweeg de kop naar waar dit punt van het ontwerp moet komen, dan Kader en Start.
 This point of the design goes to the saved user origin.	Dit punt van het ontwerp gaat naar de opgeslagen gebruikersoorsprong.
 bottom-left	linksonder
-bottom-centre	middenonder
+bottom-center	middenonder
 bottom-right	rechtsonder
 left	links
 right	rechts
 top-left	linksboven
-top-centre	middenboven
+top-center	middenboven
 top-right	rechtsboven
 No travel	Geen verplaatsingen
 Recent travel	Recente verplaatsingen
@@ -773,12 +773,12 @@ Cork	Kurk
 Cardboard	Karton
 Leather	Leer
 Slate	Leisteen
-Black anodised aluminium	Zwart geanodiseerd aluminium
+Black anodized aluminum	Zwart geanodiseerd aluminium
 Black acrylic	Zwart acryl
 Clear acrylic	Helder acryl
-Stainless steel (fibre)	RVS (fiber)
-Brass (fibre)	Messing (fiber)
-Black-painted metal (fibre)	Zwart gelakt metaal (fiber)
+Stainless steel (fiber)	RVS (fiber)
+Brass (fiber)	Messing (fiber)
+Black-painted metal (fiber)	Zwart gelakt metaal (fiber)
 Layer	Laag
 sub	sub
 Waiting…	Wachten…
@@ -815,7 +815,7 @@ Draw rectangles, ellipses, polygons, lines and text here. Select moves and sizes
 The bed	Het bed
 Your design sits on the laser's bed. Drag a shape to move it, a corner to resize it; pinch or scroll to zoom. Files and pictures can be dropped here.	Je ontwerp ligt op het bed van de laser. Sleep een vorm om te verplaatsen, een hoek om te schalen; knijp of scrol om te zoomen. Bestanden en afbeeldingen kun je hier neerzetten.
 Layers	Lagen
-Each colour is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Elke kleur is een laag met eigen instellingen: Lijn snijdt of kerft de omtrek, Vullen graveert de binnenkant, Beeld brandt afbeeldingen. Stel hier snelheid en vermogen in.
+Each color is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Elke kleur is een laag met eigen instellingen: Lijn snijdt of kerft de omtrek, Vullen graveert de binnenkant, Beeld brandt afbeeldingen. Stel hier snelheid en vermogen in.
 See the whole job in the order it runs, with the travel and the time. Press ▶ to play it.	Zie de hele taak in de volgorde waarin hij loopt, met verplaatsingen en tijd. Druk ▶ om af te spelen.
 Your laser	Je laser
 Connect your laser here, or the simulated one to try things out. Move the head and choose where the job starts.	Verbind hier je laser, of de gesimuleerde om dingen uit te proberen. Beweeg de kop en kies waar de taak begint.
@@ -887,7 +887,7 @@ On every tab: the laser and where its head is, the jog pad, Frame (traces the jo
 Position	Positie
 Speed and power now	Snelheid en vermogen nu
 Ruida (USB) or GRBL over USB: Connect, then pick the laser's port in the browser's list (Chrome, Edge, Brave). Ruida over the network needs GBurn Link on this computer (gburn.app/download/). The simulated laser runs any job here.	Ruida (USB) of GRBL via USB: Verbinden, kies dan de poort van de laser in de lijst van de browser (Chrome, Edge, Brave). Ruida via het netwerk vraagt GBurn Link op deze computer (gburn.app/download/). De gesimuleerde laser voert hier elke taak uit.
-Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fibre galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida-CO2-lasers (Thunder Nova, de meeste CO2-kasten): Ruida (USB) of Ruida (netwerk). GRBL-diodelasers: hun seriële poort. Fiber-galvo's (EZCAD2): Galvo (EZCAD2 USB). Zoeken zoekt voor je. De gesimuleerde laser voert elke taak uit zonder machine.
+Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fiber galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida-CO2-lasers (Thunder Nova, de meeste CO2-kasten): Ruida (USB) of Ruida (netwerk). GRBL-diodelasers: hun seriële poort. Fiber-galvo's (EZCAD2): Galvo (EZCAD2 USB). Zoeken zoekt voor je. De gesimuleerde laser voert elke taak uit zonder machine.
 Export .rd	.rd exporteren
 Choose your machine…	Kies je machine…
 Choose your machine	Kies je machine
@@ -935,7 +935,7 @@ The controller's acceleration (cut / engrave) is	De versnelling van de controlle
 top speed	topsnelheid
 UV	UV
 Invert power	Vermogen omkeren
-UV laser: its light is invisible. Wear glasses rated for 355 nm (fibre or green glasses don't protect) and keep the lid shut	UV-laser: het licht is onzichtbaar. Draag een bril voor 355 nm (fiber- of groene brillen beschermen niet) en houd de deksel dicht
+UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut	UV-laser: het licht is onzichtbaar. Draag een bril voor 355 nm (fiber- of groene brillen beschermen niet) en houd de deksel dicht
 Stock thickness	Materiaaldikte
 The xTool M1 burns where the design sits on the bed (Start from: Bed)	De xTool M1 brandt waar het ontwerp op het bed staat (Starten vanaf: Bed)
 No machine chosen	Geen machine gekozen
@@ -953,8 +953,8 @@ Fill+Line	Vullen+lijn
 Simulated laser	Gesimuleerde laser
 Ruida over USB (Thunder, most CO2)	Ruida via USB (Thunder, de meeste CO2)
 Ruida over the network	Ruida via het netwerk
-Fibre galvo over USB (EZCAD2: Thunder Aurora…)	Fiber-galvo via USB (EZCAD2: Thunder Aurora…)
-Simulated fibre galvo	Gesimuleerde fiber-galvo
+Fiber galvo over USB (EZCAD2: Thunder Aurora…)	Fiber-galvo via USB (EZCAD2: Thunder Aurora…)
+Simulated fiber galvo	Gesimuleerde fiber-galvo
 K40 over USB (M2 / M3 Nano board)	K40 via USB (M2 / M3 Nano-bord)
 Simulated K40	Gesimuleerde K40
 xTool M1 over USB network (older firmware)	xTool M1 via USB-netwerk (oudere firmware)
@@ -1022,7 +1022,7 @@ Select the shapes, Draw › Shapes Library… › My art, type a name, Save the 
 Repeat a shape along a line	Een vorm langs een lijn herhalen
 Select the shape and a line or curve, Arrange › Copy Along Path: how many copies, turned with the path or not. The longest selected outline is the path.	Selecteer de vorm en een lijn of curve, Schikken › Kopiëren langs pad: hoeveel kopieën, wel of niet meegedraaid met het pad. De langste geselecteerde omtrek is het pad.
 Line up or repeat shapes	Vormen uitlijnen of herhalen
-Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Schikken › Uitlijnen (links, midden, rechts, boven, midden, onder) en Verdelen lijnen de selectie uit; Raster-array herhaalt haar in kolommen en rijen met een tussenruimte.
+Arrange › Align (left, center, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Schikken › Uitlijnen (links, midden, rechts, boven, midden, onder) en Verdelen lijnen de selectie uit; Raster-array herhaalt haar in kolommen en rijen met een tussenruimte.
 Make live copies (virtual array)	Levende kopieën maken (virtuele array)
 Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.	Selecteer de vormen, Schikken › Virtuele array…: kolommen, rijen en tussenruimtes. De kopieën volgen het origineel als je het wijzigt of verplaatst en branden als echte vormen. Open het opnieuw met een kopie geselecteerd om bij te werken, Kopieën echt maken of Verwijderen.
 Clean up an imported drawing	Een geïmporteerde tekening opschonen
@@ -1030,19 +1030,19 @@ Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join O
 Pack parts onto the material	Onderdelen op het materiaal schikken
 Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	Schikken › Nesten › Nesten op vorm schikt de selectie (of alles) op omtrek: delen grijpen in de holtes van andere, en gelijke delen haken per twee in elkaar. 'Nesten op vorm over pagina's' zet de rest op nieuwe pagina's. 'Nesten op het bed' schikt op kaders, in rijen. Groepen en gaten blijven bij hun deel.
 Add text	Tekst toevoegen
-T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T opent het tekstvak: woorden (meerdere regels), hoogte, lettertype (elk lettertype op deze computer, of Lettertypebestand…), letterafstand, regelafstand, uitlijning. De letters komen gegroepeerd op de huidige laag, gecentreerd in de weergave; selecteer ze en Tekst bewerken… om de woorden later te wijzigen.
+T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centerd on the view, grouped; select them and Edit text… to change the words later.	T opent het tekstvak: woorden (meerdere regels), hoogte, lettertype (elk lettertype op deze computer, of Lettertypebestand…), letterafstand, regelafstand, uitlijning. De letters komen gegroepeerd op de huidige laag, gecentreerd in de weergave; selecteer ze en Tekst bewerken… om de woorden later te wijzigen.
 Merge names from a spreadsheet (CSV)	Namen uit een spreadsheet (CSV) samenvoegen
 Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.	Tekstvak › Gegevensbestand (CSV)… (of sleep een .csv op het canvas): de eerste rij geeft de kolommen een naam. Typ {name} (elke kolom) in een tekst; ◀ ▶ kiezen de rij; elke Start brandt de huidige rij en gaat naar de volgende.
 Text on a path, serial numbers, dates	Tekst op een pad, serienummers, datums
 Select a line or closed shape, open the Text box (T) and tick “Along the selected shape”. Type {n} for a serial number ({n:4} zero-padded), {date} or {time}: every Start stamps the current number and counts up (the next number is in the Text box).	Selecteer een lijn of gesloten vorm, open het tekstvak (T) en vink „Langs de gekozen vorm” aan. Typ {n} voor een serienummer ({n:4} aangevuld met nullen), {date} of {time}: elke Start stempelt het huidige nummer en telt op (het volgende nummer staat in het tekstvak).
 Put text round a circle	Tekst rond een cirkel zetten
-Select the circle (or any shape), open Text, tick Along the selected shape: the text centres on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Selecteer de cirkel (of een andere vorm), open Tekst, vink Langs de gekozen vorm aan: de tekst centreert bovenaan, aan de buitenkant. Vink binnen aan voor tekst onderaan aan de binnenkant van de cirkel; verschoven % schuift hem rond.
+Select the circle (or any shape), open Text, tick Along the selected shape: the text centers on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Selecteer de cirkel (of een andere vorm), open Tekst, vink Langs de gekozen vorm aan: de tekst centreert bovenaan, aan de buitenkant. Vink binnen aan voor tekst onderaan aan de binnenkant van de cirkel; verschoven % schuift hem rond.
 Bend text into an arc	Tekst in een boog buigen
 Select the text or shapes, Shapes › Bend / Taper…: Bend is the arc in degrees (180 = a half circle, − bends the other way), Top width narrows or widens the top for a tapered cup. Number boxes take sums too: 100/3, 2in + 5mm.	Selecteer de tekst of vormen, Vormen › Buigen / taps…: Buigen is de boog in graden (180 = een halve cirkel, − buigt de andere kant op), Breedte boven versmalt of verbreedt de bovenkant voor een taps toelopende beker. Getalvakken nemen ook sommen aan: 100/3, 2in + 5mm.
 Make a QR code or barcode	Een QR-code of barcode maken
 Draw › QR Code / Barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar or Interleaved 2 of 5; the text and a size. It lands on the current layer as squares or bars (engrave with Fill). Test-scan a burnt one.	Tekenen › QR-code / barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar of Interleaved 2 of 5; de tekst en een maat. Hij komt op de huidige laag als vierkantjes of streepjes (graveer met Vullen). Scan een gebrande ter controle.
 Engrave a picture	Een afbeelding graveren
-Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. Set its size in the panel; on the layer pick the image mode (dither, ordered, greyscale), the line interval (DPI), negative and overscan.	Tekenen › Afbeelding (of sleep een PNG / JPEG op het canvas): hij komt op een Beeld-laag. Stel de maat in het paneel in; kies op de laag de beeldmodus (dither, geordend, grijstinten), de lijnafstand (DPI), negatief en overscan.
+Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. It comes in at the size its file gives it (DPI), else 100 mm wide. Set its size in the panel; on the layer pick the image mode (dither, ordered, grayscale), the line interval (DPI), negative and overscan.	Tekenen › Afbeelding (of sleep een PNG / JPEG op het canvas): hij komt op een Beeld-laag. Hij komt binnen op de maat uit het bestand (DPI), anders 100 mm breed. Stel de maat in het paneel in; kies op de laag de beeldmodus (dither, geordend, grijstinten), de lijnafstand (DPI), negatief en overscan.
 Adjust a picture	Een afbeelding aanpassen
 Select the picture: Brightness, Contrast and Gamma sliders apply before the dither; Negative is on the layer.	Selecteer de afbeelding: de schuifjes Helderheid, Contrast en Gamma werken vóór het ditheren; Negatief staat op de laag.
 Turn a picture into vectors	Een afbeelding omzetten naar vectoren
@@ -1053,8 +1053,8 @@ Cut a photo to a shape	Een foto bijsnijden op een vorm
 Select the picture and a closed shape over it (a circle, a heart), Draw › Cut the Picture to the Shape: outside the shape goes white (not burnt).	Selecteer de afbeelding en een gesloten vorm erover (een cirkel, een hart), Tekenen › Afbeelding bijsnijden op vorm: buiten de vorm wordt wit (niet gebrand).
 Engrave shapes as a picture	Vormen als afbeelding graveren
 Select closed shapes, Draw › Turn Shapes into a Picture: they become a picture on the Image layer at its line interval, so its dither applies.	Selecteer gesloten vormen, Tekenen › Vormen omzetten naar afbeelding: ze worden een afbeelding op de Beeld-laag met haar lijnafstand, zodat haar dither geldt.
-Engrave a relief (3D) on a fibre laser	Een reliëf (3D) graveren met een fiberlaser
-Put a greyscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Zet een grijstintenafbeelding op een Beeld-laag, Beeldmodus › 3D-lagen, en Passes = het aantal diepteniveaus (10–30). Elke pass brandt alles wat donkerder is dan zijn niveau, dus de donkerste delen krijgen elke pass en gaan het diepst.
+Engrave a relief (3D) on a fiber laser	Een reliëf (3D) graveren met een fiberlaser
+Put a grayscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Zet een grijstintenafbeelding op een Beeld-laag, Beeldmodus › 3D-lagen, en Passes = het aantal diepteniveaus (10–30). Elke pass brandt alles wat donkerder is dan zijn niveau, dus de donkerste delen krijgen elke pass en gaan het diepst.
 Cut, score or engrave	Snijden, rillen of graveren
 Each layer has a mode: Line follows the outline (cut or score), Fill scans the inside (engrave). Click a layer to work on it. The arrow on its row lists its groups and shapes: drag one onto another layer to move it there.	Elke laag heeft een modus: Lijn volgt de omtrek (snijden of ritsen), Vulling scant de binnenkant (graveren). Klik op een laag om erop te werken. De pijl op de rij toont de groepen en vormen: sleep er een naar een andere laag om die daarheen te verplaatsen.
 Set speed and power	Snelheid en vermogen instellen
@@ -1064,7 +1064,7 @@ On the layer's row: the eye shows or hides it in the design (hidden shapes can't
 Edit every layer setting in one window	Alle laaginstellingen in één venster bewerken
 The settings button on the layer's row, or Laser › Cut Settings Editor.	De instellingenknop op de rij van de laag, of Laser › Editor voor snij-instellingen.
 See the kerf	De kerf zien
-A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.	Een Lijn-laag met een kerf toont de verschoven omtrek gestippeld op het canvas: wat het midden van de straal zal volgen.
+A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's center will follow.	Een Lijn-laag met een kerf toont de verschoven omtrek gestippeld op het canvas: wat het midden van de straal zal volgen.
 Kerf, tabs and cut order	Kerf, bruggetjes en snijvolgorde
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	Op een Lijn-laag: Kerf vergroot (+) of verkleint (−) de snede met de halve straal; Bruggetjes laat bruggen staan zodat onderdelen op hun plek blijven; Binnen eerst snijdt gaten vóór de omtrekken.
 Change the cut order	De snijvolgorde wijzigen
@@ -1092,15 +1092,15 @@ Machine Settings › Shared edges: cut once. Where two shapes on a Line layer sh
 Switch between my lasers	Wisselen tussen mijn lasers
 Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.	Laser › Machine-instellingen: stel een machine in, typ de naam en druk op Opslaan als nieuwe machine; stel de volgende op dezelfde manier in. Kies een machine bovenaan de Machine-instellingen of in de Laser-tab (niet verbonden). De machine in gebruik bewaart elke wijziging.
 Change the bed (work area)	Het bed (werkgebied) wijzigen
-Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.	Klik op leeg canvas (niets geselecteerd): de Bed-kaart in het paneel heeft de machine (Thunder Nova 63, galvo-lenzen…) of elke maat, waar het ontwerp erop ligt, Ontwerp centreren.
+Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Center the design.	Klik op leeg canvas (niets geselecteerd): de Bed-kaart in het paneel heeft de machine (Thunder Nova 63, galvo-lenzen…) of elke maat, waar het ontwerp erop ligt, Ontwerp centreren.
 Set the bed size and travel speed	Bedmaat en verplaatssnelheid instellen
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	Laser › Machine-instellingen: bed, verplaatssnelheid en versnelling (de tijdschatting), S voor vol vermogen ($30), baudrate, M4 / M3.
-Run a fibre / galvo marker (EZCAD2)	Een fiber- / galvo-markeerder gebruiken (EZCAD2)
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	Laser › Machine-instellingen: de maat van het lensveld en het EZCAD-correctiebestand .cor voor je lens (vraag het de fabrikant; het stelt ook het veld in), fiber- of CO2-bron. Kies „Fiber-galvo via USB (EZCAD2: Thunder Aurora…)” en Verbinden (Windows heeft de WinUSB-driver nodig). Lagen krijgen een frequentie (kHz) en MOPA-pulsbreedte. Het ontwerp wordt in het veld gecentreerd. Kader laat de rode pointer lopen; Start markeert.
+Run a fiber / galvo marker (EZCAD2)	Een fiber- / galvo-markeerder gebruiken (EZCAD2)
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fiber or CO2 source. Pick “Fiber galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centerd on the field. Frame runs the red pointer; Start marks.	Laser › Machine-instellingen: de maat van het lensveld en het EZCAD-correctiebestand .cor voor je lens (vraag het de fabrikant; het stelt ook het veld in), fiber- of CO2-bron. Kies „Fiber-galvo via USB (EZCAD2: Thunder Aurora…)” en Verbinden (Windows heeft de WinUSB-driver nodig). Lagen krijgen een frequentie (kHz) en MOPA-pulsbreedte. Het ontwerp wordt in het veld gecentreerd. Kader laat de rode pointer lopen; Start markeert.
 Run a Ruida / Thunder CO2 laser	Een Ruida- / Thunder-CO2-laser gebruiken
 Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	Laser › Machine-instellingen: het netwerkadres van de controller en de home-hoek (Thunder: linksachter), kies dan „Ruida via het netwerk” en Verbinden. Home, joggen, Kader (straal uit), Start, Pauze, Stop werken zoals bij GRBL. Start in de browser eerst GBurn Link op deze computer (gburn.app/download/). Geen netwerk? Bestand › Exporteren › Ruida (.rd) en voer het bestand uit vanaf een USB-stick.
 Use the galvo on Windows	De galvo onder Windows gebruiken
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	De driver van EZCAD2 en die van GBurn kunnen de kaart niet allebei bezitten. Sluit EZCAD2, start Zadig (zadig.akeo.ie), Options › List All Devices, kies USBLMCV2 (9588 9899), WinUSB, Replace Driver. Dan Fiber-galvo via USB › Verbinden. Terug: verwijder het apparaat met de driver in Apparaatbeheer en installeer die van EZCAD2 opnieuw. Linux: een udev-regel voor 9588:9899 (gburn.app/docs/connect/).
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fiber galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	De driver van EZCAD2 en die van GBurn kunnen de kaart niet allebei bezitten. Sluit EZCAD2, start Zadig (zadig.akeo.ie), Options › List All Devices, kies USBLMCV2 (9588 9899), WinUSB, Replace Driver. Dan Fiber-galvo via USB › Verbinden. Terug: verwijder het apparaat met de driver in Apparaatbeheer en installeer die van EZCAD2 opnieuw. Linux: een udev-regel voor 9588:9899 (gburn.app/docs/connect/).
 Correct a galvo lens without a .cor file	Een galvo-lens corrigeren zonder .cor-bestand
 Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	Laser › Tests › Galvo-lenstestpatroon voegt een vierkant toe op 80 % van het veld; markeer het op laag vermogen en meet het. Te klein: verhoog Schalen. Zijden naar binnen gebogen: verhoog Bolling; naar buiten: verlaag haar. Boven breder dan onder: verlaag Trapezium X. Scheef: Scheeftrekken. Machine-instellingen › Galvo; markeer opnieuw tot de maat klopt.
 Connect a GRBL laser over Wi-Fi or Ethernet	Een GRBL-laser verbinden via wifi of ethernet
@@ -1118,23 +1118,23 @@ Laser › Machine Settings › Macros: + Macro, a name and the lines to send. Th
 Find the spot (Fire)	De plek vinden (Vuren)
 Machine Settings › Fire button, then Fire in the Laser panel: a short low-power pulse (GRBL). Eye protection on. Ruida: the Pulse key on the machine.	Machine-instellingen › Vuurknop, dan Vuren in het laserpaneel: een korte puls op laag vermogen (GRBL). Laserbril op. Ruida: de Pulse-toets op de machine.
 Choose where the laser starts	Kiezen waar de laser begint
-Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Laserpaneel › Starten vanaf: Bed (absoluut) = het ontwerp brandt waar het op het bed ligt; Huidige positie = het begint waar de kop nu is (LightBurns Current Position) (kies de taakoorsprong in het 3 × 3-raster: welke hoek, rand of het midden); Gebruikersoorsprong = een opgeslagen plek (Oorsprong zetten). Een oranje kruis toont de taakoorsprong op het canvas.
+Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the center); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Laserpaneel › Starten vanaf: Bed (absoluut) = het ontwerp brandt waar het op het bed ligt; Huidige positie = het begint waar de kop nu is (LightBurns Current Position) (kies de taakoorsprong in het 3 × 3-raster: welke hoek, rand of het midden); Gebruikersoorsprong = een opgeslagen plek (Oorsprong zetten). Een oranje kruis toont de taakoorsprong op het canvas.
 Set a user origin	Een gebruikersoorsprong zetten
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	Jog de kop naar de plek en druk op Oorsprong zetten (laserpaneel), of rechtsklik op het canvas › Gebruikersoorsprong hier zetten. Machine-instellingen › Starten vanaf › Gebruikersoorsprong legt het oorsprongspunt van de taak daar.
 Start the job where the head is	De taak starten waar de kop is
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	Laser › Machine-instellingen › Starten vanaf: Huidige positie, met een taakoorsprong (linksonder, midden…). Jog de kop naar die plek op het materiaal en Start.
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, center…). Jog the head to that spot on the material and Start.	Laser › Machine-instellingen › Starten vanaf: Huidige positie, met een taakoorsprong (linksonder, midden…). Jog de kop naar die plek op het materiaal en Start.
 Frame the job	De taak kaderen
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	Kader volgt de omtrek van het ontwerp (of de selectie) met de straal uit, zodat je het materiaal kunt plaatsen.
 Burn the design	Het ontwerp branden
 Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.	Start verstuurt de taak. Pauze / hervatten (spatie) en Stop staan altijd in het paneel; Stop reset de controller.
 See the order and the time	De volgorde en de tijd bekijken
-P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.	P toont een voorbeeld van de taak: banen in hun laagkleuren, verplaatsingen gestippeld, een tijdschatting uit je machine-instellingen.
+P previews the job: strokes in their layer colors, travel dashed, a time estimate from your machine settings.	P toont een voorbeeld van de taak: banen in hun laagkleuren, verplaatsingen gestippeld, een tijdschatting uit je machine-instellingen.
 Simulate the job	De taak simuleren
 In Preview, ▶ plays the job at 1×, 4× or 16× real time: the head moves along the strokes, travel dashed, the clock and the stroke count above. Drag the slider to any moment.	In Voorbeeld speelt ▶ de taak af op 1×, 4× of 16× echte tijd: de kop beweegt langs de banen, verplaatsingen gestippeld, de klok en het aantal banen erboven. Sleep de schuif naar elk moment.
 Watch the job (simulation)	De taak bekijken (simulatie)
 Preview (P, or the switch at the top) shows the job; the bar under the canvas plays it. Speed − / + steps from ¼× to 256× real time (the slider goes in between); drag the long slider to any moment.	Voorbeeld (P, of de schakelaar bovenaan) toont de taak; de balk onder het canvas speelt hem af. Snelheid − / + stapt van ¼× tot 256× echte tijd (de schuif gaat ertussen); sleep de lange schuif naar elk moment.
 See how it might look on wood	Zien hoe het op hout zou kunnen ogen
-Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodised aluminium, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Voorbeeld › de laatste lijst van de balk: Berkenmultiplex, Esdoorn, Kersen, Notenhout, Bamboe, MDF, Kurk, Karton, Leer, Leisteen, geanodiseerd aluminium, acryl. Vullingen verschijnen als volle vlakken, donkerder waar het vermogen hoog is voor de snelheid. Een ruwe gids: doe een Materiaaltest op het echte materiaal.
+Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodized aluminum, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Voorbeeld › de laatste lijst van de balk: Berkenmultiplex, Esdoorn, Kersen, Notenhout, Bamboe, MDF, Kurk, Karton, Leer, Leisteen, geanodiseerd aluminium, acryl. Vullingen verschijnen als volle vlakken, donkerder waar het vermogen hoog is voor de snelheid. Een ruwe gids: doe een Materiaaltest op het echte materiaal.
 Burn only part of the design	Slechts een deel van het ontwerp branden
 Select the shapes and tick “Burn only the selected shapes” in the Laser panel; Frame follows the selection too. Machine Settings › Frame: the box or the outline (hull).	Selecteer de vormen en vink „Alleen gekozen vormen branden” aan in het laserpaneel; Kader volgt dan ook de selectie. Machine-instellingen › Kader: het kader of de omtrek (omhulling).
 Burn one part where the head is	Eén onderdeel branden waar de kop is
@@ -1155,8 +1155,8 @@ Line up on a photo of the bed	Uitlijnen op een foto van het bed
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	Tekenen › Achtergrondfoto: een afbeelding op een laag die nooit brandt. Pas maat en plek aan het bed of het object aan, vergrendel hem (⌘L), ontwerp erbovenop.
 Cut round a printed sheet (Print & Cut)	Rond een geprint vel snijden (Printen & snijden)
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	Laser › Printen & snijden: zet twee markeringen in het ontwerp (kleine kruisjes of cirkels bij tegenoverliggende hoeken), print het, leg het vel op het bed. Selecteer markering 1, Selectie gebruiken; hetzelfde voor markering 2. Jog de laser op de echte markering 1, druk op Laser staat erop; hetzelfde voor markering 2. Uitlijnen draait en verplaatst het hele ontwerp op het vel. Kader om te controleren, dan Start.
-Find the centre of a round part	Het midden van een rond onderdeel vinden
-Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	Laser › Camera en uitlijning › Middelpuntzoeker…: jog de kop naar drie punten op de rand van het onderdeel en druk telkens op Hier; hij toont het midden en de diameter. Kop daarheen bewegen, of zet daar de gebruikersoorsprong en start vanaf de gebruikersoorsprong.
+Find the center of a round part	Het midden van een rond onderdeel vinden
+Laser › Camera and alignment › Center Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the center and diameter. Move the head there, or set the user origin there and Start from the user origin.	Laser › Camera en uitlijning › Middelpuntzoeker…: jog de kop naar drie punten op de rand van het onderdeel en druk telkens op Hier; hij toont het midden en de diameter. Kop daarheen bewegen, of zet daar de gebruikersoorsprong en start vanaf de gebruikersoorsprong.
 User Manual	Gebruikershandleiding
 Search: power, text, connect, frame…	Zoeken: vermogen, tekst, verbinden, kader…
 Work area	Werkgebied
@@ -1179,7 +1179,7 @@ Variables…	Variabelen…
 Name a size, then type the name in any size box (X, Y, W, H, text height…). Sums and units work: gap * 2 + 1in. Saved with the design.	Geef een maat een naam en typ die naam in elk maatveld (X, Y, B, H, teksthoogte…). Sommen en eenheden werken: gap * 2 + 1in. Wordt met het ontwerp opgeslagen.
 not a size	geen maat
 Add a variable	Variabele toevoegen
-Favourites	Favorieten
+Favorites	Favorieten
 Download a Copy (.gburn)…	Een kopie downloaden (.gburn)…
 Remove the layer	De laag verwijderen
 Appearance	Weergave
@@ -1218,7 +1218,7 @@ Dark wood (walnut, cherry)	Donker hout (walnoot, kersen)
 Leather, cork	Leer, kurk
 Cardboard, paper	Karton, papier
 Slate, painted tile	Leisteen, geverfde tegel
-Anodised aluminium	Geanodiseerd aluminium
+Anodized aluminum	Geanodiseerd aluminium
 Glass, mirror, acrylic	Glas, spiegel, acryl
 Nothing on this layer yet	Nog niets op deze laag
 Aligning to: the Shape Picked First	Uitlijnen op: de eerst gekozen vorm
@@ -1231,7 +1231,7 @@ Measure the lens	Lens opmeten
 Click 4 or more points along a straight edge near the photo's side, then Next edge. Two or three edges, spread out, work best.	Klik 4 of meer punten langs een rechte rand dicht bij de zijkant van de foto, dan Volgende rand. Twee of drie verspreide randen werken het best.
 Next edge	Volgende rand
 Work out the bend	Kromming berekenen
-Laser greyed out? Ask us to support it	Laser grijs? Vraag ons om ondersteuning
+Laser grayed out? Ask us to support it	Laser grijs? Vraag ons om ondersteuning
 K40 power	K40-vermogen
 set by the layer's power (pulses)	volgens het vermogen van de laag (pulsen)
 Ask Us to Support My Laser…	Ondersteuning voor mijn laser vragen…
@@ -1315,11 +1315,11 @@ A copy of this sub-layer, right after it	Een kopie van deze sublaag, er direct a
 Run this sub-layer earlier	Deze sublaag eerder uitvoeren
 Run this sub-layer later	Deze sublaag later uitvoeren
 Copy this layer's cut settings, to paste onto another layer	De snij-instellingen van deze laag kopiëren, om op een andere laag te plakken
-This layer takes the copied cut settings (keeps its name and colour)	Deze laag neemt de gekopieerde snij-instellingen over (naam en kleur blijven)
+This layer takes the copied cut settings (keeps its name and color)	Deze laag neemt de gekopieerde snij-instellingen over (naam en kleur blijven)
 New layers of this mode start with these settings	Nieuwe lagen in deze modus beginnen met deze instellingen
 Back to the default settings for this mode	Terug naar de standaardinstellingen voor deze modus
 Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: het vermogen in hoeken, waar de kop afremt; 0 = hetzelfde als Vermogen
-Galvo (fibre) pulse frequency	Pulsfrequentie van de galvo (fiber)
+Galvo (fiber) pulse frequency	Pulsfrequentie van de galvo (fiber)
 MOPA pulse width, ns (0 = the source's own)	MOPA-pulsbreedte, ns (0 = die van de bron)
 Space between scan lines, and the same as dots per inch	Ruimte tussen de scanlijnen, en hetzelfde als punten per inch
 Which head of a two-head Ruida burns this layer (the other gets no power)	Welke kop van een Ruida met twee koppen deze laag brandt (de andere krijgt geen vermogen)
@@ -1366,7 +1366,7 @@ Outlines burnt round the edge after the fill, each a gap further in: a clean edg
 Keep the hatch this far inside the edge	De arcering zo ver binnen de rand houden
 The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	De vullijnen stoppen zo ver binnen de rand (binnen de laatste lus): geen verbrande rand waar ze keren
 A second set of lines at 90°	Een tweede set lijnen op 90°
-Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	Vermogen loopt op van Min. vermogen aan elke rand tot vol zo ver naar binnen: schuine schouders voor rubberstempels. GRBL en de galvo (fiber); 0 = uit
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fiber); 0 = off	Vermogen loopt op van Min. vermogen aan elke rand tot vol zo ver naar binnen: schuine schouders voor rubberstempels. GRBL en de galvo (fiber); 0 = uit
 Scales the selection about the anchor	Schaalt de selectie rond het ankerpunt
 Turns the selection about the anchor	Draait de selectie rond het ankerpunt
 Skews the selection about the anchor	Trekt de selectie scheef rond het ankerpunt
@@ -1415,9 +1415,9 @@ Take the job origin from the selected shapes' box (with Burn only the selected s
 The selection's width × height	Breedte × hoogte van de selectie
 Remove This Page	Deze pagina verwijderen
 This page's name	Naam van deze pagina
-Switch between millimetres and inches	Wisselen tussen millimeters en inches
+Switch between millimeters and inches	Wisselen tussen millimeters en inches
 Send this problem to GBurn with the details filled in	Dit probleem naar GBurn sturen met de gegevens ingevuld
-Right-click: favourite / hide	Rechtsklik: favoriet / verbergen
+Right-click: favorite / hide	Rechtsklik: favoriet / verbergen
 Use a .ttf / .otf file (or drop one on the canvas)	Een .ttf- / .otf-bestand gebruiken (of sleep er een op het canvas)
 Extra space between letters, % of the height	Extra ruimte tussen letters, % van de hoogte
 Line to line, × the height	Regel tot regel, × de hoogte
@@ -1452,8 +1452,8 @@ A photo of the bed from above (a phone works)	Een foto van het bed van bovenaf (
 A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Een groothoekcamera buigt rechte lijnen: verschuif dit tot de randen van het bed recht zijn (− voor tonvormig), en plaats dan opnieuw
 Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Klik langs randen die recht zijn op het bed (rails, een liniaal, de rand van de honingraat) en GBurn berekent de buiging
 How many, the original counted	Hoeveel, het origineel meegeteld
-The point they turn round (blank = the selection's own centre: they pile up, so type one)	Het punt waar ze omheen draaien (leeg = het midden van de selectie zelf: dan stapelen ze, dus typ er een)
-The centre of the selected shape(s) is the mark	Het midden van de gekozen vorm(en) is het merkteken
+The point they turn round (blank = the selection's own center: they pile up, so type one)	Het punt waar ze omheen draaien (leeg = het midden van de selectie zelf: dan stapelen ze, dus typ er een)
+The center of the selected shape(s) is the mark	Het midden van de gekozen vorm(en) is het merkteken
 Jog the red dot / head onto this mark on the sheet first (Laser panel)	Jog eerst de rode stip / kop naar dit merkteken op de plaat (Laserpaneel)
 Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Klik op het merkteken waar de camera-overlay het toont (eerst Laser › Camera-overlay)
 Turn and move the whole design onto the sheet (undo puts it back)	Draai en verplaats het hele ontwerp op de plaat (ongedaan maken zet het terug)
@@ -1489,9 +1489,9 @@ Some UV sources mark harder at lower values: tick it when 10 % burns darker than
 EZCAD's .cor file for your lens	Het .cor-bestand van EZCAD voor je lens
 The head is mounted a quarter turn round: a mark's X runs along the machine's Y	De kop is een kwartslag gedraaid gemonteerd: de X van een markering loopt langs de Y van de machine
 The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	De uitgang van de kaart die met de rode pointer is verbonden (standaard bij EZCAD is 8). Laser › Pin rode pointer zoeken probeert ze een voor een
-Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Corrigeer voor een gebogen oppervlak: het ontwerp is het uitgerolde oppervlak, gecentreerd op de bovenste lijn van het object
+Correct for a curved surface: the design is the unrolled surface, centerd on the object's top line	Corrigeer voor een gebogen oppervlak: het ontwerp is het uitgerolde oppervlak, gecentreerd op de bovenste lijn van het object
 The object's diameter	De diameter van het object
-Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Spiegels tot het brandvlak: de focusafstand plus de lens tot het midden van de spiegels
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' center	Spiegels tot het brandvlak: de focusafstand plus de lens tot het midden van de spiegels
 Jump speed: the mirrors' speed with the beam off	Sprongsnelheid: de snelheid van de spiegels met de straal uit
 G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: een klauwplaat op een eigen A-as, in graden bewogen (grblHAL en andere 4-assige kaarten); uit = de rotary wordt in plaats van Y aangesloten
 Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Y-afstand die de controller nodig heeft voor één volle omwenteling (test: jog Y zover en het object draait precies één keer)
@@ -1519,8 +1519,8 @@ Drop the curve handles: straight lines meet here	De curvehandvatten weghalen: hi
 Give the point curve handles along its neighbours	Geef het punt curvehandvatten langs zijn buren
 Fold the jog pad and Start from away	Het jogpad en Starten vanaf inklappen
 Show the jog pad and Start from	Het jogpad en Starten vanaf tonen
-Not a favourite any more	Geen favoriet meer
-Favourite: keeps this machine at the top of the list	Favoriet: houdt deze machine boven aan de lijst
+Not a favorite any more	Geen favoriet meer
+Favorite: keeps this machine at the top of the list	Favoriet: houdt deze machine boven aan de lijst
 The laser this design is for (saved with it). Click to choose another.	De laser waarvoor dit ontwerp is (mee opgeslagen). Klik om een andere te kiezen.
 Pick your laser from the list: work area, controller and lens are filled in	Kies je laser uit de lijst: werkgebied, controller en lens worden ingevuld
 Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Brand het ontwerp OP DE ROTARY (Machine-instellingen › Rotary staat aan: Y draait de klauwplaat). Controleer eerst het materiaal, de focus en de ventilatie.
@@ -1544,7 +1544,7 @@ That photo couldn't be read	Die foto kon niet gelezen worden
 Click the four marks on the photo, in order	Klik de vier merktekens op de foto in volgorde aan
 {} isn't on this computer: variable text burns in Liberation Sans	{} staat niet op deze computer: variabele tekst brandt in Liberation Sans
 the clean-up passes burn	branden de nabrandpasses
-Greyscale burns	brandt grijstinten
+Grayscale burns	brandt grijstinten
 {} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): op een Ruida {} op het volle vermogen van de laag. {}
 Set Clean up every to 0	Zet Nabranden elke op 0
 Pick a dither, such as Stucki	Kies een dithering, zoals Stucki
@@ -1563,7 +1563,7 @@ Disconnect before switching machines	Verbreek de verbinding voordat je van machi
 Type a name for this machine first	Typ eerst een naam voor deze machine
 Saved this machine as “{}”: changes to it are kept as you make them	Deze machine opgeslagen als „{}”: wijzigingen worden bewaard terwijl je ze maakt
 Removed the machine “{}”	Machine „{}” verwijderd
-Snapping to points, middles and centres of shapes	Snappen op punten, middens en centra van vormen
+Snapping to points, middles and centers of shapes	Snappen op punten, middens en centra van vormen
 Object snap off	Objectsnap uit
 Opened {} from GCarve	{} geopend uit GCarve
 Select a picture first	Selecteer eerst een afbeelding
@@ -1817,7 +1817,7 @@ Nothing came out of the offset (too far inward?)	Er kwam niets uit de offset (te
 Type a radius	Typ een straal
 Nothing to trace: try the other threshold, or trace the light parts	Niets om over te trekken: probeer de andere drempel, of trek de lichte delen over
 Traced {} {} onto the Trace layer (grouped)	{} {} overgetrokken op de laag Trace (gegroepeerd)
-centre lines	middellijnen
+center lines	middellijnen
 Columns and rows are whole numbers, the gap a length	Kolommen en rijen zijn hele getallen, de tussenruimte een lengte
 Count is a whole number, the radius a length	Het aantal is een heel getal, de straal een lengte
 Every box needs a number	Elk vak heeft een getal nodig
@@ -1881,15 +1881,15 @@ Guide at {} = {}	Hulplijn op {} = {}
 Moved Δx {}, Δy {} (at {}, {})	Verplaatst Δx {}, Δy {} (op {}, {})
 Guide removed	Hulplijn verwijderd
 {} points picked	{} punten gekozen
-Crop cancelled	Bijsnijden geannuleerd
-Warp cancelled	Vervormen geannuleerd
+Crop canceled	Bijsnijden geannuleerd
+Warp canceled	Vervormen geannuleerd
 open path	open pad
 Sizes must be numbers (12, 1/2in, 30mm)	Maten moeten getallen zijn (12, 1/2in, 30mm)
 X and Y must be numbers (12, 1/2in, 30mm)	X en Y moeten getallen zijn (12, 1/2in, 30mm)
 A job is running, so the window stays open (⌘Q stops the job and quits)	Er loopt een taak, dus het venster blijft open (⌘Q stopt de taak en sluit)
 Not written: settings can't change during a job	Niet geschreven: instellingen kunnen niet veranderen tijdens een taak
 Saved the template “{}”	Sjabloon „{}” opgeslagen
-User origin set at the centre, {}, {}	Gebruikersoorsprong gezet in het midden, {}, {}
+User origin set at the center, {}, {}	Gebruikersoorsprong gezet in het midden, {}, {}
 Click mark {} on the camera image	Klik op merkteken {} op het camerabeeld
 Design lined up with the sheet: Frame to check, then Start	Ontwerp uitgelijnd op de plaat: controleer met Kader, dan Start
 Select the shapes to repeat first	Selecteer eerst de vormen om te herhalen
@@ -1941,7 +1941,7 @@ Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its
 Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	Taak door de laser gestopt ({} {}). Druk op Stop om hem te resetten, dan Home of Ontgrendelen
 xTool: the lid is open (close it to jog, frame or burn)	xTool: de klep is open (sluit haar om te joggen, te kaderen of te branden)
 xTool: FLAME ALARM	xTool: VLAMALARM
-The xTool cancelled the job: is the lid shut and the base / riser switch in place?	De xTool heeft de taak afgebroken: is de klep dicht en zit de onder- / verhogingsschakelaar op zijn plaats?
+The xTool canceled the job: is the lid shut and the base / riser switch in place?	De xTool heeft de taak afgebroken: is de klep dicht en zit de onder- / verhogingsschakelaar op zijn plaats?
 Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	Taak gestopt: de laser is vanzelf herstart (resetknop of een dip in de stroom). Voer Home uit, of controleer waar de kop is, vóór de volgende Start
 Job stopped by the laser: {}	Taak door de laser gestopt: {}
 Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	De lasermodus staat uit op de controller ($32=0): hoeken en beginpunten branden donkere stippen. Laser › Controller › GRBL-instellingen: zet $32 op 1
@@ -2007,7 +2007,7 @@ in from the beam	in vanaf de straal
 in (GRBL)	in (GRBL)
 A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Een raster van vakjes, elk op een eigen laag met de instellingen van de huidige laag en twee gewijzigde waarden. Brand het in het materiaal en lees de instellingen van het beste vakje af van zijn laag.
 Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Balken op de huidige laag (gebruik Vullen), met een stille zone van 10 balken aan elke kant. Bredere balken scannen makkelijker: 0.3 mm en meer op hout.
-Centre	Midden
+Center	Midden
 Closed path	Gesloten pad
 Distance (+ out, − in)	Afstand (+ naar buiten, − naar binnen)
 Dual Star	Dubbele ster
@@ -2035,7 +2035,7 @@ Round Corners	Hoeken afronden
 Smallest interval	Kleinste lijnafstand
 Square size	Vakjesgrootte
 Squares	Vakjes
-Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Vierkantjes op de huidige laag (gebruik Vullen). Kleiner dan een QR-code voor dezelfde tekst: serienummers op metalen onderdelen. Vierkantjes van 0.25 mm en meer met een fiberlaser.
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser.	Vierkantjes op de huidige laag (gebruik Vullen). Kleiner dan een QR-code voor dezelfde tekst: serienummers op metalen onderdelen. Vierkantjes van 0.25 mm en meer met een fiberlaser.
 Squares on the current layer (use Fill); the quiet zone is included in the size.	Vierkantjes op de huidige laag (gebruik Vullen); de stille zone zit bij de grootte inbegrepen.
 Start Z	Start-Z
 Steps	Stappen
@@ -2067,7 +2067,7 @@ Nesting	Nesten
 Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Niet genest: geen enkel deel past op het bed ({} × {}), er is niets verplaatst. Klopt de bedgrootte?
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Eén deel, dus er viel niets te verdelen (wat in een vorm ligt, gaat mee; selecteer alleen de delen)
 Nesting stopped: the design changed meanwhile	Nesten gestopt: het ontwerp is intussen veranderd
-Nesting cancelled: nothing was moved	Nesten geannuleerd: er is niets verplaatst
+Nesting canceled: nothing was moved	Nesten geannuleerd: er is niets verplaatst
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} delen in rijen genest, op hun kaders. Dichter: Schikken › Nesten › Nesten op vorm
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} delen op hun kaders genest; pasten niet: {} (nu rechts van het bed). Dichter: Schikken › Nesten › Nesten op vorm
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} gedownload. Dit is nu een eigen ontwerp; dat in je account blijft zoals het is

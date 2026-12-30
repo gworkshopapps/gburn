@@ -11,7 +11,7 @@ Delete	削除
 Open	開く
 Back to the start	最初に戻る
 Speed	速度
-Lines (by layer colour)	ライン(レイヤー色)
+Lines (by layer color)	ライン(レイヤー色)
 Start here	ここからスタート
 Save as a picture…	画像として保存…
 Corner radius	角の半径
@@ -48,7 +48,7 @@ Machine	マシン
 Size	サイズ
 Design	デザイン
 Part of the design is off the bed	デザインの一部がベッドからはみ出しています
-Centre the design	デザインを中央へ
+Center the design	デザインを中央へ
 Fit the view	表示に合わせる
 0,0 is the bed's front-left corner. With Start from › Bed the design burns where it sits here; the grid follows the zoom.	0,0 はベッドの左手前の角です。開始位置 › ベッドの場合、デザインはここに置いた位置で加工されます。グリッドはズームに合わせて変わります。
 + Sub-layer	+ サブレイヤー
@@ -290,7 +290,7 @@ Grid	グリッド
 Circle	円形
 Copies	コピー数
 Round X, Y	中心 X、Y
-centre	中心
+center	中心
 of it	から
 Live copies: change or move the original and they follow. They burn as real shapes.	ライブコピー:元を変更・移動すると追従します。実際の図形として加工されます。
 Make the copies real	コピーを実体化
@@ -301,7 +301,7 @@ Top width	上の幅
 % of the bottom	% 下に対して
 Apply to the selection	選択範囲に適用
 Text in an arc, labels for tapered cups. Curves become fine lines.	円弧状の文字、テーパーカップのラベルに。曲線は細かい線になります。
-Centre Finder	中心検出
+Center Finder	中心検出
 Jog the head (red dot) to three points on the edge of a round part, pressing Here at each.	ヘッド(赤い点)を円形部品の縁の 3 点へ動かし、それぞれで「ここ」を押します。
 Here	ここ
 Move the head there	ヘッドをそこへ移動
@@ -350,7 +350,7 @@ Bridges	ブリッジ
 Gaps across the selected shapes, so stencil islands stay attached	選択図形を横切る隙間。ステンシルの島が離れません
 Add bridges	ブリッジを追加
 Circular Array	円形配列
-Copies go round a point that far below the selection's centre, each turned to face it.	選択範囲の中心からその距離だけ下の点を中心にコピーを並べ、それぞれ中心を向けます。
+Copies go round a point that far below the selection's center, each turned to face it.	選択範囲の中心からその距離だけ下の点を中心にコピーを並べ、それぞれ中心を向けます。
 Copy Along Path	パスに沿ってコピー
 Turn each copy with the path	各コピーをパスに合わせて回転
 Select the object and the path: the shape with the longest outline is the path. Copies are spread end to end (evenly round a closed path).	オブジェクトとパスを選択します:輪郭が最も長い図形がパスです。コピーは端から端まで配置されます(閉じたパスでは均等に一周)。
@@ -403,7 +403,7 @@ e.g. 192.168.1.50 or fluidnc.local:23	例:192.168.1.50 または fluidnc.local:2
 Ruida address	Ruida アドレス
 Ruida home corner	Ruida 原点の角
 Galvo lens field	ガルバノレンズ範囲
-Fibre	ファイバー
+Fiber	ファイバー
 CO2	CO2
 Galvo correction	ガルバノ補正
 Pick .cor file…	.cor ファイルを選択…
@@ -551,15 +551,15 @@ Rotate 90° Left	左に 90° 回転
 Two-Point Rotate / Scale	2 点で回転 / 拡大縮小
 Rotate 90° Right	右に 90° 回転
 Distribute Across	横に均等配置
-Distribute Centres Across	中心を横に均等配置
-Distribute Centres Up	中心を縦に均等配置
+Distribute Centers Across	中心を横に均等配置
+Distribute Centers Up	中心を縦に均等配置
 Distribute Down	縦に均等配置
 Dock Together Across	横に隙間なく並べる
 Dock Together Down	縦に隙間なく並べる
 Same Width	幅を揃える
 Same Size	サイズを揃える
 Same Height	高さを揃える
-Centre on the Bed	ベッドの中央へ
+Center on the Bed	ベッドの中央へ
 Fit to the Bed (scale)	ベッドに合わせる(拡大縮小)
 Move to the Laser's Position	レーザーの位置へ移動
 Nest on the Bed	ベッドにネスティング
@@ -620,7 +620,7 @@ Picture…	画像…
 Home	原点復帰
 Pause / Resume	一時停止 / 再開
 Print & Cut…	印刷してカット…
-Centre Finder…	中心検出…
+Center Finder…	中心検出…
 Camera Overlay…	カメラオーバーレイ…
 Save the Camera Capture…	カメラ画像を保存…
 Galvo Lens Test Pattern	ガルバノレンズテストパターン
@@ -679,7 +679,7 @@ Hide the Fills	塗りを隠す
 Show the Fills	塗りを表示
 Shaded Fills	塗りを網掛け
 Solid Fills	塗りをべた塗り
-Show Millimetres	ミリメートル表示
+Show Millimeters	ミリメートル表示
 Show Inches	インチ表示
 Show the Side Panel	サイドパネルを表示
 Hide the Side Panel	サイドパネルを隠す
@@ -688,11 +688,11 @@ Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio
 Nodes	ノード
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	図形をクリックして点をドラッグ、セグメントをダブルクリックで点を追加、⌫ で選択した点を削除
 Rectangle	長方形
-Drag a rectangle (⇧ square, ⌥ from the centre)	長方形をドラッグ(⇧ 正方形、⌥ 中心から)
+Drag a rectangle (⇧ square, ⌥ from the center)	長方形をドラッグ(⇧ 正方形、⌥ 中心から)
 Ellipse	楕円
-Drag an ellipse (⇧ circle, ⌥ from the centre)	楕円をドラッグ(⇧ 円、⌥ 中心から)
+Drag an ellipse (⇧ circle, ⌥ from the center)	楕円をドラッグ(⇧ 円、⌥ 中心から)
 Polygon	多角形
-Drag from the centre out to a corner (⇧ 15° turns); sides and star in the Polygon box	中心から角へドラッグ(⇧ 15° 刻み)、辺の数と星形は多角形ボックスで
+Drag from the center out to a corner (⇧ 15° turns); sides and star in the Polygon box	中心から角へドラッグ(⇧ 15° 刻み)、辺の数と星形は多角形ボックスで
 Line	ライン
 Click points (⇧ 15° steps); click the first point or press Enter to finish, Esc to drop it	点をクリック(⇧ 15° 刻み)、最初の点をクリックか Enter で完了、Esc で破棄
 Measure	計測
@@ -722,14 +722,14 @@ Language	言語
 Reverse the wheel's zoom	ホイールのズーム方向を反転
 inches	インチ
 Shade the fills in the design	デザイン上で塗りを網掛け
-Snap to points, middles and centres	点、中点、中心にスナップ
+Snap to points, middles and centers	点、中点、中心にスナップ
 follows the zoom	ズームに合わせる
 Join loose ends on import (within 0.05 mm)	インポート時に離れた端点を結合(0.05 mm 以内)
 Beginner mode (only the basic cut settings)	初心者モード(基本的なカット設定のみ)
 Automation: other programs may open files here (UDP 19840, this computer only)	自動化:他のプログラムがここでファイルを開ける(UDP 19840、このコンピューターのみ)
 Back to Select after drawing a shape	図形を描いたら選択ツールに戻る
 Crosshair across the canvas at the pointer	ポインター位置に十字線を表示
-Cross at the bed's centre	ベッド中央に十字
+Cross at the bed's center	ベッド中央に十字
 Show where the head last was after disconnecting	切断後に最後のヘッド位置を表示
 Group what's imported	インポートしたものをグループ化
 Put imports in the middle of the bed	インポートをベッド中央に配置
@@ -753,12 +753,12 @@ Move the head	ヘッドを移動
 Jog the head to where this point of the design should be, then Frame and Start.	デザインのこの点を置きたい場所へヘッドを動かし、フレームしてからスタートします。
 This point of the design goes to the saved user origin.	デザインのこの点が保存したユーザー原点に来ます。
 bottom-left	左下
-bottom-centre	中央下
+bottom-center	中央下
 bottom-right	右下
 left	左
 right	右
 top-left	左上
-top-centre	中央上
+top-center	中央上
 top-right	右上
 No travel	移動なし
 Recent travel	直近の移動
@@ -773,12 +773,12 @@ Cork	コルク
 Cardboard	段ボール
 Leather	革
 Slate	スレート
-Black anodised aluminium	黒アルマイトアルミ
+Black anodized aluminum	黒アルマイトアルミ
 Black acrylic	黒アクリル
 Clear acrylic	透明アクリル
-Stainless steel (fibre)	ステンレス(ファイバー)
-Brass (fibre)	真鍮(ファイバー)
-Black-painted metal (fibre)	黒塗装金属(ファイバー)
+Stainless steel (fiber)	ステンレス(ファイバー)
+Brass (fiber)	真鍮(ファイバー)
+Black-painted metal (fiber)	黒塗装金属(ファイバー)
 Layer	レイヤー
 sub	サブ
 Waiting…	待機中…
@@ -815,7 +815,7 @@ Draw rectangles, ellipses, polygons, lines and text here. Select moves and sizes
 The bed	ベッド
 Your design sits on the laser's bed. Drag a shape to move it, a corner to resize it; pinch or scroll to zoom. Files and pictures can be dropped here.	デザインはレーザーのベッド上にあります。図形をドラッグで移動、角でサイズ変更、ピンチかスクロールでズーム。ファイルや画像をここにドロップできます。
 Layers	レイヤー
-Each colour is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	色ごとに設定を持つレイヤーです。ラインは輪郭をカット・罫書き、塗りつぶしは内側を彫刻、画像は写真を焼きます。速度と出力はここで設定します。
+Each color is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	色ごとに設定を持つレイヤーです。ラインは輪郭をカット・罫書き、塗りつぶしは内側を彫刻、画像は写真を焼きます。速度と出力はここで設定します。
 See the whole job in the order it runs, with the travel and the time. Press ▶ to play it.	ジョブ全体を実行順に、移動と時間と一緒に確認できます。▶ で再生します。
 Your laser	あなたのレーザー
 Connect your laser here, or the simulated one to try things out. Move the head and choose where the job starts.	ここでレーザーを接続するか、シミュレーターで試せます。ヘッドを動かし、ジョブの開始位置を選びます。
@@ -887,7 +887,7 @@ On every tab: the laser and where its head is, the jog pad, Frame (traces the jo
 Position	位置
 Speed and power now	現在の速度と出力
 Ruida (USB) or GRBL over USB: Connect, then pick the laser's port in the browser's list (Chrome, Edge, Brave). Ruida over the network needs GBurn Link on this computer (gburn.app/download/). The simulated laser runs any job here.	Ruida (USB) または GRBL over USB:接続を押し、ブラウザーの一覧からレーザーのポートを選びます(Chrome、Edge、Brave)。ネットワーク経由の Ruida にはこのコンピューターで GBurn Link が必要です(gburn.app/download/)。シミュレーターならどのジョブもここで実行できます。
-Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fibre galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida CO2 レーザー(Thunder Nova、多くの CO2 筐体機):Ruida (USB) または Ruida (network)。GRBL ダイオードレーザー:そのシリアルポート。ファイバーガルバノ(EZCAD2):Galvo (EZCAD2 USB)。検索で自動的に探します。シミュレーターならマシンなしでどのジョブも実行できます。
+Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fiber galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida CO2 レーザー(Thunder Nova、多くの CO2 筐体機):Ruida (USB) または Ruida (network)。GRBL ダイオードレーザー:そのシリアルポート。ファイバーガルバノ(EZCAD2):Galvo (EZCAD2 USB)。検索で自動的に探します。シミュレーターならマシンなしでどのジョブも実行できます。
 Export .rd	.rd をエクスポート
 Choose your machine…	マシンを選択…
 Choose your machine	マシンを選択
@@ -935,7 +935,7 @@ The controller's acceleration (cut / engrave) is	コントローラーの加速�
 top speed	最高速度
 UV	UV
 Invert power	出力を反転
-UV laser: its light is invisible. Wear glasses rated for 355 nm (fibre or green glasses don't protect) and keep the lid shut	UV レーザー: 光は見えません。355 nm 対応の保護メガネをかけ (ファイバー用や緑色レーザー用では保護できません)、ふたを閉めておいてください
+UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut	UV レーザー: 光は見えません。355 nm 対応の保護メガネをかけ (ファイバー用や緑色レーザー用では保護できません)、ふたを閉めておいてください
 Stock thickness	材料の厚さ
 The xTool M1 burns where the design sits on the bed (Start from: Bed)	xTool M1 はベッド上のデザインの位置に加工します(開始位置:ベッド)
 No machine chosen	マシン未選択
@@ -953,8 +953,8 @@ Fill+Line	塗り+ライン
 Simulated laser	シミュレーションレーザー
 Ruida over USB (Thunder, most CO2)	USB 接続の Ruida (Thunder、ほとんどの CO2)
 Ruida over the network	ネットワーク接続の Ruida
-Fibre galvo over USB (EZCAD2: Thunder Aurora…)	USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…)
-Simulated fibre galvo	シミュレーションのファイバーガルボ
+Fiber galvo over USB (EZCAD2: Thunder Aurora…)	USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…)
+Simulated fiber galvo	シミュレーションのファイバーガルボ
 K40 over USB (M2 / M3 Nano board)	USB 接続の K40 (M2 / M3 Nano ボード)
 Simulated K40	シミュレーションの K40
 xTool M1 over USB network (older firmware)	USB ネットワーク接続の xTool M1 (旧ファームウェア)
@@ -1022,7 +1022,7 @@ Select the shapes, Draw › Shapes Library… › My art, type a name, Save the 
 Repeat a shape along a line	線に沿って図形を繰り返す
 Select the shape and a line or curve, Arrange › Copy Along Path: how many copies, turned with the path or not. The longest selected outline is the path.	図形と線または曲線を選択し、配置 › パスに沿ってコピー:コピーの数と、パスに合わせて回転するかどうか。選択中で最も長い輪郭がパスになります。
 Line up or repeat shapes	図形を揃える・繰り返す
-Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	配置 › 整列(左、中央、右、上、中段、下)と均等配置 で選択範囲を揃えます。グリッド配列 は間隔をあけて列と行に繰り返します。
+Arrange › Align (left, center, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	配置 › 整列(左、中央、右、上、中段、下)と均等配置 で選択範囲を揃えます。グリッド配列 は間隔をあけて列と行に繰り返します。
 Make live copies (virtual array)	連動するコピーを作る(仮想配列)
 Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.	図形を選択し、配置 › 仮想配列…:列、行、間隔。コピーは元の図形の変更や移動に追従し、実際の図形として加工されます。コピーを選択して再度開くと、更新、コピーを実体化、削除 ができます。
 Clean up an imported drawing	インポートした図面を整える
@@ -1030,19 +1030,19 @@ Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join O
 Pack parts onto the material	部品を材料に詰める
 Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	配置 › ネスティング › 形状でネスティング は、選択したもの (またはすべて) を輪郭で詰めます。パーツは互いのくぼみに入り、同じパーツは 2 つずつ組み合わさります。「ページをまたいで形状ネスティング」は残りを新しいページに置きます。「ベッドにネスティング」は外枠で列に並べます。グループと穴はそのパーツと一緒に動きます。
 Add text	テキストを追加する
-T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T でテキストボックスを開きます:文字(複数行可)、高さ、フォント(このコンピューターの任意のフォント、またはフォントファイル…)、文字間隔、行間、揃え。文字は現在のレイヤーの表示中央にグループ化されて置かれます。後で文字を変えるには選択して テキストを編集…。
+T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centerd on the view, grouped; select them and Edit text… to change the words later.	T でテキストボックスを開きます:文字(複数行可)、高さ、フォント(このコンピューターの任意のフォント、またはフォントファイル…)、文字間隔、行間、揃え。文字は現在のレイヤーの表示中央にグループ化されて置かれます。後で文字を変えるには選択して テキストを編集…。
 Merge names from a spreadsheet (CSV)	表計算(CSV)から名前を差し込む
 Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.	テキストボックス › データファイル(CSV)…(または .csv をキャンバスにドロップ):1 行目が列名です。テキストに {name}(任意の列)と入力し、◀ ▶ で行を選びます。スタートのたびに現在の行を加工して次の行へ進みます。
 Text on a path, serial numbers, dates	パス上のテキスト、連番、日付
 Select a line or closed shape, open the Text box (T) and tick “Along the selected shape”. Type {n} for a serial number ({n:4} zero-padded), {date} or {time}: every Start stamps the current number and counts up (the next number is in the Text box).	線または閉じた図形を選択し、テキストボックス (T) を開いて「選択した図形に沿う」にチェック。連番は {n}({n:4} でゼロ埋め)、または {date} や {time} と入力:スタートのたびに現在の番号を刻んで次へ進みます(次の番号はテキストボックスにあります)。
 Put text round a circle	円に沿ってテキストを配置する
-Select the circle (or any shape), open Text, tick Along the selected shape: the text centres on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	円(または任意の図形)を選択し、テキストを開いて 選択した図形に沿う にチェック:テキストは上部の外側に中央揃えで並びます。内側 にチェックすると円の内側下部に沿います。移動 % で円周に沿ってずらします。
+Select the circle (or any shape), open Text, tick Along the selected shape: the text centers on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	円(または任意の図形)を選択し、テキストを開いて 選択した図形に沿う にチェック:テキストは上部の外側に中央揃えで並びます。内側 にチェックすると円の内側下部に沿います。移動 % で円周に沿ってずらします。
 Bend text into an arc	テキストを弧状に曲げる
 Select the text or shapes, Shapes › Bend / Taper…: Bend is the arc in degrees (180 = a half circle, − bends the other way), Top width narrows or widens the top for a tapered cup. Number boxes take sums too: 100/3, 2in + 5mm.	テキストまたは図形を選択し、図形 › 曲げ / テーパー…:曲げは弧の角度(180 = 半円、− で逆向き)、上の幅 はテーパー型カップ用に上部を狭めたり広げたりします。数値欄は計算式も使えます:100/3、2in + 5mm。
 Make a QR code or barcode	QR コードやバーコードを作る
 Draw › QR Code / Barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar or Interleaved 2 of 5; the text and a size. It lands on the current layer as squares or bars (engrave with Fill). Test-scan a burnt one.	描画 › QR コード / バーコード:QR、Data Matrix、Code 128、Code 39、Code 93、EAN-13、EAN-8、UPC-A、Codabar、Interleaved 2 of 5。テキストとサイズを指定します。現在のレイヤーに正方形やバーとして置かれます(塗りつぶしで彫刻)。加工したものは読み取りテストをしてください。
 Engrave a picture	画像を彫刻する
-Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. Set its size in the panel; on the layer pick the image mode (dither, ordered, greyscale), the line interval (DPI), negative and overscan.	描画 › 画像(または PNG / JPEG をキャンバスにドロップ):画像レイヤーに置かれます。サイズはパネルで設定し、レイヤーで画像モード(ディザ、オーダード、グレースケール)、ライン間隔 (DPI)、反転、オーバースキャンを選びます。
+Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. It comes in at the size its file gives it (DPI), else 100 mm wide. Set its size in the panel; on the layer pick the image mode (dither, ordered, grayscale), the line interval (DPI), negative and overscan.	描画 › 画像(または PNG / JPEG をキャンバスにドロップ):画像レイヤーに置かれます。ファイルにあるサイズ(DPI)で入り、なければ幅 100 mm になります。サイズはパネルで設定し、レイヤーで画像モード(ディザ、オーダード、グレースケール)、ライン間隔 (DPI)、反転、オーバースキャンを選びます。
 Adjust a picture	画像を調整する
 Select the picture: Brightness, Contrast and Gamma sliders apply before the dither; Negative is on the layer.	画像を選択:明るさ、コントラスト、ガンマのスライダーはディザの前に適用されます。反転 はレイヤーにあります。
 Turn a picture into vectors	画像をベクターに変換する
@@ -1053,8 +1053,8 @@ Cut a photo to a shape	写真を図形で切り抜く
 Select the picture and a closed shape over it (a circle, a heart), Draw › Cut the Picture to the Shape: outside the shape goes white (not burnt).	画像とその上の閉じた図形(円、ハートなど)を選択し、描画 › 画像を図形で切り抜く:図形の外側は白(加工しない)になります。
 Engrave shapes as a picture	図形を画像として彫刻する
 Select closed shapes, Draw › Turn Shapes into a Picture: they become a picture on the Image layer at its line interval, so its dither applies.	閉じた図形を選択し、描画 › 図形を画像に変換:画像レイヤーのライン間隔で画像になり、そのディザが適用されます。
-Engrave a relief (3D) on a fibre laser	ファイバーレーザーでレリーフ(3D)を彫る
-Put a greyscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	グレースケール画像を画像レイヤーに置き、画像モード › 3D スライス、パス数 = 深さの段数(10–30)。各パスはその段より暗い部分をすべて加工するので、最も暗い部分はすべてのパスを受けて一番深くなります。
+Engrave a relief (3D) on a fiber laser	ファイバーレーザーでレリーフ(3D)を彫る
+Put a grayscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	グレースケール画像を画像レイヤーに置き、画像モード › 3D スライス、パス数 = 深さの段数(10–30)。各パスはその段より暗い部分をすべて加工するので、最も暗い部分はすべてのパスを受けて一番深くなります。
 Cut, score or engrave	カット、スコア、彫刻
 Each layer has a mode: Line follows the outline (cut or score), Fill scans the inside (engrave). Click a layer to work on it. The arrow on its row lists its groups and shapes: drag one onto another layer to move it there.	各レイヤーにはモードがあります。ラインは輪郭をなぞり（切断またはけがき）、塗りつぶしは内側を走査します（彫刻）。レイヤーをクリックするとそのレイヤーで作業できます。行の矢印でグループと図形の一覧が開き、別のレイヤーへドラッグすると移動できます。
 Set speed and power	速度と出力を設定する
@@ -1064,7 +1064,7 @@ On the layer's row: the eye shows or hides it in the design (hidden shapes can't
 Edit every layer setting in one window	すべてのレイヤー設定を 1 つのウィンドウで編集する
 The settings button on the layer's row, or Laser › Cut Settings Editor.	レイヤーの行にある設定ボタン、またはレーザー › カット設定エディター。
 See the kerf	カーフを確認する
-A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.	カーフを設定したラインレイヤーは、ビームの中心が通るオフセット輪郭をキャンバス上に破線で表示します。
+A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's center will follow.	カーフを設定したラインレイヤーは、ビームの中心が通るオフセット輪郭をキャンバス上に破線で表示します。
 Kerf, tabs and cut order	カーフ、タブ、カット順
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	ラインレイヤーで:カーフ補正 はビームの半分だけカットを広げ(+)または縮めます(−)。タブ は部品が動かないようブリッジを残し、内側から先に は輪郭より先に穴をカットします。
 Change the cut order	カット順を変える
@@ -1092,15 +1092,15 @@ Machine Settings › Shared edges: cut once. Where two shapes on a Line layer sh
 Switch between my lasers	複数のレーザーを切り替える
 Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.	レーザー › マシン設定:マシンを 1 台設定し、名前を入力して 新しいマシンとして保存 を押します。次の 1 台も同じように設定します。マシン設定の上部か、レーザータブ(未接続時)でマシンを選びます。使用中のマシンはすべての変更を保持します。
 Change the bed (work area)	ベッド(作業領域)を変更する
-Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.	キャンバスの空いた所をクリック(何も選択しない):パネルのベッドカードで、マシン(Thunder Nova 63、ガルバノレンズ…)や任意のサイズ、ベッド上のデザインの位置、デザインを中央へ を設定できます。
+Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Center the design.	キャンバスの空いた所をクリック(何も選択しない):パネルのベッドカードで、マシン(Thunder Nova 63、ガルバノレンズ…)や任意のサイズ、ベッド上のデザインの位置、デザインを中央へ を設定できます。
 Set the bed size and travel speed	ベッドサイズと移動速度を設定する
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	レーザー › マシン設定:ベッド、移動速度と加速度(時間見積もり用)、最大出力の S ($30)、ボーレート、M4 / M3。
-Run a fibre / galvo marker (EZCAD2)	ファイバー / ガルバノマーカー(EZCAD2)を動かす
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	レーザー › マシン設定:レンズのフィールドサイズと、そのレンズ用の EZCAD .cor 補正ファイル(メーカーに確認。フィールドも設定されます)、ファイバーか CO2 のソース。「USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…)」を選んで接続(Windows は WinUSB ドライバーが必要)。レイヤーに周波数 (kHz) と MOPA パルス幅が加わります。デザインはフィールドの中央に置かれます。フレーム は赤色ポインターで、スタート でマーキングします。
+Run a fiber / galvo marker (EZCAD2)	ファイバー / ガルバノマーカー(EZCAD2)を動かす
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fiber or CO2 source. Pick “Fiber galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centerd on the field. Frame runs the red pointer; Start marks.	レーザー › マシン設定:レンズのフィールドサイズと、そのレンズ用の EZCAD .cor 補正ファイル(メーカーに確認。フィールドも設定されます)、ファイバーか CO2 のソース。「USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…)」を選んで接続(Windows は WinUSB ドライバーが必要)。レイヤーに周波数 (kHz) と MOPA パルス幅が加わります。デザインはフィールドの中央に置かれます。フレーム は赤色ポインターで、スタート でマーキングします。
 Run a Ruida / Thunder CO2 laser	Ruida / Thunder CO2 レーザーを動かす
 Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	レーザー › マシン設定:コントローラーのネットワークアドレスと原点の角(Thunder:左奥)を設定し、「ネットワーク接続の Ruida」を選んで接続。原点復帰、ジョグ、フレーム(ビームオフ)、スタート、一時停止、停止 は GRBL と同じように動きます。ブラウザでは先にこのコンピューターで GBurn Link を起動します(gburn.app/download/)。ネットワークがない場合:ファイル › Ruida をエクスポート (.rd) して USB メモリからファイルを実行します。
 Use the galvo on Windows	Windows でガルバノを使う
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2 のドライバーと GBurn のドライバーは同時にボードを使えません。EZCAD2 を閉じ、Zadig (zadig.akeo.ie) を実行して Options › List All Devices、USBLMCV2 (9588 9899)、WinUSB を選んで Replace Driver。その後 USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…) › 接続。元に戻すには、デバイスマネージャーでドライバーごとデバイスをアンインストールし、EZCAD2 のドライバーを入れ直します。Linux:9588:9899 用の udev ルール (gburn.app/docs/connect/)。
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fiber galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2 のドライバーと GBurn のドライバーは同時にボードを使えません。EZCAD2 を閉じ、Zadig (zadig.akeo.ie) を実行して Options › List All Devices、USBLMCV2 (9588 9899)、WinUSB を選んで Replace Driver。その後 USB 接続のファイバーガルボ (EZCAD2: Thunder Aurora…) › 接続。元に戻すには、デバイスマネージャーでドライバーごとデバイスをアンインストールし、EZCAD2 のドライバーを入れ直します。Linux:9588:9899 用の udev ルール (gburn.app/docs/connect/)。
 Correct a galvo lens without a .cor file	.cor ファイルなしでガルバノレンズを補正する
 Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	レーザー › テスト › ガルバノレンズテストパターン はフィールドの 80 % の正方形を追加します。低出力でマーキングして測ります。小さすぎる:拡大縮小 を上げる。辺が内側に反る:膨らみ を上げ、外側なら下げる。上辺が下辺より広い:台形 X を下げる。傾いている:傾斜。マシン設定 › ガルバノ。正しい寸法になるまでマーキングを繰り返します。
 Connect a GRBL laser over Wi-Fi or Ethernet	Wi-Fi または Ethernet で GRBL レーザーを接続する
@@ -1118,23 +1118,23 @@ Laser › Machine Settings › Macros: + Macro, a name and the lines to send. Th
 Find the spot (Fire)	照射位置を確かめる(発射)
 Machine Settings › Fire button, then Fire in the Laser panel: a short low-power pulse (GRBL). Eye protection on. Ruida: the Pulse key on the machine.	マシン設定 › 発射ボタン を有効にし、レーザーパネルの 発射:短い低出力のパルス(GRBL)。保護メガネを着用してください。Ruida:マシンの Pulse キー。
 Choose where the laser starts	レーザーの開始位置を選ぶ
-Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	レーザーパネル › 開始位置:ベッド(絶対) = デザインはベッド上の位置どおりに加工。現在位置 = ヘッドの今の位置から開始(LightBurn の Current Position)(3 × 3 のグリッドでジョブ原点を選ぶ:どの角、辺、または中央か)。ユーザー原点 = 保存した位置(原点を設定)。キャンバス上のオレンジの十字がジョブ原点です。
+Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the center); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	レーザーパネル › 開始位置:ベッド(絶対) = デザインはベッド上の位置どおりに加工。現在位置 = ヘッドの今の位置から開始(LightBurn の Current Position)(3 × 3 のグリッドでジョブ原点を選ぶ:どの角、辺、または中央か)。ユーザー原点 = 保存した位置(原点を設定)。キャンバス上のオレンジの十字がジョブ原点です。
 Set a user origin	ユーザー原点を設定する
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	ヘッドをその位置へジョグして 原点を設定(レーザーパネル)を押すか、キャンバスを右クリック › ここをユーザー原点に設定。マシン設定 › 開始位置 › ユーザー原点 でジョブの原点がそこになります。
 Start the job where the head is	ヘッドの位置からジョブを始める
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	レーザー › マシン設定 › 開始位置:現在位置 と、ジョブ原点(左下、中央…)。ヘッドを材料上のその位置へジョグして スタート。
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, center…). Jog the head to that spot on the material and Start.	レーザー › マシン設定 › 開始位置:現在位置 と、ジョブ原点(左下、中央…)。ヘッドを材料上のその位置へジョグして スタート。
 Frame the job	ジョブをフレームする
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	フレーム はビームをオフにしてデザイン(または選択範囲)の輪郭をなぞるので、材料を置く位置を決められます。
 Burn the design	デザインを加工する
 Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.	スタート でジョブを送ります。一時停止 / 再開(Space)と 停止 は常にパネルにあります。停止 はコントローラーをリセットします。
 See the order and the time	順序と時間を確認する
-P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.	P でジョブをプレビュー:線はレイヤーの色で、移動は破線で表示され、マシン設定に基づく時間見積もりが出ます。
+P previews the job: strokes in their layer colors, travel dashed, a time estimate from your machine settings.	P でジョブをプレビュー:線はレイヤーの色で、移動は破線で表示され、マシン設定に基づく時間見積もりが出ます。
 Simulate the job	ジョブをシミュレートする
 In Preview, ▶ plays the job at 1×, 4× or 16× real time: the head moves along the strokes, travel dashed, the clock and the stroke count above. Drag the slider to any moment.	プレビューで ▶ を押すと実時間の 1×、4×、16× でジョブを再生します:ヘッドが線に沿って動き、移動は破線、上に時計と線の数。スライダーをドラッグして好きな時点へ移動できます。
 Watch the job (simulation)	ジョブを見る(シミュレーション)
 Preview (P, or the switch at the top) shows the job; the bar under the canvas plays it. Speed − / + steps from ¼× to 256× real time (the slider goes in between); drag the long slider to any moment.	プレビュー(P、または上部の切り替え)でジョブを表示し、キャンバス下のバーで再生します。速度 − / + は実時間の ¼× から 256× まで段階的に変わり(スライダーで中間も)、長いスライダーをドラッグすると好きな時点へ移動します。
 See how it might look on wood	木材での仕上がりを見る
-Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodised aluminium, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	プレビュー › バーの最後の一覧:バーチ合板、メープル、チェリー、ウォルナット、竹、MDF、コルク、段ボール、革、スレート、アルマイト処理アルミ、アクリル。塗りつぶしは面として表示され、速度に対して出力が高いほど濃くなります。おおよその目安なので、実物で材料テストをしてください。
+Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodized aluminum, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	プレビュー › バーの最後の一覧:バーチ合板、メープル、チェリー、ウォルナット、竹、MDF、コルク、段ボール、革、スレート、アルマイト処理アルミ、アクリル。塗りつぶしは面として表示され、速度に対して出力が高いほど濃くなります。おおよその目安なので、実物で材料テストをしてください。
 Burn only part of the design	デザインの一部だけを加工する
 Select the shapes and tick “Burn only the selected shapes” in the Laser panel; Frame follows the selection too. Machine Settings › Frame: the box or the outline (hull).	図形を選択し、レーザーパネルで「選択した図形のみ加工」にチェック。フレームも選択範囲に従います。マシン設定 › フレーム:外枠か輪郭(凸包)。
 Burn one part where the head is	ヘッドの位置で 1 つの部品を加工する
@@ -1155,8 +1155,8 @@ Line up on a photo of the bed	ベッドの写真に合わせる
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	描画 › 背景写真:加工されないレイヤー上の画像。ベッドや対象物に合わせてサイズと位置を調整し、ロック(⌘L)して、その上でデザインします。
 Cut round a printed sheet (Print & Cut)	印刷したシートの周りをカットする(印刷してカット)
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	レーザー › 印刷してカット:デザインに 2 つの印(対角近くの小さな十字や円)を入れて印刷し、シートをベッドに置きます。印 1 を選択して 選択範囲を使用、印 2 も同様。レーザーを実際の印 1 へジョグして レーザーが合っている を押し、印 2 も同様。整列 でデザイン全体を回転・移動してシートに合わせます。フレーム で確認してから スタート。
-Find the centre of a round part	丸い部品の中心を見つける
-Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	レーザー › カメラと位置合わせ › 中心検出…:ヘッドを部品の縁の 3 点へジョグし、それぞれで ここ を押すと中心と直径が表示されます。ヘッドをそこへ動かすか、そこをユーザー原点にして ユーザー原点 から開始します。
+Find the center of a round part	丸い部品の中心を見つける
+Laser › Camera and alignment › Center Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the center and diameter. Move the head there, or set the user origin there and Start from the user origin.	レーザー › カメラと位置合わせ › 中心検出…:ヘッドを部品の縁の 3 点へジョグし、それぞれで ここ を押すと中心と直径が表示されます。ヘッドをそこへ動かすか、そこをユーザー原点にして ユーザー原点 から開始します。
 User Manual	ユーザーマニュアル
 Search: power, text, connect, frame…	検索:出力、テキスト、接続、フレーム…
 Work area	作業エリア
@@ -1179,7 +1179,7 @@ Variables…	変数…
 Name a size, then type the name in any size box (X, Y, W, H, text height…). Sums and units work: gap * 2 + 1in. Saved with the design.	寸法に名前を付けて、その名前をサイズ欄(X、Y、W、H、文字の高さなど)に入力します。計算式と単位も使えます:gap * 2 + 1in。デザインと一緒に保存されます。
 not a size	寸法ではありません
 Add a variable	変数を追加
-Favourites	お気に入り
+Favorites	お気に入り
 Download a Copy (.gburn)…	コピーをダウンロード (.gburn)…
 Remove the layer	レイヤーを削除
 Appearance	見た目
@@ -1218,7 +1218,7 @@ Dark wood (walnut, cherry)	暗い木材（ウォルナット、チェリー）
 Leather, cork	革、コルク
 Cardboard, paper	段ボール、紙
 Slate, painted tile	スレート、塗装タイル
-Anodised aluminium	アルマイト
+Anodized aluminum	アルマイト
 Glass, mirror, acrylic	ガラス、鏡、アクリル
 Nothing on this layer yet	このレイヤーにはまだ何もありません
 Aligning to: the Shape Picked First	整列の基準: 最初に選んだ図形
@@ -1231,7 +1231,7 @@ Measure the lens	レンズを測定
 Click 4 or more points along a straight edge near the photo's side, then Next edge. Two or three edges, spread out, work best.	写真の端近くのまっすぐな縁に沿って 4 点以上クリックし、「次の縁」を押します。離れた 2〜3 本の縁が最適です。
 Next edge	次の縁
 Work out the bend	歪みを計算
-Laser greyed out? Ask us to support it	レーザーがグレー表示？対応をリクエスト
+Laser grayed out? Ask us to support it	レーザーがグレー表示？対応をリクエスト
 K40 power	K40 の出力
 set by the layer's power (pulses)	レイヤーの出力で設定（パルス）
 Ask Us to Support My Laser…	自分のレーザーへの対応をリクエスト…
@@ -1315,11 +1315,11 @@ A copy of this sub-layer, right after it	このサブレイヤーのコピーを
 Run this sub-layer earlier	このサブレイヤーを先に実行
 Run this sub-layer later	このサブレイヤーを後で実行
 Copy this layer's cut settings, to paste onto another layer	このレイヤーのカット設定をコピーして、別のレイヤーに貼り付ける
-This layer takes the copied cut settings (keeps its name and colour)	このレイヤーにコピーしたカット設定を適用(名前と色は変わりません)
+This layer takes the copied cut settings (keeps its name and color)	このレイヤーにコピーしたカット設定を適用(名前と色は変わりません)
 New layers of this mode start with these settings	このモードの新しいレイヤーはこの設定で始まります
 Back to the default settings for this mode	このモードの初期設定に戻す
 Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida:ヘッドが減速する角での出力。0 = 出力と同じ
-Galvo (fibre) pulse frequency	ガルバノ(ファイバー)のパルス周波数
+Galvo (fiber) pulse frequency	ガルバノ(ファイバー)のパルス周波数
 MOPA pulse width, ns (0 = the source's own)	MOPA パルス幅、ns(0 = 光源の既定値)
 Space between scan lines, and the same as dots per inch	スキャン線の間隔(1 インチあたりのドット数でも表示)
 Which head of a two-head Ruida burns this layer (the other gets no power)	2 ヘッドの Ruida でこのレイヤーを加工するヘッド(もう一方には出力されません)
@@ -1366,7 +1366,7 @@ Outlines burnt round the edge after the fill, each a gap further in: a clean edg
 Keep the hatch this far inside the edge	ハッチを縁からこの距離だけ内側にする
 The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	塗りの線を縁からこの距離内側(最後のループの内側)で止める:折り返し部の焦げた縁を防ぎます
 A second set of lines at 90°	90° の 2 組目の線
-Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	各縁で最小出力から始まり、この距離内側で最大になる:ゴム印の斜面に。GRBL とガルバノ(ファイバー)。0 = オフ
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fiber); 0 = off	各縁で最小出力から始まり、この距離内側で最大になる:ゴム印の斜面に。GRBL とガルバノ(ファイバー)。0 = オフ
 Scales the selection about the anchor	アンカーを中心に選択範囲を拡大縮小
 Turns the selection about the anchor	アンカーを中心に選択範囲を回転
 Skews the selection about the anchor	アンカーを中心に選択範囲を傾斜
@@ -1415,9 +1415,9 @@ Take the job origin from the selected shapes' box (with Burn only the selected s
 The selection's width × height	選択範囲の幅 × 高さ
 Remove This Page	このページを削除
 This page's name	このページの名前
-Switch between millimetres and inches	ミリとインチを切り替え
+Switch between millimeters and inches	ミリとインチを切り替え
 Send this problem to GBurn with the details filled in	詳細を入力した状態でこの問題を GBurn に送信
-Right-click: favourite / hide	右クリック:お気に入り / 非表示
+Right-click: favorite / hide	右クリック:お気に入り / 非表示
 Use a .ttf / .otf file (or drop one on the canvas)	.ttf / .otf ファイルを使う(またはキャンバスにドロップ)
 Extra space between letters, % of the height	文字間の追加の間隔、高さに対する %
 Line to line, × the height	行間、高さの倍数
@@ -1452,8 +1452,8 @@ A photo of the bed from above (a phone works)	ベッドを上から撮った写�
 A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	広角カメラは直線が曲がります:ベッドの縁がまっすぐになるまで調整してから(樽型は −)、もう一度 配置
 Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	ベッド上でまっすぐな縁(レール、定規、ハニカムの端)に沿ってクリックすると、GBurn が歪みを計算します
 How many, the original counted	個数(元の図形を含む)
-The point they turn round (blank = the selection's own centre: they pile up, so type one)	回転の中心点(空欄 = 選択範囲自体の中心:重なってしまうので入力してください)
-The centre of the selected shape(s) is the mark	選択した図形の中心がマークです
+The point they turn round (blank = the selection's own center: they pile up, so type one)	回転の中心点(空欄 = 選択範囲自体の中心:重なってしまうので入力してください)
+The center of the selected shape(s) is the mark	選択した図形の中心がマークです
 Jog the red dot / head onto this mark on the sheet first (Laser panel)	まずシート上のこのマークに赤色ポインター / ヘッドをジョグで合わせます(レーザーパネル)
 Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	カメラオーバーレイに表示されているマークをクリック(先に レーザー › カメラオーバーレイ)
 Turn and move the whole design onto the sheet (undo puts it back)	デザイン全体を回転・移動してシートに合わせます(元に戻すで復元)
@@ -1489,9 +1489,9 @@ Some UV sources mark harder at lower values: tick it when 10 % burns darker than
 EZCAD's .cor file for your lens	お使いのレンズ用の EZCAD .cor ファイル
 The head is mounted a quarter turn round: a mark's X runs along the machine's Y	ヘッドが 90 度回して取り付けられています:マーキングの X がマシンの Y 方向になります
 The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	赤色ポインターに配線されたボード出力(EZCAD の既定は 8)。レーザー › 赤色ポインターのピンを探す で 1 本ずつ試せます
-Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	曲面の補正:デザインは表面の展開図で、対象物の頂上の線が中心です
+Correct for a curved surface: the design is the unrolled surface, centerd on the object's top line	曲面の補正:デザインは表面の展開図で、対象物の頂上の線が中心です
 The object's diameter	対象物の直径
-Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	ミラーから焦点面まで:焦点距離 + レンズからミラーの中心までの距離
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' center	ミラーから焦点面まで:焦点距離 + レンズからミラーの中心までの距離
 Jump speed: the mirrors' speed with the beam off	ジャンプ速度:ビームオフ時のミラーの速度
 G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code:独自の A 軸を持つチャックを角度で動かします(grblHAL などの 4 軸ボード)。オフ = ロータリーを Y の代わりに接続
 Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	1 回転にコントローラーが必要な Y 移動量(テスト:Y をこの分ジョグすると対象物がちょうど 1 回転するはず)
@@ -1519,8 +1519,8 @@ Drop the curve handles: straight lines meet here	曲線ハンドルを削除:こ
 Give the point curve handles along its neighbours	点に隣の点に沿った曲線ハンドルを付ける
 Fold the jog pad and Start from away	ジョグパッドと開始位置を折りたたむ
 Show the jog pad and Start from	ジョグパッドと開始位置を表示
-Not a favourite any more	お気に入りから外す
-Favourite: keeps this machine at the top of the list	お気に入り:このマシンを一覧の先頭に表示
+Not a favorite any more	お気に入りから外す
+Favorite: keeps this machine at the top of the list	お気に入り:このマシンを一覧の先頭に表示
 The laser this design is for (saved with it). Click to choose another.	このデザインの対象レーザー(一緒に保存されます)。クリックで別のものを選択。
 Pick your laser from the list: work area, controller and lens are filled in	一覧からレーザーを選択:作業エリア、コントローラー、レンズが入力されます
 Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	デザインをロータリーで加工します(マシン設定 › ロータリー がオン:Y がチャックを回します)。まず材料、ピント、換気を確認してください。
@@ -1544,7 +1544,7 @@ That photo couldn't be read	その写真は読み込めませんでした
 Click the four marks on the photo, in order	写真上の 4 つのマークを順にクリックしてください
 {} isn't on this computer: variable text burns in Liberation Sans	{} はこのコンピューターにありません:変数テキストは Liberation Sans で加工します
 the clean-up passes burn	クリーンアップのパスは
-Greyscale burns	グレースケールは
+Grayscale burns	グレースケールは
 {} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}):Ruida では{}レイヤーの最大出力で加工されます。{}
 Set Clean up every to 0	クリーンアップ間隔を 0 にしてください
 Pick a dither, such as Stucki	Stucki などのディザを選んでください
@@ -1563,7 +1563,7 @@ Disconnect before switching machines	マシンを切り替える前に切断し�
 Type a name for this machine first	先にこのマシンの名前を入力してください
 Saved this machine as “{}”: changes to it are kept as you make them	このマシンを「{}」として保存しました:以後の変更は随時保存されます
 Removed the machine “{}”	マシン「{}」を削除しました
-Snapping to points, middles and centres of shapes	図形の点、中点、中心にスナップします
+Snapping to points, middles and centers of shapes	図形の点、中点、中心にスナップします
 Object snap off	オブジェクトスナップ オフ
 Opened {} from GCarve	GCarve から {} を開きました
 Select a picture first	先に画像を選択してください
@@ -1817,7 +1817,7 @@ Nothing came out of the offset (too far inward?)	オフセットの結果があ�
 Type a radius	半径を入力してください
 Nothing to trace: try the other threshold, or trace the light parts	トレースするものがありません:別のしきい値を試すか、明るい部分をトレースしてください
 Traced {} {} onto the Trace layer (grouped)	{} 個の{}を Trace レイヤーにトレースしました(グループ化)
-centre lines	中心線
+center lines	中心線
 Columns and rows are whole numbers, the gap a length	列と行は整数、間隔は長さ
 Count is a whole number, the radius a length	数は整数、半径は長さ
 Every box needs a number	すべての欄に数値が必要です
@@ -1881,15 +1881,15 @@ Guide at {} = {}	{} = {} のガイド
 Moved Δx {}, Δy {} (at {}, {})	Δx {}, Δy {} 移動しました({}, {})
 Guide removed	ガイドを削除しました
 {} points picked	{} 点を選択
-Crop cancelled	切り抜きをキャンセルしました
-Warp cancelled	変形をキャンセルしました
+Crop canceled	切り抜きをキャンセルしました
+Warp canceled	変形をキャンセルしました
 open path	開いたパス
 Sizes must be numbers (12, 1/2in, 30mm)	サイズは数値で入力してください (12、1/2in、30mm)
 X and Y must be numbers (12, 1/2in, 30mm)	X と Y は数値で入力してください (12、1/2in、30mm)
 A job is running, so the window stays open (⌘Q stops the job and quits)	ジョブの実行中なのでウィンドウは開いたままです(⌘Q でジョブを停止して終了)
 Not written: settings can't change during a job	書き込んでいません:ジョブ中は設定を変更できません
 Saved the template “{}”	テンプレート「{}」を保存しました
-User origin set at the centre, {}, {}	ユーザー原点を中心 {}, {} に設定しました
+User origin set at the center, {}, {}	ユーザー原点を中心 {}, {} に設定しました
 Click mark {} on the camera image	カメラ画像でマーク {} をクリックしてください
 Design lined up with the sheet: Frame to check, then Start	デザインをシートに合わせました:フレームで確認してからスタート
 Select the shapes to repeat first	先に繰り返す図形を選択してください
@@ -1941,7 +1941,7 @@ Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its
 Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	レーザーがジョブを停止しました ({} {})。停止を押してリセットし、原点復帰かロック解除をしてください
 xTool: the lid is open (close it to jog, frame or burn)	xTool:蓋が開いています(ジョグ、フレーム、加工するには閉じてください)
 xTool: FLAME ALARM	xTool:火災警報
-The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool がジョブを取り消しました:蓋は閉まっていて、ベース / ライザーのスイッチは正しい位置ですか?
+The xTool canceled the job: is the lid shut and the base / riser switch in place?	xTool がジョブを取り消しました:蓋は閉まっていて、ベース / ライザーのスイッチは正しい位置ですか?
 Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	ジョブ停止:レーザーが勝手に再起動しました(リセットボタンまたは電源の瞬断)。次の スタート の前に原点復帰するか、ヘッドの位置を確認してください
 Job stopped by the laser: {}	レーザーがジョブを停止しました:{}
 Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	コントローラーのレーザーモードがオフです ($32=0):角や開始点に濃い点が焼けます。レーザー › コントローラー › GRBL 設定:$32 を 1 にしてください
@@ -2007,7 +2007,7 @@ in from the beam	in(ビームから)
 in (GRBL)	in(GRBL)
 A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	セルを格子状に並べ、各セルを別々のレイヤーにして、現在のレイヤー設定のうち 2 つの値を変えます。材料に加工し、一番よいセルの設定をそのレイヤーから読み取ってください。
 Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	現在のレイヤー(塗りつぶしを使用)にバーを描き、左右にバー 10 本分の余白を取ります。太いバーほど読み取りやすくなります:木材では 0.3 mm 以上。
-Centre	中央
+Center	中央
 Closed path	閉じたパス
 Distance (+ out, − in)	距離(+ 外側、− 内側)
 Dual Star	二重星形
@@ -2035,7 +2035,7 @@ Round Corners	角を丸める
 Smallest interval	最小間隔
 Square size	四角のサイズ
 Squares	四角
-Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	現在のレイヤー(塗りつぶしを使用)に四角を描きます。同じ文字列の QR コードより小さくできます:金属部品の連番向け。ファイバーレーザーでは四角 0.25 mm 以上。
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser.	現在のレイヤー(塗りつぶしを使用)に四角を描きます。同じ文字列の QR コードより小さくできます:金属部品の連番向け。ファイバーレーザーでは四角 0.25 mm 以上。
 Squares on the current layer (use Fill); the quiet zone is included in the size.	現在のレイヤー(塗りつぶしを使用)に四角を描きます。余白はサイズに含まれます。
 Start Z	開始 Z
 Steps	ステップ数
@@ -2067,7 +2067,7 @@ Nesting	ネスティング
 Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	ネスティングしていません: ベッド ({} × {}) に入るパーツがないため、何も移動していません。ベッドサイズは正しいですか?
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	パーツが 1 つだけなので、並べるものがありませんでした (図形の内側にあるものは一緒に動きます。パーツだけを選択してください)
 Nesting stopped: the design changed meanwhile	ネスティングを停止しました: 途中でデザインが変更されました
-Nesting cancelled: nothing was moved	ネスティングをキャンセルしました: 何も移動していません
+Nesting canceled: nothing was moved	ネスティングをキャンセルしました: 何も移動していません
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で列に並べました。もっと詰めるには: 配置 › ネスティング › 形状でネスティング
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} 個のパーツを外枠で並べました。入らなかったパーツ: {}(ベッドの右側にあります)。もっと詰めるには: 配置 › ネスティング › 形状でネスティング
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} をダウンロードしました。これからは別のデザインです。アカウントのデザインはそのまま残ります

@@ -58,9 +58,9 @@ pub const TOOLS: &[ToolDef] = &[
         hint: "Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio), the round dot to turn (⇧ 15° steps); drag on empty space to box-select",
     },
     ToolDef { tool: Tool::Nodes, name: "Nodes", icon: "dimension", key: "N", hint: "Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point" },
-    ToolDef { tool: Tool::Rect, name: "Rectangle", icon: "rect", key: "R", hint: "Drag a rectangle (⇧ square, ⌥ from the centre)" },
-    ToolDef { tool: Tool::Ellipse, name: "Ellipse", icon: "circle", key: "E", hint: "Drag an ellipse (⇧ circle, ⌥ from the centre)" },
-    ToolDef { tool: Tool::Polygon, name: "Polygon", icon: "polygon", key: "O", hint: "Drag from the centre out to a corner (⇧ 15° turns); sides and star in the Polygon box" },
+    ToolDef { tool: Tool::Rect, name: "Rectangle", icon: "rect", key: "R", hint: "Drag a rectangle (⇧ square, ⌥ from the center)" },
+    ToolDef { tool: Tool::Ellipse, name: "Ellipse", icon: "circle", key: "E", hint: "Drag an ellipse (⇧ circle, ⌥ from the center)" },
+    ToolDef { tool: Tool::Polygon, name: "Polygon", icon: "polygon", key: "O", hint: "Drag from the center out to a corner (⇧ 15° turns); sides and star in the Polygon box" },
     ToolDef { tool: Tool::Line, name: "Line", icon: "line", key: "L", hint: "Click points (⇧ 15° steps); click the first point or press Enter to finish, Esc to drop it" },
     ToolDef { tool: Tool::Measure, name: "Measure", icon: "tape", key: "M", hint: "Drag between two points for the distance; point at a shape for its size, outline and area" },
     ToolDef { tool: Tool::Trim, name: "Trim", icon: "trim", key: "K", hint: "Click a line between two crossings: that stretch is cut away (nothing crosses = the shape goes)" },
@@ -534,7 +534,7 @@ const LIGHTBURN_NAMES: &[(&str, &str, &str)] = &[
     ("Edit Nodes", "Nodes tool", "tool:Nodes"),
     ("Print and Cut", "Print & Cut", "printcut"),
     ("Camera Control", "Camera Overlay", "camera"),
-    ("Center Finder", "Centre Finder", "centrefinder"),
+    ("Center Finder", "Center Finder", "centrefinder"),
     ("Run GCode", "Run a G-code File", "rungcode"),
 ];
 
@@ -563,7 +563,7 @@ const KLIPPER: u8 = 9;
 
 /// Start from, LightBurn's names (the index is `MachineSettings.start_from`)
 pub const START_FROM: [&str; 3] = ["Bed (absolute)", "Current position", "User origin"];
-pub const ORIGINS: [&str; 9] = ["bottom-left", "bottom-centre", "bottom-right", "left", "centre", "right", "top-left", "top-centre", "top-right"];
+pub const ORIGINS: [&str; 9] = ["bottom-left", "bottom-center", "bottom-right", "left", "center", "right", "top-left", "top-center", "top-right"];
 
 impl Default for MachineSettings {
     fn default() -> Self {
@@ -1324,7 +1324,7 @@ fn tab_order_from(s: &str) -> Option<[usize; 3]> {
 const ALIGN_TO: [&str; 2] = ["Aligning to: the Shape Picked First", "Aligning to: the Bed"];
 
 const ALIGNS: [(&str, &str); 7] =
-    [("Left", "align:left"), ("Centre", "align:hcenter"), ("Right", "align:right"), ("Top", "align:top"), ("Middle", "align:vcenter"), ("Bottom", "align:bottom"), ("Centres", "align:centre")];
+    [("Left", "align:left"), ("Center", "align:hcenter"), ("Right", "align:right"), ("Top", "align:top"), ("Middle", "align:vcenter"), ("Bottom", "align:bottom"), ("Centers", "align:centre")];
 
 impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
@@ -2415,7 +2415,7 @@ impl App {
             out.push(tr("The xTool M1 burns where the design sits on the bed (Start from: Bed)").to_string());
         }
         if self.is_galvo_device() && self.machine.galvo.source == gburn_core::galvo::Source::Uv {
-            out.push(tr("UV laser: its light is invisible. Wear glasses rated for 355 nm (fibre or green glasses don't protect) and keep the lid shut").to_string());
+            out.push(tr("UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut").to_string());
         }
         let used: Vec<usize> = (0..self.doc.layers.len()).filter(|i| self.doc.shapes.iter().any(|s| s.layer == *i)).collect();
         let burning: Vec<usize> = used.iter().copied().filter(|i| self.doc.layers[*i].output).collect();
@@ -2456,7 +2456,7 @@ impl App {
                 let slices = l.dither == gburn_core::raster::Dither::Slices && l.cleanup_every > 0;
                 if l.dither == gburn_core::raster::Dither::Grayscale || slices {
                     // ponytail: no per-dot power on a Ruida yet; say so instead of burning a black square
-                    let what = if slices { "the clean-up passes burn" } else { "Greyscale burns" };
+                    let what = if slices { "the clean-up passes burn" } else { "Grayscale burns" };
                     out.push(format!("{} {} ({}): on a Ruida {what} at the layer's full power. {}", tr("Layer"), i + 1, l.name, if slices { "Set Clean up every to 0" } else { "Pick a dither, such as Stucki" }));
                 }
             }
@@ -2868,7 +2868,7 @@ impl App {
         if cmd == "osnap" {
             self.osnap = !self.osnap;
             store::save("osnap", if self.osnap { "1" } else { "0" });
-            self.status = if self.osnap { "Snapping to points, middles and centres of shapes" } else { "Object snap off" }.into();
+            self.status = if self.osnap { "Snapping to points, middles and centers of shapes" } else { "Object snap off" }.into();
             return;
         }
         if let Some(n) = cmd.strip_prefix("snap:") {
@@ -3514,7 +3514,7 @@ impl App {
                         // the galvo board first (it only shows on USB, no port to ask)
                         let mut found = Vec::new();
                         if crate::galvo_link::galvo_present() {
-                            found.push((GALVO.to_string(), "an EZCAD2 galvo board (fibre)".to_string()));
+                            found.push((GALVO.to_string(), "an EZCAD2 galvo board (fiber)".to_string()));
                         }
                         if crate::k40_link::k40_present() {
                             found.push((K40.to_string(), "a K40 board (Lihuiyu M2 / M3 Nano)".to_string()));
@@ -5811,7 +5811,8 @@ impl App {
             let r = self.laser.connect_ruida_usb(self.rd_options()).map(|_| "Talking to the Ruida over USB…".to_string());
             #[cfg(target_arch = "wasm32")]
             let r = self.laser.connect_ruida_webserial(self.rd_options()).map(|_| "Pick the laser's USB port in the browser's list".to_string());
-            self.status = r.unwrap_or_else(|e| format!("Couldn't connect: {e}"));
+            // (no port at all says what to do itself)
+            self.status = r.unwrap_or_else(|e| if e.starts_with("No Ruida USB") { format!("Couldn't connect: {e}") } else { format!("Couldn't connect: {}", with_advice(&e, tr(USB_ADVICE))) });
             return;
         }
         if self.device == RUIDA {
@@ -5850,7 +5851,7 @@ impl App {
         #[cfg(not(target_arch = "wasm32"))]
         match self.laser.connect_serial(&self.device, self.machine.baud) {
             Ok(()) => self.status = format!("Connected to {}", self.device),
-            Err(e) => self.status = format!("Couldn't connect: {}", with_advice(&e, tr("Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more"))),
+            Err(e) => self.status = format!("Couldn't connect: {}", with_advice(&e, tr(USB_ADVICE))),
         }
         #[cfg(target_arch = "wasm32")]
         {
@@ -7108,7 +7109,7 @@ impl App {
             self.revert_edit();
             self.status = "Nothing to trace: try the other threshold, or trace the light parts".into();
         } else {
-            self.status = format!("Traced {} {} onto the Trace layer (grouped)", ids.len(), if self.trace_centre { "centre lines" } else { "outlines" });
+            self.status = format!("Traced {} {} onto the Trace layer (grouped)", ids.len(), if self.trace_centre { "center lines" } else { "outlines" });
             self.sel = ids;
             self.layer = self.doc.layers.iter().position(|l| l.name == "Trace").unwrap_or(0);
             self.show_trace = false;
@@ -9028,7 +9029,7 @@ impl App {
                             .selected_text(name)
                             .width(104.0)
                             .show_ui(ui, |ui| {
-                                if ui.selectable_label(self.sim_look == 0, tr("Lines (by layer colour)")).clicked() {
+                                if ui.selectable_label(self.sim_look == 0, tr("Lines (by layer color)")).clicked() {
                                     pick = Some(0);
                                 }
                                 for (i, m) in crate::look::MATERIALS.iter().enumerate() {
@@ -9159,7 +9160,7 @@ impl App {
                             ui.separator();
                             // owner 2026-12-02: "where are my alignment tools? I need to center stuff"
                             if ui.available_width() > 250.0 {
-                                if ui.add(widgets::Button::new(tr("Centre on the Bed"))).clicked() {
+                                if ui.add(widgets::Button::new(tr("Center on the Bed"))).clicked() {
                                     self.pending_cmd = Some("center".into());
                                 }
                                 ui.menu_button(tr("Align"), |ui| {
@@ -9249,7 +9250,7 @@ impl App {
             if p.x < b.x0 - reach || p.x > b.x1 + reach || p.y < b.y0 - reach || p.y > b.y1 + reach {
                 continue;
             }
-            try_pt(pt((b.x0 + b.x1) / 2.0, (b.y0 + b.y1) / 2.0), "centre");
+            try_pt(pt((b.x0 + b.x1) / 2.0, (b.y0 + b.y1) / 2.0), "center");
             if sh.raster.is_some() {
                 continue;
             }
@@ -10190,12 +10191,12 @@ impl App {
             return;
         }
         if self.crop_edit.take().is_some() {
-            self.status = "Crop cancelled".into();
+            self.status = "Crop canceled".into();
             return;
         }
         if self.warp_edit.take().is_some() {
             self.undo();
-            self.status = "Warp cancelled".into();
+            self.status = "Warp canceled".into();
             return;
         }
         match std::mem::replace(&mut self.stage, Stage::Idle) {
@@ -10727,8 +10728,8 @@ impl App {
                 ("Ungroup", "⇧⌘G", "ungroup", has_sel),
                 ("Lock", "⌘L", "lock", has_sel),
                 ("Unlock all", "⇧⌘L", "unlockall", self.doc.shapes.iter().any(|s| s.locked)),
-                ("Centre on the Bed", "", "center", has_sel),
-                ("Align Centres", "", "align:centre", self.sel.len() > 1),
+                ("Center on the Bed", "", "center", has_sel),
+                ("Align Centers", "", "align:centre", self.sel.len() > 1),
             ] {
                 if ui.add_enabled_ui(on, |ui| widgets::menu_item(ui, tr(label), key)).inner.clicked() {
                     menu_cmd = Some(id.into());
@@ -11485,8 +11486,8 @@ impl App {
                     m.item(ALIGN_TO[usize::from(self.align_bed)], "", true, "alignto");
                     m.sep();
                     m.item("Distribute Across", "", sel > 2, "dist:h");
-                    m.item("Distribute Centres Across", "", sel > 2, "distc:h");
-                    m.item("Distribute Centres Up", "", sel > 2, "distc:v");
+                    m.item("Distribute Centers Across", "", sel > 2, "distc:h");
+                    m.item("Distribute Centers Up", "", sel > 2, "distc:v");
                     m.item("Distribute Down", "", sel > 2, "dist:v");
                     m.item("Dock Together Across", "", sel > 1, "dock:h");
                     m.item("Dock Together Down", "", sel > 1, "dock:v");
@@ -11495,7 +11496,7 @@ impl App {
             m.item("Same Width", "", sel > 1, "samew");
             m.item("Same Size", "", sel > 1, "samewh");
             m.item("Same Height", "", sel > 1, "sameh");
-            m.item("Centre on the Bed", "", !empty, "center");
+            m.item("Center on the Bed", "", !empty, "center");
             m.enabled(sel > 0, |m| {
                 m.sub("Move to the Bed's…", |m| {
                     for (name, id) in BED_SPOTS {
@@ -11625,7 +11626,7 @@ impl App {
             m.sub("Camera and alignment", |m| {
                 m.item("Camera Overlay…", "", true, "camera");
                 m.item("Save the Camera Capture…", "", true, "savecapture");
-                m.item("Centre Finder…", "", true, "centrefinder");
+                m.item("Center Finder…", "", true, "centrefinder");
             });
             m.sub("Controller", |m| {
                 m.item("GRBL Settings ($$)…", "", connected && self.laser.is_grbl(), "grbl");
@@ -11654,7 +11655,7 @@ impl App {
             m.item("Zoom In", "", true, "zoomin");
             m.item("Zoom Out", "", true, "zoomout");
             m.sep();
-            m.item(if self.doc.inches { "Show Millimetres" } else { "Show Inches" }, "", true, "units");
+            m.item(if self.doc.inches { "Show Millimeters" } else { "Show Inches" }, "", true, "units");
             m.item(if self.side_hidden { "Show the Side Panel" } else { "Hide the Side Panel" }, "", true, "sidepanel");
             m.item(if gcarve_ui::rail::labels() { "Hide Names Under the Tools" } else { "Show Names Under the Tools" }, "", true, "raillabels");
         });
@@ -12568,7 +12569,7 @@ impl App {
             row_label(ui, tr("Height"));
             changed |= ui.add(LenBox::new(&mut t.height, 0.1..=2000.0, 0.5, 1, self.doc.inches).width(84.0)).changed();
             changed |= widgets::checkbox(ui, &mut t.bold, tr("Bold")).changed();
-            for (k, name) in ["Left", "Centre", "Right"].iter().enumerate() {
+            for (k, name) in ["Left", "Center", "Right"].iter().enumerate() {
                 changed |= widgets::radio_value(ui, &mut t.align, k as u8, tr(name)).changed();
             }
             if t.has_vars() {
@@ -12664,7 +12665,7 @@ impl App {
             }
         });
         ui.horizontal_wrapped(|ui| {
-            if ui.add(widgets::Button::new(tr("Centre the design"))).clicked() {
+            if ui.add(widgets::Button::new(tr("Center the design"))).clicked() {
                 self.pending_cmd = Some("selall-center".into());
             }
             if ui.add(widgets::Button::new(tr("Fit the view"))).clicked() {
@@ -12752,7 +12753,7 @@ impl App {
                     self.pending_cmd = Some("layercopy".into());
                     ui.close();
                 }
-                if self.layer_clip.is_some() && ui.button(tr("Paste")).on_hover_text(tr("This layer takes the copied cut settings (keeps its name and colour)")).clicked() {
+                if self.layer_clip.is_some() && ui.button(tr("Paste")).on_hover_text(tr("This layer takes the copied cut settings (keeps its name and color)")).clicked() {
                     self.pending_cmd = Some("layerpaste".into());
                     ui.close();
                 }
@@ -12820,7 +12821,7 @@ impl App {
             if self.is_galvo_device() {
                 row_label(ui, tr("Frequency"));
                 ui.horizontal(|ui| {
-                    changed |= ui.add(widgets::SpinBox::new(&mut l.freq_khz, 1.0..=1000.0).step(5.0).decimals(1).width(120.0)).on_hover_text(tr("Galvo (fibre) pulse frequency")).changed();
+                    changed |= ui.add(widgets::SpinBox::new(&mut l.freq_khz, 1.0..=1000.0).step(5.0).decimals(1).width(120.0)).on_hover_text(tr("Galvo (fiber) pulse frequency")).changed();
                     ui.add(egui::Label::new(RichText::new(tr("kHz")).color(theme::text_dim())).truncate());
                 });
                 ui.end_row();
@@ -13278,7 +13279,7 @@ impl App {
                                 ui.add(egui::Label::new(RichText::new(unit).color(theme::text_dim())).truncate());
                             })
                             .response
-                            .on_hover_text(tr("Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off"));
+                            .on_hover_text(tr("Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fiber); 0 = off"));
                             ui.end_row();
                         }
                     }
@@ -13473,7 +13474,7 @@ impl App {
                 self.size_for.clear();
             }
             egui::Grid::new("size").num_columns(4).spacing([6.0, 6.0]).show(ui, |ui| {
-                let units = if self.doc.inches { "inches; type mm to use millimetres" } else { "mm; type in or \" for inches" };
+                let units = if self.doc.inches { "inches; type mm to use millimeters" } else { "mm; type in or \" for inches" };
                 for (k, label) in ["X", "Y", "W", "H"].iter().enumerate() {
                     ui.label(tr(label));
                     // a fixed size: the grid otherwise squeezes the first column (X showed at half the width of Y)
@@ -13891,7 +13892,7 @@ impl App {
                     }
                     if cfg!(target_arch = "wasm32") {
                         // ponytail: galvo USB is desktop-only (nusb); a WebUSB galvo link would lift this
-                        ui.add_enabled(false, egui::Button::selectable(false, "Fibre galvo (EZCAD2): use the desktop app"));
+                        ui.add_enabled(false, egui::Button::selectable(false, "Fiber galvo (EZCAD2): use the desktop app"));
                     }
                 })
                 .response
@@ -13899,7 +13900,7 @@ impl App {
                 .on_hover_text(tr(if cfg!(target_arch = "wasm32") {
                     "Ruida (USB) or GRBL over USB: Connect, then pick the laser's port in the browser's list (Chrome, Edge, Brave). Ruida over the network needs GBurn Link on this computer (gburn.app/download/). The simulated laser runs any job here."
                 } else {
-                    "Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fibre galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine."
+                    "Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fiber galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine."
                 }));
             });
             if ui.add(widgets::Button::new(tr(if connected { "Disconnect" } else { "Connect" })).primary(!connected)).clicked() {
@@ -14618,7 +14619,7 @@ impl App {
                         self.run(ui.ctx(), &c);
                     }
                     let u = if self.doc.inches { "in" } else { "mm" };
-                    if ui.add(egui::Button::new(RichText::new(u).color(theme::text_dim())).frame(false)).on_hover_text(tr("Switch between millimetres and inches")).clicked() {
+                    if ui.add(egui::Button::new(RichText::new(u).color(theme::text_dim())).frame(false)).on_hover_text(tr("Switch between millimeters and inches")).clicked() {
                         self.run(ui.ctx(), "units");
                     }
                     // LightBurn's colour palette: a click puts the selection on that colour's layer (made if needed),
@@ -14636,7 +14637,7 @@ impl App {
                             ui.painter().rect_stroke(r, 3.0, Stroke::new(if on { 2.0 } else { 1.0 }, theme::text()), egui::StrokeKind::Inside);
                         }
                         let name = self.doc.layers.iter().find(|l| l.color == *c).map_or_else(|| "new layer".to_string(), |l| l.name.clone());
-                        if resp.on_hover_text(if self.sel.is_empty() { format!("Draw on this colour ({name})") } else { format!("Move the selection to this colour ({name})") }).clicked() {
+                        if resp.on_hover_text(if self.sel.is_empty() { format!("Draw on this color ({name})") } else { format!("Move the selection to this color ({name})") }).clicked() {
                             pick = Some(k);
                         }
                     }
@@ -14943,7 +14944,7 @@ impl App {
                                 let (is_fav, is_hidden) = (fav.iter().any(|v| v == f), hidden.iter().any(|h| h == f));
                                 let label = if is_fav { format!("★ {f}") } else { f.to_string() };
                                 let label = if is_hidden { RichText::new(label).color(theme::text_dim()) } else { RichText::new(label) };
-                                let r = ui.selectable_label(f == family, label).on_hover_text(tr("Right-click: favourite / hide"));
+                                let r = ui.selectable_label(f == family, label).on_hover_text(tr("Right-click: favorite / hide"));
                                 if r.clicked() {
                                     // the family's Regular, else its first style
                                     let st = all
@@ -14956,7 +14957,7 @@ impl App {
                                     pick_font = Some(crate::fonts::key(f, st));
                                 }
                                 r.context_menu(|ui| {
-                                    if ui.button(if is_fav { "Not a favourite" } else { "★ Favourite" }).clicked() {
+                                    if ui.button(if is_fav { "Not a favorite" } else { "★ Favorite" }).clicked() {
                                         change = Some((true, f.to_string()));
                                         ui.close();
                                     }
@@ -15010,7 +15011,7 @@ impl App {
                 });
                 ui.horizontal(|ui| {
                     text_label(ui, tr("Align"));
-                    for (k, name) in [(0u8, "Left"), (1, "Centre"), (2, "Right")] {
+                    for (k, name) in [(0u8, "Left"), (1, "Center"), (2, "Right")] {
                         widgets::radio_value(ui, &mut self.text2.2, k, tr(name));
                     }
                 });
@@ -15344,7 +15345,7 @@ impl App {
                     RichText::new(tr(if self.qr_kind == "qr" {
                         "Squares on the current layer (use Fill); the quiet zone is included in the size."
                     } else if self.qr_kind == "datamatrix" {
-                        "Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser."
+                        "Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser."
                     } else {
                         "Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood."
                     }))
@@ -15714,11 +15715,11 @@ impl App {
                         ui.end_row();
                         ui.label(tr("Round X, Y"));
                         ui.horizontal(|ui| {
-                            ui.add(widgets::field(&mut self.varray_circle.1).hint_text(tr("centre")).desired_width(60.0));
+                            ui.add(widgets::field(&mut self.varray_circle.1).hint_text(tr("center")).desired_width(60.0));
                             ui.add(widgets::field(&mut self.varray_circle.2).hint_text(tr("of it")).desired_width(60.0));
                         })
                         .response
-                        .on_hover_text(tr("The point they turn round (blank = the selection's own centre: they pile up, so type one)"));
+                        .on_hover_text(tr("The point they turn round (blank = the selection's own center: they pile up, so type one)"));
                         ui.end_row();
                     } else {
                         for (k, label) in ["Columns", "Rows", "Gap across", "Gap up"].iter().enumerate() {
@@ -15780,7 +15781,7 @@ impl App {
             let mut go: Option<&str> = None;
             let connected = self.laser.connected();
             let here = self.laser.pos_mm();
-            widgets::Dialog::new(tr("Centre Finder")).open(&mut open).modeless(self.dialog_at(), egui::Align2::RIGHT_TOP).width(360.0).show(ctx, |ui| {
+            widgets::Dialog::new(tr("Center Finder")).open(&mut open).modeless(self.dialog_at(), egui::Align2::RIGHT_TOP).width(360.0).show(ctx, |ui| {
                 ui.label(RichText::new(tr("Jog the head (red dot) to three points on the edge of a round part, pressing Here at each.")).color(theme::text_dim()).size(11.0));
                 ui.add_space(6.0);
                 egui::Grid::new("cf").num_columns(3).spacing([10.0, 6.0]).show(ui, |ui| {
@@ -15797,7 +15798,7 @@ impl App {
                 if let [Some(a), Some(b), Some(c)] = self.cf_pts {
                     match gburn_core::plan::circle_through(a, b, c) {
                         Some((o, r)) => {
-                            ui.label(format!("Centre {}, {} · diameter {}", self.fmt(o.x), self.fmt(o.y), self.fmt(2.0 * r)));
+                            ui.label(format!("Center {}, {} · diameter {}", self.fmt(o.x), self.fmt(o.y), self.fmt(2.0 * r)));
                             ui.horizontal(|ui| {
                                 if ui.add_enabled(connected, egui::Button::new(tr("Move the head there"))).clicked() {
                                     go = Some("move");
@@ -15824,7 +15825,7 @@ impl App {
                         self.user_origin = Some(o);
                         store::save("user_origin", &format!("{},{}", o.x, o.y));
                         self.plan_gen_key += 1;
-                        self.status = format!("User origin set at the centre, {}, {}", self.fmt(o.x), self.fmt(o.y));
+                        self.status = format!("User origin set at the center, {}, {}", self.fmt(o.x), self.fmt(o.y));
                     }
                 }
             }
@@ -15847,7 +15848,7 @@ impl App {
                     for k in 0..2 {
                         ui.label(RichText::new(crate::i18n::msg(&format!("Mark {}", k + 1))).font(widgets::bold(12.0)));
                         ui.label(crate::i18n::msg(&format!("design {}", fmt_pt(self, self.pc_marks[k]))));
-                        if ui.add_enabled(sel_centre.is_some(), egui::Button::new(tr("Use the selection")).small()).on_hover_text(tr("The centre of the selected shape(s) is the mark")).clicked() {
+                        if ui.add_enabled(sel_centre.is_some(), egui::Button::new(tr("Use the selection")).small()).on_hover_text(tr("The center of the selected shape(s) is the mark")).clicked() {
                             self.pc_marks[k] = sel_centre;
                         }
                         ui.end_row();
@@ -16232,7 +16233,7 @@ impl App {
                     ui.add(widgets::field(&mut self.carray[1]).desired_width(70.0));
                     ui.end_row();
                 });
-                ui.label(RichText::new(tr("Copies go round a point that far below the selection's centre, each turned to face it.")).color(theme::text_dim()).size(11.0));
+                ui.label(RichText::new(tr("Copies go round a point that far below the selection's center, each turned to face it.")).color(theme::text_dim()).size(11.0));
                 widgets::checkbox(ui, &mut self.copy_count_up, tr("Variable text counts up")).on_hover_text(tr("Each copy's serial number / CSV row is one more than the last (LightBurn's Offset)"));
                 ui.add_space(8.0);
                 go = widgets::buttons(ui, &[(tr("Make copies"), true)]).is_some();
@@ -16327,7 +16328,7 @@ impl App {
                     // your starred machines first (they stay under their brand too)
                     let favs: Vec<_> = found.iter().copied().filter(|m| self.mdb_favs.contains(&fav_key(m))).collect();
                     let nf = favs.len();
-                    let fav_title = tr("Favourites");
+                    let fav_title = tr("Favorites");
                     for (k, m) in favs.into_iter().chain(found).enumerate() {
                         let group = if k < nf { fav_title } else { m.brand.as_str() };
                         if group != last || k == nf {
@@ -16378,7 +16379,7 @@ impl App {
                                 let row_h = ui.text_style_height(&egui::TextStyle::Body) + 20.0; // the row's height (the cell is laid out before the row, so it must match it to sit on its middle)
                                 let (cell, star) = ui.allocate_exact_size(vec2(24.0, row_h), Sense::click());
                                 gcarve_ui::icons::paint(ui, "star", egui::Rect::from_center_size(cell.center(), vec2(14.0, 14.0)), 14.0, if is_fav { theme::orange() } else if star.hovered() { theme::text_dim() } else { theme::border_strong() });
-                                let star = star.on_hover_text(tr(if is_fav { "Not a favourite any more" } else { "Favourite: keeps this machine at the top of the list" }));
+                                let star = star.on_hover_text(tr(if is_fav { "Not a favorite any more" } else { "Favorite: keeps this machine at the top of the list" }));
                                 (star, widgets::list_row(ui, false, |ui| {
                             ui.horizontal(|ui| {
                                 let h = ui.text_style_height(&egui::TextStyle::Body);
@@ -16414,7 +16415,7 @@ impl App {
                         .size(11.0),
                 );
                 // greyed models have a controller GBurn can't drive yet: owners who can help test are how one gets added
-                if ui.link(tr("Laser greyed out? Ask us to support it")).clicked() {
+                if ui.link(tr("Laser grayed out? Ask us to support it")).clicked() {
                     ctx.open_url(egui::OpenUrl::new_tab(Self::laser_request_url()));
                 }
             });
@@ -16808,7 +16809,7 @@ impl App {
                                 (RUIDA_USB, "Ruida over USB (most CO2 lasers)"),
                                 (RUIDA, "Ruida over the network"),
                                 #[cfg(not(target_arch = "wasm32"))]
-                                (GALVO, "Fibre galvo over USB (EZCAD2)"),
+                                (GALVO, "Fiber galvo over USB (EZCAD2)"),
                                 #[cfg(not(target_arch = "wasm32"))]
                                 (K40, "K40 over USB (M2 / M3 Nano)"),
                             ];
@@ -16986,7 +16987,7 @@ impl App {
                             ui.horizontal(|ui| {
                                 ui.add(LenBox::new(&mut m.galvo.field_mm, 10.0..=1000.0, 10.0, 0, inches).width(100.0));
                                 ui.label(RichText::new(tr(if inches { "in" } else { "mm" })).color(theme::text_dim()));
-                                widgets::radio_value(ui, &mut m.galvo.source, gburn_core::galvo::Source::Fiber, tr("Fibre"));
+                                widgets::radio_value(ui, &mut m.galvo.source, gburn_core::galvo::Source::Fiber, tr("Fiber"));
                                 widgets::radio_value(ui, &mut m.galvo.source, gburn_core::galvo::Source::Co2, tr("CO2"));
                                 widgets::radio_value(ui, &mut m.galvo.source, gburn_core::galvo::Source::Uv, tr("UV"));
                                 if m.galvo.source == gburn_core::galvo::Source::Uv {
@@ -17055,12 +17056,12 @@ impl App {
                             let c = &mut f.cyl;
                             ui.label(tr("Cylinder"));
                             ui.horizontal_wrapped(|ui| {
-                                widgets::switch(ui, &mut c.on, tr("")).on_hover_text(tr("Correct for a curved surface: the design is the unrolled surface, centred on the object's top line"));
+                                widgets::switch(ui, &mut c.on, tr("")).on_hover_text(tr("Correct for a curved surface: the design is the unrolled surface, centerd on the object's top line"));
                                 if c.on {
                                     ui.add(LenBox::new(&mut c.diameter, 1.0..=500.0, 1.0, 1, inches).width(80.0)).on_hover_text(tr("The object's diameter"));
                                     ui.label(RichText::new(tr("Ø")).color(theme::text_dim()));
                                     ui.add(LenBox::new(&mut c.mirror_mm, 10.0..=1000.0, 1.0, 0, inches).width(80.0))
-                                        .on_hover_text(tr("Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre"));
+                                        .on_hover_text(tr("Mirrors to the focal plane: the focus distance plus the lens to the mirrors' center"));
                                     ui.label(RichText::new(if inches { tr("mirror in") } else { tr("mirror mm") }).color(theme::text_dim()));
                                     widgets::checkbox(ui, &mut c.curve_x, tr("curves across X"));
                                     widgets::checkbox(ui, &mut c.concave, tr("inside (concave)"));
@@ -17331,7 +17332,7 @@ impl App {
                 if widgets::checkbox(ui, &mut f, tr("Shade the fills in the design")).changed() {
                     run = Some("showfills".into());
                 }
-                if widgets::checkbox(ui, &mut o, tr("Snap to points, middles and centres")).changed() {
+                if widgets::checkbox(ui, &mut o, tr("Snap to points, middles and centers")).changed() {
                     run = Some("osnap".into());
                 }
                 let mut g = self.grid_show;
@@ -17363,7 +17364,7 @@ impl App {
                 widgets::checkbox(ui, &mut back, tr("Back to Select after drawing a shape")).on_hover_text(tr("Off: the drawing tool stays on, to draw several shapes in a row"));
                 p.keep_tool = !back;
                 widgets::checkbox(ui, &mut p.crosshair, tr("Crosshair across the canvas at the pointer"));
-                widgets::checkbox(ui, &mut p.centre_cross, tr("Cross at the bed's centre"));
+                widgets::checkbox(ui, &mut p.centre_cross, tr("Cross at the bed's center"));
                     }
                     _ => {
                 let mut review = !p.skip_review;
@@ -17500,7 +17501,7 @@ impl App {
         add("Draw", "Edit Text…", "", "edittext");
         add("Laser", "Cut Settings Editor…", "", "cuts");
         add("Laser", "Print & Cut…", "", "printcut");
-        add("Laser", "Centre Finder…", "", "centrefinder");
+        add("Laser", "Center Finder…", "", "centrefinder");
         add("Laser", "Galvo Lens Test Pattern", "", "galvotest");
         add("Laser", "Find My Laser (galvo on USB, GRBL on serial)", "", "findlaser");
         add("Edit", "Copy the Layer's Cut Settings", "", "layercopy");
@@ -17519,7 +17520,7 @@ impl App {
         add("Laser", "Focus Test…", "", "focustest");
         add("File", "Save the Job Log (CSV)…", "", "joblog");
         add("File", "Save the Camera Capture (PNG)…", "", "savecapture");
-        add("File", "Print (layer colours)", "⌘P", "print");
+        add("File", "Print (layer colors)", "⌘P", "print");
         add("File", "Print (black only)", "⇧⌘P", "printbw");
         add("Laser", "Interval Test…", "", "intervaltest");
         add("View", "Show / Hide the Grid", "", "gridshow");
@@ -17562,15 +17563,15 @@ impl App {
             ("Virtual Array (live copies)…", "varray"),
             ("Circular Array…", "carray"),
             ("Align Left", "align:left"),
-            ("Align Centre", "align:hcenter"),
+            ("Align Center", "align:hcenter"),
             ("Align Right", "align:right"),
             ("Align Top", "align:top"),
             ("Align Middle", "align:vcenter"),
             ("Align Bottom", "align:bottom"),
-            ("Align Centres (both ways)", "align:centre"),
+            ("Align Centers (both ways)", "align:centre"),
             ("Distribute Across", "dist:h"),
-            ("Distribute Centres Across", "distc:h"),
-            ("Distribute Centres Up", "distc:v"),
+            ("Distribute Centers Across", "distc:h"),
+            ("Distribute Centers Up", "distc:v"),
             ("One Place Earlier in the Order", "orderearlier"),
             ("One Place Later in the Order", "orderlater"),
             ("Break Apart (each segment its own shape)", "breakapart"),
@@ -17657,7 +17658,7 @@ impl App {
             ("Lock", "⌘L", "lock"),
             ("Unlock All", "⇧⌘L", "unlockall"),
             ("Select All on This Layer", "", "sellayer"),
-            ("Centre on the Bed", "", "center"),
+            ("Center on the Bed", "", "center"),
             ("Same Width (as the first picked)", "", "samew"),
             ("Same Size (as the first picked)", "", "samewh"),
             ("Same Height (as the first picked)", "", "sameh"),
@@ -17684,7 +17685,7 @@ impl App {
         ] {
             add("Laser", t, k, id);
         }
-        for (t, k, id) in [("Fit the Design", "F", "extents"), ("Zoom to Selection", "Z", "zoomsel"), ("Zoom In", "", "zoomin"), ("Zoom Out", "", "zoomout"), ("Inches / Millimetres", "", "units")] {
+        for (t, k, id) in [("Fit the Design", "F", "extents"), ("Zoom to Selection", "Z", "zoomsel"), ("Zoom In", "", "zoomin"), ("Zoom Out", "", "zoomout"), ("Inches / Millimeters", "", "units")] {
             add("View", t, k, id);
         }
         for (i, l) in self.doc.layers.iter().enumerate() {
@@ -18062,7 +18063,7 @@ impl App {
         let (before, layer_was) = (self.doc.clone(), self.layer);
         self.run(&ctx, &format!("color:{missing}"));
         if self.doc.layers.len() != n_layers + 1 || self.doc.find(pasted).map(|s| s.layer) != Some(n_layers) || self.layer != n_layers {
-            return Err("colour palette".into());
+            return Err("color palette".into());
         }
         self.run(&ctx, "undo");
         self.run(&ctx, "undo");
@@ -18875,7 +18876,7 @@ impl App {
         self.run(&ctx, "distc:h");
         let mid = (self.doc.bounds_of(&[d2]).x0 + self.doc.bounds_of(&[d2]).x1) / 2.0;
         if (mid - 1016.0).abs() > 1e-6 {
-            return Err(format!("distribute centres: {mid}"));
+            return Err(format!("distribute centers: {mid}"));
         }
         self.doc.remove(&[d1, d2, d3]);
         // extend: a line inside the half-square stretches to both its sides
@@ -19139,7 +19140,7 @@ impl App {
         self.alt = false;
         let rb = self.doc.bounds_of(&self.sel);
         if (rb.w() - 20.0).abs() > 0.5 || (rb.h() - 10.0).abs() > 0.5 || ((rb.x0 + rb.x1) / 2.0 - 1000.0).abs() > 0.5 {
-            return Err(format!("draw from the centre: {rb:?}"));
+            return Err(format!("draw from the center: {rb:?}"));
         }
         let gone = self.sel.clone();
         self.doc.remove(&gone);
@@ -19657,7 +19658,7 @@ impl App {
         let undo_key = gcarve_ui::keymap::current("undo");
         gcarve_ui::keymap::set("zoombed", None);
         if !fitted || undo_key.as_deref() != Some("⌘Z") {
-            return Err(format!("custom shortcut: centre {:?}, undo {undo_key:?}", self.center));
+            return Err(format!("custom shortcut: center {:?}, undo {undo_key:?}", self.center));
         }
         // flood fill on the sample's Engrave layer: same cut, less travel
         let fl = |a: &App| plan(&a.doc.for_job(), Machine::default());
@@ -19754,7 +19755,7 @@ impl App {
         self.doc.remove(&made);
         (self.prefs, self.import_join) = (p0, ij0);
         if made.len() != 2 || groups.len() != 1 || groups.contains(&0) || ((b.x0 + b.x1) / 2.0 - self.doc.bed[0] / 2.0).abs() > 1e-6 {
-            return Err(format!("import group / centre: {} shapes, groups {groups:?}", made.len()));
+            return Err(format!("import group / center: {} shapes, groups {groups:?}", made.len()));
         }
         // unsaved work: New asks first; Don't save goes on; a saved design doesn't ask
         {
@@ -20386,6 +20387,7 @@ fn decimal_point(t: &str) -> String {
         .collect()
 }
 
+const USB_ADVICE: &str = "Is the laser on and its USB cable in? Close other laser programs (LightBurn, LaserGRBL), unplug the cable, plug it in again and connect once more";
 /// what failed, then what to do about it (a driver that gave its own advice keeps it)
 fn with_advice(e: &str, advice: &str) -> String {
     if e.contains(". ") { e.to_string() } else { format!("{}. {advice}", e.trim_end_matches('.')) }
@@ -20459,7 +20461,7 @@ const BED_SPOTS: [(&str, &str); 9] = [
     ("Top", "bedpos:0.5,1"),
     ("Top Right", "bedpos:1,1"),
     ("Left", "bedpos:0,0.5"),
-    ("Centre", "bedpos:0.5,0.5"),
+    ("Center", "bedpos:0.5,0.5"),
     ("Right", "bedpos:1,0.5"),
     ("Bottom Left", "bedpos:0,0"),
     ("Bottom", "bedpos:0.5,0"),
@@ -20570,8 +20572,8 @@ fn short_port(p: &str) -> String {
     match p {
         RUIDA_USB => "Ruida over USB (Thunder, most CO2)".into(),
         RUIDA => "Ruida over the network".into(),
-        GALVO => "Fibre galvo over USB (EZCAD2: Thunder Aurora…)".into(),
-        GALVO_SIM => "Simulated fibre galvo".into(),
+        GALVO => "Fiber galvo over USB (EZCAD2: Thunder Aurora…)".into(),
+        GALVO_SIM => "Simulated fiber galvo".into(),
         K40 => "K40 over USB (M2 / M3 Nano board)".into(),
         K40_SIM => "Simulated K40".into(),
         M1_NET => "xTool M1 over USB network (older firmware)".into(),
@@ -20658,25 +20660,25 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Add a ready-made shape", "Draw › Shapes Library: hearts, stars, arrows, plaques, keyhole hangers, joints and more. Type the width, click a tile: it lands in the middle of the view on the current layer, grouped.", "library"),
     ("Keep my own art to reuse", "Select the shapes, Draw › Shapes Library… › My art, type a name, Save the selection. Click its tile in any design to add it at the typed width; right-click a tile to remove it. Export Settings carries it to another computer.", "library"),
     ("Repeat a shape along a line", "Select the shape and a line or curve, Arrange › Copy Along Path: how many copies, turned with the path or not. The longest selected outline is the path.", "along"),
-    ("Line up or repeat shapes", "Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.", "array"),
+    ("Line up or repeat shapes", "Arrange › Align (left, center, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.", "array"),
     ("Make live copies (virtual array)", "Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.", "varray"),
     ("Clean up an imported drawing", "Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join Open Paths (ends within 0.05 mm), Close Paths, Simplify (fewer points, smoother motion), Weld.", "dedupe"),
     ("Pack parts onto the material", "Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.", "nestshape"),
     // text
-    ("Add text", "T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.", "text"),
+    ("Add text", "T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centerd on the view, grouped; select them and Edit text… to change the words later.", "text"),
     ("Merge names from a spreadsheet (CSV)", "Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.", "csv"),
     ("Text on a path, serial numbers, dates", "Select a line or closed shape, open the Text box (T) and tick “Along the selected shape”. Type {n} for a serial number ({n:4} zero-padded), {date} or {time}: every Start stamps the current number and counts up (the next number is in the Text box).", "text"),
-    ("Put text round a circle", "Select the circle (or any shape), open Text, tick Along the selected shape: the text centres on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.", "text"),
+    ("Put text round a circle", "Select the circle (or any shape), open Text, tick Along the selected shape: the text centers on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.", "text"),
     ("Bend text into an arc", "Select the text or shapes, Shapes › Bend / Taper…: Bend is the arc in degrees (180 = a half circle, − bends the other way), Top width narrows or widens the top for a tapered cup. Number boxes take sums too: 100/3, 2in + 5mm.", "warpdlg"),
     ("Make a QR code or barcode", "Draw › QR Code / Barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar or Interleaved 2 of 5; the text and a size. It lands on the current layer as squares or bars (engrave with Fill). Test-scan a burnt one.", "qr"),
     // pictures
-    ("Engrave a picture", "Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. Set its size in the panel; on the layer pick the image mode (dither, ordered, greyscale), the line interval (DPI), negative and overscan.", "import"),
+    ("Engrave a picture", "Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. It comes in at the size its file gives it (DPI), else 100 mm wide. Set its size in the panel; on the layer pick the image mode (dither, ordered, grayscale), the line interval (DPI), negative and overscan.", "import"),
     ("Adjust a picture", "Select the picture: Brightness, Contrast and Gamma sliders apply before the dither; Negative is on the layer.", ""),
     ("Turn a picture into vectors", "Select a picture and use Draw › Trace Picture: the dark parts (or the light ones) become outlines on a Trace layer, ready to cut or fill.", "trace"),
     ("Trace line art as single lines", "Select the picture, Draw › Trace Picture…, switch on Centerline: one line along each stroke instead of its outline (signatures, handwriting, line drawings for one pass or a pen).", "trace"),
     ("Cut a photo to a shape", "Select the picture and a closed shape over it (a circle, a heart), Draw › Cut the Picture to the Shape: outside the shape goes white (not burnt).", "maskpic"),
     ("Engrave shapes as a picture", "Select closed shapes, Draw › Turn Shapes into a Picture: they become a picture on the Image layer at its line interval, so its dither applies.", "tobitmap"),
-    ("Engrave a relief (3D) on a fibre laser", "Put a greyscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.", ""),
+    ("Engrave a relief (3D) on a fiber laser", "Put a grayscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.", ""),
     // cut settings
     (
         "Cut, score or engrave",
@@ -20690,7 +20692,7 @@ pub const TOPICS: &[guide::Topic] = &[
     ),
     ("Show, hide or skip a layer", "On the layer's row: the eye shows or hides it in the design (hidden shapes can't be picked); the switch is Output: on = sent to the laser, off = designed only. Both are in the layer settings too.", ""),
     ("Edit every layer setting in one window", "The settings button on the layer's row, or Laser › Cut Settings Editor.", "cuts"),
-    ("See the kerf", "A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.", ""),
+    ("See the kerf", "A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's center will follow.", ""),
     ("Kerf, tabs and cut order", "On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.", ""),
     ("Change the cut order", "Layers cut in the order of the list, top first. The ▲ ▼ beside the layer name move it; × removes the layer and its shapes (Undo brings them back). Inside a layer, Inner first cuts holes before outlines.", "layer-down"),
     ("Lead-ins, overcut, cut direction", "Line layer › Lead-in: closed shapes start this far off the line, in the waste (outside a part, inside a hole), so the pierce mark isn't on the piece. Overcut runs on past the start. Direction: clockwise or anticlockwise.", ""),
@@ -20705,11 +20707,11 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Cut shared edges once", "Machine Settings › Shared edges: cut once. Where two shapes on a Line layer share an edge (puzzles, grids, box joints), the second pass over it is left out: less charring, less time.", "machine"),
     // machines
     ("Switch between my lasers", "Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.", "machine"),
-    ("Change the bed (work area)", "Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.", ""),
+    ("Change the bed (work area)", "Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Center the design.", ""),
     ("Set the bed size and travel speed", "Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.", "machine"),
-    ("Run a fibre / galvo marker (EZCAD2)", "Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.", "machine"),
+    ("Run a fiber / galvo marker (EZCAD2)", "Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fiber or CO2 source. Pick “Fiber galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centerd on the field. Frame runs the red pointer; Start marks.", "machine"),
     ("Run a Ruida / Thunder CO2 laser", "Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.", "machine"),
-    ("Use the galvo on Windows", "EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).", "machine"),
+    ("Use the galvo on Windows", "EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fiber galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).", "machine"),
     ("Correct a galvo lens without a .cor file", "Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.", "machine"),
     ("Connect a GRBL laser over Wi-Fi or Ethernet", "FluidNC and grblHAL boards speak Telnet (port 23): Machine Settings › GRBL network address, then pick “GRBL over the network (FluidNC, grblHAL)” and Connect. In the browser, run GBurn Link on this computer first.", "machine"),
     ("Use a rotary", "Machine Settings › Rotary on Y: the Y travel per full turn (jog to check) and the object's diameter. Y is scaled so the design wraps the object; X stays as drawn.", "machine"),
@@ -20719,19 +20721,19 @@ pub const TOPICS: &[guide::Topic] = &[
     ("Add my own G-code buttons", "Laser › Machine Settings › Macros: + Macro, a name and the lines to send. The buttons appear under the Console in the Laser tab (GRBL, not mid-job). Start / End G-code there go round every job.", "machine"),
     ("Find the spot (Fire)", "Machine Settings › Fire button, then Fire in the Laser panel: a short low-power pulse (GRBL). Eye protection on. Ruida: the Pulse key on the machine.", "machine"),
     // running
-    ("Choose where the laser starts", "Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.", ""),
+    ("Choose where the laser starts", "Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the center); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.", ""),
     ("Set a user origin", "Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.", "setorigin"),
-    ("Start the job where the head is", "Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.", "machine"),
+    ("Start the job where the head is", "Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, center…). Jog the head to that spot on the material and Start.", "machine"),
     ("Frame the job", "Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.", "frame"),
     ("Burn the design", "Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.", ""),
-    ("See the order and the time", "P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.", "preview"),
+    ("See the order and the time", "P previews the job: strokes in their layer colors, travel dashed, a time estimate from your machine settings.", "preview"),
     (
         "Simulate the job",
         "In Preview, ▶ plays the job at 1×, 4× or 16× real time: the head moves along the strokes, travel dashed, the clock and the stroke count above. Drag the slider to any moment.",
         "simplay",
     ),
     ("Watch the job (simulation)", "Preview (P, or the switch at the top) shows the job; the bar under the canvas plays it. Speed − / + steps from ¼× to 256× real time (the slider goes in between); drag the long slider to any moment.", "preview"),
-    ("See how it might look on wood", "Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodised aluminium, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.", "preview"),
+    ("See how it might look on wood", "Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodized aluminum, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.", "preview"),
     ("Burn only part of the design", "Select the shapes and tick “Burn only the selected shapes” in the Laser panel; Frame follows the selection too. Machine Settings › Frame: the box or the outline (hull).", ""),
     ("Burn one part where the head is", "Select the part, tick “Burn only the selected shapes”, Laser tab › Start from: Current position, and tick “of the selection” by the job origin: the job origin comes from that part's box.", ""),
     ("Move the head to an exact spot", "Laser tab › Go to X / Y: type X and Y, Go (beam off). Right-click › Move the laser here does the same for a spot on the canvas.", ""),
@@ -20743,7 +20745,7 @@ pub const TOPICS: &[guide::Topic] = &[
     ("See the material on the bed (camera)", "Laser › Camera and alignment › Camera Overlay…: Take a photo (browser camera above the bed) or Load a photo (a phone shot from above). Click the bed corners, or four marks you burnt, in order and type where they are; Place on the bed. The photo lies under the design, never burnt; the marks are kept, so the next photo goes straight on.", "camera"),
     ("Line up on a photo of the bed", "Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.", "bgphoto"),
     ("Cut round a printed sheet (Print & Cut)", "Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.", "printcut"),
-    ("Find the centre of a round part", "Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.", "centrefinder"),
+    ("Find the center of a round part", "Laser › Camera and alignment › Center Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the center and diameter. Move the head there, or set the user origin there and Start from the user origin.", "centrefinder"),
 ];
 
 use laser::clock;
@@ -21202,7 +21204,7 @@ fn label_at(text: &str, h: f64, x: f64, y: f64) -> Vec<Contour> {
 const TOUR: [(&str, &str); 6] = [
     ("Tools", "Draw rectangles, ellipses, polygons, lines and text here. Select moves and sizes shapes; Nodes edits their points."),
     ("The bed", "Your design sits on the laser's bed. Drag a shape to move it, a corner to resize it; pinch or scroll to zoom. Files and pictures can be dropped here."),
-    ("Layers", "Each colour is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here."),
+    ("Layers", "Each color is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here."),
     ("Preview", "See the whole job in the order it runs, with the travel and the time. Press ▶ to play it."),
     ("Your laser", "Connect your laser here, or the simulated one to try things out. The Laser tab has the device, Go to, spots and the console."),
     ("The laser panel", "On every tab: the laser and where its head is, the jog pad, Frame (traces the job with the beam off), Start (nothing fires before it), Stop (always here) and where the job starts. The arrow folds it smaller."),

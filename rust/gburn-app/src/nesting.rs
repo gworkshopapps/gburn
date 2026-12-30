@@ -374,7 +374,7 @@ impl App {
         });
         if stop || !open {
             self.nesting = None;
-            self.status = "Nesting cancelled: nothing was moved".into();
+            self.status = "Nesting canceled: nothing was moved".into();
         }
     }
 }

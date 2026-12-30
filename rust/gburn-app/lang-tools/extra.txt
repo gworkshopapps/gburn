@@ -4,7 +4,7 @@ Angle °
 Apply
 Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.
 Between rows
-Centre
+Center
 Click it…
 Close path
 Closed path
@@ -21,7 +21,7 @@ Dual Star
 End Z
 Every
 Exclude
-Favourite: keeps this machine at the top of the list
+Favorite: keeps this machine at the top of the list
 Finger width
 First − rest
 Focus Test
@@ -53,7 +53,7 @@ New thickness
 Next
 No designs saved yet: File › Save to Account.
 No user origin yet: connect, jog to the spot and press Set origin in the Laser panel, or right-click a spot on the canvas.
-Not a favourite any more
+Not a favorite any more
 Octagon
 Offset Shapes
 Old thickness
@@ -83,7 +83,7 @@ Skew up
 Smallest interval
 Square size
 Squares
-Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser.
 Squares on the current layer (use Fill); the quiet zone is included in the size.
 Star
 Start

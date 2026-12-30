@@ -11,7 +11,7 @@ Delete	Sil
 Open	Aç
 Back to the start	Başa dön
 Speed	Hız
-Lines (by layer colour)	Çizgiler (katman rengine göre)
+Lines (by layer color)	Çizgiler (katman rengine göre)
 Start here	Buradan başlat
 Save as a picture…	Resim olarak kaydet…
 Corner radius	Köşe yarıçapı
@@ -48,7 +48,7 @@ Machine	Makine
 Size	Boyut
 Design	Tasarım
 Part of the design is off the bed	Tasarımın bir kısmı tabla dışında
-Centre the design	Tasarımı ortala
+Center the design	Tasarımı ortala
 Fit the view	Görünüme sığdır
 0,0 is the bed's front-left corner. With Start from › Bed the design burns where it sits here; the grid follows the zoom.	0,0 tablanın ön sol köşesidir. Başlangıç › Tabla ile tasarım burada durduğu yerde yakılır; ızgara yakınlaştırmayı izler.
 + Sub-layer	+ Alt katman
@@ -290,7 +290,7 @@ Grid	Izgara
 Circle	Daire
 Copies	Kopya
 Round X, Y	Etrafında X, Y
-centre	merkez
+center	merkez
 of it	ondan
 Live copies: change or move the original and they follow. They burn as real shapes.	Canlı kopyalar: orijinali değiştirin veya taşıyın, onlar da izler. Gerçek şekiller gibi yanarlar.
 Make the copies real	Kopyaları gerçek yap
@@ -301,7 +301,7 @@ Top width	Üst genişlik
 % of the bottom	% alt kenarın
 Apply to the selection	Seçime uygula
 Text in an arc, labels for tapered cups. Curves become fine lines.	Yay şeklinde metin, konik bardak etiketleri. Eğriler ince çizgilere dönüşür.
-Centre Finder	Merkez bulucu
+Center Finder	Merkez bulucu
 Jog the head (red dot) to three points on the edge of a round part, pressing Here at each.	Kafayı (kırmızı nokta) yuvarlak parçanın kenarındaki üç noktaya götürün, her birinde Burada'ya basın.
 Here	Burada
 Move the head there	Kafayı oraya götür
@@ -350,7 +350,7 @@ Bridges	Köprüler
 Gaps across the selected shapes, so stencil islands stay attached	Seçili şekillerde boşluklar, şablon adacıkları bağlı kalsın diye
 Add bridges	Köprü ekle
 Circular Array	Dairesel dizi
-Copies go round a point that far below the selection's centre, each turned to face it.	Kopyalar seçimin merkezinin o kadar altındaki bir noktanın çevresinde dizilir, her biri ona döner.
+Copies go round a point that far below the selection's center, each turned to face it.	Kopyalar seçimin merkezinin o kadar altındaki bir noktanın çevresinde dizilir, her biri ona döner.
 Copy Along Path	Yol boyunca kopyala
 Turn each copy with the path	Her kopyayı yolla birlikte döndür
 Select the object and the path: the shape with the longest outline is the path. Copies are spread end to end (evenly round a closed path).	Nesneyi ve yolu seçin: dış hattı en uzun şekil yoldur. Kopyalar baştan sona yayılır (kapalı yolda eşit aralıkla).
@@ -403,7 +403,7 @@ e.g. 192.168.1.50 or fluidnc.local:23	örn. 192.168.1.50 veya fluidnc.local:23
 Ruida address	Ruida adresi
 Ruida home corner	Ruida sıfır köşesi
 Galvo lens field	Galvo lens alanı
-Fibre	Fiber
+Fiber	Fiber
 CO2	CO2
 Galvo correction	Galvo düzeltmesi
 Pick .cor file…	.cor dosyası seç…
@@ -551,15 +551,15 @@ Rotate 90° Left	90° sola döndür
 Two-Point Rotate / Scale	İki noktalı döndür / ölçekle
 Rotate 90° Right	90° sağa döndür
 Distribute Across	Yatay dağıt
-Distribute Centres Across	Merkezleri yatay dağıt
-Distribute Centres Up	Merkezleri dikey dağıt
+Distribute Centers Across	Merkezleri yatay dağıt
+Distribute Centers Up	Merkezleri dikey dağıt
 Distribute Down	Dikey dağıt
 Dock Together Across	Yatay yan yana diz
 Dock Together Down	Dikey üst üste diz
 Same Width	Aynı genişlik
 Same Size	Aynı boyut
 Same Height	Aynı yükseklik
-Centre on the Bed	Tablada ortala
+Center on the Bed	Tablada ortala
 Fit to the Bed (scale)	Tablaya sığdır (ölçekle)
 Move to the Laser's Position	Lazerin konumuna taşı
 Nest on the Bed	Tablaya diz
@@ -620,7 +620,7 @@ Picture…	Resim…
 Home	Ana konum
 Pause / Resume	Duraklat / Devam
 Print & Cut…	Yazdır ve kes…
-Centre Finder…	Merkez bulucu…
+Center Finder…	Merkez bulucu…
 Camera Overlay…	Kamera katmanı…
 Save the Camera Capture…	Kamera görüntüsünü kaydet…
 Galvo Lens Test Pattern	Galvo lens test deseni
@@ -679,7 +679,7 @@ Hide the Fills	Dolguları gizle
 Show the Fills	Dolguları göster
 Shaded Fills	Gölgeli dolgular
 Solid Fills	Tam dolgular
-Show Millimetres	Milimetre göster
+Show Millimeters	Milimetre göster
 Show Inches	İnç göster
 Show the Side Panel	Yan paneli göster
 Hide the Side Panel	Yan paneli gizle
@@ -688,11 +688,11 @@ Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio
 Nodes	Düğümler
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Bir şekle tıklayın, noktalarını sürükleyin; nokta eklemek için bir parçaya çift tıklayın; ⌫ seçili noktayı siler
 Rectangle	Dikdörtgen
-Drag a rectangle (⇧ square, ⌥ from the centre)	Dikdörtgen sürükleyin (⇧ kare, ⌥ merkezden)
+Drag a rectangle (⇧ square, ⌥ from the center)	Dikdörtgen sürükleyin (⇧ kare, ⌥ merkezden)
 Ellipse	Elips
-Drag an ellipse (⇧ circle, ⌥ from the centre)	Elips sürükleyin (⇧ daire, ⌥ merkezden)
+Drag an ellipse (⇧ circle, ⌥ from the center)	Elips sürükleyin (⇧ daire, ⌥ merkezden)
 Polygon	Çokgen
-Drag from the centre out to a corner (⇧ 15° turns); sides and star in the Polygon box	Merkezden bir köşeye sürükleyin (⇧ 15° dönüş); kenarlar ve yıldız Çokgen kutusunda
+Drag from the center out to a corner (⇧ 15° turns); sides and star in the Polygon box	Merkezden bir köşeye sürükleyin (⇧ 15° dönüş); kenarlar ve yıldız Çokgen kutusunda
 Line	Çizgi
 Click points (⇧ 15° steps); click the first point or press Enter to finish, Esc to drop it	Noktalara tıklayın (⇧ 15° adım); bitirmek için ilk noktaya tıklayın veya Enter'a basın, bırakmak için Esc
 Measure	Ölç
@@ -722,14 +722,14 @@ Language	Dil
 Reverse the wheel's zoom	Tekerlek yakınlaştırmasını ters çevir
 inches	inç
 Shade the fills in the design	Tasarımda dolguları gölgele
-Snap to points, middles and centres	Noktalara, ortalara ve merkezlere yapış
+Snap to points, middles and centers	Noktalara, ortalara ve merkezlere yapış
 follows the zoom	yakınlaştırmayı izler
 Join loose ends on import (within 0.05 mm)	İçe aktarırken açık uçları birleştir (0.05 mm içinde)
 Beginner mode (only the basic cut settings)	Başlangıç modu (yalnızca temel kesim ayarları)
 Automation: other programs may open files here (UDP 19840, this computer only)	Otomasyon: diğer programlar burada dosya açabilir (UDP 19840, yalnızca bu bilgisayar)
 Back to Select after drawing a shape	Şekil çizdikten sonra Seç'e dön
 Crosshair across the canvas at the pointer	İşaretçide tuval boyunca artı imleç
-Cross at the bed's centre	Tablanın merkezinde artı
+Cross at the bed's center	Tablanın merkezinde artı
 Show where the head last was after disconnecting	Bağlantı kesildikten sonra kafanın son konumunu göster
 Group what's imported	İçe aktarılanı grupla
 Put imports in the middle of the bed	İçe aktarılanları tablanın ortasına koy
@@ -753,12 +753,12 @@ Move the head	Kafayı taşı
 Jog the head to where this point of the design should be, then Frame and Start.	Kafayı tasarımın bu noktasının gelmesi gereken yere götürün, sonra Çerçeve ve Başlat.
 This point of the design goes to the saved user origin.	Tasarımın bu noktası kayıtlı kullanıcı orijinine gider.
 bottom-left	sol alt
-bottom-centre	orta alt
+bottom-center	orta alt
 bottom-right	sağ alt
 left	sol
 right	sağ
 top-left	sol üst
-top-centre	orta üst
+top-center	orta üst
 top-right	sağ üst
 No travel	Boş yol yok
 Recent travel	Son boş yollar
@@ -773,12 +773,12 @@ Cork	Mantar
 Cardboard	Karton
 Leather	Deri
 Slate	Arduvaz
-Black anodised aluminium	Siyah eloksal alüminyum
+Black anodized aluminum	Siyah eloksal alüminyum
 Black acrylic	Siyah akrilik
 Clear acrylic	Şeffaf akrilik
-Stainless steel (fibre)	Paslanmaz çelik (fiber)
-Brass (fibre)	Pirinç (fiber)
-Black-painted metal (fibre)	Siyah boyalı metal (fiber)
+Stainless steel (fiber)	Paslanmaz çelik (fiber)
+Brass (fiber)	Pirinç (fiber)
+Black-painted metal (fiber)	Siyah boyalı metal (fiber)
 Layer	Katman
 sub	alt
 Waiting…	Bekleniyor…
@@ -815,7 +815,7 @@ Draw rectangles, ellipses, polygons, lines and text here. Select moves and sizes
 The bed	Tabla
 Your design sits on the laser's bed. Drag a shape to move it, a corner to resize it; pinch or scroll to zoom. Files and pictures can be dropped here.	Tasarımınız lazerin tablasında durur. Taşımak için şekli, boyutlandırmak için köşeyi sürükleyin; yakınlaştırmak için sıkıştırın veya kaydırın. Dosya ve resimler buraya bırakılabilir.
 Layers	Katmanlar
-Each colour is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Her renk kendi ayarları olan bir katmandır: Çizgi dış hattı keser veya çizer, Dolgu içini kazır, Resim fotoğraf yakar. Hızı ve gücü burada ayarlayın.
+Each color is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Her renk kendi ayarları olan bir katmandır: Çizgi dış hattı keser veya çizer, Dolgu içini kazır, Resim fotoğraf yakar. Hızı ve gücü burada ayarlayın.
 See the whole job in the order it runs, with the travel and the time. Press ▶ to play it.	Tüm işi çalışma sırasıyla, boş yollar ve süreyle görün. Oynatmak için ▶'e basın.
 Your laser	Lazeriniz
 Connect your laser here, or the simulated one to try things out. Move the head and choose where the job starts.	Lazerinizi burada bağlayın ya da denemek için simüle lazeri kullanın. Kafayı taşıyın ve işin nereden başlayacağını seçin.
@@ -887,7 +887,7 @@ On every tab: the laser and where its head is, the jog pad, Frame (traces the jo
 Position	Konum
 Speed and power now	Şu anki hız ve güç
 Ruida (USB) or GRBL over USB: Connect, then pick the laser's port in the browser's list (Chrome, Edge, Brave). Ruida over the network needs GBurn Link on this computer (gburn.app/download/). The simulated laser runs any job here.	Ruida (USB) veya USB üzerinden GRBL: Bağlan'a basın, sonra tarayıcının listesinden lazerin portunu seçin (Chrome, Edge, Brave). Ağ üzerinden Ruida için bu bilgisayarda GBurn Link gerekir (gburn.app/download/). Simüle lazer her işi burada çalıştırır.
-Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fibre galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida CO2 lazerler (Thunder Nova, çoğu CO2 kabin): Ruida (USB) veya Ruida (ağ). GRBL diyot lazerler: seri portları. Fiber galvolar (EZCAD2): Galvo (EZCAD2 USB). Bul sizin için arar. Simüle lazer her işi makine olmadan çalıştırır.
+Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fiber galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida CO2 lazerler (Thunder Nova, çoğu CO2 kabin): Ruida (USB) veya Ruida (ağ). GRBL diyot lazerler: seri portları. Fiber galvolar (EZCAD2): Galvo (EZCAD2 USB). Bul sizin için arar. Simüle lazer her işi makine olmadan çalıştırır.
 Export .rd	.rd dışa aktar
 Choose your machine…	Makinenizi seçin…
 Choose your machine	Makinenizi seçin
@@ -935,7 +935,7 @@ The controller's acceleration (cut / engrave) is	Kontrolcünün ivmesi (kesim / 
 top speed	azami hız
 UV	UV
 Invert power	Gücü ters çevir
-UV laser: its light is invisible. Wear glasses rated for 355 nm (fibre or green glasses don't protect) and keep the lid shut	UV lazer: ışığı görünmezdir. 355 nm için sertifikalı gözlük takın (fiber veya yeşil gözlükler korumaz) ve kapağı kapalı tutun
+UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut	UV lazer: ışığı görünmezdir. 355 nm için sertifikalı gözlük takın (fiber veya yeşil gözlükler korumaz) ve kapağı kapalı tutun
 Stock thickness	Malzeme kalınlığı
 The xTool M1 burns where the design sits on the bed (Start from: Bed)	xTool M1 tasarımın tablada durduğu yerde yakar (Başlangıç: Tabla)
 No machine chosen	Makine seçilmedi
@@ -953,8 +953,8 @@ Fill+Line	Dolgu+Çizgi
 Simulated laser	Simüle lazer
 Ruida over USB (Thunder, most CO2)	USB üzerinden Ruida (Thunder, çoğu CO2)
 Ruida over the network	Ağ üzerinden Ruida
-Fibre galvo over USB (EZCAD2: Thunder Aurora…)	USB üzerinden fiber galvo (EZCAD2: Thunder Aurora…)
-Simulated fibre galvo	Simüle fiber galvo
+Fiber galvo over USB (EZCAD2: Thunder Aurora…)	USB üzerinden fiber galvo (EZCAD2: Thunder Aurora…)
+Simulated fiber galvo	Simüle fiber galvo
 K40 over USB (M2 / M3 Nano board)	USB üzerinden K40 (M2 / M3 Nano kart)
 Simulated K40	Simüle K40
 xTool M1 over USB network (older firmware)	USB ağı üzerinden xTool M1 (eski yazılım)
@@ -1022,7 +1022,7 @@ Select the shapes, Draw › Shapes Library… › My art, type a name, Save the 
 Repeat a shape along a line	Bir şekli çizgi boyunca tekrarlayın
 Select the shape and a line or curve, Arrange › Copy Along Path: how many copies, turned with the path or not. The longest selected outline is the path.	Şekli ve bir çizgi veya eğriyi seçin, Yerleştir › Yol boyunca kopyala: kaç kopya, yolla birlikte dönsün mü. Seçili en uzun dış hat yoldur.
 Line up or repeat shapes	Şekilleri hizalayın veya tekrarlayın
-Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Yerleştir › Hizala (sol, orta, sağ, üst, orta, alt) ve Dağıt seçimi sıraya dizer; Izgara dizi onu aralıklı sütun ve satırlarda tekrarlar.
+Arrange › Align (left, center, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Yerleştir › Hizala (sol, orta, sağ, üst, orta, alt) ve Dağıt seçimi sıraya dizer; Izgara dizi onu aralıklı sütun ve satırlarda tekrarlar.
 Make live copies (virtual array)	Canlı kopyalar yapın (sanal dizi)
 Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.	Şekilleri seçin, Yerleştir › Sanal dizi…: sütunlar, satırlar ve aralıklar. Kopyalar, orijinali değiştirdikçe veya taşıdıkça onu izler ve gerçek şekiller gibi yakılır. Güncelle, Kopyaları gerçek yap veya Kaldır için bir kopya seçiliyken yeniden açın.
 Clean up an imported drawing	İçe aktarılan bir çizimi temizleyin
@@ -1030,19 +1030,19 @@ Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join O
 Pack parts onto the material	Parçaları malzemeye dizin
 Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	Yerleştir › Diz › Şekle göre diz, seçimi (ya da her şeyi) dış çizgilerine göre dizer: parçalar birbirinin boşluklarına girer, aynı parçalar ikişer ikişer birbirine geçer. “Şekle göre sayfalara diz” kalanları yeni sayfalara koyar. “Tablaya diz” kutulara göre, sıralar hâlinde dizer. Gruplar ve delikler parçalarıyla kalır.
 Add text	Metin ekleyin
-T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T, Metin kutusunu açar: yazı (birkaç satır), yükseklik, yazı tipi (bu bilgisayardaki herhangi bir yazı tipi veya Yazı tipi dosyası…), harf aralığı, satır aralığı, hizalama. Harfler geçerli katmana, görünümün ortasına, gruplu yerleşir; yazıyı sonra değiştirmek için seçip Metni düzenle…'yi kullanın.
+T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centerd on the view, grouped; select them and Edit text… to change the words later.	T, Metin kutusunu açar: yazı (birkaç satır), yükseklik, yazı tipi (bu bilgisayardaki herhangi bir yazı tipi veya Yazı tipi dosyası…), harf aralığı, satır aralığı, hizalama. Harfler geçerli katmana, görünümün ortasına, gruplu yerleşir; yazıyı sonra değiştirmek için seçip Metni düzenle…'yi kullanın.
 Merge names from a spreadsheet (CSV)	Bir tablodan isimleri birleştirin (CSV)
 Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.	Metin kutusu › Veri dosyası (CSV)… (veya tuvale bir .csv bırakın): ilk satır sütunları adlandırır. Metne {name} (herhangi bir sütun) yazın; ◀ ▶ satırı seçer; her Başlat geçerli satırı yakar ve bir sonrakine geçer.
 Text on a path, serial numbers, dates	Yol üzerinde metin, seri numaraları, tarihler
 Select a line or closed shape, open the Text box (T) and tick “Along the selected shape”. Type {n} for a serial number ({n:4} zero-padded), {date} or {time}: every Start stamps the current number and counts up (the next number is in the Text box).	Bir çizgi veya kapalı şekil seçin, Metin kutusunu (T) açın ve “Seçili şekil boyunca”yı işaretleyin. Seri numarası için {n} ({n:4} başı sıfırlı), {date} veya {time} yazın: her Başlat geçerli numarayı basar ve sayar (sonraki numara Metin kutusundadır).
 Put text round a circle	Metni bir dairenin çevresine yerleştirin
-Select the circle (or any shape), open Text, tick Along the selected shape: the text centres on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Daireyi (veya herhangi bir şekli) seçin, Metin'i açın, Seçili şekil boyunca'yı işaretleyin: metin üstte, dışarıda ortalanır. Dairenin içinde alt boyunca metin için içeride'yi işaretleyin; kaydırma % onu çevrede kaydırır.
+Select the circle (or any shape), open Text, tick Along the selected shape: the text centers on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Daireyi (veya herhangi bir şekli) seçin, Metin'i açın, Seçili şekil boyunca'yı işaretleyin: metin üstte, dışarıda ortalanır. Dairenin içinde alt boyunca metin için içeride'yi işaretleyin; kaydırma % onu çevrede kaydırır.
 Bend text into an arc	Metni yay şeklinde bükün
 Select the text or shapes, Shapes › Bend / Taper…: Bend is the arc in degrees (180 = a half circle, − bends the other way), Top width narrows or widens the top for a tapered cup. Number boxes take sums too: 100/3, 2in + 5mm.	Metni veya şekilleri seçin, Şekiller › Bük / Daralt…: Bük, derece cinsinden yaydır (180 = yarım daire, − diğer yöne büker), Üst genişlik konik bir bardak için üstü daraltır veya genişletir. Sayı kutuları işlem de alır: 100/3, 2in + 5mm.
 Make a QR code or barcode	QR kod veya barkod yapın
 Draw › QR Code / Barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar or Interleaved 2 of 5; the text and a size. It lands on the current layer as squares or bars (engrave with Fill). Test-scan a burnt one.	Çiz › QR kod / Barkod: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar veya Interleaved 2 of 5; metin ve boyut. Geçerli katmana kareler veya çubuklar olarak yerleşir (Dolgu ile kazıyın). Yakılmış birini test olarak tarayın.
 Engrave a picture	Bir resim kazıyın
-Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. Set its size in the panel; on the layer pick the image mode (dither, ordered, greyscale), the line interval (DPI), negative and overscan.	Çiz › Resim (veya tuvale bir PNG / JPEG bırakın): bir Resim katmanına yerleşir. Boyutunu panelde ayarlayın; katmanda resim modunu (dither, sıralı, gri tonlama), satır aralığını (DPI), negatifi ve taşmayı seçin.
+Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. It comes in at the size its file gives it (DPI), else 100 mm wide. Set its size in the panel; on the layer pick the image mode (dither, ordered, grayscale), the line interval (DPI), negative and overscan.	Çiz › Resim (veya tuvale bir PNG / JPEG bırakın): bir Resim katmanına yerleşir. Dosyasındaki boyutla (DPI) gelir, yoksa 100 mm genişlikte olur. Boyutunu panelde ayarlayın; katmanda resim modunu (dither, sıralı, gri tonlama), satır aralığını (DPI), negatifi ve taşmayı seçin.
 Adjust a picture	Bir resmi ayarlayın
 Select the picture: Brightness, Contrast and Gamma sliders apply before the dither; Negative is on the layer.	Resmi seçin: Parlaklık, Kontrast ve Gama kaydırıcıları dither'dan önce uygulanır; Negatif katmandadır.
 Turn a picture into vectors	Bir resmi vektöre dönüştürün
@@ -1053,8 +1053,8 @@ Cut a photo to a shape	Bir fotoğrafı şekle göre kesin
 Select the picture and a closed shape over it (a circle, a heart), Draw › Cut the Picture to the Shape: outside the shape goes white (not burnt).	Resmi ve üzerindeki kapalı bir şekli (daire, kalp) seçin, Çiz › Resmi şekle göre kırp: şeklin dışı beyaz olur (yakılmaz).
 Engrave shapes as a picture	Şekilleri resim olarak kazıyın
 Select closed shapes, Draw › Turn Shapes into a Picture: they become a picture on the Image layer at its line interval, so its dither applies.	Kapalı şekilleri seçin, Çiz › Şekilleri resme dönüştür: satır aralığında Resim katmanında bir resim olurlar, böylece katmanın dither'ı uygulanır.
-Engrave a relief (3D) on a fibre laser	Fiber lazerle kabartma (3B) kazıyın
-Put a greyscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Gri tonlamalı bir resmi Resim katmanına koyun, Resim modu › 3B dilimler, ve Geçiş = derinlik seviyesi sayısı (10–30). Her geçiş kendi seviyesinden koyu olan her şeyi yakar, böylece en koyu kısımlar her geçişi alır ve en derine iner.
+Engrave a relief (3D) on a fiber laser	Fiber lazerle kabartma (3B) kazıyın
+Put a grayscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Gri tonlamalı bir resmi Resim katmanına koyun, Resim modu › 3B dilimler, ve Geçiş = derinlik seviyesi sayısı (10–30). Her geçiş kendi seviyesinden koyu olan her şeyi yakar, böylece en koyu kısımlar her geçişi alır ve en derine iner.
 Cut, score or engrave	Kesin, çizik atın veya kazıyın
 Each layer has a mode: Line follows the outline (cut or score), Fill scans the inside (engrave). Click a layer to work on it. The arrow on its row lists its groups and shapes: drag one onto another layer to move it there.	Her katmanın bir modu vardır: Çizgi dış hattı izler (kesme veya çizme), Dolgu içini tarar (kazıma). Üzerinde çalışmak için bir katmana tıklayın. Satırındaki ok, gruplarını ve şekillerini listeler: birini başka bir katmana sürükleyerek oraya taşıyın.
 Set speed and power	Hız ve gücü ayarlayın
@@ -1064,7 +1064,7 @@ On the layer's row: the eye shows or hides it in the design (hidden shapes can't
 Edit every layer setting in one window	Tüm katman ayarlarını tek pencerede düzenleyin
 The settings button on the layer's row, or Laser › Cut Settings Editor.	Katman satırındaki ayarlar düğmesi veya Lazer › Kesim Ayarları Düzenleyici.
 See the kerf	Kerfi görün
-A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.	Kerfli bir Çizgi katmanı, ofsetli dış hattı tuvalde kesikli gösterir: ışın merkezinin izleyeceği yol.
+A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's center will follow.	Kerfli bir Çizgi katmanı, ofsetli dış hattı tuvalde kesikli gösterir: ışın merkezinin izleyeceği yol.
 Kerf, tabs and cut order	Kerf, tutucular ve kesim sırası
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	Çizgi katmanında: Kerf ofseti kesimi yarım ışın kadar büyütür (+) veya küçültür (−); Tutucular parçalar yerinde kalsın diye köprüler bırakır; Önce içtekiler delikleri dış hatlardan önce keser.
 Change the cut order	Kesim sırasını değiştirin
@@ -1092,15 +1092,15 @@ Machine Settings › Shared edges: cut once. Where two shapes on a Line layer sh
 Switch between my lasers	Lazerlerim arasında geçiş yapın
 Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.	Lazer › Makine ayarları: bir makineyi ayarlayın, adını yazın ve Yeni makine olarak kaydet'e basın; sonrakini de aynı şekilde ayarlayın. Makine ayarlarının üstünden veya Lazer sekmesinden (bağlı değilken) bir makine seçin. Kullanılan makine her değişikliği saklar.
 Change the bed (work area)	Tablayı (çalışma alanını) değiştirin
-Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.	Boş tuvale tıklayın (hiçbir şey seçili değil): paneldeki Tabla kartında makine (Thunder Nova 63, galvo lensler…) veya herhangi bir boyut, tasarımın tabladaki yeri, Tasarımı ortala var.
+Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Center the design.	Boş tuvale tıklayın (hiçbir şey seçili değil): paneldeki Tabla kartında makine (Thunder Nova 63, galvo lensler…) veya herhangi bir boyut, tasarımın tabladaki yeri, Tasarımı ortala var.
 Set the bed size and travel speed	Tabla boyutunu ve hareket hızını ayarlayın
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	Lazer › Makine ayarları: tabla, hareket hızı ve ivme (süre tahmini), tam güç S ($30), baud hızı, M4 / M3.
-Run a fibre / galvo marker (EZCAD2)	Fiber / galvo markalayıcı çalıştırın (EZCAD2)
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	Lazer › Makine ayarları: lens alanı boyutu ve lensiniz için EZCAD .cor düzeltme dosyası (üreticiye sorun; alanı da ayarlar), fiber veya CO2 kaynak. “USB üzerinden fiber galvo (EZCAD2: Thunder Aurora…)” seçip Bağlan'a basın (Windows'ta WinUSB sürücüsü gerekir). Katmanlar bir frekans (kHz) ve MOPA darbe genişliği alır. Tasarım alanda ortalanır. Çerçeve kırmızı işaretçiyi çalıştırır; Başlat markalar.
+Run a fiber / galvo marker (EZCAD2)	Fiber / galvo markalayıcı çalıştırın (EZCAD2)
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fiber or CO2 source. Pick “Fiber galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centerd on the field. Frame runs the red pointer; Start marks.	Lazer › Makine ayarları: lens alanı boyutu ve lensiniz için EZCAD .cor düzeltme dosyası (üreticiye sorun; alanı da ayarlar), fiber veya CO2 kaynak. “USB üzerinden fiber galvo (EZCAD2: Thunder Aurora…)” seçip Bağlan'a basın (Windows'ta WinUSB sürücüsü gerekir). Katmanlar bir frekans (kHz) ve MOPA darbe genişliği alır. Tasarım alanda ortalanır. Çerçeve kırmızı işaretçiyi çalıştırır; Başlat markalar.
 Run a Ruida / Thunder CO2 laser	Ruida / Thunder CO2 lazer çalıştırın
 Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	Lazer › Makine ayarları: denetleyicinin ağ adresi ve ana köşesi (Thunder: arka sol), sonra “Ağ üzerinden Ruida” seçip Bağlan'a basın. Ana konum, kafa hareketi, Çerçeve (ışın kapalı), Başlat, Bekleme, Durdur GRBL'deki gibi çalışır. Tarayıcıda önce bu bilgisayarda GBurn Link'i başlatın (gburn.app/download/). Ağ yok mu? Dosya › Ruida dışa aktar (.rd) ve dosyayı bir USB bellekten çalıştırın.
 Use the galvo on Windows	Galvoyu Windows'ta kullanın
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2'nin sürücüsü ile GBurn'ünki kartı aynı anda kullanamaz. EZCAD2'yi kapatın, Zadig'i (zadig.akeo.ie) çalıştırın, Options › List All Devices, USBLMCV2 (9588 9899) seçin, WinUSB, Replace Driver. Ardından USB üzerinden fiber galvo (EZCAD2: Thunder Aurora…) › Bağlan. Geri dönmek için Aygıt Yöneticisi'nde aygıtı sürücüsüyle kaldırın ve EZCAD2'ninkini yeniden kurun. Linux: 9588:9899 için bir udev kuralı (gburn.app/docs/connect/).
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fiber galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2'nin sürücüsü ile GBurn'ünki kartı aynı anda kullanamaz. EZCAD2'yi kapatın, Zadig'i (zadig.akeo.ie) çalıştırın, Options › List All Devices, USBLMCV2 (9588 9899) seçin, WinUSB, Replace Driver. Ardından USB üzerinden fiber galvo (EZCAD2: Thunder Aurora…) › Bağlan. Geri dönmek için Aygıt Yöneticisi'nde aygıtı sürücüsüyle kaldırın ve EZCAD2'ninkini yeniden kurun. Linux: 9588:9899 için bir udev kuralı (gburn.app/docs/connect/).
 Correct a galvo lens without a .cor file	.cor dosyası olmadan galvo lensini düzeltin
 Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	Lazer › Testler › Galvo lens test deseni alanın 80 %'inde bir kare ekler; düşük güçte markalayıp ölçün. Çok küçük: Ölçek'i artırın. Kenarlar içe bükük: Şişkinlik'i artırın; dışa: azaltın. Üst alttan geniş: Yamuk X'i azaltın. Eğik: Eğ. Makine ayarları › Galvo; doğru ölçülene kadar yeniden markalayın.
 Connect a GRBL laser over Wi-Fi or Ethernet	GRBL lazeri Wi-Fi veya Ethernet üzerinden bağlayın
@@ -1118,23 +1118,23 @@ Laser › Machine Settings › Macros: + Macro, a name and the lines to send. Th
 Find the spot (Fire)	Noktayı bulun (Ateşle)
 Machine Settings › Fire button, then Fire in the Laser panel: a short low-power pulse (GRBL). Eye protection on. Ruida: the Pulse key on the machine.	Makine ayarları › Ateşle düğmesi, sonra Lazer panelinde Ateşle: kısa, düşük güçlü bir darbe (GRBL). Koruyucu gözlük takın. Ruida: makinedeki Pulse tuşu.
 Choose where the laser starts	Lazerin nereden başlayacağını seçin
-Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Lazer paneli › Başlangıç: Tabla (mutlak) = tasarım tablada durduğu yerde yakılır; Geçerli konum = kafanın şu an olduğu yerden başlar (LightBurn'ün Current Position'ı) (iş orijinini 3 × 3 ızgarada seçin: hangi köşe, kenar veya merkez); Kullanıcı orijini = kaydedilmiş bir nokta (Orijini ayarla). Turuncu bir artı tuvalde iş orijinini gösterir.
+Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the center); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Lazer paneli › Başlangıç: Tabla (mutlak) = tasarım tablada durduğu yerde yakılır; Geçerli konum = kafanın şu an olduğu yerden başlar (LightBurn'ün Current Position'ı) (iş orijinini 3 × 3 ızgarada seçin: hangi köşe, kenar veya merkez); Kullanıcı orijini = kaydedilmiş bir nokta (Orijini ayarla). Turuncu bir artı tuvalde iş orijinini gösterir.
 Set a user origin	Kullanıcı orijini ayarlayın
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	Kafayı o noktaya götürüp Orijini ayarla'ya basın (Lazer paneli) veya tuvale sağ tıklayın › Kullanıcı orijinini buraya ayarla. Makine ayarları › Başlangıç › Kullanıcı orijini işin orijin noktasını oraya koyar.
 Start the job where the head is	İşi kafanın olduğu yerden başlatın
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	Lazer › Makine ayarları › Başlangıç: Geçerli konum, bir iş orijiniyle (sol alt, merkez…). Kafayı malzemede o noktaya götürün ve Başlat.
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, center…). Jog the head to that spot on the material and Start.	Lazer › Makine ayarları › Başlangıç: Geçerli konum, bir iş orijiniyle (sol alt, merkez…). Kafayı malzemede o noktaya götürün ve Başlat.
 Frame the job	İşi çerçeveleyin
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	Çerçeve, malzemeyi yerleştirebilmeniz için tasarımın (veya seçimin) dış hattını ışın kapalıyken izler.
 Burn the design	Tasarımı yakın
 Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.	Başlat işi gönderir. Duraklat / Devam (Boşluk) ve Durdur her zaman paneldedir; Durdur denetleyiciyi sıfırlar.
 See the order and the time	Sırayı ve süreyi görün
-P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.	P işi önizler: çizgiler katman renklerinde, boş hareketler kesikli, makine ayarlarınızdan bir süre tahmini.
+P previews the job: strokes in their layer colors, travel dashed, a time estimate from your machine settings.	P işi önizler: çizgiler katman renklerinde, boş hareketler kesikli, makine ayarlarınızdan bir süre tahmini.
 Simulate the job	İşi simüle edin
 In Preview, ▶ plays the job at 1×, 4× or 16× real time: the head moves along the strokes, travel dashed, the clock and the stroke count above. Drag the slider to any moment.	Önizleme'de ▶ işi gerçek zamanın 1×, 4× veya 16× hızında oynatır: kafa çizgiler boyunca ilerler, boş hareketler kesikli, üstte saat ve çizgi sayısı. Kaydırıcıyı istediğiniz ana sürükleyin.
 Watch the job (simulation)	İşi izleyin (simülasyon)
 Preview (P, or the switch at the top) shows the job; the bar under the canvas plays it. Speed − / + steps from ¼× to 256× real time (the slider goes in between); drag the long slider to any moment.	Önizleme (P veya üstteki anahtar) işi gösterir; tuvalin altındaki çubuk onu oynatır. Hız − / + gerçek zamanın ¼× ile 256× arasında adım atar (kaydırıcı aradaki değerleri verir); uzun kaydırıcıyı istediğiniz ana sürükleyin.
 See how it might look on wood	Ahşapta nasıl görünebileceğini görün
-Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodised aluminium, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Önizleme › çubuğun son listesi: Huş kontrplak, Akçaağaç, Kiraz, Ceviz, Bambu, MDF, Mantar, Karton, Deri, Arduvaz, eloksallı alüminyum, akrilik. Dolgular düz alanlar olarak görünür; gücün hıza göre yüksek olduğu yerlerde daha koyu. Kabaca bir fikir: gerçek malzemede bir Malzeme testi çalıştırın.
+Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodized aluminum, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Önizleme › çubuğun son listesi: Huş kontrplak, Akçaağaç, Kiraz, Ceviz, Bambu, MDF, Mantar, Karton, Deri, Arduvaz, eloksallı alüminyum, akrilik. Dolgular düz alanlar olarak görünür; gücün hıza göre yüksek olduğu yerlerde daha koyu. Kabaca bir fikir: gerçek malzemede bir Malzeme testi çalıştırın.
 Burn only part of the design	Tasarımın yalnızca bir kısmını yakın
 Select the shapes and tick “Burn only the selected shapes” in the Laser panel; Frame follows the selection too. Machine Settings › Frame: the box or the outline (hull).	Şekilleri seçin ve Lazer panelinde “Yalnızca seçili şekilleri yak”ı işaretleyin; Çerçeve de seçimi izler. Makine ayarları › Çerçeve: kutu veya dış hat (zarf).
 Burn one part where the head is	Bir parçayı kafanın olduğu yerde yakın
@@ -1155,8 +1155,8 @@ Line up on a photo of the bed	Tablanın fotoğrafına göre hizalayın
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	Çiz › Arka plan fotoğrafı: asla yakılmayan bir katmanda bir resim. Tablaya veya nesneye uyacak şekilde boyutlandırıp yerleştirin, kilitleyin (⌘L), üstünde tasarlayın.
 Cut round a printed sheet (Print & Cut)	Basılı bir sayfanın çevresini kesin (Yazdır ve kes)
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	Lazer › Yazdır ve kes: tasarıma iki işaret koyun (karşı köşelere yakın küçük artılar veya daireler), yazdırın, sayfayı tablaya koyun. İşaret 1'i seçin, Seçimi kullan; işaret 2 için de aynısı. Lazeri gerçek işaret 1'in üzerine götürün, Lazer üzerinde'ye basın; işaret 2 için de aynısı. Hizala tüm tasarımı döndürüp sayfanın üzerine taşır. Kontrol için Çerçeve, sonra Başlat.
-Find the centre of a round part	Yuvarlak bir parçanın merkezini bulun
-Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	Lazer › Kamera ve hizalama › Merkez bulucu…: kafayı parçanın kenarındaki üç noktaya götürün, her birinde Burada'ya basın; merkezi ve çapı gösterir. Kafayı oraya götürün veya kullanıcı orijinini oraya ayarlayıp kullanıcı orijininden başlatın.
+Find the center of a round part	Yuvarlak bir parçanın merkezini bulun
+Laser › Camera and alignment › Center Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the center and diameter. Move the head there, or set the user origin there and Start from the user origin.	Lazer › Kamera ve hizalama › Merkez bulucu…: kafayı parçanın kenarındaki üç noktaya götürün, her birinde Burada'ya basın; merkezi ve çapı gösterir. Kafayı oraya götürün veya kullanıcı orijinini oraya ayarlayıp kullanıcı orijininden başlatın.
 User Manual	Kullanım kılavuzu
 Search: power, text, connect, frame…	Ara: güç, metin, bağlan, çerçeve…
 Work area	Çalışma alanı
@@ -1179,7 +1179,7 @@ Variables…	Değişkenler…
 Name a size, then type the name in any size box (X, Y, W, H, text height…). Sums and units work: gap * 2 + 1in. Saved with the design.	Bir ölçüye ad verin, sonra bu adı herhangi bir boyut kutusuna yazın (X, Y, G, Y, metin yüksekliği…). Toplamlar ve birimler çalışır: gap * 2 + 1in. Tasarımla birlikte kaydedilir.
 not a size	bir ölçü değil
 Add a variable	Değişken ekle
-Favourites	Favoriler
+Favorites	Favoriler
 Download a Copy (.gburn)…	Bir kopya indir (.gburn)…
 Remove the layer	Katmanı kaldır
 Appearance	Görünüm
@@ -1218,7 +1218,7 @@ Dark wood (walnut, cherry)	Koyu ahşap (ceviz, kiraz)
 Leather, cork	Deri, mantar
 Cardboard, paper	Karton, kâğıt
 Slate, painted tile	Arduvaz, boyalı karo
-Anodised aluminium	Eloksallı alüminyum
+Anodized aluminum	Eloksallı alüminyum
 Glass, mirror, acrylic	Cam, ayna, akrilik
 Nothing on this layer yet	Bu katmanda henüz bir şey yok
 Aligning to: the Shape Picked First	Hizalama: ilk seçilen şekle
@@ -1231,7 +1231,7 @@ Measure the lens	Lensi ölç
 Click 4 or more points along a straight edge near the photo's side, then Next edge. Two or three edges, spread out, work best.	Fotoğrafın kenarına yakın düz bir kenar boyunca 4 veya daha fazla noktaya tıkla, sonra Sonraki kenar. Birbirinden uzak iki üç kenar en iyi sonucu verir.
 Next edge	Sonraki kenar
 Work out the bend	Bükülmeyi hesapla
-Laser greyed out? Ask us to support it	Lazer gri mi? Desteklememizi iste
+Laser grayed out? Ask us to support it	Lazer gri mi? Desteklememizi iste
 K40 power	K40 gücü
 set by the layer's power (pulses)	katmanın gücüne göre (darbeler)
 Ask Us to Support My Laser…	Lazerim için destek iste…
@@ -1315,11 +1315,11 @@ A copy of this sub-layer, right after it	Bu alt katmanın hemen ardına bir kopy
 Run this sub-layer earlier	Bu alt katmanı daha önce çalıştır
 Run this sub-layer later	Bu alt katmanı daha sonra çalıştır
 Copy this layer's cut settings, to paste onto another layer	Başka bir katmana yapıştırmak için bu katmanın kesim ayarlarını kopyala
-This layer takes the copied cut settings (keeps its name and colour)	Bu katman kopyalanan kesim ayarlarını alır (adı ve rengi kalır)
+This layer takes the copied cut settings (keeps its name and color)	Bu katman kopyalanan kesim ayarlarını alır (adı ve rengi kalır)
 New layers of this mode start with these settings	Bu moddaki yeni katmanlar bu ayarlarla başlar
 Back to the default settings for this mode	Bu modun varsayılan ayarlarına dön
 Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida: kafanın yavaşladığı köşelerdeki güç; 0 = Güç ile aynı
-Galvo (fibre) pulse frequency	Galvo (fiber) darbe frekansı
+Galvo (fiber) pulse frequency	Galvo (fiber) darbe frekansı
 MOPA pulse width, ns (0 = the source's own)	MOPA darbe genişliği, ns (0 = kaynağın kendi değeri)
 Space between scan lines, and the same as dots per inch	Tarama satırları arasındaki boşluk ve aynısının inç başına nokta karşılığı
 Which head of a two-head Ruida burns this layer (the other gets no power)	İki kafalı Ruida'nın hangi kafasının bu katmanı yaktığı (diğerine güç verilmez)
@@ -1366,7 +1366,7 @@ Outlines burnt round the edge after the fill, each a gap further in: a clean edg
 Keep the hatch this far inside the edge	Taramayı kenardan bu kadar içeride tut
 The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	Dolgu satırları kenardan bu kadar içeride durur (son konturun içinde): döndükleri yerde yanık kenar olmaz
 A second set of lines at 90°	90°'de ikinci bir satır seti
-Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	Güç her kenarda Min. güç değerinden bu kadar içeride tam güce çıkar: kauçuk mühürler için eğimli omuzlar. GRBL ve galvo (fiber); 0 = kapalı
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fiber); 0 = off	Güç her kenarda Min. güç değerinden bu kadar içeride tam güce çıkar: kauçuk mühürler için eğimli omuzlar. GRBL ve galvo (fiber); 0 = kapalı
 Scales the selection about the anchor	Seçimi bağlantı noktasına göre ölçekler
 Turns the selection about the anchor	Seçimi bağlantı noktası etrafında döndürür
 Skews the selection about the anchor	Seçimi bağlantı noktasına göre eğer
@@ -1415,9 +1415,9 @@ Take the job origin from the selected shapes' box (with Burn only the selected s
 The selection's width × height	Seçimin genişliği × yüksekliği
 Remove This Page	Bu sayfayı kaldır
 This page's name	Bu sayfanın adı
-Switch between millimetres and inches	Milimetre ile inç arasında geçiş yap
+Switch between millimeters and inches	Milimetre ile inç arasında geçiş yap
 Send this problem to GBurn with the details filled in	Bu sorunu ayrıntıları doldurulmuş olarak GBurn'e gönder
-Right-click: favourite / hide	Sağ tık: favori / gizle
+Right-click: favorite / hide	Sağ tık: favori / gizle
 Use a .ttf / .otf file (or drop one on the canvas)	Bir .ttf / .otf dosyası kullanın (veya tuvale bırakın)
 Extra space between letters, % of the height	Harfler arasına ek boşluk, yüksekliğin %'si
 Line to line, × the height	Satırdan satıra, × yükseklik
@@ -1452,8 +1452,8 @@ A photo of the bed from above (a phone works)	Tablanın üstten çekilmiş foto�
 A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Geniş açılı kamera düz çizgileri büker: tabla kenarları düz çıkana kadar bunu kaydırın (fıçı bozulması için −), sonra Yeniden yerleştir'e basın
 Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Tablada düz olan kenarlar boyunca tıklayın (raylar, cetvel, petek ızgaranın kenarı), GBurn bükülmeyi hesaplar
 How many, the original counted	Kaç adet, aslı dahil
-The point they turn round (blank = the selection's own centre: they pile up, so type one)	Etrafında döndükleri nokta (boş = seçimin kendi merkezi: üst üste yığılırlar, bu yüzden bir değer yazın)
-The centre of the selected shape(s) is the mark	Seçili şekillerin merkezi işarettir
+The point they turn round (blank = the selection's own center: they pile up, so type one)	Etrafında döndükleri nokta (boş = seçimin kendi merkezi: üst üste yığılırlar, bu yüzden bir değer yazın)
+The center of the selected shape(s) is the mark	Seçili şekillerin merkezi işarettir
 Jog the red dot / head onto this mark on the sheet first (Laser panel)	Önce kırmızı noktayı / kafayı levhadaki bu işarete götürün (Lazer paneli)
 Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Kamera katmanının gösterdiği yerde işarete tıklayın (önce Lazer › Kamera katmanı)
 Turn and move the whole design onto the sheet (undo puts it back)	Tüm tasarımı levhaya döndürüp taşır (geri al eski hâline getirir)
@@ -1489,9 +1489,9 @@ Some UV sources mark harder at lower values: tick it when 10 % burns darker than
 EZCAD's .cor file for your lens	Merceğinizin EZCAD .cor dosyası
 The head is mounted a quarter turn round: a mark's X runs along the machine's Y	Kafa çeyrek tur döndürülerek takılmış: işaretin X'i makinenin Y'si boyunca ilerler
 The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	Kırmızı işaretçiye bağlı kart çıkışı (EZCAD varsayılanı 8). Lazer › Kırmızı işaretçi pinini bul tek tek dener
-Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Kavisli yüzey düzeltmesi: tasarım açılmış yüzeydir, nesnenin üst çizgisinde ortalanır
+Correct for a curved surface: the design is the unrolled surface, centerd on the object's top line	Kavisli yüzey düzeltmesi: tasarım açılmış yüzeydir, nesnenin üst çizgisinde ortalanır
 The object's diameter	Nesnenin çapı
-Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Aynalardan odak düzlemine: odak mesafesi artı mercekten ayna merkezine
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' center	Aynalardan odak düzlemine: odak mesafesi artı mercekten ayna merkezine
 Jump speed: the mirrors' speed with the beam off	Atlama hızı: ışın kapalıyken aynaların hızı
 G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code: kendi A ekseninde, derece cinsinden hareket eden ayna (grblHAL ve diğer 4 eksenli kartlar); kapalı = döner eksen Y yerine takılır
 Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Bir tam tur için kontrolcünün gerektirdiği Y yolu (test: Y'yi bu kadar hareket ettirin, nesne bir kez dönmeli)
@@ -1519,8 +1519,8 @@ Drop the curve handles: straight lines meet here	Eğri tutamaçlarını kaldır:
 Give the point curve handles along its neighbours	Noktaya komşuları boyunca eğri tutamaçları ver
 Fold the jog pad and Start from away	Hareket tuşlarını ve Başlangıç'ı katla
 Show the jog pad and Start from	Hareket tuşlarını ve Başlangıç'ı göster
-Not a favourite any more	Artık favori değil
-Favourite: keeps this machine at the top of the list	Favori: bu makine listenin başında kalır
+Not a favorite any more	Artık favori değil
+Favorite: keeps this machine at the top of the list	Favori: bu makine listenin başında kalır
 The laser this design is for (saved with it). Click to choose another.	Bu tasarımın hazırlandığı lazer (tasarımla kaydedilir). Başkasını seçmek için tıklayın.
 Pick your laser from the list: work area, controller and lens are filled in	Listeden lazerinizi seçin: çalışma alanı, kontrolcü ve mercek doldurulur
 Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Tasarımı DÖNER EKSENDE yak (Makine ayarları › Döner eksen açık: Y aynayı döndürür). Önce malzemeyi, odağı ve havalandırmayı kontrol edin.
@@ -1544,7 +1544,7 @@ That photo couldn't be read	O fotoğraf okunamadı
 Click the four marks on the photo, in order	Fotoğrafta dört işarete sırayla tıklayın
 {} isn't on this computer: variable text burns in Liberation Sans	{} bu bilgisayarda yok: değişken metin Liberation Sans ile yanar
 the clean-up passes burn	temizleme geçişleri yanar
-Greyscale burns	Gri tonlama yanar
+Grayscale burns	Gri tonlama yanar
 {} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}): Ruida'da katmanın tam gücüyle {}. {}
 Set Clean up every to 0	Temizleme sıklığı değerini 0 yapın
 Pick a dither, such as Stucki	Stucki gibi bir tram (dither) seçin
@@ -1563,7 +1563,7 @@ Disconnect before switching machines	Makine değiştirmeden önce bağlantıyı 
 Type a name for this machine first	Önce bu makine için bir ad yazın
 Saved this machine as “{}”: changes to it are kept as you make them	Bu makine “{}” olarak kaydedildi: yaptığınız değişiklikler anında saklanır
 Removed the machine “{}”	“{}” makinesi kaldırıldı
-Snapping to points, middles and centres of shapes	Şekillerin noktalarına, orta noktalarına ve merkezlerine yapışılıyor
+Snapping to points, middles and centers of shapes	Şekillerin noktalarına, orta noktalarına ve merkezlerine yapışılıyor
 Object snap off	Nesneye yapışma kapalı
 Opened {} from GCarve	{} GCarve'dan açıldı
 Select a picture first	Önce bir resim seçin
@@ -1817,7 +1817,7 @@ Nothing came out of the offset (too far inward?)	Ofsetten bir şey çıkmadı (f
 Type a radius	Bir yarıçap yazın
 Nothing to trace: try the other threshold, or trace the light parts	İzlenecek bir şey yok: diğer eşiği deneyin veya açık kısımları izleyin
 Traced {} {} onto the Trace layer (grouped)	{} {} Trace katmanına izlendi (gruplandı)
-centre lines	merkez çizgisi
+center lines	merkez çizgisi
 Columns and rows are whole numbers, the gap a length	Sütun ve satır tam sayı, boşluk uzunluk olmalı
 Count is a whole number, the radius a length	Adet tam sayı, yarıçap uzunluk olmalı
 Every box needs a number	Her kutuya bir sayı gerekir
@@ -1881,15 +1881,15 @@ Guide at {} = {}	Kılavuz: {} = {}
 Moved Δx {}, Δy {} (at {}, {})	Taşındı Δx {}, Δy {} (konum {}, {})
 Guide removed	Kılavuz kaldırıldı
 {} points picked	{} nokta seçildi
-Crop cancelled	Kırpma iptal edildi
-Warp cancelled	Çarpıtma iptal edildi
+Crop canceled	Kırpma iptal edildi
+Warp canceled	Çarpıtma iptal edildi
 open path	açık yol
 Sizes must be numbers (12, 1/2in, 30mm)	Boyutlar sayı olmalı (12, 1/2in, 30mm)
 X and Y must be numbers (12, 1/2in, 30mm)	X ve Y sayı olmalı (12, 1/2in, 30mm)
 A job is running, so the window stays open (⌘Q stops the job and quits)	Bir iş çalışıyor, bu yüzden pencere açık kalıyor (⌘Q işi durdurup çıkar)
 Not written: settings can't change during a job	Yazılmadı: iş sırasında ayarlar değiştirilemez
 Saved the template “{}”	“{}” şablonu kaydedildi
-User origin set at the centre, {}, {}	Kullanıcı orijini merkeze ayarlandı, {}, {}
+User origin set at the center, {}, {}	Kullanıcı orijini merkeze ayarlandı, {}, {}
 Click mark {} on the camera image	Kamera görüntüsünde {} numaralı işarete tıklayın
 Design lined up with the sheet: Frame to check, then Start	Tasarım levhayla hizalandı: kontrol için Çerçeve, sonra Başlat
 Select the shapes to repeat first	Önce yinelenecek şekilleri seçin
@@ -1941,7 +1941,7 @@ Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its
 Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	İşi lazer durdurdu ({} {}). Sıfırlamak için Durdur'a, sonra Ana konum veya Kilidi aç'a basın
 xTool: the lid is open (close it to jog, frame or burn)	xTool: kapak açık (hareket, çerçeve veya yakma için kapatın)
 xTool: FLAME ALARM	xTool: ALEV ALARMI
-The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool işi iptal etti: kapak kapalı ve taban / yükseltici anahtarı yerinde mi?
+The xTool canceled the job: is the lid shut and the base / riser switch in place?	xTool işi iptal etti: kapak kapalı ve taban / yükseltici anahtarı yerinde mi?
 Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	İş durdu: lazer kendiliğinden yeniden başladı (reset düğmesi veya güç düşmesi). Sonraki Başlat'tan önce ana konuma gönderin veya kafanın yerini kontrol edin
 Job stopped by the laser: {}	İşi lazer durdurdu: {}
 Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	Kontrolcüde lazer modu kapalı ($32=0): köşeler ve başlangıçlar koyu noktalar yakacak. Lazer › Kontrolcü › GRBL ayarları: $32 değerini 1 yapın
@@ -2007,7 +2007,7 @@ in from the beam	in ışından
 in (GRBL)	in (GRBL)
 A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Her biri kendi katmanında, geçerli katmanın ayarlarını ve değiştirilen iki değeri taşıyan hücrelerden oluşan bir ızgara. Malzemede yakın ve en iyi hücrenin ayarlarını katmanından okuyun.
 Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Geçerli katmanda çubuklar (Dolgu kullanın), her iki yanda 10 çubukluk sessiz bölge ile. Geniş çubuklar daha kolay okunur: ahşapta 0,3 mm ve üstü.
-Centre	Orta
+Center	Orta
 Closed path	Kapalı yol
 Distance (+ out, − in)	Mesafe (+ dışa, − içe)
 Dual Star	Çift yıldız
@@ -2035,7 +2035,7 @@ Round Corners	Köşeleri yuvarla
 Smallest interval	En küçük aralık
 Square size	Kare boyutu
 Squares	Kareler
-Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Geçerli katmanda kareler (Dolgu kullanın). Aynı metnin QR kodundan daha küçüktür: metal parçalarda seri numaraları. Fiber lazerde 0,25 mm kare ve üstü.
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser.	Geçerli katmanda kareler (Dolgu kullanın). Aynı metnin QR kodundan daha küçüktür: metal parçalarda seri numaraları. Fiber lazerde 0,25 mm kare ve üstü.
 Squares on the current layer (use Fill); the quiet zone is included in the size.	Geçerli katmanda kareler (Dolgu kullanın); sessiz bölge boyuta dahildir.
 Start Z	Başlangıç Z
 Steps	Adım sayısı
@@ -2067,7 +2067,7 @@ Nesting	Dizme
 Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Dizilmedi: hiçbir parça tablaya sığmıyor ({} × {}), hiçbir şey taşınmadı. Tabla boyutu doğru mu?
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Tek parça var, dağıtılacak bir şey yoktu (bir şeklin içindekiler onunla birlikte gider; yalnızca parçaları seçin)
 Nesting stopped: the design changed meanwhile	Dizme durduruldu: tasarım bu arada değişti
-Nesting cancelled: nothing was moved	Dizme iptal edildi: hiçbir şey taşınmadı
+Nesting canceled: nothing was moved	Dizme iptal edildi: hiçbir şey taşınmadı
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} parça kutularına göre sıralar hâlinde dizildi. Daha sıkı: Yerleştir › Diz › Şekle göre diz
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} parça kutularına göre dizildi; sığmayan: {} (şimdi tablanın sağında). Daha sıkı: Yerleştir › Diz › Şekle göre diz
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} indirildi. Bu artık ayrı bir tasarım; hesabınızdaki olduğu gibi kalır

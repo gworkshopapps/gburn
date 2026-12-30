@@ -11,7 +11,7 @@ Delete	Supprimer
 Open	Ouvrir
 Back to the start	Retour au début
 Speed	Vitesse
-Lines (by layer colour)	Lignes (couleur du calque)
+Lines (by layer color)	Lignes (couleur du calque)
 Start here	Démarrer ici
 Save as a picture…	Enregistrer en image…
 Corner radius	Rayon d'angle
@@ -48,7 +48,7 @@ Machine	Machine
 Size	Taille
 Design	Design
 Part of the design is off the bed	Une partie du design dépasse du plateau
-Centre the design	Centrer le design
+Center the design	Centrer le design
 Fit the view	Ajuster la vue
 0,0 is the bed's front-left corner. With Start from › Bed the design burns where it sits here; the grid follows the zoom.	0,0 est le coin avant gauche du plateau. Avec Démarrer depuis › Plateau, le design brûle là où il est ici ; la grille suit le zoom.
 + Sub-layer	+ Sous-calque
@@ -290,7 +290,7 @@ Grid	Grille
 Circle	Cercle
 Copies	Copies
 Round X, Y	Autour de X, Y
-centre	centre
+center	centre
 of it	de l'objet
 Live copies: change or move the original and they follow. They burn as real shapes.	Copies liées : modifiez ou déplacez l'original et elles suivent. Elles se gravent comme de vraies formes.
 Make the copies real	Rendre les copies réelles
@@ -301,7 +301,7 @@ Top width	Largeur du haut
 % of the bottom	% du bas
 Apply to the selection	Appliquer à la sélection
 Text in an arc, labels for tapered cups. Curves become fine lines.	Texte en arc, étiquettes pour gobelets coniques. Les courbes deviennent des lignes fines.
-Centre Finder	Recherche du centre
+Center Finder	Recherche du centre
 Jog the head (red dot) to three points on the edge of a round part, pressing Here at each.	Déplacez la tête (point rouge) sur trois points du bord d'une pièce ronde, en appuyant sur Ici à chacun.
 Here	Ici
 Move the head there	Y déplacer la tête
@@ -350,7 +350,7 @@ Bridges	Ponts
 Gaps across the selected shapes, so stencil islands stay attached	Ponts à travers les formes sélectionnées, pour que les îlots de pochoir restent attachés
 Add bridges	Ajouter des ponts
 Circular Array	Réseau circulaire
-Copies go round a point that far below the selection's centre, each turned to face it.	Les copies tournent autour d'un point à cette distance sous le centre de la sélection, chacune tournée vers lui.
+Copies go round a point that far below the selection's center, each turned to face it.	Les copies tournent autour d'un point à cette distance sous le centre de la sélection, chacune tournée vers lui.
 Copy Along Path	Copier le long d'un chemin
 Turn each copy with the path	Tourner chaque copie avec le chemin
 Select the object and the path: the shape with the longest outline is the path. Copies are spread end to end (evenly round a closed path).	Sélectionnez l'objet et le chemin : la forme au plus long contour est le chemin. Les copies sont réparties d'un bout à l'autre (régulièrement sur un chemin fermé).
@@ -403,7 +403,7 @@ e.g. 192.168.1.50 or fluidnc.local:23	ex. 192.168.1.50 ou fluidnc.local:23
 Ruida address	Adresse Ruida
 Ruida home corner	Coin d'origine Ruida
 Galvo lens field	Champ de la lentille galvo
-Fibre	Fibre
+Fiber	Fibre
 CO2	CO2
 Galvo correction	Correction galvo
 Pick .cor file…	Choisir un fichier .cor…
@@ -551,15 +551,15 @@ Rotate 90° Left	Rotation 90° à gauche
 Two-Point Rotate / Scale	Rotation / échelle par deux points
 Rotate 90° Right	Rotation 90° à droite
 Distribute Across	Répartir en largeur
-Distribute Centres Across	Répartir les centres en largeur
-Distribute Centres Up	Répartir les centres en hauteur
+Distribute Centers Across	Répartir les centres en largeur
+Distribute Centers Up	Répartir les centres en hauteur
 Distribute Down	Répartir en hauteur
 Dock Together Across	Accoler en largeur
 Dock Together Down	Accoler en hauteur
 Same Width	Même largeur
 Same Size	Même taille
 Same Height	Même hauteur
-Centre on the Bed	Centrer sur le plateau
+Center on the Bed	Centrer sur le plateau
 Fit to the Bed (scale)	Ajuster au plateau (échelle)
 Move to the Laser's Position	Déplacer à la position du laser
 Nest on the Bed	Imbriquer sur le plateau
@@ -620,7 +620,7 @@ Picture…	Image…
 Home	Origine machine
 Pause / Resume	Pause / Reprendre
 Print & Cut…	Imprimer et découper…
-Centre Finder…	Recherche du centre…
+Center Finder…	Recherche du centre…
 Camera Overlay…	Superposition caméra…
 Save the Camera Capture…	Enregistrer la capture caméra…
 Galvo Lens Test Pattern	Motif de test de lentille galvo
@@ -679,7 +679,7 @@ Hide the Fills	Masquer les remplissages
 Show the Fills	Afficher les remplissages
 Shaded Fills	Remplissages hachurés
 Solid Fills	Remplissages pleins
-Show Millimetres	Afficher en millimètres
+Show Millimeters	Afficher en millimètres
 Show Inches	Afficher en pouces
 Show the Side Panel	Afficher le panneau latéral
 Hide the Side Panel	Masquer le panneau latéral
@@ -688,11 +688,11 @@ Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio
 Nodes	Nœuds
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	Cliquez une forme, glissez ses points ; double-cliquez un segment pour ajouter un point ; ⌫ supprime le point choisi
 Rectangle	Rectangle
-Drag a rectangle (⇧ square, ⌥ from the centre)	Glissez un rectangle (⇧ carré, ⌥ depuis le centre)
+Drag a rectangle (⇧ square, ⌥ from the center)	Glissez un rectangle (⇧ carré, ⌥ depuis le centre)
 Ellipse	Ellipse
-Drag an ellipse (⇧ circle, ⌥ from the centre)	Glissez une ellipse (⇧ cercle, ⌥ depuis le centre)
+Drag an ellipse (⇧ circle, ⌥ from the center)	Glissez une ellipse (⇧ cercle, ⌥ depuis le centre)
 Polygon	Polygone
-Drag from the centre out to a corner (⇧ 15° turns); sides and star in the Polygon box	Glissez du centre vers un coin (⇧ pas de 15°) ; côtés et étoile dans la boîte Polygone
+Drag from the center out to a corner (⇧ 15° turns); sides and star in the Polygon box	Glissez du centre vers un coin (⇧ pas de 15°) ; côtés et étoile dans la boîte Polygone
 Line	Ligne
 Click points (⇧ 15° steps); click the first point or press Enter to finish, Esc to drop it	Cliquez des points (⇧ pas de 15°) ; cliquez le premier point ou appuyez sur Entrée pour finir, Échap pour l'abandonner
 Measure	Mesurer
@@ -722,14 +722,14 @@ Language	Langue
 Reverse the wheel's zoom	Inverser le zoom de la molette
 inches	pouces
 Shade the fills in the design	Ombrer les remplissages dans le dessin
-Snap to points, middles and centres	Aimanter aux points, milieux et centres
+Snap to points, middles and centers	Aimanter aux points, milieux et centres
 follows the zoom	suit le zoom
 Join loose ends on import (within 0.05 mm)	Joindre les extrémités libres à l'import (à 0,05 mm)
 Beginner mode (only the basic cut settings)	Mode débutant (réglages de coupe de base seulement)
 Automation: other programs may open files here (UDP 19840, this computer only)	Automatisation : d'autres programmes peuvent ouvrir des fichiers ici (UDP 19840, cet ordinateur seulement)
 Back to Select after drawing a shape	Revenir à Sélection après avoir dessiné une forme
 Crosshair across the canvas at the pointer	Réticule sur le canevas au pointeur
-Cross at the bed's centre	Croix au centre du plateau
+Cross at the bed's center	Croix au centre du plateau
 Show where the head last was after disconnecting	Montrer la dernière position de la tête après déconnexion
 Group what's imported	Grouper ce qui est importé
 Put imports in the middle of the bed	Placer les imports au milieu du plateau
@@ -753,12 +753,12 @@ Move the head	Déplacer la tête
 Jog the head to where this point of the design should be, then Frame and Start.	Amenez la tête là où doit être ce point du dessin, puis Cadrer et Démarrer.
 This point of the design goes to the saved user origin.	Ce point du dessin va à l'origine utilisateur enregistrée.
 bottom-left	bas gauche
-bottom-centre	bas centre
+bottom-center	bas centre
 bottom-right	bas droite
 left	gauche
 right	droite
 top-left	haut gauche
-top-centre	haut centre
+top-center	haut centre
 top-right	haut droite
 No travel	Sans déplacements
 Recent travel	Déplacements récents
@@ -773,12 +773,12 @@ Cork	Liège
 Cardboard	Carton
 Leather	Cuir
 Slate	Ardoise
-Black anodised aluminium	Aluminium anodisé noir
+Black anodized aluminum	Aluminium anodisé noir
 Black acrylic	Acrylique noir
 Clear acrylic	Acrylique transparent
-Stainless steel (fibre)	Inox (fibre)
-Brass (fibre)	Laiton (fibre)
-Black-painted metal (fibre)	Métal peint en noir (fibre)
+Stainless steel (fiber)	Inox (fibre)
+Brass (fiber)	Laiton (fibre)
+Black-painted metal (fiber)	Métal peint en noir (fibre)
 Layer	Calque
 sub	sous
 Waiting…	En attente…
@@ -815,7 +815,7 @@ Draw rectangles, ellipses, polygons, lines and text here. Select moves and sizes
 The bed	Le plateau
 Your design sits on the laser's bed. Drag a shape to move it, a corner to resize it; pinch or scroll to zoom. Files and pictures can be dropped here.	Votre dessin est posé sur le plateau du laser. Glissez une forme pour la déplacer, un coin pour la redimensionner ; pincez ou faites défiler pour zoomer. Déposez-y fichiers et images.
 Layers	Calques
-Each colour is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Chaque couleur est un calque avec ses réglages : Ligne coupe ou marque le contour, Remplissage grave l'intérieur, Image grave les photos. Réglez ici vitesse et puissance.
+Each color is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	Chaque couleur est un calque avec ses réglages : Ligne coupe ou marque le contour, Remplissage grave l'intérieur, Image grave les photos. Réglez ici vitesse et puissance.
 See the whole job in the order it runs, with the travel and the time. Press ▶ to play it.	Voyez tout le travail dans l'ordre d'exécution, avec les déplacements et le temps. Appuyez sur ▶ pour le lire.
 Your laser	Votre laser
 Connect your laser here, or the simulated one to try things out. Move the head and choose where the job starts.	Connectez ici votre laser, ou le laser simulé pour essayer. Déplacez la tête et choisissez où commence le travail.
@@ -887,7 +887,7 @@ On every tab: the laser and where its head is, the jog pad, Frame (traces the jo
 Position	Position
 Speed and power now	Vitesse et puissance maintenant
 Ruida (USB) or GRBL over USB: Connect, then pick the laser's port in the browser's list (Chrome, Edge, Brave). Ruida over the network needs GBurn Link on this computer (gburn.app/download/). The simulated laser runs any job here.	Ruida (USB) ou GRBL par USB : Connecter, puis choisissez le port du laser dans la liste du navigateur (Chrome, Edge, Brave). Ruida par le réseau demande GBurn Link sur cet ordinateur (gburn.app/download/). Le laser simulé exécute tout travail ici.
-Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fibre galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Lasers CO2 Ruida (Thunder Nova, la plupart des machines CO2) : Ruida (USB) ou Ruida (réseau). Lasers à diode GRBL : leur port série. Galvos fibre (EZCAD2) : Galvo (EZCAD2 USB). Chercher le trouve pour vous. Le laser simulé exécute tout travail sans machine.
+Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fiber galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Lasers CO2 Ruida (Thunder Nova, la plupart des machines CO2) : Ruida (USB) ou Ruida (réseau). Lasers à diode GRBL : leur port série. Galvos fibre (EZCAD2) : Galvo (EZCAD2 USB). Chercher le trouve pour vous. Le laser simulé exécute tout travail sans machine.
 Export .rd	Exporter .rd
 Choose your machine…	Choisir votre machine…
 Choose your machine	Choisir votre machine
@@ -935,7 +935,7 @@ The controller's acceleration (cut / engrave) is	L'accélération du contrôleur
 top speed	vitesse maximale
 UV	UV
 Invert power	Inverser la puissance
-UV laser: its light is invisible. Wear glasses rated for 355 nm (fibre or green glasses don't protect) and keep the lid shut	Laser UV : sa lumière est invisible. Portez des lunettes prévues pour 355 nm (celles pour fibre ou laser vert ne protègent pas) et gardez le capot fermé
+UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut	Laser UV : sa lumière est invisible. Portez des lunettes prévues pour 355 nm (celles pour fibre ou laser vert ne protègent pas) et gardez le capot fermé
 Stock thickness	Épaisseur du matériau
 The xTool M1 burns where the design sits on the bed (Start from: Bed)	La xTool M1 grave là où le dessin se trouve sur le plateau (Départ : Plateau)
 No machine chosen	Aucune machine choisie
@@ -953,8 +953,8 @@ Fill+Line	Remplissage+Ligne
 Simulated laser	Laser simulé
 Ruida over USB (Thunder, most CO2)	Ruida en USB (Thunder, la plupart des CO2)
 Ruida over the network	Ruida en réseau
-Fibre galvo over USB (EZCAD2: Thunder Aurora…)	Galvo fibre en USB (EZCAD2 : Thunder Aurora…)
-Simulated fibre galvo	Galvo fibre simulé
+Fiber galvo over USB (EZCAD2: Thunder Aurora…)	Galvo fibre en USB (EZCAD2 : Thunder Aurora…)
+Simulated fiber galvo	Galvo fibre simulé
 K40 over USB (M2 / M3 Nano board)	K40 en USB (carte M2 / M3 Nano)
 Simulated K40	K40 simulé
 xTool M1 over USB network (older firmware)	xTool M1 en réseau USB (ancien firmware)
@@ -1022,7 +1022,7 @@ Select the shapes, Draw › Shapes Library… › My art, type a name, Save the 
 Repeat a shape along a line	Répéter une forme le long d'une ligne
 Select the shape and a line or curve, Arrange › Copy Along Path: how many copies, turned with the path or not. The longest selected outline is the path.	Sélectionnez la forme et une ligne ou courbe, Disposer › Copier le long d'un chemin : combien de copies, tournées avec le chemin ou non. Le contour sélectionné le plus long est le chemin.
 Line up or repeat shapes	Aligner ou répéter des formes
-Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Disposer › Aligner (gauche, centre, droite, haut, milieu, bas) et Répartir alignent la sélection ; Réseau en grille la répète en colonnes et rangées avec un écart.
+Arrange › Align (left, center, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	Disposer › Aligner (gauche, centre, droite, haut, milieu, bas) et Répartir alignent la sélection ; Réseau en grille la répète en colonnes et rangées avec un écart.
 Make live copies (virtual array)	Créer des copies liées (réseau virtuel)
 Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.	Sélectionnez les formes, Disposer › Réseau virtuel… : colonnes, rangées et écarts. Les copies suivent l'original quand vous le modifiez ou le déplacez et se gravent comme de vraies formes. Rouvrez-le avec une copie sélectionnée pour mettre à jour, Rendre les copies réelles ou Retirer.
 Clean up an imported drawing	Nettoyer un dessin importé
@@ -1030,19 +1030,19 @@ Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join O
 Pack parts onto the material	Placer les pièces sur le matériau
 Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	Disposer › Imbriquer › Imbriquer selon la forme place la sélection (ou tout) selon les contours : les pièces entrent dans les creux des autres et les pièces identiques s'accrochent deux par deux. « Imbriquer selon la forme sur plusieurs pages » met le reste sur de nouvelles pages. « Imbriquer sur le plateau » place par cadres, en rangées. Les groupes et les trous restent avec leur pièce.
 Add text	Ajouter du texte
-T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T ouvre la boîte Texte : les mots (plusieurs lignes), la hauteur, la police (toute police de cet ordinateur, ou Fichier de police…), l'espacement des lettres, l'interligne, l'alignement. Les lettres arrivent sur le calque courant, centrées dans la vue, groupées ; sélectionnez-les puis Modifier le texte… pour changer les mots plus tard.
+T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centerd on the view, grouped; select them and Edit text… to change the words later.	T ouvre la boîte Texte : les mots (plusieurs lignes), la hauteur, la police (toute police de cet ordinateur, ou Fichier de police…), l'espacement des lettres, l'interligne, l'alignement. Les lettres arrivent sur le calque courant, centrées dans la vue, groupées ; sélectionnez-les puis Modifier le texte… pour changer les mots plus tard.
 Merge names from a spreadsheet (CSV)	Fusionner des noms depuis un tableur (CSV)
 Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.	Boîte Texte › Fichier de données (CSV)… (ou déposez un .csv sur le canevas) : la première ligne nomme les colonnes. Tapez {name} (n'importe quelle colonne) dans un texte ; ◀ ▶ choisissent la ligne ; chaque Démarrer grave la ligne courante et passe à la suivante.
 Text on a path, serial numbers, dates	Texte sur un chemin, numéros de série, dates
 Select a line or closed shape, open the Text box (T) and tick “Along the selected shape”. Type {n} for a serial number ({n:4} zero-padded), {date} or {time}: every Start stamps the current number and counts up (the next number is in the Text box).	Sélectionnez une ligne ou une forme fermée, ouvrez la boîte Texte (T) et cochez « Le long de la forme sélectionnée ». Tapez {n} pour un numéro de série ({n:4} complété de zéros), {date} ou {time} : chaque Démarrer inscrit le numéro courant et compte (le numéro suivant est dans la boîte Texte).
 Put text round a circle	Mettre du texte autour d'un cercle
-Select the circle (or any shape), open Text, tick Along the selected shape: the text centres on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Sélectionnez le cercle (ou toute forme), ouvrez Texte, cochez Le long de la forme sélectionnée : le texte se centre en haut, à l'extérieur. Cochez intérieur pour du texte en bas à l'intérieur du cercle ; décalé % le fait tourner.
+Select the circle (or any shape), open Text, tick Along the selected shape: the text centers on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	Sélectionnez le cercle (ou toute forme), ouvrez Texte, cochez Le long de la forme sélectionnée : le texte se centre en haut, à l'extérieur. Cochez intérieur pour du texte en bas à l'intérieur du cercle ; décalé % le fait tourner.
 Bend text into an arc	Courber du texte en arc
 Select the text or shapes, Shapes › Bend / Taper…: Bend is the arc in degrees (180 = a half circle, − bends the other way), Top width narrows or widens the top for a tapered cup. Number boxes take sums too: 100/3, 2in + 5mm.	Sélectionnez le texte ou les formes, Formes › Courber / Effiler… : Courber est l'arc en degrés (180 = un demi-cercle, − courbe dans l'autre sens), Largeur du haut rétrécit ou élargit le haut pour un gobelet conique. Les champs numériques acceptent aussi des calculs : 100/3, 2in + 5mm.
 Make a QR code or barcode	Créer un code QR ou un code-barres
 Draw › QR Code / Barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar or Interleaved 2 of 5; the text and a size. It lands on the current layer as squares or bars (engrave with Fill). Test-scan a burnt one.	Dessiner › Code QR / Code-barres : QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar ou Interleaved 2 of 5 ; le texte et une taille. Il arrive sur le calque courant en carrés ou en barres (à graver en Remplissage). Testez la lecture d'un code gravé.
 Engrave a picture	Graver une image
-Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. Set its size in the panel; on the layer pick the image mode (dither, ordered, greyscale), the line interval (DPI), negative and overscan.	Dessiner › Image (ou déposez un PNG / JPEG sur le canevas) : elle arrive sur un calque Image. Réglez sa taille dans le panneau ; sur le calque, choisissez le mode image (tramage, ordonné, niveaux de gris), l'intervalle de ligne (DPI), négatif et surcourse.
+Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. It comes in at the size its file gives it (DPI), else 100 mm wide. Set its size in the panel; on the layer pick the image mode (dither, ordered, grayscale), the line interval (DPI), negative and overscan.	Dessiner › Image (ou déposez un PNG / JPEG sur le canevas) : elle arrive sur un calque Image. Elle arrive à la taille indiquée dans son fichier (DPI), sinon en 100 mm de large. Réglez sa taille dans le panneau ; sur le calque, choisissez le mode image (tramage, ordonné, niveaux de gris), l'intervalle de ligne (DPI), négatif et surcourse.
 Adjust a picture	Ajuster une image
 Select the picture: Brightness, Contrast and Gamma sliders apply before the dither; Negative is on the layer.	Sélectionnez l'image : les curseurs Luminosité, Contraste et Gamma s'appliquent avant le tramage ; Négatif est sur le calque.
 Turn a picture into vectors	Transformer une image en vecteurs
@@ -1053,8 +1053,8 @@ Cut a photo to a shape	Découper une photo selon une forme
 Select the picture and a closed shape over it (a circle, a heart), Draw › Cut the Picture to the Shape: outside the shape goes white (not burnt).	Sélectionnez l'image et une forme fermée par-dessus (un cercle, un cœur), Dessiner › Découper l'image à la forme : l'extérieur de la forme devient blanc (non gravé).
 Engrave shapes as a picture	Graver des formes comme une image
 Select closed shapes, Draw › Turn Shapes into a Picture: they become a picture on the Image layer at its line interval, so its dither applies.	Sélectionnez des formes fermées, Dessiner › Convertir les formes en image : elles deviennent une image sur le calque Image à son intervalle de ligne, donc son tramage s'applique.
-Engrave a relief (3D) on a fibre laser	Graver un relief (3D) au laser fibre
-Put a greyscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Mettez une image en niveaux de gris sur un calque Image, Mode image › Tranches 3D, et Passes = le nombre de niveaux de profondeur (10–30). Chaque passe grave tout ce qui est plus sombre que son niveau : les parties les plus sombres reçoivent toutes les passes et vont le plus profond.
+Engrave a relief (3D) on a fiber laser	Graver un relief (3D) au laser fibre
+Put a grayscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	Mettez une image en niveaux de gris sur un calque Image, Mode image › Tranches 3D, et Passes = le nombre de niveaux de profondeur (10–30). Chaque passe grave tout ce qui est plus sombre que son niveau : les parties les plus sombres reçoivent toutes les passes et vont le plus profond.
 Cut, score or engrave	Couper, marquer ou graver
 Each layer has a mode: Line follows the outline (cut or score), Fill scans the inside (engrave). Click a layer to work on it. The arrow on its row lists its groups and shapes: drag one onto another layer to move it there.	Chaque calque a un mode : Ligne suit le contour (couper ou marquer), Remplissage balaie l’intérieur (graver). Cliquez sur un calque pour y travailler. La flèche de sa ligne liste ses groupes et ses formes : faites-en glisser un sur un autre calque pour l’y déplacer.
 Set speed and power	Régler la vitesse et la puissance
@@ -1064,7 +1064,7 @@ On the layer's row: the eye shows or hides it in the design (hidden shapes can't
 Edit every layer setting in one window	Modifier tous les réglages des calques dans une fenêtre
 The settings button on the layer's row, or Laser › Cut Settings Editor.	Le bouton de réglages sur la ligne du calque, ou Laser › Éditeur des réglages de coupe.
 See the kerf	Voir le kerf
-A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.	Un calque Ligne avec un kerf affiche le contour décalé en pointillés sur le canevas : ce que suivra le centre du faisceau.
+A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's center will follow.	Un calque Ligne avec un kerf affiche le contour décalé en pointillés sur le canevas : ce que suivra le centre du faisceau.
 Kerf, tabs and cut order	Kerf, attaches et ordre de coupe
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	Sur un calque Ligne : Décalage de kerf agrandit (+) ou réduit (−) la coupe d'un demi-faisceau ; Attaches laisse des ponts pour que les pièces restent en place ; Intérieur d'abord coupe les trous avant les contours.
 Change the cut order	Changer l'ordre de coupe
@@ -1092,15 +1092,15 @@ Machine Settings › Shared edges: cut once. Where two shapes on a Line layer sh
 Switch between my lasers	Passer d'un de mes lasers à l'autre
 Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.	Laser › Réglages machine : configurez une machine, saisissez son nom et appuyez sur Enregistrer comme nouvelle machine ; configurez la suivante de la même façon. Choisissez une machine en haut des Réglages machine ou dans l'onglet Laser (déconnecté). La machine utilisée garde chaque modification.
 Change the bed (work area)	Changer le plateau (zone de travail)
-Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.	Cliquez sur un endroit vide du canevas (rien de sélectionné) : la carte Plateau du panneau propose la machine (Thunder Nova 63, lentilles galvo…) ou toute taille, l'endroit où le design s'y place, Centrer le design.
+Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Center the design.	Cliquez sur un endroit vide du canevas (rien de sélectionné) : la carte Plateau du panneau propose la machine (Thunder Nova 63, lentilles galvo…) ou toute taille, l'endroit où le design s'y place, Centrer le design.
 Set the bed size and travel speed	Régler la taille du plateau et la vitesse de déplacement
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	Laser › Réglages machine : plateau, vitesse de déplacement et accélération (l'estimation du temps), S pleine puissance ($30), débit en bauds, M4 / M3.
-Run a fibre / galvo marker (EZCAD2)	Utiliser un marqueur fibre / galvo (EZCAD2)
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	Laser › Réglages machine : la taille du champ de la lentille et le fichier de correction EZCAD .cor de votre lentille (demandez au fabricant ; il définit aussi le champ), source fibre ou CO2. Choisissez « Galvo fibre en USB (EZCAD2 : Thunder Aurora…) » et Connecter (Windows a besoin du pilote WinUSB). Les calques ont une fréquence (kHz) et une largeur d'impulsion MOPA. Le design est centré sur le champ. Cadrer utilise le pointeur rouge ; Démarrer marque.
+Run a fiber / galvo marker (EZCAD2)	Utiliser un marqueur fibre / galvo (EZCAD2)
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fiber or CO2 source. Pick “Fiber galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centerd on the field. Frame runs the red pointer; Start marks.	Laser › Réglages machine : la taille du champ de la lentille et le fichier de correction EZCAD .cor de votre lentille (demandez au fabricant ; il définit aussi le champ), source fibre ou CO2. Choisissez « Galvo fibre en USB (EZCAD2 : Thunder Aurora…) » et Connecter (Windows a besoin du pilote WinUSB). Les calques ont une fréquence (kHz) et une largeur d'impulsion MOPA. Le design est centré sur le champ. Cadrer utilise le pointeur rouge ; Démarrer marque.
 Run a Ruida / Thunder CO2 laser	Utiliser un laser CO2 Ruida / Thunder
 Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	Laser › Réglages machine : l'adresse réseau du contrôleur et son coin d'origine (Thunder : arrière gauche), puis choisissez « Ruida en réseau » et Connecter. Origine machine, déplacement, Cadrer (faisceau éteint), Démarrer, Pause, Arrêter fonctionnent comme avec GRBL. Dans le navigateur, lancez d'abord GBurn Link sur cet ordinateur (gburn.app/download/). Pas de réseau ? Fichier › Exporter › Ruida (.rd) et lancez le fichier depuis une clé USB.
 Use the galvo on Windows	Utiliser le galvo sous Windows
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	Le pilote d'EZCAD2 et celui de GBurn ne peuvent pas posséder la carte tous les deux. Fermez EZCAD2, lancez Zadig (zadig.akeo.ie), Options › List All Devices, choisissez USBLMCV2 (9588 9899), WinUSB, Replace Driver. Puis Galvo fibre en USB › Connecter. Pour revenir en arrière, désinstallez le périphérique avec son pilote dans le Gestionnaire de périphériques et réinstallez celui d'EZCAD2. Linux : une règle udev pour 9588:9899 (gburn.app/docs/connect/).
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fiber galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	Le pilote d'EZCAD2 et celui de GBurn ne peuvent pas posséder la carte tous les deux. Fermez EZCAD2, lancez Zadig (zadig.akeo.ie), Options › List All Devices, choisissez USBLMCV2 (9588 9899), WinUSB, Replace Driver. Puis Galvo fibre en USB › Connecter. Pour revenir en arrière, désinstallez le périphérique avec son pilote dans le Gestionnaire de périphériques et réinstallez celui d'EZCAD2. Linux : une règle udev pour 9588:9899 (gburn.app/docs/connect/).
 Correct a galvo lens without a .cor file	Corriger une lentille galvo sans fichier .cor
 Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	Laser › Tests › Motif de test de lentille galvo ajoute un carré à 80 % du champ ; marquez-le à faible puissance et mesurez-le. Trop petit : augmentez Échelle. Côtés creusés vers l'intérieur : augmentez Bombé ; vers l'extérieur : baissez-le. Haut plus large que le bas : baissez Trapèze X. Penché : Inclinaison. Réglages machine › Galvo ; marquez à nouveau jusqu'à ce que la mesure soit juste.
 Connect a GRBL laser over Wi-Fi or Ethernet	Connecter un laser GRBL en Wi-Fi ou Ethernet
@@ -1118,23 +1118,23 @@ Laser › Machine Settings › Macros: + Macro, a name and the lines to send. Th
 Find the spot (Fire)	Trouver le point (Tirer)
 Machine Settings › Fire button, then Fire in the Laser panel: a short low-power pulse (GRBL). Eye protection on. Ruida: the Pulse key on the machine.	Réglages machine › Bouton Tirer, puis Tirer dans le panneau laser : une courte impulsion à faible puissance (GRBL). Lunettes de protection. Ruida : la touche Pulse de la machine.
 Choose where the laser starts	Choisir où le laser commence
-Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Panneau laser › Démarrer depuis : Plateau (absolu) = le design est gravé là où il se trouve sur le plateau ; Position actuelle = il commence là où se trouve la tête (le Current Position de LightBurn) (choisissez l'origine de la tâche sur la grille 3 × 3 : quel coin, quel bord ou le centre) ; Origine utilisateur = un endroit enregistré (Définir l'origine). Une croix orange montre l'origine de la tâche sur le canevas.
+Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the center); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	Panneau laser › Démarrer depuis : Plateau (absolu) = le design est gravé là où il se trouve sur le plateau ; Position actuelle = il commence là où se trouve la tête (le Current Position de LightBurn) (choisissez l'origine de la tâche sur la grille 3 × 3 : quel coin, quel bord ou le centre) ; Origine utilisateur = un endroit enregistré (Définir l'origine). Une croix orange montre l'origine de la tâche sur le canevas.
 Set a user origin	Définir une origine utilisateur
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	Déplacez la tête jusqu'à l'endroit et appuyez sur Définir l'origine (panneau laser), ou clic droit sur le canevas › Définir l'origine utilisateur ici. Réglages machine › Démarrer depuis › Origine utilisateur y place le point d'origine de la tâche.
 Start the job where the head is	Démarrer la tâche là où se trouve la tête
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	Laser › Réglages machine › Démarrer depuis : Position actuelle, avec une origine de tâche (bas gauche, centre…). Déplacez la tête à cet endroit sur le matériau et Démarrer.
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, center…). Jog the head to that spot on the material and Start.	Laser › Réglages machine › Démarrer depuis : Position actuelle, avec une origine de tâche (bas gauche, centre…). Déplacez la tête à cet endroit sur le matériau et Démarrer.
 Frame the job	Cadrer la tâche
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	Cadrer suit le contour du design (ou de la sélection) faisceau éteint, pour que vous puissiez placer le matériau.
 Burn the design	Graver le design
 Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.	Démarrer envoie la tâche. Pause / Reprendre (Espace) et Arrêter sont toujours dans le panneau ; Arrêter réinitialise le contrôleur.
 See the order and the time	Voir l'ordre et la durée
-P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.	P affiche l'aperçu de la tâche : tracés aux couleurs de leur calque, déplacements en pointillés, une estimation du temps tirée de vos réglages machine.
+P previews the job: strokes in their layer colors, travel dashed, a time estimate from your machine settings.	P affiche l'aperçu de la tâche : tracés aux couleurs de leur calque, déplacements en pointillés, une estimation du temps tirée de vos réglages machine.
 Simulate the job	Simuler la tâche
 In Preview, ▶ plays the job at 1×, 4× or 16× real time: the head moves along the strokes, travel dashed, the clock and the stroke count above. Drag the slider to any moment.	Dans l'Aperçu, ▶ lit la tâche à 1×, 4× ou 16× le temps réel : la tête suit les tracés, déplacements en pointillés, l'horloge et le nombre de tracés au-dessus. Faites glisser le curseur à n'importe quel moment.
 Watch the job (simulation)	Regarder la tâche (simulation)
 Preview (P, or the switch at the top) shows the job; the bar under the canvas plays it. Speed − / + steps from ¼× to 256× real time (the slider goes in between); drag the long slider to any moment.	Aperçu (P, ou le sélecteur en haut) affiche la tâche ; la barre sous le canevas la lit. Vitesse − / + va de ¼× à 256× le temps réel (le curseur va entre les deux) ; faites glisser le long curseur à n'importe quel moment.
 See how it might look on wood	Voir à quoi ça pourrait ressembler sur du bois
-Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodised aluminium, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Aperçu › la dernière liste de la barre : Contreplaqué de bouleau, Érable, Merisier, Noyer, Bambou, MDF, Liège, Carton, Cuir, Ardoise, aluminium anodisé, acrylique. Les remplissages apparaissent en aplats, plus sombres là où la puissance est forte pour la vitesse. Un guide approximatif : faites un Test de matériau sur le vrai matériau.
+Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodized aluminum, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	Aperçu › la dernière liste de la barre : Contreplaqué de bouleau, Érable, Merisier, Noyer, Bambou, MDF, Liège, Carton, Cuir, Ardoise, aluminium anodisé, acrylique. Les remplissages apparaissent en aplats, plus sombres là où la puissance est forte pour la vitesse. Un guide approximatif : faites un Test de matériau sur le vrai matériau.
 Burn only part of the design	Graver seulement une partie du design
 Select the shapes and tick “Burn only the selected shapes” in the Laser panel; Frame follows the selection too. Machine Settings › Frame: the box or the outline (hull).	Sélectionnez les formes et cochez « Graver seulement les formes sélectionnées » dans le panneau laser ; Cadrer suit aussi la sélection. Réglages machine › Cadrer : le cadre ou le contour (enveloppe).
 Burn one part where the head is	Graver une pièce là où se trouve la tête
@@ -1155,8 +1155,8 @@ Line up on a photo of the bed	S'aligner sur une photo du plateau
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	Dessiner › Photo de fond : une image sur un calque qui n'est jamais gravé. Dimensionnez-la et placez-la pour correspondre au plateau ou à l'objet, verrouillez-la (⌘L), dessinez par-dessus.
 Cut round a printed sheet (Print & Cut)	Découper autour d'une feuille imprimée (Imprimer et découper)
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	Laser › Imprimer et découper : mettez deux repères dans le design (petites croix ou cercles près de coins opposés), imprimez-le, posez la feuille sur le plateau. Sélectionnez le repère 1, Utiliser la sélection ; idem pour le repère 2. Déplacez le laser sur le vrai repère 1, appuyez sur Le laser est dessus ; idem pour le repère 2. Aligner tourne et déplace tout le design sur la feuille. Cadrer pour vérifier, puis Démarrer.
-Find the centre of a round part	Trouver le centre d'une pièce ronde
-Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	Laser › Caméra et alignement › Recherche du centre… : déplacez la tête sur trois points du bord de la pièce en appuyant sur Ici à chacun ; elle affiche le centre et le diamètre. Y déplacer la tête, ou y définir l'origine utilisateur et démarrer depuis l'origine utilisateur.
+Find the center of a round part	Trouver le centre d'une pièce ronde
+Laser › Camera and alignment › Center Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the center and diameter. Move the head there, or set the user origin there and Start from the user origin.	Laser › Caméra et alignement › Recherche du centre… : déplacez la tête sur trois points du bord de la pièce en appuyant sur Ici à chacun ; elle affiche le centre et le diamètre. Y déplacer la tête, ou y définir l'origine utilisateur et démarrer depuis l'origine utilisateur.
 User Manual	Manuel d'utilisation
 Search: power, text, connect, frame…	Rechercher : puissance, texte, connecter, cadrer…
 Work area	Zone de travail
@@ -1179,7 +1179,7 @@ Variables…	Variables…
 Name a size, then type the name in any size box (X, Y, W, H, text height…). Sums and units work: gap * 2 + 1in. Saved with the design.	Nommez une dimension, puis tapez ce nom dans n'importe quel champ de taille (X, Y, L, H, hauteur du texte…). Les sommes et les unités fonctionnent : gap * 2 + 1in. Enregistré avec le dessin.
 not a size	pas une dimension
 Add a variable	Ajouter une variable
-Favourites	Favoris
+Favorites	Favoris
 Download a Copy (.gburn)…	Télécharger une copie (.gburn)…
 Remove the layer	Supprimer le calque
 Appearance	Apparence
@@ -1218,7 +1218,7 @@ Dark wood (walnut, cherry)	Bois foncé (noyer, merisier)
 Leather, cork	Cuir, liège
 Cardboard, paper	Carton, papier
 Slate, painted tile	Ardoise, carreau peint
-Anodised aluminium	Aluminium anodisé
+Anodized aluminum	Aluminium anodisé
 Glass, mirror, acrylic	Verre, miroir, acrylique
 Nothing on this layer yet	Rien sur ce calque pour l’instant
 Aligning to: the Shape Picked First	Alignement sur : la première forme choisie
@@ -1231,7 +1231,7 @@ Measure the lens	Mesurer l’objectif
 Click 4 or more points along a straight edge near the photo's side, then Next edge. Two or three edges, spread out, work best.	Cliquez au moins 4 points le long d’un bord droit près du côté de la photo, puis Bord suivant. Deux ou trois bords bien répartis donnent le meilleur résultat.
 Next edge	Bord suivant
 Work out the bend	Calculer la courbure
-Laser greyed out? Ask us to support it	Laser grisé ? Demandez-nous de le prendre en charge
+Laser grayed out? Ask us to support it	Laser grisé ? Demandez-nous de le prendre en charge
 K40 power	Puissance du K40
 set by the layer's power (pulses)	selon la puissance du calque (impulsions)
 Ask Us to Support My Laser…	Demander la prise en charge de mon laser…
@@ -1315,11 +1315,11 @@ A copy of this sub-layer, right after it	Une copie de ce sous-calque, juste apr�
 Run this sub-layer earlier	Exécuter ce sous-calque plus tôt
 Run this sub-layer later	Exécuter ce sous-calque plus tard
 Copy this layer's cut settings, to paste onto another layer	Copier les réglages de coupe de ce calque, pour les coller sur un autre
-This layer takes the copied cut settings (keeps its name and colour)	Ce calque prend les réglages de coupe copiés (garde son nom et sa couleur)
+This layer takes the copied cut settings (keeps its name and color)	Ce calque prend les réglages de coupe copiés (garde son nom et sa couleur)
 New layers of this mode start with these settings	Les nouveaux calques de ce mode commencent avec ces réglages
 Back to the default settings for this mode	Revenir aux réglages par défaut de ce mode
 Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida : la puissance dans les coins, où la tête ralentit ; 0 = comme Puissance
-Galvo (fibre) pulse frequency	Fréquence d'impulsion du galvo (fibre)
+Galvo (fiber) pulse frequency	Fréquence d'impulsion du galvo (fibre)
 MOPA pulse width, ns (0 = the source's own)	Largeur d'impulsion MOPA, ns (0 = celle de la source)
 Space between scan lines, and the same as dots per inch	Espace entre les lignes de balayage, et la même chose en points par pouce
 Which head of a two-head Ruida burns this layer (the other gets no power)	Quelle tête d'un Ruida à deux têtes grave ce calque (l'autre ne reçoit aucune puissance)
@@ -1366,7 +1366,7 @@ Outlines burnt round the edge after the fill, each a gap further in: a clean edg
 Keep the hatch this far inside the edge	Garder les hachures à cette distance à l'intérieur du bord
 The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	Les lignes de remplissage s'arrêtent d'autant à l'intérieur du bord (dans la dernière boucle) : pas de bord brûlé là où elles tournent
 A second set of lines at 90°	Une seconde série de lignes à 90°
-Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	La puissance monte de Puissance min à chaque bord jusqu'au maximum à cette distance vers l'intérieur : des épaulements en pente pour les tampons en caoutchouc. GRBL et le galvo (fibre) ; 0 = désactivé
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fiber); 0 = off	La puissance monte de Puissance min à chaque bord jusqu'au maximum à cette distance vers l'intérieur : des épaulements en pente pour les tampons en caoutchouc. GRBL et le galvo (fibre) ; 0 = désactivé
 Scales the selection about the anchor	Met la sélection à l'échelle autour de l'ancrage
 Turns the selection about the anchor	Fait tourner la sélection autour de l'ancrage
 Skews the selection about the anchor	Incline la sélection autour de l'ancrage
@@ -1415,9 +1415,9 @@ Take the job origin from the selected shapes' box (with Burn only the selected s
 The selection's width × height	Largeur × hauteur de la sélection
 Remove This Page	Retirer cette page
 This page's name	Le nom de cette page
-Switch between millimetres and inches	Passer des millimètres aux pouces
+Switch between millimeters and inches	Passer des millimètres aux pouces
 Send this problem to GBurn with the details filled in	Envoyer ce problème à GBurn avec les détails déjà remplis
-Right-click: favourite / hide	Clic droit : favori / masquer
+Right-click: favorite / hide	Clic droit : favori / masquer
 Use a .ttf / .otf file (or drop one on the canvas)	Utiliser un fichier .ttf / .otf (ou déposez-en un sur le canevas)
 Extra space between letters, % of the height	Espace supplémentaire entre les lettres, % de la hauteur
 Line to line, × the height	D'une ligne à l'autre, × la hauteur
@@ -1452,8 +1452,8 @@ A photo of the bed from above (a phone works)	Une photo du plateau vu du dessus 
 A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	Une caméra grand angle courbe les lignes droites : réglez jusqu'à ce que les bords du plateau soient droits (− pour le barillet), puis Placez à nouveau
 Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	Cliquez le long de bords droits sur le plateau (rails, une règle, le bord du nid d'abeille) et GBurn calcule la courbure
 How many, the original counted	Combien, l'original compris
-The point they turn round (blank = the selection's own centre: they pile up, so type one)	Le point autour duquel elles tournent (vide = le centre de la sélection : elles s'empilent, donc saisissez-en un)
-The centre of the selected shape(s) is the mark	Le centre de la ou des formes sélectionnées est le repère
+The point they turn round (blank = the selection's own center: they pile up, so type one)	Le point autour duquel elles tournent (vide = le centre de la sélection : elles s'empilent, donc saisissez-en un)
+The center of the selected shape(s) is the mark	Le centre de la ou des formes sélectionnées est le repère
 Jog the red dot / head onto this mark on the sheet first (Laser panel)	Amenez d'abord le point rouge / la tête sur ce repère de la plaque (panneau Laser)
 Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	Cliquez sur le repère là où la superposition caméra le montre (d'abord Laser › Superposition caméra)
 Turn and move the whole design onto the sheet (undo puts it back)	Tourne et déplace tout le design sur la plaque (Annuler le remet)
@@ -1489,9 +1489,9 @@ Some UV sources mark harder at lower values: tick it when 10 % burns darker than
 EZCAD's .cor file for your lens	Le fichier .cor d'EZCAD pour votre lentille
 The head is mounted a quarter turn round: a mark's X runs along the machine's Y	La tête est montée tournée d'un quart de tour : le X d'un marquage suit le Y de la machine
 The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	La sortie de la carte reliée au pointeur rouge (défaut d'EZCAD : 8). Laser › Chercher la broche du pointeur rouge les essaie une à une
-Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	Corrige une surface courbe : le design est la surface déroulée, centrée sur la ligne du dessus de l'objet
+Correct for a curved surface: the design is the unrolled surface, centerd on the object's top line	Corrige une surface courbe : le design est la surface déroulée, centrée sur la ligne du dessus de l'objet
 The object's diameter	Le diamètre de l'objet
-Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	Des miroirs au plan focal : la distance de mise au point plus la distance de la lentille au centre des miroirs
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' center	Des miroirs au plan focal : la distance de mise au point plus la distance de la lentille au centre des miroirs
 Jump speed: the mirrors' speed with the beam off	Vitesse de saut : la vitesse des miroirs faisceau éteint
 G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code : un mandrin sur son propre axe A, déplacé en degrés (grblHAL et autres cartes 4 axes) ; désactivé = le rotatif se branche à la place de Y
 Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	Course Y que le contrôleur doit faire pour un tour complet (test : déplacez Y d'autant, l'objet doit faire un tour)
@@ -1519,8 +1519,8 @@ Drop the curve handles: straight lines meet here	Retirer les poignées de courbe
 Give the point curve handles along its neighbours	Donner au point des poignées de courbe suivant ses voisins
 Fold the jog pad and Start from away	Replier les flèches de déplacement et Démarrer depuis
 Show the jog pad and Start from	Afficher les flèches de déplacement et Démarrer depuis
-Not a favourite any more	Retirer des favoris
-Favourite: keeps this machine at the top of the list	Favori : garde cette machine en tête de liste
+Not a favorite any more	Retirer des favoris
+Favorite: keeps this machine at the top of the list	Favori : garde cette machine en tête de liste
 The laser this design is for (saved with it). Click to choose another.	Le laser pour lequel est ce design (enregistré avec lui). Cliquez pour en choisir un autre.
 Pick your laser from the list: work area, controller and lens are filled in	Choisissez votre laser dans la liste : zone de travail, contrôleur et lentille sont remplis
 Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	Graver le design SUR LE ROTATIF (Réglages machine › Rotatif est activé : Y fait tourner le mandrin). Vérifiez d'abord le matériau, la mise au point et la ventilation.
@@ -1544,7 +1544,7 @@ That photo couldn't be read	Impossible de lire cette photo
 Click the four marks on the photo, in order	Cliquez sur les quatre repères de la photo, dans l'ordre
 {} isn't on this computer: variable text burns in Liberation Sans	{} n'est pas sur cet ordinateur : le texte variable est gravé en Liberation Sans
 the clean-up passes burn	les passes de nettoyage sont gravées
-Greyscale burns	Les niveaux de gris sont gravés
+Grayscale burns	Les niveaux de gris sont gravés
 {} {} ({}): on a Ruida {} at the layer's full power. {}	{} {} ({}) : sur un Ruida {} à la pleine puissance du calque. {}
 Set Clean up every to 0	Mettez Nettoyer toutes les à 0
 Pick a dither, such as Stucki	Choisissez un tramage, comme Stucki
@@ -1563,7 +1563,7 @@ Disconnect before switching machines	Déconnectez avant de changer de machine
 Type a name for this machine first	Tapez d'abord un nom pour cette machine
 Saved this machine as “{}”: changes to it are kept as you make them	Machine enregistrée sous « {} » : les changements sont gardés au fur et à mesure
 Removed the machine “{}”	Machine « {} » retirée
-Snapping to points, middles and centres of shapes	Accrochage aux points, milieux et centres des formes
+Snapping to points, middles and centers of shapes	Accrochage aux points, milieux et centres des formes
 Object snap off	Accrochage aux objets désactivé
 Opened {} from GCarve	{} ouvert depuis GCarve
 Select a picture first	Sélectionnez d'abord une image
@@ -1817,7 +1817,7 @@ Nothing came out of the offset (too far inward?)	Le décalage n'a rien donné (t
 Type a radius	Tapez un rayon
 Nothing to trace: try the other threshold, or trace the light parts	Rien à vectoriser : essayez l'autre seuil, ou vectorisez les parties claires
 Traced {} {} onto the Trace layer (grouped)	{} {} vectorisé(s) sur le calque Trace (groupés)
-centre lines	lignes médianes
+center lines	lignes médianes
 Columns and rows are whole numbers, the gap a length	Colonnes et lignes sont des nombres entiers, l'écart une longueur
 Count is a whole number, the radius a length	Le nombre est un entier, le rayon une longueur
 Every box needs a number	Chaque champ a besoin d'un nombre
@@ -1881,15 +1881,15 @@ Guide at {} = {}	Guide à {} = {}
 Moved Δx {}, Δy {} (at {}, {})	Déplacé de Δx {}, Δy {} (à {}, {})
 Guide removed	Guide retiré
 {} points picked	{} points choisis
-Crop cancelled	Rognage annulé
-Warp cancelled	Déformation annulée
+Crop canceled	Rognage annulé
+Warp canceled	Déformation annulée
 open path	chemin ouvert
 Sizes must be numbers (12, 1/2in, 30mm)	Les tailles doivent être des nombres (12, 1/2in, 30mm)
 X and Y must be numbers (12, 1/2in, 30mm)	X et Y doivent être des nombres (12, 1/2in, 30mm)
 A job is running, so the window stays open (⌘Q stops the job and quits)	Un travail est en cours, la fenêtre reste donc ouverte (⌘Q arrête le travail et quitte)
 Not written: settings can't change during a job	Non écrit : les réglages ne peuvent pas changer pendant un travail
 Saved the template “{}”	Modèle « {} » enregistré
-User origin set at the centre, {}, {}	Origine utilisateur définie au centre, {}, {}
+User origin set at the center, {}, {}	Origine utilisateur définie au centre, {}, {}
 Click mark {} on the camera image	Cliquez sur le repère {} dans l'image de la caméra
 Design lined up with the sheet: Frame to check, then Start	Design aligné sur la plaque : Cadrer pour vérifier, puis Démarrer
 Select the shapes to repeat first	Sélectionnez d'abord les formes à répéter
@@ -1941,7 +1941,7 @@ Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its
 Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	Travail arrêté par le laser ({} {}). Appuyez sur Arrêter pour le réinitialiser, puis Origine machine ou Déverrouiller
 xTool: the lid is open (close it to jog, frame or burn)	xTool : le capot est ouvert (fermez-le pour déplacer, cadrer ou graver)
 xTool: FLAME ALARM	xTool : ALARME FLAMME
-The xTool cancelled the job: is the lid shut and the base / riser switch in place?	Le xTool a annulé le travail : le capot est-il fermé et l'interrupteur de socle / rehausseur en place ?
+The xTool canceled the job: is the lid shut and the base / riser switch in place?	Le xTool a annulé le travail : le capot est-il fermé et l'interrupteur de socle / rehausseur en place ?
 Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	Travail arrêté : le laser a redémarré tout seul (bouton de réinitialisation ou baisse d'alimentation). Faites l'origine, ou vérifiez où est la tête, avant le prochain Démarrer
 Job stopped by the laser: {}	Travail arrêté par le laser : {}
 Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	Le mode laser est désactivé sur le contrôleur ($32=0) : les coins et départs brûleront en points sombres. Laser › Contrôleur › Réglages GRBL : mettez $32 à 1
@@ -2007,7 +2007,7 @@ in from the beam	in depuis le faisceau
 in (GRBL)	in (GRBL)
 A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	Une grille de cases, chacune sur son propre calque avec les réglages du calque courant et deux valeurs modifiées. Gravez-la sur le matériau et relevez les réglages de la meilleure case sur son calque.
 Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	Barres sur le calque courant (utilisez Remplissage), avec une marge blanche de 10 barres de chaque côté. Des barres plus larges se lisent mieux : 0.3 mm et plus sur bois.
-Centre	Centre
+Center	Centre
 Closed path	Chemin fermé
 Distance (+ out, − in)	Distance (+ vers l'extérieur, − vers l'intérieur)
 Dual Star	Double étoile
@@ -2035,7 +2035,7 @@ Round Corners	Arrondir les angles
 Smallest interval	Plus petit intervalle
 Square size	Taille du carré
 Squares	Carrés
-Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	Carrés sur le calque courant (utilisez Remplissage). Plus petit qu'un code QR pour le même texte : numéros de série sur pièces métalliques. Carrés de 0.25 mm et plus avec un laser fibre.
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser.	Carrés sur le calque courant (utilisez Remplissage). Plus petit qu'un code QR pour le même texte : numéros de série sur pièces métalliques. Carrés de 0.25 mm et plus avec un laser fibre.
 Squares on the current layer (use Fill); the quiet zone is included in the size.	Carrés sur le calque courant (utilisez Remplissage) ; la marge blanche est comprise dans la taille.
 Start Z	Z initial
 Steps	Étapes
@@ -2067,7 +2067,7 @@ Nesting	Imbrication
 Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	Pas d'imbrication : aucune pièce ne tient sur le plateau ({} × {}), rien n'a été déplacé. La taille du plateau est-elle correcte ?
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	Une seule pièce, il n'y avait rien à répartir (ce qui est dans une forme va avec elle ; sélectionnez seulement les pièces)
 Nesting stopped: the design changed meanwhile	Imbrication arrêtée : le dessin a changé entre-temps
-Nesting cancelled: nothing was moved	Imbrication annulée : rien n'a été déplacé
+Nesting canceled: nothing was moved	Imbrication annulée : rien n'a été déplacé
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	{} pièces imbriquées en rangées, selon leurs cadres. Plus serré : Disposer › Imbriquer › Imbriquer selon la forme
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	{} pièces imbriquées selon leurs cadres ; n'ont pas tenu : {} (maintenant à droite du plateau). Plus serré : Disposer › Imbriquer › Imbriquer selon la forme
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} téléchargé. C'est maintenant un dessin à part ; celui de votre compte reste tel quel

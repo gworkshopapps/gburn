@@ -11,7 +11,7 @@ Delete	删除
 Open	打开
 Back to the start	回到开头
 Speed	速度
-Lines (by layer colour)	线条（按图层颜色）
+Lines (by layer color)	线条（按图层颜色）
 Start here	从这里开始
 Save as a picture…	另存为图片…
 Corner radius	圆角半径
@@ -48,7 +48,7 @@ Machine	机器
 Size	尺寸
 Design	设计
 Part of the design is off the bed	部分设计超出了工作台
-Centre the design	设计居中
+Center the design	设计居中
 Fit the view	适合视图
 0,0 is the bed's front-left corner. With Start from › Bed the design burns where it sits here; the grid follows the zoom.	0,0 是工作台的左前角。开始位置 › 工作台 时，设计就在这里所示的位置加工；网格随缩放变化。
 + Sub-layer	+ 子图层
@@ -290,7 +290,7 @@ Grid	网格
 Circle	圆形
 Copies	份数
 Round X, Y	绕 X，Y
-centre	中心
+center	中心
 of it	的
 Live copies: change or move the original and they follow. They burn as real shapes.	实时副本：修改或移动原件，副本跟着变。加工时作为真实形状。
 Make the copies real	将副本转为实体
@@ -301,7 +301,7 @@ Top width	顶部宽度
 % of the bottom	% 底部宽度
 Apply to the selection	应用到所选
 Text in an arc, labels for tapered cups. Curves become fine lines.	弧形文字、锥形杯标签。曲线会变成细线段。
-Centre Finder	圆心查找
+Center Finder	圆心查找
 Jog the head (red dot) to three points on the edge of a round part, pressing Here at each.	将激光头（红点）移到圆形零件边缘的三个点，每到一点按“这里”。
 Here	这里
 Move the head there	将激光头移到那里
@@ -350,7 +350,7 @@ Bridges	桥接
 Gaps across the selected shapes, so stencil islands stay attached	在所选形状上留出断口，使镂空岛保持相连
 Add bridges	添加桥接
 Circular Array	圆形阵列
-Copies go round a point that far below the selection's centre, each turned to face it.	副本围绕选区中心下方该距离处的一点排列，每个都朝向该点。
+Copies go round a point that far below the selection's center, each turned to face it.	副本围绕选区中心下方该距离处的一点排列，每个都朝向该点。
 Copy Along Path	沿路径复制
 Turn each copy with the path	副本随路径旋转
 Select the object and the path: the shape with the longest outline is the path. Copies are spread end to end (evenly round a closed path).	选择对象和路径：轮廓最长的形状作为路径。副本首尾均匀分布（封闭路径则均匀环绕）。
@@ -403,7 +403,7 @@ e.g. 192.168.1.50 or fluidnc.local:23	例如 192.168.1.50 或 fluidnc.local:23
 Ruida address	Ruida 地址
 Ruida home corner	Ruida 原点角
 Galvo lens field	振镜镜头范围
-Fibre	光纤
+Fiber	光纤
 CO2	CO2
 Galvo correction	振镜校正
 Pick .cor file…	选择 .cor 文件…
@@ -551,15 +551,15 @@ Rotate 90° Left	向左旋转 90°
 Two-Point Rotate / Scale	两点旋转 / 缩放
 Rotate 90° Right	向右旋转 90°
 Distribute Across	水平分布
-Distribute Centres Across	水平分布中心
-Distribute Centres Up	垂直分布中心
+Distribute Centers Across	水平分布中心
+Distribute Centers Up	垂直分布中心
 Distribute Down	垂直分布
 Dock Together Across	水平紧靠
 Dock Together Down	垂直紧靠
 Same Width	相同宽度
 Same Size	相同尺寸
 Same Height	相同高度
-Centre on the Bed	在工作台居中
+Center on the Bed	在工作台居中
 Fit to the Bed (scale)	适合工作台（缩放）
 Move to the Laser's Position	移到激光位置
 Nest on the Bed	在工作台上排版
@@ -620,7 +620,7 @@ Picture…	图片…
 Home	回原点
 Pause / Resume	暂停 / 继续
 Print & Cut…	打印与切割…
-Centre Finder…	圆心查找…
+Center Finder…	圆心查找…
 Camera Overlay…	摄像头叠加…
 Save the Camera Capture…	保存摄像头画面…
 Galvo Lens Test Pattern	振镜镜头测试图案
@@ -679,7 +679,7 @@ Hide the Fills	隐藏填充
 Show the Fills	显示填充
 Shaded Fills	阴影填充
 Solid Fills	实心填充
-Show Millimetres	显示毫米
+Show Millimeters	显示毫米
 Show Inches	显示英寸
 Show the Side Panel	显示侧边栏
 Hide the Side Panel	隐藏侧边栏
@@ -688,11 +688,11 @@ Click a shape; drag to move it; drag a corner to resize (⇧ switches Keep ratio
 Nodes	节点
 Click a shape, drag its points; double-click a segment to add a point; ⌫ removes the picked point	点击形状，拖动其节点；双击线段添加节点；⌫ 删除选中的节点
 Rectangle	矩形
-Drag a rectangle (⇧ square, ⌥ from the centre)	拖出矩形（⇧ 正方形，⌥ 从中心）
+Drag a rectangle (⇧ square, ⌥ from the center)	拖出矩形（⇧ 正方形，⌥ 从中心）
 Ellipse	椭圆
-Drag an ellipse (⇧ circle, ⌥ from the centre)	拖出椭圆（⇧ 圆形，⌥ 从中心）
+Drag an ellipse (⇧ circle, ⌥ from the center)	拖出椭圆（⇧ 圆形，⌥ 从中心）
 Polygon	多边形
-Drag from the centre out to a corner (⇧ 15° turns); sides and star in the Polygon box	从中心拖到一个角（⇧ 15° 旋转）；边数和星形在多边形框中设置
+Drag from the center out to a corner (⇧ 15° turns); sides and star in the Polygon box	从中心拖到一个角（⇧ 15° 旋转）；边数和星形在多边形框中设置
 Line	直线
 Click points (⇧ 15° steps); click the first point or press Enter to finish, Esc to drop it	点击各点（⇧ 15° 步进）；点击第一个点或按回车完成，Esc 放弃
 Measure	测量
@@ -722,14 +722,14 @@ Language	语言
 Reverse the wheel's zoom	反转滚轮缩放
 inches	英寸
 Shade the fills in the design	在设计中显示填充阴影
-Snap to points, middles and centres	吸附到节点、中点和中心
+Snap to points, middles and centers	吸附到节点、中点和中心
 follows the zoom	随缩放变化
 Join loose ends on import (within 0.05 mm)	导入时连接松散端点（0.05 mm 内）
 Beginner mode (only the basic cut settings)	新手模式（只显示基本切割设置）
 Automation: other programs may open files here (UDP 19840, this computer only)	自动化：允许其他程序在此打开文件（UDP 19840，仅限本机）
 Back to Select after drawing a shape	画完形状后回到选择工具
 Crosshair across the canvas at the pointer	画布上随指针显示十字线
-Cross at the bed's centre	工作台中心显示十字
+Cross at the bed's center	工作台中心显示十字
 Show where the head last was after disconnecting	断开后显示激光头最后位置
 Group what's imported	导入的内容编组
 Put imports in the middle of the bed	导入内容放在工作台中间
@@ -753,12 +753,12 @@ Move the head	移动激光头
 Jog the head to where this point of the design should be, then Frame and Start.	将激光头移到设计中这个点应在的位置，然后走边框并开始。
 This point of the design goes to the saved user origin.	设计的这个点对准已保存的用户原点。
 bottom-left	左下
-bottom-centre	下中
+bottom-center	下中
 bottom-right	右下
 left	左
 right	右
 top-left	左上
-top-centre	上中
+top-center	上中
 top-right	右上
 No travel	不显示空移
 Recent travel	最近空移
@@ -773,12 +773,12 @@ Cork	软木
 Cardboard	纸板
 Leather	皮革
 Slate	石板
-Black anodised aluminium	黑色阳极氧化铝
+Black anodized aluminum	黑色阳极氧化铝
 Black acrylic	黑色亚克力
 Clear acrylic	透明亚克力
-Stainless steel (fibre)	不锈钢（光纤）
-Brass (fibre)	黄铜（光纤）
-Black-painted metal (fibre)	黑漆金属（光纤）
+Stainless steel (fiber)	不锈钢（光纤）
+Brass (fiber)	黄铜（光纤）
+Black-painted metal (fiber)	黑漆金属（光纤）
 Layer	图层
 sub	子
 Waiting…	等待中…
@@ -815,7 +815,7 @@ Draw rectangles, ellipses, polygons, lines and text here. Select moves and sizes
 The bed	工作台
 Your design sits on the laser's bed. Drag a shape to move it, a corner to resize it; pinch or scroll to zoom. Files and pictures can be dropped here.	你的设计放在激光的工作台上。拖动形状可移动，拖动角可调整大小；捏合或滚动缩放。文件和图片可以拖放到这里。
 Layers	图层
-Each colour is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	每种颜色是一个有独立设置的图层：线条切割或划刻轮廓，填充雕刻内部，图像加工图片。在这里设置速度和功率。
+Each color is a layer with its own settings: Line cuts or scores the outline, Fill engraves the inside, Image burns pictures. Set the speed and power here.	每种颜色是一个有独立设置的图层：线条切割或划刻轮廓，填充雕刻内部，图像加工图片。在这里设置速度和功率。
 See the whole job in the order it runs, with the travel and the time. Press ▶ to play it.	按运行顺序查看整个任务，包括空移和时间。按 ▶ 播放。
 Your laser	你的激光
 Connect your laser here, or the simulated one to try things out. Move the head and choose where the job starts.	在这里连接你的激光，或用模拟激光试一试。移动激光头并选择任务的起点。
@@ -887,7 +887,7 @@ On every tab: the laser and where its head is, the jog pad, Frame (traces the jo
 Position	位置
 Speed and power now	当前速度和功率
 Ruida (USB) or GRBL over USB: Connect, then pick the laser's port in the browser's list (Chrome, Edge, Brave). Ruida over the network needs GBurn Link on this computer (gburn.app/download/). The simulated laser runs any job here.	Ruida（USB）或 GRBL over USB：点连接，然后在浏览器列表中选择激光的端口（Chrome、Edge、Brave）。通过网络连接 Ruida 需要在本机运行 GBurn Link（gburn.app/download/）。模拟激光可以运行任何任务。
-Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fibre galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida CO2 激光（Thunder Nova，大多数 CO2 机型）：Ruida（USB）或 Ruida（网络）。GRBL 半导体激光：其串口。光纤振镜（EZCAD2）：振镜（EZCAD2 USB）。查找会自动搜索。模拟激光无需机器即可运行任何任务。
+Ruida CO2 lasers (Thunder Nova, most CO2 cabinets): Ruida (USB) or Ruida (network). GRBL diode lasers: their serial port. Fiber galvos (EZCAD2): Galvo (EZCAD2 USB). Find looks for you. The simulated laser runs any job without a machine.	Ruida CO2 激光（Thunder Nova，大多数 CO2 机型）：Ruida（USB）或 Ruida（网络）。GRBL 半导体激光：其串口。光纤振镜（EZCAD2）：振镜（EZCAD2 USB）。查找会自动搜索。模拟激光无需机器即可运行任何任务。
 Export .rd	导出 .rd
 Choose your machine…	选择你的机器…
 Choose your machine	选择你的机器
@@ -935,7 +935,7 @@ The controller's acceleration (cut / engrave) is	控制器的加速度（切割 
 top speed	最高速度
 UV	UV
 Invert power	反转功率
-UV laser: its light is invisible. Wear glasses rated for 355 nm (fibre or green glasses don't protect) and keep the lid shut	UV 激光：光不可见。请佩戴 355 nm 防护眼镜（光纤或绿光眼镜无法防护），并保持盖子关闭
+UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut	UV 激光：光不可见。请佩戴 355 nm 防护眼镜（光纤或绿光眼镜无法防护），并保持盖子关闭
 Stock thickness	材料厚度
 The xTool M1 burns where the design sits on the bed (Start from: Bed)	xTool M1 按设计在床面上的位置加工(起点:床面)
 No machine chosen	未选择机器
@@ -953,8 +953,8 @@ Fill+Line	填充+线条
 Simulated laser	模拟激光器
 Ruida over USB (Thunder, most CO2)	USB 连接的 Ruida（Thunder，大多数 CO2）
 Ruida over the network	网络连接的 Ruida
-Fibre galvo over USB (EZCAD2: Thunder Aurora…)	USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）
-Simulated fibre galvo	模拟光纤振镜
+Fiber galvo over USB (EZCAD2: Thunder Aurora…)	USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）
+Simulated fiber galvo	模拟光纤振镜
 K40 over USB (M2 / M3 Nano board)	USB 连接的 K40（M2 / M3 Nano 主板）
 Simulated K40	模拟 K40
 xTool M1 over USB network (older firmware)	USB 网络连接的 xTool M1（旧固件）
@@ -1022,7 +1022,7 @@ Select the shapes, Draw › Shapes Library… › My art, type a name, Save the 
 Repeat a shape along a line	沿线条重复形状
 Select the shape and a line or curve, Arrange › Copy Along Path: how many copies, turned with the path or not. The longest selected outline is the path.	选择形状和一条直线或曲线，排列 › 沿路径复制：副本数量，以及是否随路径旋转。所选中最长的轮廓即为路径。
 Line up or repeat shapes	对齐或重复形状
-Arrange › Align (left, centre, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	排列 › 对齐（左、居中、右、上、中、下）和 分布 用于排齐所选；网格阵列 按行列加间距重复。
+Arrange › Align (left, center, right, top, middle, bottom) and Distribute lines the selection up; Grid Array repeats it in columns and rows with a gap.	排列 › 对齐（左、居中、右、上、中、下）和 分布 用于排齐所选；网格阵列 按行列加间距重复。
 Make live copies (virtual array)	创建联动副本（虚拟阵列）
 Select the shapes, Arrange › Virtual Array…: columns, rows and gaps. The copies follow the original as you change or move it and burn as real shapes. Open it again with a copy selected to Update, Make the copies real or Remove.	选择形状，排列 › 虚拟阵列…：列数、行数和间距。修改或移动原件时副本随之变化，并作为真实形状加工。选中一个副本再次打开，可更新、将副本转为实体或移除。
 Clean up an imported drawing	整理导入的图纸
@@ -1030,19 +1030,19 @@ Shapes › Delete Duplicates and Specks (stacked copies would cut twice), Join O
 Pack parts onto the material	把零件排到材料上
 Arrange › Nest › Nest by Shape packs the selection (or everything) by its outlines: parts reach into each other's hollows, and copies are hooked together in pairs. Over Pages puts the rest on new pages. Nest on the Bed packs by boxes, in rows. Groups and holes stay with their part.	排列 › 排版 › 按形状排版 按轮廓排列所选内容（或全部）：零件会伸进彼此的空隙，相同的零件会两两相扣。“按形状跨页排版”把剩下的放到新页面。“在工作台上排版”按外框排成行。群组和孔始终跟随所属零件。
 Add text	添加文字
-T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centred on the view, grouped; select them and Edit text… to change the words later.	T 打开文字框：文字（可多行）、高度、字体（本机任意字体，或 字体文件…）、字间距、行距、对齐。文字编组放在当前图层的视图中央；之后选中并 编辑文字… 可修改内容。
+T opens the Text box: words (several lines), height, font (any font on this computer, or Font file…), letter spacing, line gap, alignment. The letters land on the current layer, centerd on the view, grouped; select them and Edit text… to change the words later.	T 打开文字框：文字（可多行）、高度、字体（本机任意字体，或 字体文件…）、字间距、行距、对齐。文字编组放在当前图层的视图中央；之后选中并 编辑文字… 可修改内容。
 Merge names from a spreadsheet (CSV)	从表格（CSV）合并姓名
 Text box › Data file (CSV)… (or drop a .csv on the canvas): the first row names the columns. Type {name} (any column) in a text; ◀ ▶ pick the row; every Start burns the current row and moves to the next.	文字框 › 数据文件（CSV）…（或把 .csv 拖到画布上）：第一行为列名。在文字中输入 {name}（任意列）；◀ ▶ 选择行；每次开始都会加工当前行并移到下一行。
 Text on a path, serial numbers, dates	路径文字、序列号、日期
 Select a line or closed shape, open the Text box (T) and tick “Along the selected shape”. Type {n} for a serial number ({n:4} zero-padded), {date} or {time}: every Start stamps the current number and counts up (the next number is in the Text box).	选择一条线或闭合形状，打开文字框（T）并勾选“沿所选形状”。输入 {n} 表示序列号（{n:4} 补零）、{date} 或 {time}：每次开始都会刻上当前编号并递增（下一个编号在文字框中）。
 Put text round a circle	让文字环绕圆形
-Select the circle (or any shape), open Text, tick Along the selected shape: the text centres on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	选择圆（或任意形状），打开文字，勾选 沿所选形状：文字居中位于顶部外侧。勾选 内侧 则沿圆内底部排列；移动 % 让它绕圈滑动。
+Select the circle (or any shape), open Text, tick Along the selected shape: the text centers on the top, outside. Tick inside for text along the bottom inside the circle; moved % slides it round.	选择圆（或任意形状），打开文字，勾选 沿所选形状：文字居中位于顶部外侧。勾选 内侧 则沿圆内底部排列；移动 % 让它绕圈滑动。
 Bend text into an arc	把文字弯成弧形
 Select the text or shapes, Shapes › Bend / Taper…: Bend is the arc in degrees (180 = a half circle, − bends the other way), Top width narrows or widens the top for a tapered cup. Number boxes take sums too: 100/3, 2in + 5mm.	选择文字或形状，形状 › 弯曲 / 锥形…：弯曲为弧的角度（180 = 半圆，− 向另一侧弯），顶部宽度 收窄或加宽顶部，用于锥形杯。数字框也可输入算式：100/3、2in + 5mm。
 Make a QR code or barcode	制作二维码或条形码
 Draw › QR Code / Barcode: QR, Data Matrix, Code 128, Code 39, Code 93, EAN-13, EAN-8, UPC-A, Codabar or Interleaved 2 of 5; the text and a size. It lands on the current layer as squares or bars (engrave with Fill). Test-scan a burnt one.	绘制 › 二维码 / 条形码：QR、Data Matrix、Code 128、Code 39、Code 93、EAN-13、EAN-8、UPC-A、Codabar 或 Interleaved 2 of 5；输入文字和尺寸。它以方块或条形放在当前图层上（用填充雕刻）。加工后请扫码测试。
 Engrave a picture	雕刻图片
-Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. Set its size in the panel; on the layer pick the image mode (dither, ordered, greyscale), the line interval (DPI), negative and overscan.	绘制 › 图片（或把 PNG / JPEG 拖到画布上）：它会放在图像图层上。在面板中设置尺寸；在图层上选择图像模式（抖动、有序、灰度）、线间距（DPI）、反色和过扫描。
+Draw › Picture (or drop a PNG / JPEG on the canvas): it lands on an Image layer. It comes in at the size its file gives it (DPI), else 100 mm wide. Set its size in the panel; on the layer pick the image mode (dither, ordered, grayscale), the line interval (DPI), negative and overscan.	绘制 › 图片（或把 PNG / JPEG 拖到画布上）：它会放在图像图层上。它按文件中的尺寸（DPI）导入，没有时宽 100 mm。在面板中设置尺寸；在图层上选择图像模式（抖动、有序、灰度）、线间距（DPI）、反色和过扫描。
 Adjust a picture	调整图片
 Select the picture: Brightness, Contrast and Gamma sliders apply before the dither; Negative is on the layer.	选择图片：亮度、对比度和伽马滑块在抖动前生效；反色 在图层上。
 Turn a picture into vectors	把图片转为矢量
@@ -1053,8 +1053,8 @@ Cut a photo to a shape	把照片裁成形状
 Select the picture and a closed shape over it (a circle, a heart), Draw › Cut the Picture to the Shape: outside the shape goes white (not burnt).	选择图片和其上方的闭合形状（圆、心形），绘制 › 按形状裁剪图片：形状外部变为白色（不加工）。
 Engrave shapes as a picture	把形状作为图片雕刻
 Select closed shapes, Draw › Turn Shapes into a Picture: they become a picture on the Image layer at its line interval, so its dither applies.	选择闭合形状，绘制 › 将形状转为图片：按图像图层的线间距变成图片，从而应用其抖动。
-Engrave a relief (3D) on a fibre laser	用光纤激光雕刻浮雕（3D）
-Put a greyscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	把灰度图片放到图像图层上，图像模式 › 3D 分层，遍数 = 深度层数（10–30）。每一遍加工所有比该层更暗的部分，因此最暗的部分每遍都加工，刻得最深。
+Engrave a relief (3D) on a fiber laser	用光纤激光雕刻浮雕（3D）
+Put a grayscale picture on an Image layer, Image mode › 3D slices, and Passes = the number of depth levels (10–30). Each pass burns everything darker than its level, so the darkest parts get every pass and go deepest.	把灰度图片放到图像图层上，图像模式 › 3D 分层，遍数 = 深度层数（10–30）。每一遍加工所有比该层更暗的部分，因此最暗的部分每遍都加工，刻得最深。
 Cut, score or engrave	切割、划线或雕刻
 Each layer has a mode: Line follows the outline (cut or score), Fill scans the inside (engrave). Click a layer to work on it. The arrow on its row lists its groups and shapes: drag one onto another layer to move it there.	每个图层都有一种模式：线条沿轮廓走（切割或划线），填充扫描内部（雕刻）。点击图层即可在其上工作。图层行上的箭头列出其中的组和图形：把其中一项拖到另一个图层即可移过去。
 Set speed and power	设置速度和功率
@@ -1064,7 +1064,7 @@ On the layer's row: the eye shows or hides it in the design (hidden shapes can't
 Edit every layer setting in one window	在一个窗口中编辑所有图层设置
 The settings button on the layer's row, or Laser › Cut Settings Editor.	图层行上的设置按钮，或 激光 › 切割设置编辑器。
 See the kerf	查看切缝
-A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's centre will follow.	设置了切缝的直线图层会在画布上用虚线显示偏移后的轮廓：即光束中心将走的路径。
+A Line layer with a kerf shows the offset outline dashed on the canvas: what the beam's center will follow.	设置了切缝的直线图层会在画布上用虚线显示偏移后的轮廓：即光束中心将走的路径。
 Kerf, tabs and cut order	切缝、连接点和切割顺序
 On a Line layer: Kerf offset grows (+) or shrinks (−) the cut by half the beam; Tabs leaves bridges so parts stay put; Inner first cuts holes before outlines.	在直线图层上：切缝补偿 让切割向外扩（+）或向内缩（−）半个光束；连接点 留下桥接使零件不脱落；先切内部 先切孔再切外轮廓。
 Change the cut order	更改切割顺序
@@ -1092,15 +1092,15 @@ Machine Settings › Shared edges: cut once. Where two shapes on a Line layer sh
 Switch between my lasers	在我的多台激光器间切换
 Laser › Machine Settings: set one machine up, type its name and press Save as a new machine; set up the next one the same way. Pick a machine at the top of Machine Settings or in the Laser tab (disconnected). The machine in use keeps every change.	激光 › 机器设置：设置好一台机器，输入名称并按 另存为新机器；下一台同样设置。在机器设置顶部或激光标签页（未连接时）选择机器。正在使用的机器会保留每次修改。
 Change the bed (work area)	更改工作台（工作区域）
-Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Centre the design.	点击画布空白处（不选任何东西）：面板中的工作台卡片可设置机器（Thunder Nova 63、振镜镜头…）或任意尺寸、设计在台面上的位置、设计居中。
+Click empty canvas (nothing selected): the Bed card in the panel has the machine (Thunder Nova 63, galvo lenses…) or any size, where the design sits on it, Center the design.	点击画布空白处（不选任何东西）：面板中的工作台卡片可设置机器（Thunder Nova 63、振镜镜头…）或任意尺寸、设计在台面上的位置、设计居中。
 Set the bed size and travel speed	设置工作台尺寸和空程速度
 Laser › Machine Settings: bed, travel speed and acceleration (the time estimate), full-power S ($30), baud rate, M4 / M3.	激光 › 机器设置：工作台、空程速度和加速度（用于时间估算）、满功率 S（$30）、波特率、M4 / M3。
-Run a fibre / galvo marker (EZCAD2)	运行光纤 / 振镜打标机（EZCAD2）
-Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fibre or CO2 source. Pick “Fibre galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centred on the field. Frame runs the red pointer; Start marks.	激光 › 机器设置：镜头场尺寸以及适合你镜头的 EZCAD .cor 校正文件（向厂家索取；它也会设置场尺寸），光纤或 CO2 光源。选择“USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）”并连接（Windows 需要 WinUSB 驱动）。图层增加频率（kHz）和 MOPA 脉宽。设计居中于场内。走边框 使用红光指示，开始 进行打标。
+Run a fiber / galvo marker (EZCAD2)	运行光纤 / 振镜打标机（EZCAD2）
+Laser › Machine Settings: the lens field size and the EZCAD .cor correction file for your lens (ask the maker; it sets the field too), fiber or CO2 source. Pick “Fiber galvo over USB (EZCAD2: Thunder Aurora…)” and Connect (Windows needs the WinUSB driver). Layers get a frequency (kHz) and MOPA pulse width. The design is centerd on the field. Frame runs the red pointer; Start marks.	激光 › 机器设置：镜头场尺寸以及适合你镜头的 EZCAD .cor 校正文件（向厂家索取；它也会设置场尺寸），光纤或 CO2 光源。选择“USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）”并连接（Windows 需要 WinUSB 驱动）。图层增加频率（kHz）和 MOPA 脉宽。设计居中于场内。走边框 使用红光指示，开始 进行打标。
 Run a Ruida / Thunder CO2 laser	运行 Ruida / Thunder CO2 激光器
 Laser › Machine Settings: the controller's network address and its home corner (Thunder: rear left), then pick “Ruida over the network” and Connect. Home, jog, Frame (beam off), Start, Pause, Stop work like GRBL. In the browser, start GBurn Link on this computer first (gburn.app/download/). No network? File › Export Ruida (.rd) and run the file from a USB stick.	激光 › 机器设置：控制器的网络地址和原点角（Thunder：左后），然后选择“网络连接的 Ruida”并连接。回原点、点动、走边框（不出光）、开始、暂停、停止 与 GRBL 用法相同。在浏览器中，请先在本机启动 GBurn Link（gburn.app/download/）。没有网络？文件 › 导出 Ruida（.rd），再从 U 盘运行该文件。
 Use the galvo on Windows	在 Windows 上使用振镜
-EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fibre galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2 的驱动和 GBurn 的驱动不能同时占用板卡。关闭 EZCAD2，运行 Zadig（zadig.akeo.ie），Options › List All Devices，选择 USBLMCV2（9588 9899）、WinUSB，Replace Driver。然后 USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）› 连接。要恢复，在设备管理器中连同驱动卸载该设备，再重新安装 EZCAD2 的驱动。Linux：为 9588:9899 添加 udev 规则（gburn.app/docs/connect/）。
+EZCAD2's driver and GBurn's can't both own the board. Close EZCAD2, run Zadig (zadig.akeo.ie), Options › List All Devices, pick USBLMCV2 (9588 9899), WinUSB, Replace Driver. Then Fiber galvo over USB (EZCAD2: Thunder Aurora…) › Connect. To go back, uninstall the device with its driver in Device Manager and reinstall EZCAD2's. Linux: a udev rule for 9588:9899 (gburn.app/docs/connect/).	EZCAD2 的驱动和 GBurn 的驱动不能同时占用板卡。关闭 EZCAD2，运行 Zadig（zadig.akeo.ie），Options › List All Devices，选择 USBLMCV2（9588 9899）、WinUSB，Replace Driver。然后 USB 连接的光纤振镜（EZCAD2：Thunder Aurora…）› 连接。要恢复，在设备管理器中连同驱动卸载该设备，再重新安装 EZCAD2 的驱动。Linux：为 9588:9899 添加 udev 规则（gburn.app/docs/connect/）。
 Correct a galvo lens without a .cor file	没有 .cor 文件时校正振镜镜头
 Laser › Tests › Galvo Lens Test Pattern adds a square at 80 % of the field; mark it at low power and measure it. Too small: raise Scale. Sides bowed in: raise Bulge; out: lower it. Top wider than the bottom: lower Trapezoid X. Leaning: Skew. Machine Settings › Galvo; mark again until it measures right.	激光 › 测试 › 振镜镜头测试图案 添加一个场尺寸 80 % 的正方形；用低功率打标并测量。偏小：调高 缩放。边向内凹：调高 鼓形；向外凸：调低。上边比下边宽：调低 梯形 X。歪斜：调整 倾斜。机器设置 › 振镜；反复打标直到尺寸正确。
 Connect a GRBL laser over Wi-Fi or Ethernet	通过 Wi-Fi 或以太网连接 GRBL 激光器
@@ -1118,23 +1118,23 @@ Laser › Machine Settings › Macros: + Macro, a name and the lines to send. Th
 Find the spot (Fire)	找光斑（点射）
 Machine Settings › Fire button, then Fire in the Laser panel: a short low-power pulse (GRBL). Eye protection on. Ruida: the Pulse key on the machine.	机器设置 › 点射按钮，然后在激光面板中点射：一个短的低功率脉冲（GRBL）。请戴好护目镜。Ruida：机器上的 Pulse 键。
 Choose where the laser starts	选择激光的起始位置
-Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the centre); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	激光面板 › 开始位置：工作台（绝对）= 设计按其在工作台上的位置加工；当前位置 = 从激光头当前位置开始（LightBurn 的 Current Position）（在 3 × 3 网格上选择任务原点：哪个角、边或中心）；用户原点 = 保存的位置（设置原点）。画布上的橙色十字表示任务原点。
+Laser panel › Start from: Bed (absolute) = the design burns where it sits on the bed; Current position = it starts where the head is now (LightBurn's Current Position) (pick the job origin on the 3 × 3 grid: which corner, edge or the center); User origin = a saved spot (Set origin). An orange cross shows the job origin on the canvas.	激光面板 › 开始位置：工作台（绝对）= 设计按其在工作台上的位置加工；当前位置 = 从激光头当前位置开始（LightBurn 的 Current Position）（在 3 × 3 网格上选择任务原点：哪个角、边或中心）；用户原点 = 保存的位置（设置原点）。画布上的橙色十字表示任务原点。
 Set a user origin	设置用户原点
 Jog the head to the spot and press Set origin (Laser panel), or right-click the canvas › Set the user origin here. Machine Settings › Start from › User origin puts the job's origin point there.	把激光头点动到该位置并按 设置原点（激光面板），或右键点击画布 › 在此设置用户原点。机器设置 › 开始位置 › 用户原点 会把任务原点放在那里。
 Start the job where the head is	从激光头所在位置开始任务
-Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, centre…). Jog the head to that spot on the material and Start.	激光 › 机器设置 › 开始位置：当前位置，并选择任务原点（左下、中心…）。把激光头点动到材料上的该位置再开始。
+Laser › Machine Settings › Start from: Current position, with a job origin (bottom-left, center…). Jog the head to that spot on the material and Start.	激光 › 机器设置 › 开始位置：当前位置，并选择任务原点（左下、中心…）。把激光头点动到材料上的该位置再开始。
 Frame the job	走边框
 Frame traces the outline of the design (or the selection) with the beam off, so you can place the material.	走边框 在不出光的情况下沿设计（或所选）轮廓移动，方便你摆放材料。
 Burn the design	加工设计
 Start sends the job. Pause / Resume (Space) and Stop are always in the panel; Stop resets the controller.	开始 发送任务。暂停 / 继续（Space）和 停止 始终在面板中；停止 会复位控制器。
 See the order and the time	查看顺序和时间
-P previews the job: strokes in their layer colours, travel dashed, a time estimate from your machine settings.	P 预览任务：线条用图层颜色显示，空程为虚线，并根据机器设置给出时间估算。
+P previews the job: strokes in their layer colors, travel dashed, a time estimate from your machine settings.	P 预览任务：线条用图层颜色显示，空程为虚线，并根据机器设置给出时间估算。
 Simulate the job	模拟任务
 In Preview, ▶ plays the job at 1×, 4× or 16× real time: the head moves along the strokes, travel dashed, the clock and the stroke count above. Drag the slider to any moment.	在预览中，▶ 以实时的 1×、4× 或 16× 播放任务：激光头沿线条移动，空程为虚线，上方显示时钟和线条计数。拖动滑块可跳到任意时刻。
 Watch the job (simulation)	观看任务（模拟）
 Preview (P, or the switch at the top) shows the job; the bar under the canvas plays it. Speed − / + steps from ¼× to 256× real time (the slider goes in between); drag the long slider to any moment.	预览（P，或顶部的切换）显示任务；画布下方的工具条播放它。速度 − / + 在实时的 ¼× 到 256× 之间逐级调整（滑块可取中间值）；拖动长滑块可跳到任意时刻。
 See how it might look on wood	看看在木材上可能的效果
-Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodised aluminium, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	预览 › 工具条最后的列表：桦木胶合板、枫木、樱桃木、胡桃木、竹、MDF、软木、纸板、皮革、石板、阳极氧化铝、亚克力。填充显示为实心区域，相对速度而言功率越高颜色越深。仅供粗略参考：请在实物上做一次材料测试。
+Preview › the bar's last list: Birch plywood, Maple, Cherry, Walnut, Bamboo, MDF, Cork, Cardboard, Leather, Slate, anodized aluminum, acrylic. Fills show as solid areas, darker where the power is high for the speed. A rough guide: run a Material Test on the real thing.	预览 › 工具条最后的列表：桦木胶合板、枫木、樱桃木、胡桃木、竹、MDF、软木、纸板、皮革、石板、阳极氧化铝、亚克力。填充显示为实心区域，相对速度而言功率越高颜色越深。仅供粗略参考：请在实物上做一次材料测试。
 Burn only part of the design	只加工设计的一部分
 Select the shapes and tick “Burn only the selected shapes” in the Laser panel; Frame follows the selection too. Machine Settings › Frame: the box or the outline (hull).	选择形状并在激光面板中勾选“只加工所选形状”；走边框 也跟随所选。机器设置 › 走边框：外框或轮廓（凸包）。
 Burn one part where the head is	在激光头所在位置加工一个零件
@@ -1155,8 +1155,8 @@ Line up on a photo of the bed	对齐工作台照片
 Draw › Background Photo: a picture on a layer that never burns. Size and place it to match the bed or the object, lock it (⌘L), design on top.	绘制 › 背景照片：放在永不加工的图层上的图片。调整大小和位置以匹配工作台或物体，锁定（⌘L），在上面设计。
 Cut round a printed sheet (Print & Cut)	沿打印纸切割（打印与切割）
 Laser › Print & Cut: put two marks in the design (small crosses or circles near opposite corners), print it, lay the sheet on the bed. Select mark 1, Use the selection; same for mark 2. Jog the laser onto the real mark 1, press Laser is on it; same for mark 2. Align turns and moves the whole design onto the sheet. Frame to check, then Start.	激光 › 打印与切割：在设计中放两个标记（靠近对角的小十字或圆），打印出来，把纸放在工作台上。选择标记 1，使用所选；标记 2 同样操作。把激光点动到实际的标记 1 上，按 激光已对准；标记 2 同样操作。对齐 会把整个设计旋转并移到纸上。先走边框检查，再开始。
-Find the centre of a round part	找到圆形零件的圆心
-Laser › Camera and alignment › Centre Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the centre and diameter. Move the head there, or set the user origin there and Start from the user origin.	激光 › 摄像头与对齐 › 圆心查找…：把激光头点动到零件边缘的三个点，在每个点按 这里；它会显示圆心和直径。把激光头移到那里，或在那里设置用户原点并从用户原点开始。
+Find the center of a round part	找到圆形零件的圆心
+Laser › Camera and alignment › Center Finder…: jog the head to three points on the part's edge, pressing Here at each; it shows the center and diameter. Move the head there, or set the user origin there and Start from the user origin.	激光 › 摄像头与对齐 › 圆心查找…：把激光头点动到零件边缘的三个点，在每个点按 这里；它会显示圆心和直径。把激光头移到那里，或在那里设置用户原点并从用户原点开始。
 User Manual	用户手册
 Search: power, text, connect, frame…	搜索:功率、文字、连接、走边框…
 Work area	工作区域
@@ -1179,7 +1179,7 @@ Variables…	变量…
 Name a size, then type the name in any size box (X, Y, W, H, text height…). Sums and units work: gap * 2 + 1in. Saved with the design.	给尺寸起个名字,然后在任意尺寸框(X、Y、宽、高、文字高度等)中输入该名字。支持算式和单位:gap * 2 + 1in。随设计一起保存。
 not a size	不是尺寸
 Add a variable	添加变量
-Favourites	收藏
+Favorites	收藏
 Download a Copy (.gburn)…	下载副本 (.gburn)…
 Remove the layer	删除图层
 Appearance	外观
@@ -1218,7 +1218,7 @@ Dark wood (walnut, cherry)	深色木材（胡桃木、樱桃木）
 Leather, cork	皮革、软木
 Cardboard, paper	纸板、纸
 Slate, painted tile	石板、涂漆瓷砖
-Anodised aluminium	阳极氧化铝
+Anodized aluminum	阳极氧化铝
 Glass, mirror, acrylic	玻璃、镜子、亚克力
 Nothing on this layer yet	此图层上还没有内容
 Aligning to: the Shape Picked First	对齐到：最先选中的图形
@@ -1231,7 +1231,7 @@ Measure the lens	测量镜头
 Click 4 or more points along a straight edge near the photo's side, then Next edge. Two or three edges, spread out, work best.	沿照片边缘附近的一条直边点击 4 个或更多点，然后点“下一条边”。两三条分散的边效果最好。
 Next edge	下一条边
 Work out the bend	计算畸变
-Laser greyed out? Ask us to support it	激光器显示为灰色？请我们支持它
+Laser grayed out? Ask us to support it	激光器显示为灰色？请我们支持它
 K40 power	K40 功率
 set by the layer's power (pulses)	按图层功率设置（脉冲）
 Ask Us to Support My Laser…	请求支持我的激光器…
@@ -1315,11 +1315,11 @@ A copy of this sub-layer, right after it	复制此子图层，放在其后
 Run this sub-layer earlier	提前运行此子图层
 Run this sub-layer later	稍后运行此子图层
 Copy this layer's cut settings, to paste onto another layer	复制此图层的切割设置，以便粘贴到其他图层
-This layer takes the copied cut settings (keeps its name and colour)	此图层使用复制的切割设置（保留名称和颜色）
+This layer takes the copied cut settings (keeps its name and color)	此图层使用复制的切割设置（保留名称和颜色）
 New layers of this mode start with these settings	此模式的新图层以这些设置开始
 Back to the default settings for this mode	恢复此模式的默认设置
 Ruida: the power in corners, where the head slows down; 0 = the same as Power	Ruida：拐角处激光头减速时的功率；0 = 与功率相同
-Galvo (fibre) pulse frequency	振镜（光纤）脉冲频率
+Galvo (fiber) pulse frequency	振镜（光纤）脉冲频率
 MOPA pulse width, ns (0 = the source's own)	MOPA 脉宽，ns（0 = 光源默认值）
 Space between scan lines, and the same as dots per inch	扫描线间距，同时以每英寸点数表示
 Which head of a two-head Ruida burns this layer (the other gets no power)	双头 Ruida 中加工此图层的激光头（另一个不出光）
@@ -1366,7 +1366,7 @@ Outlines burnt round the edge after the fill, each a gap further in: a clean edg
 Keep the hatch this far inside the edge	填充线距边缘向内保持这么远
 The fill lines stop this far inside the edge (inside the last loop): no burnt rim where they turn	填充线在距边缘这么远处停止（在最后一圈之内）：转向处不会烧出焦边
 A second set of lines at 90°	第二组线，成 90°
-Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fibre); 0 = off	功率从每个边缘的最小功率开始，向内这么远达到全功率：用于橡皮章的斜坡。GRBL 和振镜（光纤）；0 = 关闭
+Power rises from Min power at every edge to full this far in: sloped shoulders for rubber stamps. GRBL and the galvo (fiber); 0 = off	功率从每个边缘的最小功率开始，向内这么远达到全功率：用于橡皮章的斜坡。GRBL 和振镜（光纤）；0 = 关闭
 Scales the selection about the anchor	以锚点缩放所选内容
 Turns the selection about the anchor	以锚点旋转所选内容
 Skews the selection about the anchor	以锚点倾斜所选内容
@@ -1415,9 +1415,9 @@ Take the job origin from the selected shapes' box (with Burn only the selected s
 The selection's width × height	所选内容的宽 × 高
 Remove This Page	删除此页面
 This page's name	此页面的名称
-Switch between millimetres and inches	在毫米和英寸之间切换
+Switch between millimeters and inches	在毫米和英寸之间切换
 Send this problem to GBurn with the details filled in	将此问题连同填好的详情发送给 GBurn
-Right-click: favourite / hide	右键：收藏 / 隐藏
+Right-click: favorite / hide	右键：收藏 / 隐藏
 Use a .ttf / .otf file (or drop one on the canvas)	使用 .ttf / .otf 文件（或拖到画布上）
 Extra space between letters, % of the height	字母间额外间距，按高度的 %
 Line to line, × the height	行距，按高度倍数
@@ -1452,8 +1452,8 @@ A photo of the bed from above (a phone works)	从上方拍摄的工作台照片�
 A wide-angle camera bends straight lines: move this until the bed's edges come out straight (− for barrel), then Place again	广角摄像头会使直线弯曲：调节它直到工作台边缘变直（桶形畸变用 −），然后再次 放置
 Click along edges that are straight on the bed (rails, a ruler, the honeycomb's edge) and GBurn works out the bend	沿工作台上笔直的边（导轨、直尺、蜂窝板边缘）点击，GBurn 会算出畸变
 How many, the original counted	数量，包含原件
-The point they turn round (blank = the selection's own centre: they pile up, so type one)	旋转中心点（留空 = 所选内容自身中心：会叠在一起，请输入一个值）
-The centre of the selected shape(s) is the mark	所选形状的中心即为标记
+The point they turn round (blank = the selection's own center: they pile up, so type one)	旋转中心点（留空 = 所选内容自身中心：会叠在一起，请输入一个值）
+The center of the selected shape(s) is the mark	所选形状的中心即为标记
 Jog the red dot / head onto this mark on the sheet first (Laser panel)	先在板材上将红点 / 激光头点动到此标记（激光面板）
 Click the mark where the camera overlay shows it (Laser › Camera Overlay first)	在摄像头叠加图上点击该标记（先执行 激光 › 摄像头叠加）
 Turn and move the whole design onto the sheet (undo puts it back)	旋转并移动整个设计到板材上（撤销可复原）
@@ -1489,9 +1489,9 @@ Some UV sources mark harder at lower values: tick it when 10 % burns darker than
 EZCAD's .cor file for your lens	适合你镜头的 EZCAD .cor 文件
 The head is mounted a quarter turn round: a mark's X runs along the machine's Y	激光头旋转 90 度安装：打标的 X 沿机器的 Y 方向
 The board output wired to the red pointer (EZCAD's default is 8). Laser › Find the Red Pointer Pin tries them one by one	接到红色指示光的主板输出（EZCAD 默认 8）。激光 › 查找红色指示光引脚 会逐个尝试
-Correct for a curved surface: the design is the unrolled surface, centred on the object's top line	曲面校正：设计为展开的表面，以物体顶部线为中心
+Correct for a curved surface: the design is the unrolled surface, centerd on the object's top line	曲面校正：设计为展开的表面，以物体顶部线为中心
 The object's diameter	物体直径
-Mirrors to the focal plane: the focus distance plus the lens to the mirrors' centre	振镜到焦平面：焦距加上透镜到振镜中心的距离
+Mirrors to the focal plane: the focus distance plus the lens to the mirrors' center	振镜到焦平面：焦距加上透镜到振镜中心的距离
 Jump speed: the mirrors' speed with the beam off	跳转速度：不出光时振镜的速度
 G-code: a chuck on its own A axis, moved in degrees (grblHAL and other 4-axis boards); off = the rotary plugs in for Y	G-code：卡盘接在独立的 A 轴上，按角度移动（grblHAL 等四轴板）；关闭 = 旋转轴插在 Y 接口上
 Y travel the controller needs for one full turn (test: jog Y by this and the object should turn once)	控制器转满一圈所需的 Y 行程（测试：按此值点动 Y，物体应正好转一圈）
@@ -1519,8 +1519,8 @@ Drop the curve handles: straight lines meet here	删除曲线控制柄：直线�
 Give the point curve handles along its neighbours	让此点沿相邻点生成曲线控制柄
 Fold the jog pad and Start from away	收起点动键盘和开始位置
 Show the jog pad and Start from	显示点动键盘和开始位置
-Not a favourite any more	不再收藏
-Favourite: keeps this machine at the top of the list	收藏：让此机器保持在列表顶部
+Not a favorite any more	不再收藏
+Favorite: keeps this machine at the top of the list	收藏：让此机器保持在列表顶部
 The laser this design is for (saved with it). Click to choose another.	此设计对应的激光器（随设计保存）。点击可选择其他。
 Pick your laser from the list: work area, controller and lens are filled in	从列表中选择你的激光器：加工区域、控制器和镜头会自动填好
 Burn the design ON THE ROTARY (Machine Settings › Rotary is on: Y turns the chuck). Check the material, the focus and the ventilation first.	在旋转轴上加工设计（机器设置 › 旋转轴 已开启：Y 驱动卡盘）。请先检查材料、焦距和通风。
@@ -1544,7 +1544,7 @@ That photo couldn't be read	无法读取该照片
 Click the four marks on the photo, in order	按顺序点击照片上的四个标记
 {} isn't on this computer: variable text burns in Liberation Sans	{} 不在本机：可变文字将用 Liberation Sans 加工
 the clean-up passes burn	清理遍数会
-Greyscale burns	灰度会
+Grayscale burns	灰度会
 {} {} ({}): on a Ruida {} at the layer's full power. {}	{} {}（{}）：在 Ruida 上，{}以图层的全功率加工。{}
 Set Clean up every to 0	请将清理间隔设为 0
 Pick a dither, such as Stucki	请选择一种抖动方式，例如 Stucki
@@ -1563,7 +1563,7 @@ Disconnect before switching machines	切换机器前请先断开连接
 Type a name for this machine first	请先为此机器输入名称
 Saved this machine as “{}”: changes to it are kept as you make them	已将此机器保存为“{}”：之后的修改会随时保存
 Removed the machine “{}”	已移除机器“{}”
-Snapping to points, middles and centres of shapes	吸附到形状的节点、中点和中心
+Snapping to points, middles and centers of shapes	吸附到形状的节点、中点和中心
 Object snap off	对象吸附关
 Opened {} from GCarve	已从 GCarve 打开 {}
 Select a picture first	请先选择图片
@@ -1817,7 +1817,7 @@ Nothing came out of the offset (too far inward?)	偏移没有结果（向内太�
 Type a radius	请输入半径
 Nothing to trace: try the other threshold, or trace the light parts	没有可描摹的内容：换一个阈值，或描摹浅色部分
 Traced {} {} onto the Trace layer (grouped)	已将 {} 个{}描摹到 Trace 图层（已编组）
-centre lines	中心线
+center lines	中心线
 Columns and rows are whole numbers, the gap a length	列和行为整数，间隙为长度
 Count is a whole number, the radius a length	数量为整数，半径为长度
 Every box needs a number	每个框都需要数字
@@ -1881,15 +1881,15 @@ Guide at {} = {}	参考线位于 {} = {}
 Moved Δx {}, Δy {} (at {}, {})	移动了 Δx {}, Δy {}（位于 {}, {}）
 Guide removed	参考线已移除
 {} points picked	已选 {} 个点
-Crop cancelled	裁剪已取消
-Warp cancelled	变形已取消
+Crop canceled	裁剪已取消
+Warp canceled	变形已取消
 open path	开放路径
 Sizes must be numbers (12, 1/2in, 30mm)	尺寸必须是数字（12、1/2in、30mm）
 X and Y must be numbers (12, 1/2in, 30mm)	X 和 Y 必须是数字（12、1/2in、30mm）
 A job is running, so the window stays open (⌘Q stops the job and quits)	任务正在运行，窗口保持打开（⌘Q 停止任务并退出）
 Not written: settings can't change during a job	未写入：任务进行中不能更改设置
 Saved the template “{}”	已保存模板“{}”
-User origin set at the centre, {}, {}	用户原点已设于中心 {}, {}
+User origin set at the center, {}, {}	用户原点已设于中心 {}, {}
 Click mark {} on the camera image	在摄像头图像上点击标记 {}
 Design lined up with the sheet: Frame to check, then Start	设计已与板材对齐：先走边框检查，然后开始
 Select the shapes to repeat first	请先选择要重复的形状
@@ -1941,7 +1941,7 @@ Job stopped: the laser restarted by itself (E-stop, reset button or a dip in its
 Job stopped by the laser ({} {}). Press Stop to reset it, then Home or Unlock	任务被激光器停止（{} {}）。按 停止 复位，然后回原点或解锁
 xTool: the lid is open (close it to jog, frame or burn)	xTool：盖子打开（关闭后才能点动、走边框或加工）
 xTool: FLAME ALARM	xTool：火焰警报
-The xTool cancelled the job: is the lid shut and the base / riser switch in place?	xTool 取消了任务：盖子是否关好、底座 / 垫高架开关是否到位？
+The xTool canceled the job: is the lid shut and the base / riser switch in place?	xTool 取消了任务：盖子是否关好、底座 / 垫高架开关是否到位？
 Job stopped: the laser restarted by itself (reset button or a dip in its power). Home it, or check where the head is, before the next Start	任务已停止：激光器自行重启（复位按钮或电源瞬降）。下次 开始 前请回原点或检查激光头位置
 Job stopped by the laser: {}	任务被激光器停止：{}
 Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1	控制器的激光模式未开启（$32=0）：拐角和起点会烧出黑点。激光 › 控制器 › GRBL 设置：将 $32 设为 1
@@ -2007,7 +2007,7 @@ in from the beam	in（距光束）
 in (GRBL)	in（GRBL）
 A grid of cells, each on its own layer with the current layer's settings and two values changed. Burn it on the material and read the best cell's settings off its layer.	一组网格单元，每格单独一个图层，使用当前图层的设置并改变两个值。在材料上加工，然后从最佳格子的图层读取设置。
 Bars on the current layer (use Fill), with a quiet zone of 10 bars each side. Wider bars scan more easily: 0.3 mm and up on wood.	在当前图层上绘制条（使用填充），两侧各留 10 个条宽的静区。条越宽越容易扫描：木材上 0.3 mm 及以上。
-Centre	居中
+Center	居中
 Closed path	闭合路径
 Distance (+ out, − in)	距离（+ 向外，− 向内）
 Dual Star	双重星形
@@ -2035,7 +2035,7 @@ Round Corners	圆角
 Smallest interval	最小线间距
 Square size	方格尺寸
 Squares	方格数
-Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fibre laser.	在当前图层上绘制方格（使用填充）。比相同文字的二维码更小：适合金属零件上的序列号。光纤激光上方格 0.25 mm 及以上。
+Squares on the current layer (use Fill). Smaller than a QR code for the same text: serial numbers on metal parts. 0.25 mm squares and up on a fiber laser.	在当前图层上绘制方格（使用填充）。比相同文字的二维码更小：适合金属零件上的序列号。光纤激光上方格 0.25 mm 及以上。
 Squares on the current layer (use Fill); the quiet zone is included in the size.	在当前图层上绘制方格（使用填充）；静区已包含在尺寸内。
 Start Z	起始 Z
 Steps	步数
@@ -2067,7 +2067,7 @@ Nesting	排版
 Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?	未排版：没有零件能放进工作台（{} × {}），未移动任何内容。工作台尺寸正确吗？
 One part, so there was nothing to spread out (what lies inside a shape goes with it; select only the parts)	只有一个零件，没有可排开的内容（形状内部的内容会随它一起移动；请只选择零件）
 Nesting stopped: the design changed meanwhile	排版已停止：设计在此期间发生了更改
-Nesting cancelled: nothing was moved	排版已取消：未移动任何内容
+Nesting canceled: nothing was moved	排版已取消：未移动任何内容
 {} parts nested in rows, by their boxes. Tighter: Arrange › Nest › Nest by Shape	已按外框把 {} 个零件排成行。想更紧凑：排列 › 排版 › 按形状排版
 {} parts nested by their boxes; didn't fit: {} (now to the right of the bed). Tighter: Arrange › Nest › Nest by Shape	已按外框排版 {} 个零件；放不下：{}（现在位于工作台右侧）。想更紧凑：排列 › 排版 › 按形状排版
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	已下载 {}。它现在是一个独立的设计；账户中的那个保持不变

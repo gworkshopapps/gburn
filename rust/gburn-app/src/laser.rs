@@ -2650,7 +2650,7 @@ impl Laser {
                 return self.note(line);
             }
             if line.starts_with("ALARM:cancel") {
-                self.alert = Some("The xTool cancelled the job: is the lid shut and the base / riser switch in place?".into());
+                self.alert = Some("The xTool canceled the job: is the lid shut and the base / riser switch in place?".into());
                 if matches!(self.job, Job::Running | Job::Paused) {
                     self.xq.clear();
                     self.job = Job::Failed;
@@ -2952,7 +2952,7 @@ mod tests {
         let seen = seen.lock().unwrap().clone();
         assert!(!seen.iter().any(|s| s == "?" || s == "$$" || s.contains('\u{18}')), "{seen:?}");
         assert_eq!(seen.iter().filter(|s| *s == "G1 X39 Y5 S200 F600").count(), 1, "every line once, whole");
-        assert!(seen.windows(3).any(|w| w == ["G90", "G0 X57.500 Y57.500", "G90"]), "home = the centre inside a session: {seen:?}");
+        assert!(seen.windows(3).any(|w| w == ["G90", "G0 X57.500 Y57.500", "G90"]), "home = the center inside a session: {seen:?}");
         assert!(seen.windows(3).any(|w| w == ["G91", "G0 X3.000 Y0.000", "G90"]));
         assert!(seen.windows(2).any(|w| w == ["M114 S2", "G21"]) && seen.iter().any(|s| s == "G1 X0.000 Y0.000 S0 F6000"));
         assert_eq!(seen.last().map(String::as_str), Some("G0 S0"), "Stop's beam-off line");

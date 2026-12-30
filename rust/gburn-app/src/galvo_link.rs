@@ -534,7 +534,7 @@ mod tests {
         impl Usb for Board {
             fn write(&mut self, b: &[u8]) -> Result<(), String> {
                 if std::mem::take(&mut self.broken) {
-                    return Err("USB write: cancelled".into());
+                    return Err("USB write: canceled".into());
                 }
                 self.writes.lock().unwrap().push(if b.len() == 12 { u16::from_le_bytes([b[0], b[1]]) } else { 0 });
                 Ok(())
