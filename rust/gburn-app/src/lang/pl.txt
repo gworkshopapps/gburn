@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	Rozmieszczanie anulowane: nic nie przesunię
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	Pobrano {}. To teraz osobny projekt; ten na Twoim koncie pozostaje bez zmian
 Added {} at the size in its file, {} × {}: change it in the panel	Dodano {} w rozmiarze zapisanym w pliku, {} × {}: zmienisz go w panelu
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	Dodano {} w mniejszym rozmiarze: rozmiar zapisany w pliku, {} × {}, jest większy niż stół. Ustaw rozmiar w panelu
+What came in from LightBurn	Co wczytano z LightBurn
+Check speed, power and air of every layer before Start.	Przed startem sprawdź prędkość, moc i nadmuch każdej warstwy.
+Not taken over	Nie wczytano
+It would burn differently, so its Output is off until you have checked it.	Wypalałaby się inaczej, dlatego jej wyjście jest wyłączone, dopóki jej nie sprawdzisz.
+Switch on	Włącz

@@ -27,6 +27,10 @@ pub struct TextSpec {
     /// on a path: what was done to the text without its path (moved off it, a copy beside it), after it is laid there
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path_move: Option<[f64; 6]>,
+    /// on a closed path that was turned since: where on it the text starts, as a share of its length in drawing order (None =
+    /// at its top, inside at its bottom). By the top alone the text jumped to the new one at the next Start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path_start: Option<f64>,
     /// the serial number this copy was made with (for `{n}`)
     #[serde(default)]
     pub serial: u32,
@@ -86,6 +90,23 @@ fn turned(turn: &[f64; 4], m: &gcarve_core::geom::Affine) -> ([f64; 4], bool) {
     let [a, b, c, d] = *turn;
     let t = [m.a * a + m.c * b, m.b * a + m.d * b, m.a * c + m.c * d, m.b * c + m.d * d];
     (t, is_upright(turn) && m.b.abs() < 1e-9 && m.c.abs() < 1e-9 && m.a > 0.0 && m.d > 0.0)
+}
+
+/// Where a text starts on the closed outline `c` when nothing else is said: its highest point (`inside`: its lowest), as a
+/// share of the outline's length in drawing order
+pub fn loop_top(c: &gcarve_core::geom::Contour, inside: bool) -> f64 {
+    let p = crate::flatten(c, 0.1);
+    let (mut at, mut len, mut best) = (0.0, 0.0, f64::MIN);
+    for (i, q) in p.iter().enumerate() {
+        if i > 0 {
+            len += (q.x - p[i - 1].x).hypot(q.y - p[i - 1].y);
+        }
+        let h = if inside { -q.y } else { q.y };
+        if h > best {
+            (best, at) = (h, len);
+        }
+    }
+    at / len.max(1e-9)
 }
 
 impl TextSpec {
@@ -644,13 +665,15 @@ pub fn parse_clb(xml: &str) -> Vec<ClbEntry> {
         } else if let Some(e) = &mut cur {
             let v = attr(tag, "Value").and_then(|v| v.parse::<f64>().ok());
             if let Some(v) = v {
-                if tag.starts_with("speed") {
+                // (the whole name: "maxPower2", the second laser's, came right after and won)
+                let key = tag.split_whitespace().next().unwrap_or("");
+                if key == "speed" {
                     e.speed = v;
-                } else if tag.starts_with("maxPower") {
+                } else if key == "maxPower" {
                     e.power = v;
-                } else if tag.starts_with("numPasses") {
+                } else if key == "numPasses" {
                     e.passes = v.max(1.0) as u32;
-                } else if tag.starts_with("interval") {
+                } else if key == "interval" {
                     e.interval = v;
                 } else if tag.starts_with("name") {
                     // a named layer inside the entry: LightBurn keeps the layer name here
@@ -685,6 +708,7 @@ mod tests {
             align: 0,
             path_id: 0,
             path_move: None,
+            path_start: None,
             serial: 0,
             offset: 0,
             fit_keep: false,
@@ -747,6 +771,7 @@ mod tests {
             align: 0,
             path_id: 0,
             path_move: None,
+            path_start: None,
             serial: 0,
             offset: 0,
             fit_keep: false,

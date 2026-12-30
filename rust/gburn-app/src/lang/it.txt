@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	Annidamento annullato: non è stato spostato
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} scaricato. Ora è un disegno a sé; quello nel tuo account resta com'è
 Added {} at the size in its file, {} × {}: change it in the panel	Aggiunto {} con la dimensione indicata nel file, {} × {}: modificala nel pannello
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	Aggiunto {} più piccolo: la dimensione indicata nel file, {} × {}, è maggiore del piano. Impostane la dimensione nel pannello
+What came in from LightBurn	Cosa è arrivato da LightBurn
+Check speed, power and air of every layer before Start.	Controlla velocità, potenza e aria di ogni livello prima di avviare.
+Not taken over	Non importato
+It would burn differently, so its Output is off until you have checked it.	Brucerebbe in modo diverso: la sua Uscita resta spenta finché non lo controlli.
+Switch on	Attiva

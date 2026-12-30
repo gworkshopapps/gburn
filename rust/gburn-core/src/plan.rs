@@ -1478,7 +1478,8 @@ pub fn remove_overlaps(strokes: Vec<Stroke>, tol: f64) -> Vec<Stroke> {
                 }
                 let along = |p: Pt| (p.x - a.x) * ux + (p.y - a.y) * uy;
                 let (t0, t1) = (along(k.a).min(along(k.b)).max(0.0), along(k.a).max(along(k.b)).min(len));
-                if t1 - t0 > tol {
+                // (a segment shorter than the tolerance counts by half its own length: fine outlines lost all of them)
+                if t1 - t0 > tol.min(len / 2.0) {
                     covered.push((t0, t1));
                 }
             }
@@ -1492,7 +1493,7 @@ pub fn remove_overlaps(strokes: Vec<Stroke>, tol: f64) -> Vec<Stroke> {
                 }
                 at = at.max(c1);
             }
-            if len > at + tol {
+            if at == 0.0 || len > at + tol {
                 pieces.push((at, len));
             }
             let point = |t: f64| pt(a.x + ux * t, a.y + uy * t);

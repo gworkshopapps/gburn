@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	排版已取消：未移动任何内容
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	已下载 {}。它现在是一个独立的设计；账户中的那个保持不变
 Added {} at the size in its file, {} × {}: change it in the panel	已按文件中的尺寸添加 {}，{} × {}：可在面板中更改
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	已缩小添加 {}：文件中的尺寸 {} × {} 超出工作台。请在面板中设置尺寸
+What came in from LightBurn	从 LightBurn 导入的内容
+Check speed, power and air of every layer before Start.	开始前请检查每个图层的速度、功率和吹气。
+Not taken over	未导入
+It would burn differently, so its Output is off until you have checked it.	它的雕刻结果会不同，所以在你检查之前输出已关闭。
+Switch on	打开

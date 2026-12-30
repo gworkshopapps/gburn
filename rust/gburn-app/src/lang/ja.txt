@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	ネスティングをキャンセルしま�
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} をダウンロードしました。これからは別のデザインです。アカウントのデザインはそのまま残ります
 Added {} at the size in its file, {} × {}: change it in the panel	{} をファイルのサイズ {} × {} で追加しました:パネルで変更できます
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} を小さくして追加しました:ファイルのサイズ {} × {} はベッドより大きいです。サイズはパネルで設定してください
+What came in from LightBurn	LightBurnから読み込んだ内容
+Check speed, power and air of every layer before Start.	スタートの前に、各レイヤーの速度、出力、エアを確認してください。
+Not taken over	読み込まれなかった設定
+It would burn differently, so its Output is off until you have checked it.	焼き方が変わるため、確認するまで「出力する」はオフです。
+Switch on	オンにする

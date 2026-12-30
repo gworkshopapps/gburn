@@ -330,7 +330,7 @@ impl GalvoOptions {
     }
     /// speed mm/s → galvo units per ms
     pub fn speed(&self, mm_s: f64) -> u16 {
-        (mm_s * self.galvos_per_mm() / 1000.0).clamp(1.0, 65535.0) as u16
+        (mm_s * self.galvos_per_mm() / 1000.0).round().clamp(1.0, 65535.0) as u16
     }
 }
 
@@ -762,7 +762,7 @@ mod tests {
         // power 60 % → current 0x999; speed 500 mm/s → 298 units/ms
         let cur = pk[0].chunks(12).find(|c| u16::from_le_bytes([c[0], c[1]]) == LIST_MARK_CURRENT).unwrap();
         assert_eq!(u16::from_le_bytes([cur[2], cur[3]]), (0.6 * 4095.0f64).round() as u16);
-        assert_eq!(o.speed(500.0), 297);
+        assert_eq!(o.speed(500.0), 298);
         // a shape outside the field is skipped, not clipped
         d.add(geom::make_rect(1.0, 1.0, 5.0, 5.0), 0); // the field's corner: inside
         d.add(geom::make_rect(100.0, 100.0, 130.0, 130.0), 0); // past the field: skipped

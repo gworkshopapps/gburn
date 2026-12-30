@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	Verschachteln abgebrochen: Es wurde nichts b
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} heruntergeladen. Das ist ab jetzt ein eigener Entwurf; der in deinem Konto bleibt, wie er ist
 Added {} at the size in its file, {} × {}: change it in the panel	{} in der Größe aus der Datei hinzugefügt, {} × {}: im Feld änderbar
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} kleiner hinzugefügt: Die Größe aus der Datei, {} × {}, ist größer als das Bett. Größe im Feld einstellen
+What came in from LightBurn	Was aus LightBurn übernommen wurde
+Check speed, power and air of every layer before Start.	Prüfe vor dem Start Tempo, Leistung und Luft jeder Ebene.
+Not taken over	Nicht übernommen
+It would burn differently, so its Output is off until you have checked it.	Sie würde anders brennen, deshalb ist ihre Ausgabe aus, bis du sie geprüft hast.
+Switch on	Einschalten

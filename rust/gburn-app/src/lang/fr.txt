@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	Imbrication annulée : rien n'a été dépla
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} téléchargé. C'est maintenant un dessin à part ; celui de votre compte reste tel quel
 Added {} at the size in its file, {} × {}: change it in the panel	{} ajouté à la taille indiquée dans son fichier, {} × {} : modifiable dans le panneau
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} ajouté en plus petit : la taille indiquée dans son fichier, {} × {}, dépasse le plateau. Réglez sa taille dans le panneau
+What came in from LightBurn	Ce qui vient de LightBurn
+Check speed, power and air of every layer before Start.	Vérifiez la vitesse, la puissance et l’air de chaque calque avant de démarrer.
+Not taken over	Non repris
+It would burn differently, so its Output is off until you have checked it.	Il brûlerait autrement : sa Sortie reste désactivée jusqu’à votre vérification.
+Switch on	Activer

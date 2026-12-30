@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	Dizme iptal edildi: hiçbir şey taşınmad�
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} indirildi. Bu artık ayrı bir tasarım; hesabınızdaki olduğu gibi kalır
 Added {} at the size in its file, {} × {}: change it in the panel	{} dosyasındaki boyutla eklendi, {} × {}: panelde değiştirebilirsiniz
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} daha küçük eklendi: dosyasındaki boyut, {} × {}, tabladan büyük. Boyutunu panelde ayarlayın
+What came in from LightBurn	LightBurn'den gelenler
+Check speed, power and air of every layer before Start.	Başlatmadan önce her katmanın hızını, gücünü ve havasını kontrol edin.
+Not taken over	Alınmadı
+It would burn differently, so its Output is off until you have checked it.	Farklı yakardı, bu yüzden siz kontrol edene kadar çıkışı kapalı.
+Switch on	Aç

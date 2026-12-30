@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	Aninhamento cancelado: nada foi movido
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{} baixado. Agora é um desenho próprio; o da sua conta fica como está
 Added {} at the size in its file, {} × {}: change it in the panel	{} adicionada no tamanho indicado no arquivo, {} × {}: altere no painel
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} adicionada menor: o tamanho indicado no arquivo, {} × {}, é maior que a mesa. Defina o tamanho no painel
+What came in from LightBurn	O que veio do LightBurn
+Check speed, power and air of every layer before Start.	Confira a velocidade, a potência e o ar de cada camada antes de iniciar.
+Not taken over	Não importado
+It would burn differently, so its Output is off until you have checked it.	Ela queimaria de outro jeito, por isso a Saída fica desligada até você conferir.
+Switch on	Ligar

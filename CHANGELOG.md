@@ -2,6 +2,37 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.59
+
+**In short:** What burns is now what you see: the right power, in the right place, also for LightBurn files.
+
+**LightBurn files and libraries**
+- **Every cut setting in the file gets its own layer,** also when two have the same name or your design already has a layer called that. Before, a shape could burn with another layer's settings.
+- **Settings LightBurn leaves out of the file now get LightBurn's own values:** air assist on, lowest power 20 %.
+- **After opening, a box shows every layer:** its speed, power and air, and what GBurn could not take over.
+- **A layer that would burn differently comes in switched off,** for example one with a sub-layer, a negative image or a Z offset. Check it, then press Switch on.
+- LightBurn's tool layers T1 and T2 no longer burn, and a material library (.clb) comes in with the power of the first laser.
+
+**Power**
+- A layer you changed no longer jumps back to its material's settings when you save something in the Material Library.
+- A shape with its own power keeps it after Split, Bridges, Union, Weld and Trim, and a hole with its own power stays a hole when the shape around it is filled.
+- "Shared edges: cut once" no longer drops outlines made of very short pieces.
+- Paste puts shapes on the layer they came from, also after you moved the layers.
+- A material picked on a sub-layer's tab changes that sub-layer.
+
+**Place**
+- Text around a circle or another shape stays where you see it when you turn that shape.
+- Choosing another machine from the list no longer keeps the last machine's mirrored corner, and it leaves your saved machine as it was.
+- Frame goes round all copies of a virtual array, and the review card shows the size and start point of the real job.
+
+**Files**
+- Warp no longer lets corners cross. That could save a design that didn't open again.
+
+**Window**
+- The colors, the unit, Page and Snap in the status bar stay in place while you move the pointer.
+
+We checked this with simulated lasers and by comparing job files with the last version, and with LightBurn's own laser files for two projects. Sub-layers, kerf, tabs, negative images, Z settings and power scale of a LightBurn file are named in the box, but not taken over yet.
+
 ## 0.4.58
 
 **In short:** Please update. This version fixes faults that could leave the laser on or make it burn too strongly in rare cases.

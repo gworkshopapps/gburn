@@ -232,7 +232,8 @@ const MARK: &str = ";@";
 
 fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
     let mut g = String::with_capacity(plan.strokes.len() * 64);
-    g += &format!("; GBurn {} — {}\n; {} strokes, {:.0} mm cut, {:.0} mm travel, ~{:.0} s\n", env!("CARGO_PKG_VERSION"), doc.name, plan.strokes.len(), plan.cut_mm, plan.travel_mm, plan.seconds);
+    let name = doc.name.replace(|c: char| c.is_control(), " "); // a line break in it would start a line of G-code
+    g += &format!("; GBurn {} — {}\n; {} strokes, {:.0} mm cut, {:.0} mm travel, ~{:.0} s\n", env!("CARGO_PKG_VERSION"), name, plan.strokes.len(), plan.cut_mm, plan.travel_mm, plan.seconds);
     let fl = o.flavor;
     let grbl = fl == Flavor::Grbl;
     let xtool = fl == Flavor::XTool;

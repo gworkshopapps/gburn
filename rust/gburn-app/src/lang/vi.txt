@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	Đã hủy xếp khít: không có gì bị 
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	Đã tải xuống {}. Từ giờ đây là một thiết kế riêng; thiết kế trong tài khoản của bạn vẫn giữ nguyên
 Added {} at the size in its file, {} × {}: change it in the panel	Đã thêm {} theo kích thước ghi trong tệp, {} × {}: đổi ở bảng bên
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	Đã thêm {} nhỏ hơn: kích thước ghi trong tệp, {} × {}, lớn hơn bàn cắt. Đặt kích thước ở bảng bên
+What came in from LightBurn	Những gì đã nhập từ LightBurn
+Check speed, power and air of every layer before Start.	Kiểm tra tốc độ, công suất và khí của từng lớp trước khi bắt đầu.
+Not taken over	Không được nhập
+It would burn differently, so its Output is off until you have checked it.	Lớp này sẽ khắc khác đi, nên đầu ra được tắt cho đến khi bạn kiểm tra.
+Switch on	Bật

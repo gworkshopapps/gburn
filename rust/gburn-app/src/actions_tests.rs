@@ -214,6 +214,26 @@ fn an_opened_picture_is_a_new_design_and_lies_on_the_bed() {
     assert!(a.doc.shapes.len() == 2 && a.status.starts_with("Couldn't read"), "{}", a.status);
 }
 
+/// the pointer's position went when the mouse left the drawing, and mm, Page and the colors slid along under it
+#[test]
+fn the_status_bars_buttons_stay_where_they_are() {
+    let mut w = Win::new();
+    w.a.sel.clear();
+    let at = |w: &mut Win, x: f32, y: f32| {
+        for _ in 0..3 {
+            w.frame(vec![egui::Event::PointerMoved(pos2(x, y))]);
+        }
+        (w.a.cursor_mm.is_some(), w.find("mm"), w.find("Page 1"), w.find("Snap off"))
+    };
+    let on = at(&mut w, 500.0, 400.0);
+    let off = at(&mut w, 1100.0, 400.0);
+    assert!(on.0 && !off.0 && on.2.is_some(), "{on:?} {off:?}");
+    assert_eq!((on.1, on.2, on.3), (off.1, off.2, off.3));
+    w.run("selall");
+    let sel = at(&mut w, 500.0, 400.0);
+    assert_eq!((on.2, on.3), (sel.2, sel.3), "a selection's size moves nothing either");
+}
+
 /// egui stops the program at a texture larger than the graphics card takes (2048 here): long pictures are shown coarser
 #[test]
 fn a_picture_wider_than_a_texture_is_drawn() {

@@ -2073,3 +2073,8 @@ Nesting canceled: nothing was moved	네스팅 취소됨: 아무것도 이동하�
 Downloaded {}. This is a design of its own now; the one in your account stays as it is	{}을(를) 다운로드했습니다. 이제 별도의 디자인이며, 계정에 있는 디자인은 그대로 유지됩니다
 Added {} at the size in its file, {} × {}: change it in the panel	{} 추가: 파일에 있는 크기 {} × {}, 패널에서 변경
 Added {} smaller: the size in its file, {} × {}, is larger than the bed. Set its size in the panel	{} 작게 추가: 파일에 있는 크기 {} × {}이(가) 베드보다 큽니다. 크기는 패널에서 설정
+What came in from LightBurn	LightBurn에서 가져온 내용
+Check speed, power and air of every layer before Start.	시작하기 전에 각 레이어의 속도, 출력, 에어를 확인하세요.
+Not taken over	가져오지 못한 설정
+It would burn differently, so its Output is off until you have checked it.	다르게 새겨지므로 확인할 때까지 가공 출력이 꺼져 있습니다.
+Switch on	켜기
