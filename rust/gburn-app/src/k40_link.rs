@@ -241,10 +241,50 @@ impl K40 {
         self.error.clear();
         self.note(&format!("Job started: {} packets", self.total));
     }
+    /// The board's word on the last packet: true = taken, false = refused (its checksum), None = none in a quarter second.
+    /// ("Finished" is a yes as well: a short packet can be done before anybody asks.)
+    fn verdict(&mut self) -> Option<bool> {
+        for _ in 0..60 {
+            match self.usb.status() {
+                Ok(k40::STATUS_OK | k40::STATUS_FINISH) => return Some(true),
+                Ok(k40::STATUS_ERROR) => return Some(false),
+                Ok(_) => std::thread::sleep(Duration::from_millis(4)),
+                Err(_) => return None,
+            }
+        }
+        None
+    }
+    /// A command past the queue (`I`, `PN`): sent again while the board refuses it. false = it didn't get there. A write
+    /// that failed isn't repeated: it may have arrived, and `PN` twice is a Pause and a Resume.
+    fn urgent(&mut self, c: &[u8]) -> bool {
+        for _ in 0..8 {
+            if self.usb.write(&k40::frame(c).bytes).is_err() {
+                return false;
+            }
+            if self.verdict() != Some(false) {
+                return true;
+            }
+        }
+        false
+    }
+    /// The packet on its way has its answer before another goes out, or that one's answer would count for it
+    fn settle(&mut self) {
+        if let Some((pk, ..)) = self.pending.take() {
+            if self.verdict() == Some(false) {
+                self.queue.push_front(pk);
+            } else {
+                self.sent += 1;
+                if pk.wait_finish {
+                    self.finishing = Some(self.started + self.job_seconds);
+                }
+            }
+        }
+    }
     /// Pause / resume = `PN` sent ahead of the queue (the board toggles), and the queue held here.
     pub fn pause(&mut self) {
         if matches!(self.phase, Phase::Sending | Phase::Running) {
-            if self.usb.write(&k40::frame(b"PN").bytes).is_err() {
+            self.settle();
+            if !self.urgent(b"PN") {
                 return self.fail("The Pause didn't reach the K40: check that it has stopped. If not, switch it off".into());
             }
             self.phase = Phase::Paused;
@@ -253,7 +293,11 @@ impl K40 {
     }
     pub fn resume(&mut self) {
         if self.phase == Phase::Paused {
-            let _ = self.usb.write(&k40::frame(b"PN").bytes);
+            if !self.urgent(b"PN") {
+                self.error = "The Resume didn't reach the K40: still paused. Press Resume again, or Stop".into();
+                return self.note(&self.error.clone());
+            }
+            self.error.clear();
             self.phase = Phase::Sending;
             self.note("Resumed");
         }
@@ -264,8 +308,8 @@ impl K40 {
         self.error.clear(); // an earlier Stop's: this one says for itself how it went
         self.queue.clear();
         (self.pending, self.finishing) = (None, None);
-        let sent = self.usb.write(&k40::frame(b"I").bytes);
-        if moving && sent.is_err() {
+        let sent = self.urgent(b"I");
+        if moving && !sent {
             self.error = crate::laser::STOP_UNSURE.into();
         }
         if moving {
@@ -282,7 +326,10 @@ impl K40 {
         self.error = why;
         self.queue.clear();
         (self.pending, self.finishing) = (None, None);
-        let _ = self.usb.write(&k40::frame(b"I").bytes); // as Stop: a cut left half sent mustn't leave the beam on
+        if !self.urgent(b"I") {
+            // as Stop: a cut left half sent mustn't leave the beam on
+            self.error = format!("{}. {}", crate::laser::STOP_UNSURE, self.error);
+        }
         self.lost = true;
         self.phase = Phase::Failed;
         self.in_job = false;

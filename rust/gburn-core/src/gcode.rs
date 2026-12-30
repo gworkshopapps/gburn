@@ -426,7 +426,7 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         };
         if line && l.pause_start > 0.0 {
             g += &pause(l.pause_start);
-            s_now = 0.0;
+            s_now = -1.0; // S again on the next move: where the beam goes off by itself the last one is still in force
         }
         if fl == Flavor::Snapmaker {
             g += "M3\n"; // after the pause: cutting through ends with M5
@@ -437,8 +437,9 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
             let w = st.pw.as_ref().and_then(|w| w.get(k)).copied().unwrap_or(1.0) as f64;
             let grey = l.mode == crate::Mode::Image && l.dither == crate::raster::Dither::Grayscale && l.power_min > 0.0 && w > 0.0;
             let s = sv(if grey { (l.power_min.min(l.power) + (l.power - l.power_min.min(l.power)) * w) / 100.0 * o.s_max } else { full * w });
-            // (never with the power on a line of its own: G0 doesn't switch that off, the blank would burn)
-            if o.blank_g0 && !xtool && !own_line && w <= 0.0 && st.pw.is_some() && l.mode != crate::Mode::Line {
+            // (only where a G0 is dark whatever S says: not with the power on a line of its own, not on a Snapmaker, and in
+            // constant power (M3) only GRBL's laser mode does it, which this file can't be sure of)
+            if o.blank_g0 && !xtool && !own_line && fl != Flavor::Snapmaker && (dynamic || !grbl) && w <= 0.0 && st.pw.is_some() && l.mode != crate::Mode::Line {
                 g += &format!("G0 {}\n", xy(p.x + sx, p.y + sy));
                 continue;
             }
@@ -459,7 +460,7 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         }
         if line && l.pause_end > 0.0 {
             g += &pause(l.pause_end);
-            s_now = 0.0;
+            s_now = -1.0; // as above: the next layer's run-up burnt at this one's power
         }
         // off between strokes: M4 only fires in G1, but GRBL's M3 would keep burning through the next G0 (the other
         // firmwares never fire on G0)

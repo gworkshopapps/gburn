@@ -2,6 +2,25 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.58
+
+**In short:** Please update. This version fixes faults that could leave the laser on or make it burn too strongly in rare cases.
+
+- **GRBL: a new full power value ($30) counts right away.** After you changed $30 in the Console, with a macro or in GRBL Settings, GBurn could go on with the old value, and a job could burn far too strongly. Now it asks the laser first and starts nothing until it has answered.
+- **GRBL: nothing gets in the way of a frame.** Jogging or typing a line while the laser framed with its beam on could lose the line that switches the beam off. GBurn now waits until the frame is done, or you press Stop.
+- **K40: Stop and Pause are sent again when the board refuses them,** and GBurn tells you if they didn't get through. A lost Resume no longer turns the next Pause into a Resume.
+- **Pause before / after a cut: the next layer starts at its own power.** On GRBL and Smoothieware, the run-up of an engraving after a cut with a pause could burn at the cut's power.
+- **"Blank moves as G0" no longer burns the white gaps of a picture** in constant power without laser mode, or on a Snapmaker.
+- **Desktop app: if GBurn itself crashes during a job, the laser still gets a Stop.**
+
+**If you use one of those two settings, export your saved G-code files again:** files made with an older version still have the fault.
+
+**Use Preview before Start** in two cases that the next version fixes: after you chose another machine from the list (the job can come out mirrored), and when you burn only the selected shapes of a virtual array (Frame shows one copy, all of them burn).
+
+**After opening a LightBurn file or library, check every layer's speed, power and air in Cuts before Start.** Some settings can come in differently than LightBurn had them; the next version fixes that too.
+
+Found in our own code review, not on a customer's laser. We tested the fixes with simulated lasers, not on a real GRBL laser or K40. Whatever the program does: never leave a running laser alone, and keep its own Stop or switch within reach.
+
 ## 0.4.57
 
 **In short:** A Ruida laser on USB that doesn't connect now tells you what to do.

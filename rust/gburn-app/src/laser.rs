@@ -803,6 +803,9 @@ pub struct Laser {
     heard: f64,
     /// $30 read from the controller (the S value for 100 %), 0 until known
     pub s_max: f64,
+    /// $30 may have changed since it was read: when `$$` was last asked for (`rescaling`)
+    rescale: Option<f64>,
+    now: f64,
     /// $$ requested: settings lines are read for $30
     settings: Vec<(i32, f64)>,
     /// seconds the job ran so far (its start time on the app clock)
@@ -975,6 +978,8 @@ impl Default for Laser {
             heard: 0.0,
             s_max: 0.0,
             settings: Vec::new(),
+            rescale: None,
+            now: 0.0,
             job_started: 0.0,
             job_seconds: 0.0,
             sync: false,
@@ -1169,15 +1174,37 @@ impl Laser {
             self.note("Settings can't change during a job");
             return false;
         }
-        self.send_line(&format!("${n}={}", trim_num(v)));
+        let line = format!("${n}={}", trim_num(v));
+        if self.wait_for_frame() {
+            return false;
+        }
+        self.may_rescale(&line);
+        self.send_line(&line);
         match self.settings.iter_mut().find(|(k, _)| *k == n) {
             Some(s) => s.1 = v,
             None => self.settings.push((n, v)),
         }
-        if n == 30 {
-            self.s_max = v;
-        }
         true
+    }
+    /// `line` may change $30, the S value for full power. GRBL can refuse it, so the controller's own word counts: `tick`
+    /// asks for the settings once it stands idle, and nothing fires before it has answered
+    fn may_rescale(&mut self, line: &str) {
+        let l = line.to_uppercase().replace(' ', "");
+        if self.is_grbl() && (l.starts_with("$30=") || l.starts_with("$RST")) {
+            self.rescale = Some(self.now);
+        }
+    }
+    pub fn rescaling(&self) -> bool {
+        self.rescale.is_some()
+    }
+    /// A frame's lines are on their way: GRBL refuses a jog or a `$` line now, and the rest of the frame goes with it, its
+    /// beam-off line too; anything it does take would run in the middle of the frame, with the frame's beam on
+    fn wait_for_frame(&mut self) -> bool {
+        let f = !self.frame_q.is_empty() || !self.frame_fly.is_empty();
+        if f {
+            self.alert = Some("The frame is still running: wait until it is done, or press Stop".into());
+        }
+        f
     }
     pub fn name(&self) -> String {
         #[cfg(not(target_arch = "wasm32"))]
@@ -1363,6 +1390,7 @@ impl Laser {
         // the last machine's $30 and settings aren't this one's
         self.s_max = 0.0;
         self.settings.clear();
+        self.rescale = None;
         self.z_from = None;
         self.note(&format!("Connected to {}", self.name()));
         if self.marlin {
@@ -1618,6 +1646,10 @@ impl Laser {
     }
     /// a line from the console or a macro
     pub fn typed_line(&mut self, line: &str) {
+        if self.wait_for_frame() {
+            return;
+        }
+        self.may_rescale(line);
         if line.to_uppercase().contains(['Z', 'H']) {
             self.z_moved(); // Z, or homing: the user's own doing
         }
@@ -1625,6 +1657,9 @@ impl Laser {
     }
     /// GRBL: jog one other axis (Z focus, A rotary) by `d` (mm or degrees)
     pub fn jog_axis(&mut self, axis: char, d: f64, feed: f64) {
+        if self.wait_for_frame() {
+            return;
+        }
         if axis == 'Z' {
             self.z_moved();
         }
@@ -1693,6 +1728,9 @@ impl Laser {
         if let Some(r) = &mut self.ruida {
             return r.home();
         }
+        if self.wait_for_frame() {
+            return;
+        }
         if self.f1 {
             // a galvo has no home: the mirrors to the field's centre, beam off
             let c = format!("G0 X{:.3} Y{:.3}", self.bed[0] / 2.0, self.bed[1] / 2.0);
@@ -1743,6 +1781,9 @@ impl Laser {
                 self.alert = Some(if r.error.is_empty() { "The controller hasn't said where the head is yet: try again in a moment".into() } else { r.error.clone() });
             }
             return r.jog(dx, dy);
+        }
+        if self.wait_for_frame() {
+            return;
         }
         let (dx, dy) = (if self.mirror[0].is_some() { -dx } else { dx }, if self.mirror[1].is_some() { -dy } else { dy });
         let (dx, dy) = if self.swap { (dy, dx) } else { (dx, dy) };
@@ -1866,6 +1907,7 @@ impl Laser {
             self.job_seconds = 0.0;
             return self.note(&format!("Job started: {} lines", self.x_total));
         }
+        lines.iter().for_each(|l| self.may_rescale(l)); // (a G-code file may set $30: asked for again after it)
         // a frame still going round ends here, its beam off first; its answers on the way aren't the job's
         if !self.frame_q.is_empty() {
             self.frame_q.clear();
@@ -2200,6 +2242,7 @@ impl Laser {
             // from the window's thread only (`between` has another): on Windows each thread keeps its own request
             keep_awake(matches!(self.job_state(), Job::Running | Job::Paused));
         }
+        self.now = now;
         self.wake();
         self.open_for += dt;
         // the port opened, and that is all: the wrong port or speed said "Connected" and then nothing worked
@@ -2442,6 +2485,12 @@ impl Laser {
                 self.on_line(&line);
             }
         }
+        // (half a second later: GRBL hears nothing while it writes a setting to its memory)
+        let still = !matches!(self.job, Job::Running | Job::Paused) && self.frame_q.is_empty() && self.frame_fly.is_empty() && self.status.state.starts_with("Idle");
+        if still && self.rescale.is_some_and(|t| now - t > 0.5) {
+            self.rescale = Some(now + 1.5); // no answer: again in 2 s
+            self.send_line("$$");
+        }
         // With $32 = 0 (CNC mode) GRBL holds still with the beam ON: a burnt spot, or a fire. Its spindle stop byte switches
         // it off, only during a hold; the same byte again switches it on, so once a pause, and only when the controller itself
         // said $32=0. Resume restores the beam (grbl protocol.c, SPINDLE_STOP_OVR). In laser mode GRBL does this itself.
@@ -2568,6 +2617,7 @@ impl Laser {
             }
             return; // status reports are not logged (5 a second)
         }
+        let framing = !self.frame_q.is_empty() || !self.frame_fly.is_empty();
         if (line == "ok" || line.starts_with("error")) && !matches!(self.job, Job::Running | Job::Paused) {
             self.frame_fly.pop_front();
         }
@@ -2700,6 +2750,7 @@ impl Laser {
         if let Some((k, v)) = grbl::parse_setting(line) {
             if k == 30 {
                 self.s_max = v;
+                self.rescale = None;
             }
             // $32 = 0 (CNC mode) waits at every corner with the beam on: dark dots at corners and starts
             if k == 32 && v == 0.0 && !self.marlin {
@@ -2724,13 +2775,22 @@ impl Laser {
                 line.to_string()
             };
             self.note(&text);
-            // a jog, a console line or $$ during a frame was refused, and the rest of the frame went with it, its beam-off
-            // line too
-            if line.starts_with("error") && self.is_grbl() && !self.frame_q.is_empty() && !matches!(self.job, Job::Running | Job::Paused) {
+            // a line was refused during a frame, and the rest of the frame went with it, its beam-off line too (that one may
+            // have been with the link already: `frame_q` is empty then)
+            if line.starts_with("error") && self.is_grbl() && framing && !matches!(self.job, Job::Running | Job::Paused) {
                 self.stop();
                 self.interrupted = true;
                 self.alert = Some(format!("Frame stopped: the laser refused a line ({text})"));
             }
+        }
+    }
+}
+
+/// GBurn goes without a word (a crash while drawing): the laser still gets its Stop
+impl Drop for Laser {
+    fn drop(&mut self) {
+        if self.connected() {
+            self.disconnect();
         }
     }
 }
@@ -2875,7 +2935,8 @@ mod tests {
                 None
             }
         }
-        let mut l = Laser { ruida: Some(Ruida::with_link(Box::new(Nil), "test", Default::default()).unwrap()), ..Default::default() };
+        let mut l = Laser::default();
+        l.ruida = Some(Ruida::with_link(Box::new(Nil), "test", Default::default()).unwrap());
         let set = |l: &mut Laser, v: [i64; 5]| l.ruida.as_mut().unwrap().settings = gburn_core::ruida::MOTION_SETTINGS.iter().copied().zip(v).collect();
         set(&mut l, [500_000, 400_000, 3_000_000, 2_000_000, 0]);
         // no cutting acceleration: the lower axis one
@@ -2909,7 +2970,11 @@ mod tests {
                 }
             }
         });
-        let mut l = Laser { xtool: true, f1: true, f1_ir: true, bed: [115.0, 115.0], ..Laser::default() };
+        let mut l = Laser::default();
+        l.xtool = true;
+        l.f1 = true;
+        l.f1_ir = true;
+        l.bed = [115.0, 115.0];
         l.connect_tcp(&format!("127.0.0.1:{port}")).unwrap();
         assert_eq!(l.f1_host, "127.0.0.1");
         let mut t = 0.0;
@@ -2983,7 +3048,8 @@ mod tests {
                 let _ = w.write_all(reply.as_bytes());
             }
         });
-        let mut l = Laser { xtool: true, ..Laser::default() };
+        let mut l = Laser::default();
+        l.xtool = true;
         l.connect_tcp(&format!("127.0.0.1:{port}")).unwrap();
         let mut t = 0.0;
         let run = |l: &mut Laser, t: &mut f64, n: usize| {
@@ -3040,7 +3106,8 @@ mod tests {
                 let _ = w.write_all(reply.as_bytes());
             }
         });
-        let mut l = Laser { marlin: true, ..Laser::default() };
+        let mut l = Laser::default();
+        l.marlin = true;
         l.connect_tcp(&format!("127.0.0.1:{port}")).unwrap();
         let mut t = 0.0;
         let run = |l: &mut Laser, t: &mut f64, n: usize| {
@@ -3263,7 +3330,8 @@ mod tests {
             }
         });
         let (keeper, t0) = (Keeper::new(), std::time::Instant::now());
-        let mut l = Laser { xtool: true, ..Laser::default() };
+        let mut l = Laser::default();
+        l.xtool = true;
         l.connect_tcp(&format!("127.0.0.1:{port}")).unwrap();
         // a frame every 100 ms, the laser with the keeper in between
         let frame = |l: &mut Laser, f: &mut dyn FnMut(&mut Laser, f64)| {
@@ -3513,7 +3581,8 @@ mod tests {
         assert!(l.alert.is_none(), "said once");
         // Marlin halts: the job is over, not waiting for ever
         let (addr, _) = stand_in(100, |n, _| if n < 20 { "ok\n".into() } else { "Error:Printer halted. kill() called!\n".into() });
-        let mut l = Laser { marlin: true, ..Laser::default() };
+        let mut l = Laser::default();
+        l.marlin = true;
         l.connect_tcp(&addr).unwrap();
         frames(&mut l, &mut t, 10, 10);
         l.start(&lines, t);
@@ -3526,7 +3595,8 @@ mod tests {
         let pts: Vec<gburn_core::Pt> = (0..80).map(|i| gburn_core::pt(150.0 + 50.0 * (i as f64 * 0.08).cos(), 150.0 + 50.0 * (i as f64 * 0.08).sin())).collect();
         for marlin in [false, true] {
             let (addr, seen) = stand_in(300, |_, _| "ok\n".into());
-            let mut l = Laser { marlin, ..Laser::default() };
+            let mut l = Laser::default();
+            l.marlin = marlin;
             l.connect_tcp(&addr).unwrap();
             let mut t = 0.0;
             frames(&mut l, &mut t, 5, 10);
@@ -3543,7 +3613,8 @@ mod tests {
     #[test]
     fn a_marlin_job_is_fed_between_frames_one_line_at_a_time() {
         let (addr, seen) = stand_in(100, |_, _| "ok\n".into());
-        let mut l = Laser { marlin: true, ..Laser::default() };
+        let mut l = Laser::default();
+        l.marlin = true;
         l.connect_tcp(&addr).unwrap();
         let mut t = 0.0;
         frames(&mut l, &mut t, 5, 10);
@@ -3685,7 +3756,8 @@ mod tests {
                 s.spawn(move || {
             let what = format!("marlin {marlin} late {late}");
             let (got, nap, mute) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(0.0)), Arc::new(std::sync::atomic::AtomicBool::new(false)));
-            let mut l = Laser { marlin, ..Default::default() };
+            let mut l = Laser::default();
+            l.marlin = marlin;
             l.attach(Box::new(Paced::new(Box::new(Wire { out: vec![], rate: 3, got: got.clone(), say: vec![], line: String::new(), nap: nap.clone(), late: mute.clone() }))), false);
             let mut t = 0.0;
             frames(&mut l, &mut t, 5, 30);
@@ -3752,7 +3824,8 @@ mod tests {
     fn disconnect_mid_job_stops_the_laser_or_says_to_check_it() {
         for (marlin, rate, quit) in [(false, 1, false), (false, 0, false), (true, 4, false), (true, 0, false), (false, 1, true), (false, 0, true)] {
             let got = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
-            let mut l = Laser { marlin, ..Default::default() };
+            let mut l = Laser::default();
+            l.marlin = marlin;
             l.attach(Box::new(Paced::new(Box::new(Wire { out: vec![], rate, got: got.clone(), say: vec![], line: String::new(), nap: Default::default(), late: Default::default() }))), false);
             l.sync = marlin;
             if marlin {
@@ -3916,7 +3989,8 @@ mod tests {
         }
         for (alive, usb) in [(true, true), (true, false), (false, true), (false, false)] {
             let got = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
-            let mut l = Laser { ruida: Some(Ruida::with_link(Box::new(Port(got.clone(), alive, usb, VecDeque::new())), "test", Default::default()).unwrap()), ..Default::default() };
+            let mut l = Laser::default();
+            l.ruida = Some(Ruida::with_link(Box::new(Port(got.clone(), alive, usb, VecDeque::new())), "test", Default::default()).unwrap());
             let mut t = 100.0;
             let mut run = |l: &mut Laser, n: usize| {
                 for _ in 0..n {
@@ -3971,7 +4045,8 @@ mod tests {
         for (usb, late) in [(true, false), (false, false), (false, true)] {
             let what = format!("usb {usb} late {late}");
             let (got, mute): (Got, _) = (Default::default(), std::rc::Rc::new(std::cell::Cell::new(false)));
-            let mut l = Laser { ruida: Some(Ruida::with_link(Box::new(Port(got.clone(), usb, mute.clone(), VecDeque::new())), "test", Default::default()).unwrap()), ..Default::default() };
+            let mut l = Laser::default();
+            l.ruida = Some(Ruida::with_link(Box::new(Port(got.clone(), usb, mute.clone(), VecDeque::new())), "test", Default::default()).unwrap());
             let mut t = 100.0;
             let run = |l: &mut Laser, t: &mut f64, n: usize| {
                 for _ in 0..n {

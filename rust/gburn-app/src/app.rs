@@ -3447,6 +3447,10 @@ impl App {
                     self.status = "Get Controller Info reads a connected Ruida".into();
                 }
             }
+            // $30 was changed: a job, a frame or a test pulse made with the old power scale could burn many times too strong
+            "start" | "frame" | "fire" | "runfile" if self.laser.rescaling() => {
+                self.status = "Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect".into();
+            }
             "grbl" => {
                 if self.laser.is_grbl() {
                     self.laser.read_settings();
@@ -23527,3 +23531,7 @@ mod tests {
 #[cfg(test)]
 #[path = "actions_tests.rs"]
 mod actions_tests;
+
+#[cfg(test)]
+#[path = "review_1230_tests.rs"]
+mod review_1230_tests;
