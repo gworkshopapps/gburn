@@ -24,6 +24,74 @@ pub trait Threads {}
 #[cfg(target_arch = "wasm32")]
 impl<T> Threads for T {}
 
+/// A line of G-code without its comments and spaces, in capitals; "" for a line that is none ("$SD/Run=/bracket_M3.nc")
+fn bare(l: &str) -> String {
+    let (mut out, mut note) = (String::new(), false);
+    for c in l.chars().take_while(|c| *c != ';') {
+        match c {
+            '(' => note = true,
+            ')' => note = false,
+            c if !note && !c.is_whitespace() => out.push(c.to_ascii_uppercase()),
+            _ => {}
+        }
+    }
+    if out.starts_with(['$', '[']) { String::new() } else { out }
+}
+/// The M commands in a line: "N10 (x) G1 X5 m 03 S9" → 3
+fn m_words(l: &str) -> Vec<u32> {
+    let l = bare(l);
+    l.match_indices('M').filter_map(|(i, _)| l[i + 1..].split(|c: char| !c.is_ascii_digit()).next()?.parse().ok()).collect()
+}
+/// Lines typed in the Console, macros and Fire: what they may have left on. Safe side: a switch-on counts wherever it
+/// stands, only a line that is nothing but the switch-off counts as one, and one question of the browser too many is fine.
+#[derive(Clone, Copy, Default)]
+struct HandBeam {
+    /// M3 / M4, M106 (a laser on the fan pin): in force until a line that is only the switch-off, a Stop or a job that ends
+    /// dark, whatever the board reports (S 0 over a standing head comes back with the next move)
+    on: bool,
+    fan: bool,
+    /// something was typed since the last Stop or job: what a GRBL laser runs then may be that (it says Idle while it waits
+    /// out a G4 in the middle of a macro)
+    typed: bool,
+    /// GRBL has said three times since the last line or job that it stands still with the beam off
+    settled: bool,
+    calm: u8,
+}
+impl HandBeam {
+    fn line(&mut self, l: &str) {
+        let b = bare(l);
+        if !b.contains(|c: char| c.is_ascii_alphanumeric()) {
+            return; // (nothing, or a realtime ? ! ~, which gets no ok)
+        }
+        (self.typed, self.settled, self.calm) = (true, false, 0);
+        match b.as_str() {
+            "M5" | "M05" | "M5S0" | "M05S0" => self.on = false,
+            "M107" | "M106S0" => self.fan = false,
+            _ => {
+                let m = m_words(l);
+                self.on |= m.iter().any(|m| matches!(m, 3 | 4));
+                self.fan |= m.contains(&106);
+            }
+        }
+    }
+    /// a GRBL status report
+    fn report(&mut self, dark: bool) {
+        self.calm = if dark { self.calm.saturating_add(1) } else { 0 };
+        self.settled |= self.calm >= 3;
+    }
+    /// a job starts: its last switch leaves the beam off
+    fn job(&mut self, lines: &[String]) {
+        (self.settled, self.calm) = (false, 0);
+        match lines.iter().rev().find(|l| l.contains(['M', 'm']) && m_words(l).iter().any(|m| matches!(m, 3..=5 | 106 | 107))).map(|l| bare(l)).as_deref() {
+            Some("M5" | "M05" | "M5S0" | "M05S0") => (self.on, self.typed) = (false, false),
+            Some("M107" | "M106S0") => (self.fan, self.typed) = (false, false),
+            Some(l) if m_words(l).contains(&5) && !m_words(l).iter().any(|m| matches!(m, 3 | 4 | 106)) => (self.on, self.typed) = (false, false),
+            Some(on) => self.line(on), // it ends with the beam on, or in a way that isn't plain
+            None => {}
+        }
+    }
+}
+
 /// Feeds a job between the app's frames when its link doesn't pace itself (`Paced`, a USB GRBL in the browser): GRBL
 /// through GBurn Link and Marlin in the browser, xTool everywhere. A frame comes every 17 – 50 ms, and those got one
 /// buffer full (the xTool S1: one line) a frame. Between frames the laser sits here and a thread (the browser: a page
@@ -77,6 +145,25 @@ impl Keeper {
                 let _ = w.document().map(|d| d.add_event_listener_with_callback("visibilitychange", f));
             }
             step.forget(); // lives as long as the page
+            // index.html calls these: `gburnLeaving` before the page closes or reloads (true = ask first), `gburnGone` as it goes
+            let hook = |name: &str, f: fn(&mut Laser, f64) -> bool| {
+                let weak = std::sync::Arc::downgrade(&slot);
+                let c = Closure::<dyn FnMut() -> bool>::new(move || {
+                    let Some(slot) = weak.upgrade() else { return false };
+                    let Ok(mut g) = slot.try_lock() else { return false };
+                    let now = clock() + g.ahead;
+                    g.laser.as_mut().is_some_and(|l| f(l, now))
+                });
+                if let Some(w) = web_sys::window() {
+                    let _ = js_sys::Reflect::set(&w, &name.into(), c.as_ref());
+                }
+                c.forget();
+            };
+            hook("gburnLeaving", Laser::page_leaving);
+            hook("gburnGone", |l, now| {
+                l.page_gone(now);
+                true
+            });
         }
         Keeper(slot)
     }
@@ -132,6 +219,9 @@ pub trait Link: Threads {
     fn unsent(&mut self) -> bool {
         false
     }
+    /// tests: come back once everything written has gone out and everything that came is in
+    #[cfg(test)]
+    fn settle(&mut self) {}
     /// see `asleep` (the tests put the computer to sleep here)
     #[cfg(not(target_arch = "wasm32"))]
     fn asleep(&mut self) -> f64 {
@@ -192,6 +282,8 @@ enum PaceMsg {
     Pace(usize),
     Drop(bool),
     Hold(bool),
+    #[cfg(test)]
+    Settle(std::sync::mpsc::Sender<()>),
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -209,6 +301,8 @@ impl Paced {
             // the computer slept: no line goes out until the app has paused the job (it sees the same clock)
             // (`told`: it has; its lines now go ahead of the job's, `pri`)
             let (mut nap, mut held, mut told, mut pri) = (None, false, false, VecDeque::<Vec<u8>>::new());
+            #[cfg(test)]
+            let mut ask: Option<(std::sync::mpsc::Sender<()>, u8)> = None;
             let realtime = |c: u8| matches!(c, b'?' | b'!' | b'~' | 0x18) || c >= 0x80;
             loop {
                 held |= slept(&mut nap, link.asleep()) && cap > 0;
@@ -228,6 +322,8 @@ impl Paced {
                                 fly.clear();
                             }
                         }
+                        #[cfg(test)]
+                        Ok(PaceMsg::Settle(s)) => ask = Some((s, 3)),
                         Ok(PaceMsg::Hold(on)) => {
                             (held, told) = (on, on);
                             if !on {
@@ -333,6 +429,15 @@ impl Paced {
                     return;
                 }
                 if !busy {
+                    // (three rounds with nothing to do: the network hands bytes over a moment later)
+                    #[cfg(test)]
+                    if let Some((s, n)) = ask.take() {
+                        if n == 0 {
+                            let _ = s.send(());
+                        } else {
+                            ask = Some((s, n - 1));
+                        }
+                    }
                     std::thread::sleep(std::time::Duration::from_millis(1));
                 }
             }
@@ -389,6 +494,12 @@ impl Link for Paced {
     }
     fn name(&self) -> String {
         self.name.clone()
+    }
+    #[cfg(test)]
+    fn settle(&mut self) {
+        let (tx, rx) = std::sync::mpsc::channel();
+        self.tell(PaceMsg::Settle(tx));
+        let _ = rx.recv_timeout(std::time::Duration::from_secs(5));
     }
     fn pace(&mut self, bytes: usize) {
         if self.cap != bytes {
@@ -805,6 +916,10 @@ pub struct Laser {
     pub s_max: f64,
     /// $30 may have changed since it was read: when `$$` was last asked for (`rescaling`)
     rescale: Option<f64>,
+    /// … and the board has listed settings since it was asked (one without a $30 line ends the wait with its ok)
+    listed: bool,
+    /// … `$$` went out since the change: an answer from before it is the old value
+    asked: bool,
     now: f64,
     /// $$ requested: settings lines are read for $30
     settings: Vec<(i32, f64)>,
@@ -831,6 +946,13 @@ pub struct Laser {
     /// the page pauses the job itself the moment its tab is hidden (Web Serial): what it was told to send
     #[cfg(target_arch = "wasm32")]
     hide_bytes: &'static [u8],
+    hand: HandBeam,
+    /// $32 may be 0: the board said so, or it was changed since and the board hasn't said yet (closing the tab, the warning)
+    laser_mode_off: bool,
+    /// the board itself said $32=0 and nothing has changed it since (Pause: its byte would switch the beam on otherwise)
+    said_mode_off: bool,
+    /// this board has listed its settings since it was connected (`settings` is emptied to read them again)
+    lists: bool,
     /// Marlin: oks still owed for lines sent beside the job (pause / resume), and the last line that switched the
     /// laser on (sent again on resume, after the pause's M5)
     side_oks: usize,
@@ -979,6 +1101,8 @@ impl Default for Laser {
             s_max: 0.0,
             settings: Vec::new(),
             rescale: None,
+            listed: false,
+            asked: false,
             now: 0.0,
             job_started: 0.0,
             job_seconds: 0.0,
@@ -993,6 +1117,10 @@ impl Default for Laser {
             frame_fly: VecDeque::new(),
             #[cfg(target_arch = "wasm32")]
             hide_bytes: b"",
+            hand: HandBeam::default(),
+            laser_mode_off: false,
+            said_mode_off: false,
+            lists: false,
             side_oks: 0,
             last_on: String::new(),
             switches: Vec::new(),
@@ -1164,7 +1292,7 @@ impl Laser {
         if matches!(self.job, Job::Running | Job::Paused) {
             return self.note("The settings can't be read during a job");
         }
-        self.settings.clear();
+        self.settings.clear(); // (`laser_mode_off` stays: refused while the laser moves, $32=0 would be forgotten)
         self.send_line("$$");
     }
     /// `$n=value`; not while a job runs (GRBL refuses it then anyway)
@@ -1190,8 +1318,22 @@ impl Laser {
     /// asks for the settings once it stands idle, and nothing fires before it has answered
     fn may_rescale(&mut self, line: &str) {
         let l = line.to_uppercase().replace(' ', "");
-        if self.is_grbl() && (l.starts_with("$30=") || l.starts_with("$RST")) {
-            self.rescale = Some(self.now);
+        // (a board that has never listed a setting doesn't know `$$`: waiting for it would hold Start back for good)
+        if self.is_grbl() && (l.starts_with("$30=") || l.starts_with("$RST") || l.starts_with("$32=") && self.lists) {
+            (self.rescale, self.listed, self.asked) = (Some(self.now), false, false);
+        }
+        if l.starts_with("$32=") || l.starts_with("$RST") {
+            // (typed back on, it counts as on when the board says so)
+            self.laser_mode_off |= l.starts_with("$RST") || l[4..].parse::<f64>().ok() == Some(0.0);
+            self.said_mode_off &= l.starts_with("$32=") && l[4..].parse::<f64>().ok() == Some(0.0); // (0 again: no change)
+        }
+    }
+    /// see `Link::settle`; without a link: a moment, for the bytes on their way
+    #[cfg(test)]
+    pub fn settle(&mut self) {
+        match &mut self.link {
+            Some(l) => l.settle(),
+            None => std::thread::sleep(std::time::Duration::from_millis(5)),
         }
     }
     pub fn rescaling(&self) -> bool {
@@ -1430,6 +1572,9 @@ impl Laser {
     }
 
     pub fn disconnect(&mut self) {
+        self.hand = HandBeam::default();
+        self.lists = false;
+        (self.laser_mode_off, self.said_mode_off) = (false, false);
         #[cfg(not(target_arch = "wasm32"))]
         keep_awake(false);
         #[cfg(target_arch = "wasm32")]
@@ -1650,6 +1795,7 @@ impl Laser {
             return;
         }
         self.may_rescale(line);
+        self.hand.line(line);
         if line.to_uppercase().contains(['Z', 'H']) {
             self.z_moved(); // Z, or homing: the user's own doing
         }
@@ -1894,6 +2040,13 @@ impl Laser {
         if !self.connected() {
             return;
         }
+        // (the F1's M4 session ends with the beam off without an M5)
+        if !self.f1 {
+            self.hand.job(lines);
+            if self.is_grbl() && lines.iter().rev().find(|l| bare(l).contains(|c: char| c.is_ascii_alphanumeric())).is_some_and(|l| m_words(l).iter().any(|m| matches!(m, 2 | 30))) {
+                (self.hand.on, self.hand.typed) = (false, false); // program end: GRBL switches the beam off
+            }
+        }
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(m) = &mut self.m1 {
             return m.start(&lines.join("\n"), now);
@@ -1907,7 +2060,16 @@ impl Laser {
             self.job_seconds = 0.0;
             return self.note(&format!("Job started: {} lines", self.x_total));
         }
+        let mode = (self.laser_mode_off, self.said_mode_off);
         lines.iter().for_each(|l| self.may_rescale(l)); // (a G-code file may set $30: asked for again after it)
+        // laser mode switched by the job itself: the last one before its beam comes on counts for its burns, one at the end
+        // only puts it back (were it refused, the job would end there)
+        (self.laser_mode_off, self.said_mode_off) = mode;
+        let lit = |l: &str| bare(l).split('S').skip(1).any(|s| s.split(|c: char| !c.is_ascii_digit() && c != '.').next().and_then(|v| v.parse::<f64>().ok()).is_some_and(|v| v > 0.0));
+        let dark = lines.iter().take_while(|l| !lit(l));
+        if let Some(on) = dark.filter(|_| self.is_grbl()).filter_map(|l| grbl::clean_line(l).strip_prefix("$32=")?.parse::<f64>().ok()).last() {
+            (self.laser_mode_off, self.said_mode_off) = (on == 0.0, on == 0.0);
+        }
         // a frame still going round ends here, its beam off first; its answers on the way aren't the job's
         if !self.frame_q.is_empty() {
             self.frame_q.clear();
@@ -2029,6 +2191,7 @@ impl Laser {
     }
     /// Stop everything: hold, then reset (the beam goes off, the buffer is dropped); the job can't continue.
     pub fn stop(&mut self) {
+        self.hand = HandBeam::default();
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(g) = &mut self.galvo {
             return g.stop();
@@ -2094,7 +2257,7 @@ impl Laser {
     }
     /// GRBL said $32=0: a feed hold leaves the beam on
     fn beam_stays_on(&self) -> bool {
-        self.is_grbl() && self.settings.iter().any(|(k, v)| *k == 32 && *v == 0.0)
+        self.is_grbl() && self.laser_mode_off
     }
     /// a job is running on a real link that waits for the app to feed it: `Keeper` does, between frames
     fn wants_feeding(&self) -> bool {
@@ -2104,6 +2267,72 @@ impl Laser {
         if self.wants_feeding() {
             self.tick(now, 0.0); // dt belongs to the frames
         }
+    }
+    /// The page is about to close or reload and the browser can still ask: true = something is going on, so it must.
+    /// The laser waits already while it asks: a job is paused, or stopped where a pause leaves the beam on ($32=0), and
+    /// anything else that moves or burns is stopped. The question gives those bytes the time to go out.
+    #[cfg(any(target_arch = "wasm32", test))]
+    pub fn page_leaving(&mut self, now: f64) -> bool {
+        if !self.at_work() {
+            return false;
+        }
+        self.interrupted = true; // no further lap of a looping frame by itself
+        if self.ruida.as_ref().is_some_and(|r| r.uploading()) {
+            return true; // a file on its way into the controller's memory: a Pause or Stop would end what the laser runs meanwhile
+        }
+        match self.job_state() {
+            // (paused a moment ago: until the hold is reported nothing has switched the beam off, and nothing ticks now)
+            Job::Running if self.beam_stays_on() => self.stop(),
+            Job::Paused if self.beam_stays_on() && !self.hold_off => self.stop(),
+            Job::Running => self.pause(),
+            Job::Paused => {}
+            _ => self.stop(),
+        }
+        self.tick(now, 0.0);
+        let held = self.job_state() == Job::Paused;
+        self.alert = Some(if held { "The job is paused: this tab was about to close. Check the laser, then press Resume" } else { "The laser was stopped: this tab was about to close" }.into());
+        true
+    }
+    /// The page is going: the last chance to stop the laser. Best effort: the browser may end the page first, and one that
+    /// is killed doesn't call this.
+    #[cfg(any(target_arch = "wasm32", test))]
+    pub fn page_gone(&mut self, now: f64) {
+        if self.at_work() && !self.ruida.as_ref().is_some_and(|r| r.uploading()) {
+            self.stop();
+            self.tick(now, 0.0);
+        }
+    }
+    /// a real laser is in a job, on its way somewhere, or has its beam on (typed in the Console)
+    #[cfg(any(target_arch = "wasm32", test))]
+    fn at_work(&self) -> bool {
+        if self.sim {
+            return false;
+        }
+        // (a Ruida that has its whole job, or runs one from its own panel, needs no tab; its jogs and frames have no beam)
+        if let Some(r) = &self.ruida {
+            let cut_short = r.phase == Phase::Failed && self.state_text().0 == "Run"; // it burns what it got
+            return matches!(r.phase, Phase::Sending | Phase::Paused) || (r.phase == Phase::Running || cut_short) && !r.whole;
+        }
+        let st = self.state_text().0;
+        // "Run" with nothing of ours going on is the end of a job or a frame the laser has whole, its M5 too, or a job from
+        // the board's own card: left alone
+        self.link.is_some()
+            && (matches!(self.job, Job::Running | Job::Paused)
+                || !self.frame_q.is_empty()
+                || !self.frame_fly.is_empty()
+                || matches!(st.as_str(), "Home" | "Jog")
+                || self.job == Job::Failed && self.moving() && !self.hand.settled // the cuts of a refused job run on, its M5 behind them
+                || self.unsure.is_some() && self.moving() // the Stop may not have got there
+                || self.hand.on
+                || self.hand.fan
+                || self.is_grbl() && (self.hand.typed && (matches!(st.as_str(), "Run" | "Hold:0" | "Hold:1") || !self.hand.settled) || matches!(st.as_str(), "Idle" | "Alarm") && self.status.valid && self.status.rpm > 0.0))
+    }
+    /// These lines can leave the beam on over a standing head when they stop coming (the browser tab feeds them): GRBL
+    /// switches it off there in M4 with laser mode on ($32=1), not in M3; Marlin and a laser on the fan output don't. What a
+    /// Ruida does isn't known, so it counts as one that doesn't.
+    pub fn beam_outlives<'a>(&self, mut lines: impl Iterator<Item = &'a str>) -> bool {
+        let on = |l: &str| l.contains(['M', 'm']) && m_words(l).iter().any(|m| matches!(m, 3 | 106));
+        !self.sim && (self.is_ruida() || self.is_gcode() && (self.marlin || self.beam_stays_on() || self.hand.on || self.hand.fan || lines.any(on)))
     }
     /// The browser tab was hidden: nothing feeds the laser until it is in view again, so the job pauses. The page itself
     /// has already told a USB laser (gcarve-ui webserial); one reached through GBurn Link is told here.
@@ -2488,13 +2717,13 @@ impl Laser {
         // (half a second later: GRBL hears nothing while it writes a setting to its memory)
         let still = !matches!(self.job, Job::Running | Job::Paused) && self.frame_q.is_empty() && self.frame_fly.is_empty() && self.status.state.starts_with("Idle");
         if still && self.rescale.is_some_and(|t| now - t > 0.5) {
-            self.rescale = Some(now + 1.5); // no answer: again in 2 s
+            (self.rescale, self.listed, self.asked) = (Some(now + 1.5), false, true); // no answer: again in 2 s
             self.send_line("$$");
         }
         // With $32 = 0 (CNC mode) GRBL holds still with the beam ON: a burnt spot, or a fire. Its spindle stop byte switches
         // it off, only during a hold; the same byte again switches it on, so once a pause, and only when the controller itself
         // said $32=0. Resume restores the beam (grbl protocol.c, SPINDLE_STOP_OVR). In laser mode GRBL does this itself.
-        if self.job == Job::Paused && !self.hold_off && self.beam_stays_on() && self.status.state == "Hold:0" {
+        if self.job == Job::Paused && !self.hold_off && self.is_grbl() && self.said_mode_off && self.status.state == "Hold:0" {
             self.hold_off = true;
             self.realtime(0x9e);
             self.note("Beam off while paused ($32=0)");
@@ -2610,6 +2839,7 @@ impl Laser {
             return;
         }
         if grbl::parse_status(line, &mut self.status, 1.0) {
+            self.hand.report(!matches!(self.job, Job::Running | Job::Paused) && self.status.state == "Idle" && line.contains("FS:") && self.status.rpm == 0.0);
             // a busy laser that says Idle or Alarm after the Stop got it (some boards print no banner)
             self.stop_ok |= self.leaving.is_some_and(|t| t > 0.3) && ["Idle", "Alarm", "Sleep"].iter().any(|s| self.status.state.starts_with(s));
             if self.leaving.is_none() && ["Idle", "Alarm", "Sleep"].iter().any(|s| self.status.state.starts_with(s)) {
@@ -2629,6 +2859,9 @@ impl Laser {
         // the board restarted by itself (E-stop, a dip in the supply) or stopped with an alarm: the job is over, nothing
         // more of it goes out, and no answer comes for what waited
         let restarted = line.starts_with("Grbl");
+        if restarted || line.starts_with("ALARM") && !matches!(line, "ALARM:4" | "ALARM:5") {
+            self.hand = HandBeam::default();
+        }
         if restarted && self.leaving.is_none() {
             self.late_stop();
         }
@@ -2747,14 +2980,24 @@ impl Laser {
                 return;
             }
         }
+        // a list without $32 (GRBL 0.9): no laser mode, the beam stays on in a hold and over a standing head
+        self.laser_mode_off |= line == "ok" && self.is_grbl() && !self.settings.is_empty() && !self.settings.iter().any(|(k, _)| *k == 32);
+        if line == "ok" && self.listed && !matches!(self.job, Job::Running | Job::Paused) {
+            (self.rescale, self.listed) = (None, false);
+        }
         if let Some((k, v)) = grbl::parse_setting(line) {
+            self.lists = true;
+            self.listed = self.rescale.is_some() && self.asked;
             if k == 30 {
                 self.s_max = v;
-                self.rescale = None;
+                self.rescale = self.rescale.filter(|_| !self.asked);
             }
             // $32 = 0 (CNC mode) waits at every corner with the beam on: dark dots at corners and starts
             if k == 32 && v == 0.0 && !self.marlin {
                 self.alert = Some("Laser mode is off on the controller ($32=0): corners and starts will burn dark dots. Laser › Controller › GRBL Settings: set $32 to 1".into());
+            }
+            if k == 32 {
+                (self.laser_mode_off, self.said_mode_off) = (v == 0.0, v == 0.0 && (self.said_mode_off || self.rescale.is_none() || self.asked)); // (0 again, from an older list: no change)
             }
             match self.settings.iter_mut().find(|(n, _)| *n == k) {
                 Some(s) => s.1 = v,
@@ -3877,6 +4120,81 @@ mod tests {
         l.alert = None;
         l.leave();
         assert!(!l.connected() && l.alert.is_none(), "{:?}", l.alert);
+    }
+
+    /// GRBL answers no status question while it homes, and a report asked for before `$H` can arrive after it, so the
+    /// screen says Idle or Alarm (found by GCarve, December 30, 2026). Stop, Disconnect, closing the window and a crash
+    /// reach the board as a reset all the same, before the port closes; and nothing switches a beam on.
+    #[test]
+    fn leaving_while_a_board_homes_still_sends_the_reset() {
+        use std::io::{Read, Write};
+        // (60 of 60 on December 30; side by side, a few of each, for every day)
+        let one = |n: usize, how: &str| {
+            let port = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let addr = port.local_addr().unwrap().to_string();
+            // (all bytes, how many had come when the reset did)
+            let board = std::thread::spawn(move || {
+                let (mut c, _) = port.accept().unwrap();
+                let (mut all, mut line, mut homing, mut reset_at) = (Vec::new(), String::new(), false, None);
+                let mut b = [0u8; 1];
+                while c.read(&mut b).unwrap_or(0) == 1 {
+                    all.push(b[0]);
+                    match b[0] {
+                        b'?' if !homing => drop(c.write_all(b"<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n")),
+                        0x18 => {
+                            reset_at.get_or_insert(all.len());
+                            homing = false;
+                            let _ = c.write_all(b"ALARM:6\r\nGrbl 1.1h ['$' for help]\r\n");
+                        }
+                        b'?' | b'!' | b'~' | 0x80.. => {}
+                        b'\n' if line == "$H" => {
+                            // the report of a question from before $H, late
+                            let _ = c.write_all(if n.is_multiple_of(2) { b"<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n" } else { b"<Alarm|MPos:0.000,0.000,0.000|FS:0,0>\r\n" });
+                            (homing, reset_at) = (true, None);
+                            all.clear();
+                            line.clear();
+                        }
+                        b'\n' => {
+                            line.clear();
+                            let _ = c.write_all(b"ok\r\n");
+                        }
+                        ch => line.push(ch as char),
+                    }
+                }
+                (all, homing, reset_at)
+            });
+            let mut l = Laser::default();
+            l.connect_tcp(&addr).unwrap();
+            let mut t = 0.0;
+            frames(&mut l, &mut t, 12, 10);
+            l.home();
+            frames(&mut l, &mut t, 4 + n, 10);
+            match how {
+                "stop" => {
+                    l.stop_checked();
+                    frames(&mut l, &mut t, 20, 10);
+                    assert!(l.connected());
+                    l.disconnect();
+                }
+                "disconnect" => {
+                    l.leave();
+                    frames(&mut l, &mut t, 20, 10);
+                }
+                "quit" => drop(l.leave_now(t)),
+                _ => {}
+            }
+            drop(l);
+            let (all, homing, reset_at) = board.join().unwrap();
+            let text = String::from_utf8_lossy(&all).to_string();
+            assert!(reset_at.is_some() && !homing, "{how} {n}: the board homes on, it got {text:?}");
+            assert!(!text.contains("M3") && !text.contains("M4") && !text.contains('S'), "{how} {n}: {text:?}");
+        };
+        let one = &one;
+        std::thread::scope(|s| {
+            for how in ["stop", "disconnect", "quit", "crash"] {
+                s.spawn(move || [0, 3, 8].iter().for_each(|&n| one(n, how)));
+            }
+        });
     }
 
     /// how long a Stop takes on a real system port (`cargo test stop_times -- --ignored --nocapture`)

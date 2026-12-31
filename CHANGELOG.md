@@ -2,6 +2,32 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.60
+
+**In short:** Fixes wrong laser power after pasting and Offset Shapes. Text stays where you see it.
+
+**Power**
+- **Pasted shapes go back to the layer they were copied from,** also when two layers have the same name or color. Pasted into another design, they bring their own layer along unless one there burns exactly the same.
+- **Offset Shapes keeps a shape's own power and cut priority.** With "all together" on, holes still shrink when the part grows.
+- "Rest − first" in the Boolean Assistant gives the pieces the settings of the shape they came from, not of the shape that cut them.
+- On a Fill + Line layer, a hole with its own power now has its outline burnt at that power.
+- An entry in a LightBurn material library (.clb) that has a sub-layer comes in with its own power, speed and passes, not the sub-layer's.
+
+**Place**
+- Text inside a rectangle, or around a shape you turned and then reversed, stays where you see it at the next Start.
+- With a rotary on the A axis and a user origin, the job starts at the chuck's own zero.
+
+**Laser**
+- After you change laser mode ($32) on a GRBL laser, GBurn asks the laser for its settings again and starts nothing until it has answered. Pause then goes by the new setting.
+
+**Web app**
+- Closing the tab while it still feeds a job asks first, and stops the laser if you close it anyway. A job the laser already has in full runs on. The Start card says when the beam could stay on after the tab is gone.
+
+**LightBurn files**
+- If you import several files, the box shows the layers of all of them, and it closes when you open another design.
+
+We checked this with simulated lasers and compared job files with the last version: they differ only where these fixes apply.
+
 ## 0.4.59
 
 **In short:** What burns is now what you see: the right power, in the right place, also for LightBurn files.

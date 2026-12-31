@@ -2078,3 +2078,6 @@ Check speed, power and air of every layer before Start.	スタートの前に、
 Not taken over	読み込まれなかった設定
 It would burn differently, so its Output is off until you have checked it.	焼き方が変わるため、確認するまで「出力する」はオフです。
 Switch on	オンにする
+If this browser tab closes, the beam can stay on. Stay beside the laser.	このブラウザーのタブが閉じると、ビームがオンのままになることがあります。レーザーのそばを離れないでください。
+Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	より安全:M4 ダイナミック(マシン設定とレイヤー)と $32=1、またはデスクトップアプリ。
+Safer: the desktop app.	より安全:デスクトップアプリ。

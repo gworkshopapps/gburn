@@ -2078,3 +2078,6 @@ Check speed, power and air of every layer before Start.	Przed startem sprawdź p
 Not taken over	Nie wczytano
 It would burn differently, so its Output is off until you have checked it.	Wypalałaby się inaczej, dlatego jej wyjście jest wyłączone, dopóki jej nie sprawdzisz.
 Switch on	Włącz
+If this browser tab closes, the beam can stay on. Stay beside the laser.	Jeśli ta karta przeglądarki się zamknie, wiązka może pozostać włączona. Zostań przy laserze.
+Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Bezpieczniej: M4 dynamiczny (Ustawienia maszyny i warstwy) z $32=1 albo aplikacja na komputer.
+Safer: the desktop app.	Bezpieczniej: aplikacja na komputer.

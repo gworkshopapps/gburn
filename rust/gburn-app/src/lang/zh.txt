@@ -2078,3 +2078,6 @@ Check speed, power and air of every layer before Start.	开始前请检查每个
 Not taken over	未导入
 It would burn differently, so its Output is off until you have checked it.	它的雕刻结果会不同，所以在你检查之前输出已关闭。
 Switch on	打开
+If this browser tab closes, the beam can stay on. Stay beside the laser.	如果此浏览器标签页关闭,光束可能保持开启。请留在激光器旁。
+Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	更安全:M4 动态(机器设置和图层)并设 $32=1,或使用桌面应用。
+Safer: the desktop app.	更安全:桌面应用。

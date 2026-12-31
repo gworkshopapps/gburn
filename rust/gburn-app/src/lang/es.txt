@@ -2078,3 +2078,6 @@ Check speed, power and air of every layer before Start.	Comprueba la velocidad, 
 Not taken over	No importado
 It would burn differently, so its Output is off until you have checked it.	Quemaría de otra forma, por eso su Salida está apagada hasta que la compruebes.
 Switch on	Activar
+If this browser tab closes, the beam can stay on. Stay beside the laser.	Si se cierra esta pestaña del navegador, el haz puede quedarse encendido. Quédese junto al láser.
+Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Más seguro: M4 dinámico (Ajustes de máquina y las capas) con $32=1, o la aplicación de escritorio.
+Safer: the desktop app.	Más seguro: la aplicación de escritorio.

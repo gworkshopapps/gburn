@@ -95,16 +95,22 @@ fn turned(turn: &[f64; 4], m: &gcarve_core::geom::Affine) -> ([f64; 4], bool) {
 /// Where a text starts on the closed outline `c` when nothing else is said: its highest point (`inside`: its lowest), as a
 /// share of the outline's length in drawing order
 pub fn loop_top(c: &gcarve_core::geom::Contour, inside: bool) -> f64 {
-    let p = crate::flatten(c, 0.1);
+    let mut p = crate::flatten(c, 0.1);
+    if p.first() == p.last() {
+        p.pop();
+    }
+    let n = p.len();
+    // of equally high points (a rectangle's side) the last one the text's way round: clockwise, `inside` anticlockwise
+    let area2: f64 = (0..n).map(|i| p[i].x * p[(i + 1) % n].y - p[(i + 1) % n].x * p[i].y).sum();
+    let back = (area2 > 0.0) != inside;
     let (mut at, mut len, mut best) = (0.0, 0.0, f64::MIN);
     for (i, q) in p.iter().enumerate() {
-        if i > 0 {
-            len += (q.x - p[i - 1].x).hypot(q.y - p[i - 1].y);
-        }
         let h = if inside { -q.y } else { q.y };
-        if h > best {
+        if h > best || (h == best && !back) {
             (best, at) = (h, len);
         }
+        let next = p[(i + 1) % n];
+        len += (q.x - next.x).hypot(q.y - next.y);
     }
     at / len.max(1e-9)
 }
@@ -641,6 +647,7 @@ pub fn parse_clb(xml: &str) -> Vec<ClbEntry> {
     let mut out = Vec::new();
     let (mut material, mut thickness, mut desc) = (String::new(), String::new(), String::new());
     let mut cur: Option<ClbEntry> = None;
+    let mut sub = false;
     let mut rest = xml;
     while let Some(i) = rest.find('<') {
         rest = &rest[i..];
@@ -656,6 +663,10 @@ pub fn parse_clb(xml: &str) -> Vec<ClbEntry> {
             let kind = attr(tag, "type").unwrap_or("Cut").to_string();
             let name = [material.as_str(), thickness.as_str(), desc.as_str()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" · ");
             cur = Some(ClbEntry { name, material: material.clone(), thickness: thickness.clone(), desc: desc.clone(), kind, speed: 0.0, power: 0.0, passes: 1, interval: 0.1 });
+        } else if tag.starts_with("SubLayer") || tag.starts_with("/SubLayer") {
+            sub = !tag.starts_with('/') && !tag.ends_with('/');
+        } else if sub {
+            // a sub-layer's speed and power aren't the entry's
         } else if tag.starts_with("/CutSetting") {
             if let Some(e) = cur.take() {
                 if e.speed > 0.0 {

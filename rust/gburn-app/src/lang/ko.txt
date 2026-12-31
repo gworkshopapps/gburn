@@ -2078,3 +2078,6 @@ Check speed, power and air of every layer before Start.	시작하기 전에 각 
 Not taken over	가져오지 못한 설정
 It would burn differently, so its Output is off until you have checked it.	다르게 새겨지므로 확인할 때까지 가공 출력이 꺼져 있습니다.
 Switch on	켜기
+If this browser tab closes, the beam can stay on. Stay beside the laser.	이 브라우저 탭이 닫히면 빔이 켜진 채로 남을 수 있습니다. 레이저 옆을 지키세요.
+Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	더 안전: $32=1에서 M4 다이내믹(장비 설정 및 레이어) 또는 데스크톱 앱.
+Safer: the desktop app.	더 안전: 데스크톱 앱.

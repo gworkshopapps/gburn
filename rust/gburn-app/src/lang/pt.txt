@@ -2078,3 +2078,6 @@ Check speed, power and air of every layer before Start.	Confira a velocidade, a 
 Not taken over	Não importado
 It would burn differently, so its Output is off until you have checked it.	Ela queimaria de outro jeito, por isso a Saída fica desligada até você conferir.
 Switch on	Ligar
+If this browser tab closes, the beam can stay on. Stay beside the laser.	Se esta aba do navegador fechar, o feixe pode continuar ligado. Fique ao lado do laser.
+Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Mais seguro: M4 dinâmico (Configurações da máquina e as camadas) com $32=1, ou o aplicativo de desktop.
+Safer: the desktop app.	Mais seguro: o aplicativo de desktop.

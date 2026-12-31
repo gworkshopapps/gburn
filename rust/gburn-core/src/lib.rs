@@ -69,6 +69,27 @@ pub enum Mode {
     Offset,
 }
 
+/// Which layer this is while GBurn runs, whatever becomes of its name, number and settings (never saved). No setting:
+/// two layers that differ only in it are equal.
+#[derive(Clone, Copy, Debug)]
+pub struct Uid(u32);
+impl Uid {
+    pub fn is(self, other: Uid) -> bool {
+        self.0 == other.0
+    }
+}
+impl Default for Uid {
+    fn default() -> Uid {
+        static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1);
+        Uid(NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+    }
+}
+impl PartialEq for Uid {
+    fn eq(&self, _: &Uid) -> bool {
+        true
+    }
+}
+
 /// A cut layer: colour + settings. Shapes point at a layer by index.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Layer {
@@ -181,6 +202,12 @@ pub struct Layer {
     /// main one, and still are a hole or a part of the same outline (0 = no such layers)
     #[serde(skip)]
     pub op: u32,
+    /// in a job: a filled layer whose shapes have powers of their own is two, as the fill of a shape and its hole is one,
+    /// their outlines aren't. 1 = the fill, 2 = what runs on the outlines (the first edge loop, a Fill + Line's line)
+    #[serde(skip)]
+    pub edges: u8,
+    #[serde(skip)]
+    pub uid: Uid,
     /// Line: closed shapes run on past their start by this much (mm), so the loop closes cleanly
     #[serde(default)]
     pub overcut: f64,
@@ -276,6 +303,8 @@ impl Layer {
     pub fn new(name: &str, color: [u8; 3], mode: Mode, speed: f64, power: f64) -> Layer {
         Layer {
             op: 0,
+            edges: 0,
+            uid: Uid::default(),
             name: name.into(),
             color,
             mode,
@@ -1136,12 +1165,20 @@ impl Document {
             scales.sort_by(|a, b| b.partial_cmp(a).unwrap());
             scales.dedup();
             let mut idx = Vec::new();
+            // (a pause before and after stays one)
+            let split = |l: Layer| match l.mode {
+                Mode::Fill | Mode::FillLine if !scales.is_empty() && (l.mode == Mode::FillLine || l.loops > 0) => {
+                    vec![Layer { mode: Mode::Fill, edges: 1, pause_after: 0.0, ..l.clone() }, Layer { edges: 2, pause_before: 0.0, ..l }]
+                }
+                _ => vec![l],
+            };
             let ops: Vec<Layer> = std::iter::once(Layer { subs: Vec::new(), ..l.clone() })
                 .chain(l.subs.iter().enumerate().map(|(k, sub)| {
                     let name = if sub.name.is_empty() || sub.name == l.name { format!("{} · {}", l.name, k + 2) } else { sub.name.clone() };
                     // (a layer switched off is off with all its sub-layers)
                     Layer { subs: Vec::new(), name, color: l.color, visible: l.visible, output: l.output && sub.output, ..sub.clone() }
                 }))
+                .flat_map(split)
                 .collect();
             // global passes: the whole run (layer and sub-layers) again, in order
             let reps = l.global_passes.clamp(1, plan::MAX_PASSES) as usize;
@@ -1169,7 +1206,7 @@ impl Document {
         for (n, s) in self.shapes.iter().enumerate() {
             let (own, with) = (scale(s), scale(&self.shapes[around[n]]));
             // a line burns at the shape's own power; a fill needs the hole beside its outline, or both were filled
-            let on = |li: &usize| if matches!(d.layers[*li].mode, Mode::Fill | Mode::FillLine | Mode::Offset) { with } else { own };
+            let on = |li: &usize| if matches!(d.layers[*li].mode, Mode::Fill | Mode::FillLine | Mode::Offset) && d.layers[*li].edges != 2 { with } else { own };
             let to: Vec<usize> = map[s.layer].iter().filter(|(x, li)| *x == on(li)).map(|(_, li)| *li).collect();
             for (k, li) in to.iter().enumerate() {
                 let mut c = s.clone();
@@ -1566,6 +1603,21 @@ impl Document {
         }
         out
     }
+    /// Where something that was on layer `from` belongs now: that very layer, wherever it stands and however it is set by
+    /// now (`Layer::uid`), or in another design one of its color that burns the same. None = there is none, so bring `from`
+    /// along: a layer that only has its name ("Cut" is what every new one is called) burns at another power.
+    pub fn layer_like(&self, from: &Layer) -> Option<usize> {
+        let plain = |l: &Layer| Layer { name: String::new(), visible: true, ..l.clone() };
+        self.layers.iter().position(|l| l.uid.is(from.uid)).or_else(|| self.layers.iter().position(|l| plain(l) == plain(from)))
+    }
+    /// A copy of a layer is another layer: of two with one `uid` the later one gets its own.
+    pub fn own_uids(&mut self) {
+        for i in 1..self.layers.len() {
+            if self.layers[..i].iter().any(|l| l.uid.is(self.layers[i].uid)) {
+                self.layers[i].uid = Uid::default();
+            }
+        }
+    }
     /// a layer for `name` (importers' layer names), made when missing
     pub fn layer_named(&mut self, name: &str) -> usize {
         if name.is_empty() {
@@ -1592,6 +1644,19 @@ impl Document {
             r.add_rect(&bounds(&s.contour));
         }
         r
+    }
+    /// The other end first. It looks the same, so a text on it stays where it is (`path_start` counts in drawing order).
+    pub fn reverse(&mut self, id: i32) {
+        let Some(s) = self.find_mut(id) else { return };
+        let len = |c: &Contour| flatten(c, 0.1).windows(2).map(|w| geom::dist(w[0], w[1])).sum::<f64>();
+        // (it begins at what was its last point: `last` = how far round that one is)
+        let last = len(&Contour { closed: false, ..s.contour.clone() }) / len(&s.contour).max(1e-9);
+        geom::reverse(&mut s.contour);
+        if s.contour.closed {
+            for t in self.shapes.iter_mut().filter_map(|s| s.text.as_mut()).filter(|t| t.path_id == id) {
+                t.path_start = t.path_start.map(|f| (last - f).rem_euclid(1.0));
+            }
+        }
     }
     pub fn transform(&mut self, ids: &[i32], m: &Affine) {
         let blank: Vec<u8> = self.layers.iter().map(Layer::blank).collect();

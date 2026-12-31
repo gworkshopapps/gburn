@@ -104,7 +104,8 @@ fn a_lightburn_import_says_what_it_left_out() {
     let (f, r) = a.import_report.clone().unwrap();
     assert_eq!((f.as_str(), &r[0]), ("box.lbrn2", &("Side".to_string(), "kerf 0.12".to_string())));
     assert!(r[1].1.contains("locked") && !a.status.contains('\n') && a.layer < a.doc.layers.len(), "{r:?} {}", a.status);
-    // nothing to say about a drawing without cut settings
+    // nothing to say about a drawing without cut settings (OK pressed first: the box stays for files picked together)
+    a.import_report = None;
     a.load("x.svg", br#"<svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="50mm" viewBox="0 0 50 50"><rect x="1" y="1" width="9" height="9"/></svg>"#, true);
     assert!(a.import_report.is_none());
 }

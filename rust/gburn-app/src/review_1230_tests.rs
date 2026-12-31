@@ -7,18 +7,18 @@ use std::io::{Read, Write};
 use std::rc::Rc;
 
 /// a controller worked by hand: the test reads what came and says what it answers
-struct Hand {
+pub(super) struct Hand {
     c: std::net::TcpStream,
     /// every byte received
-    raw: Vec<u8>,
+    pub raw: Vec<u8>,
     held: Vec<u8>,
-    lines: Vec<String>,
+    pub lines: Vec<String>,
     t: f64,
     /// lines answered
     done: usize,
 }
 impl Hand {
-    fn on(l: &mut Laser) -> Hand {
+    pub fn on(l: &mut Laser) -> Hand {
         let lis = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         l.connect_tcp(&lis.local_addr().unwrap().to_string()).unwrap();
         let c = lis.accept().unwrap().0;
@@ -41,16 +41,17 @@ impl Hand {
             }
         }
     }
-    fn turn(&mut self, l: &mut Laser, n: usize) {
+    pub fn turn(&mut self, l: &mut Laser, n: usize) {
         for _ in 0..n {
             self.t += 0.02;
             l.tick(self.t, 0.02);
-            std::thread::sleep(std::time::Duration::from_millis(5));
+            l.settle();
             self.hear();
         }
     }
-    fn say(&mut self, l: &mut Laser, s: &str) {
+    pub fn say(&mut self, l: &mut Laser, s: &str) {
         self.c.write_all(s.as_bytes()).unwrap();
+        l.settle();
         self.turn(l, 2);
     }
     /// answer the next line that waits ("ok")
@@ -59,7 +60,7 @@ impl Hand {
         self.say(l, "ok\r\n");
     }
     /// GRBL's hello, idle at 0,0, with this $30
-    fn grbl(&mut self, l: &mut Laser, s: u32) {
+    pub fn grbl(&mut self, l: &mut Laser, s: u32) {
         self.say(l, &format!("Grbl 1.1h ['$' for help]\r\n<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n$30={s}\r\n$32=1\r\nok\r\n"));
         self.turn(l, 3);
         self.say(l, &format!("$30={s}\r\n$32=1\r\nok\r\n"));

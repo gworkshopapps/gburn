@@ -503,9 +503,9 @@ const LOOKS: [&str; 3] = ["Dark", "Light", "Match the system"];
 /// (it no longer follows a Material Library entry: these are other settings, and the next save in the library put the
 /// material's back)
 fn take_settings(l: &mut gburn_core::Layer, from: &gburn_core::Layer) {
-    let keep = (l.name.clone(), l.color, l.output, l.visible, std::mem::take(&mut l.subs));
+    let keep = (l.name.clone(), l.color, l.output, l.visible, std::mem::take(&mut l.subs), l.uid);
     *l = from.clone();
-    (l.name, l.color, l.output, l.visible, l.subs) = keep;
+    (l.name, l.color, l.output, l.visible, l.subs, l.uid) = keep;
     l.link.clear();
 }
 
@@ -523,6 +523,19 @@ fn add_like(d: &mut Document, c: Contour, s: &gburn_core::Shape) -> i32 {
         n.name.clone_from(&s.name);
     }
     id
+}
+
+/// `shapes` in batches that burn the same: one layer, one power of their own, one place in the order
+fn alike(shapes: impl Iterator<Item = gburn_core::Shape>) -> Vec<Vec<gburn_core::Shape>> {
+    let key = |s: &gburn_core::Shape| (s.layer, s.power.map(f64::to_bits), s.priority);
+    let mut out: Vec<Vec<gburn_core::Shape>> = Vec::new();
+    for s in shapes {
+        match out.iter_mut().find(|b| key(&b[0]) == key(&s)) {
+            Some(b) => b.push(s),
+            None => out.push(vec![s]),
+        }
+    }
+    out
 }
 
 /// A Material Library entry onto a layer, which then follows it (`link`)
@@ -1134,6 +1147,12 @@ pub struct App {
     tangent: Vec<(Pt, f64)>,
     /// Laser › Run a G-code File…: (file name, lines) waiting for its Start
     run_file: Option<(String, Vec<String>)>,
+    /// a browser tab feeds the laser (tests set it on the desktop)
+    tab_feeds: bool,
+    /// this job's beam can outlive the tab: found when the review card opens (a big job's lines take a moment to look through)
+    review_risk: bool,
+    /// Burn the Frame Outline said so: until then a second press burns
+    frame_tab_until: f64,
     /// Shapes › Bend / Taper…: bend °, top width %
     show_warp: bool,
     warp: (String, String),
@@ -1948,6 +1967,9 @@ impl App {
             show_cf: false,
             show_warp: false,
             run_file: None,
+            tab_feeds: cfg!(target_arch = "wasm32"),
+            review_risk: false,
+            frame_tab_until: 0.0,
             alt: false,
             cmd_key: false,
             sel_anchor: None,
@@ -2078,6 +2100,7 @@ impl App {
     }
     fn changed(&mut self) {
         self.gen += 1;
+        self.doc.own_uids();
         self.layer = self.layer.min(self.doc.layers.len().saturating_sub(1));
         self.changed_at = Some(self.t_now);
         self.edited_at = self.t_now;
@@ -2431,6 +2454,20 @@ impl App {
     /// How far (mm) the planned job reaches past the bed's edges where it will actually run: Start from the bed,
     /// the head (where the head is now) or the user origin. A rotary's Y goes round, so only X counts then.
     /// Things worth a look before Start, in plain words (the laser panel shows them in amber).
+    /// This job is fed by a browser tab, and the beam can stay on over a standing head when that tab closes: the review
+    /// card says so, also when Settings skips the card
+    fn tab_risk(&mut self) -> bool {
+        self.tab_feeds && {
+            self.ensure_plan();
+            self.plan.as_ref().is_some_and(|(_, _, g, _)| self.laser.beam_outlives(g.iter().map(String::as_str)))
+        }
+    }
+    fn tab_warning(&self, ui: &mut egui::Ui) {
+        ui.add_space(8.0);
+        ui.label(RichText::new(tr("If this browser tab closes, the beam can stay on. Stay beside the laser.")).font(widgets::bold(13.0)).color(theme::warning()));
+        let way = if self.laser.is_grbl() { tr("Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.") } else { tr("Safer: the desktop app.") };
+        ui.label(RichText::new(way).color(theme::warning()).size(12.0));
+    }
     fn job_problems(&self) -> Vec<String> {
         let mut out = Vec::new();
         if self.doc.shapes.is_empty() {
@@ -3027,6 +3064,7 @@ impl App {
                 self.doc.inches = store::load("units").as_deref() == Some("in");
                 self.name = "Untitled".into();
                 self.leave_account();
+                self.import_report = None;
                 self.job_shift = None;
                 self.sel.clear();
                 self.layer = 0;
@@ -3973,7 +4011,7 @@ impl App {
                     // ponytail: the lines go out together, so a macro must fit GRBL's 128-byte input buffer; queue on ok if longer ones are wanted
                     Some((name, text)) if can && text.len() <= 120 => {
                         for l in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
-                            self.laser.send_line(l);
+                            self.laser.typed_line(l);
                         }
                         self.status = format!("Sent {name}");
                     }
@@ -5321,6 +5359,7 @@ impl App {
             "copy" | "cut" if self.sel.is_empty() => self.status = "Nothing is selected: click a shape first".into(),
             "copy" | "cut" => {
                 {
+                    self.doc.own_uids();
                     self.clip = self.doc.shapes.iter().filter(|s| self.sel.contains(&s.id)).cloned().collect();
                     self.clip_layers = self.doc.layers.clone();
                     self.clip_groups = (self.doc.group_parents.clone(), self.doc.group_names.clone());
@@ -5352,16 +5391,15 @@ impl App {
                             None if in_place => Affine::default(),
                             None => Affine::translate(5.0, -5.0),
                         };
-                        // the layer it was copied from, wherever that stands now: by name and color, else by color, else
-                        // it comes along (by its number, a score line pasted after a move of the layers was cut)
+                        // the layer it was copied from, wherever that stands now, else it comes along (by its number, a
+                        // score line pasted after a move of the layers was cut)
                         let mut to: Vec<(usize, usize)> = Vec::new();
                         for s in &mut clip {
                             let k = match to.iter().find(|t| t.0 == s.layer) {
                                 Some(t) => t.1,
                                 None => {
                                     let from = layers.get(s.layer).cloned().unwrap_or_else(|| gburn_core::default_layer(s.layer));
-                                    let find = |f: &dyn Fn(&gburn_core::Layer) -> bool| d.layers.iter().position(f);
-                                    let k = find(&|l| l.name == from.name && l.color == from.color).or_else(|| find(&|l| l.color == from.color)).unwrap_or_else(|| {
+                                    let k = d.layer_like(&from).unwrap_or_else(|| {
                                         d.layers.push(from.clone());
                                         d.layers.len() - 1
                                     });
@@ -5477,9 +5515,9 @@ impl App {
                 self.disarm();
             }
             "reviewgo" => {}
-            "start" if self.laser.connected() && !self.doc.shapes.is_empty() && !std::mem::take(&mut self.review_ok) && !self.prefs.skip_review => {
+            "start" if self.laser.connected() && !self.doc.shapes.is_empty() && !std::mem::take(&mut self.review_ok) && (!self.prefs.skip_review || self.tab_risk()) => {
                 self.stamp_for_job();
-                self.ensure_plan();
+                self.review_risk = self.tab_risk();
                 self.show_review = true;
             }
             "start" => {
@@ -5615,6 +5653,12 @@ impl App {
                     self.status = "Nothing to frame".into();
                     return;
                 }
+                // (no card here: what it says about the browser tab comes first, and a second press within 10 s burns)
+                if self.t_now >= self.frame_tab_until && self.tab_risk() {
+                    self.frame_tab_until = self.t_now + 10.0;
+                    self.status = format!("{} {}", tr("If this browser tab closes, the beam can stay on. Stay beside the laser."), "Press Burn frame again to burn it");
+                    return;
+                }
                 (self.frame_burn, self.review_ok) = (true, true);
                 self.run(ctx, "start");
                 if self.show_check.is_some() {
@@ -5624,11 +5668,13 @@ impl App {
                     self.review_ok = false;
                     return; // Start refused: its message stands
                 }
+                self.frame_tab_until = 0.0; // (only now: refused at the bed's edge, the next press doesn't start over)
                 self.status = "Burning the frame outline".into();
             }
-            "starthere" if self.start_from() == 1 && (self.job_shift.is_none() || self.laser.is_gcode() && matches!(self.machine.controller, 1 | 3)) => {
+            "starthere" if self.start_from() == 1 && (self.job_shift.is_none() || self.laser.is_gcode() && (matches!(self.machine.controller, 1 | 3) || self.machine.rotary && self.machine.rotary_a)) => {
                 // the head stands in the middle of the job by now, not where it began
-                // (Smoothieware and RepRapFirmware keep the stopped job's G92, so positions there are off)
+                // (Smoothieware and RepRapFirmware keep the stopped job's G92, so positions there are off; how far a chuck on
+                // an A axis was turned before the job isn't known)
                 self.status = "Start here can't tell where this job began (Start from: Current position). Set Start from to Bed or User origin, or move the head back to the start point and burn the whole job".into();
             }
             "starthere" => {
@@ -6113,8 +6159,9 @@ impl App {
         if p.first() == p.last() {
             p.pop();
         }
-        // the point it starts at, when the path was turned since (TextSpec::path_start)
-        let from = start.map(|f| {
+        // the point it starts at: where it did before the path was turned (TextSpec::path_start), else the top
+        let from = {
+            let f = start.unwrap_or_else(|| gburn_core::text::loop_top(&s.contour, inside));
             let step = |i: usize| geom::dist(p[i], p[(i + 1) % p.len()]);
             let total: f64 = (0..p.len()).map(step).sum();
             let (mut len, mut best) = (0.0, (f64::MAX, p[0]));
@@ -6127,13 +6174,12 @@ impl App {
                 len += step(i);
             }
             best.1
-        });
+        };
         let area2: f64 = (0..p.len()).map(|i| p[i].x * p[(i + 1) % p.len()].y - p[(i + 1) % p.len()].x * p[i].y).sum();
         if (area2 > 0.0) != inside {
             p.reverse(); // anticlockwise when inside, clockwise outside
         }
-        let k = (0..p.len()).max_by(|&a, &b| if inside { p[b].y.total_cmp(&p[a].y) } else { p[a].y.total_cmp(&p[b].y) }).unwrap_or(0);
-        let k = from.and_then(|q| p.iter().position(|r| *r == q)).unwrap_or(k);
+        let k = p.iter().position(|r| *r == from).unwrap_or(0);
         p.rotate_left(k);
         p.push(p[0]);
         Some(p)
@@ -6789,14 +6835,22 @@ impl App {
             self.status = "Select two or more closed shapes first".into();
             return;
         }
-        let out = Self::boolean_out(&self.doc, &self.sel, cmd);
         let Some(first) = self.doc.find(self.sel[0]).cloned() else { return };
+        // what is made, and the shape it is a piece of: the rest − first keeps pieces of the rest, each kind on its own
+        let out: Vec<(Vec<Contour>, gburn_core::Shape)> = if cmd == "subtractb" {
+            alike(self.sel[1..].iter().filter_map(|id| self.doc.find(*id).cloned()))
+                .into_iter()
+                .map(|b| (vecops::boolean_op(BoolOp::Subtract, &b.iter().map(|s| s.contour.clone()).collect::<Vec<_>>(), std::slice::from_ref(&first.contour)), b[0].clone()))
+                .collect()
+        } else {
+            vec![(Self::boolean_out(&self.doc, &self.sel, cmd), first)]
+        };
         let ids = self.edit(|d, sel| {
-            if out.is_empty() {
+            if out.iter().all(|o| o.0.is_empty()) {
                 return Vec::new();
             }
             d.remove(sel);
-            out.into_iter().map(|c| add_like(d, c, &first)).collect()
+            out.into_iter().flat_map(|(cs, like)| cs.into_iter().map(move |c| (c, like.clone()))).map(|(c, like)| add_like(d, c, &like)).collect()
         });
         if ids.is_empty() {
             self.revert_edit();
@@ -7138,20 +7192,40 @@ impl App {
         let dists: Vec<f64> = if both { vec![dist.abs(), -dist.abs()] } else { vec![dist] };
         let ids = self.edit(|d, sel| {
             let shapes: Vec<gburn_core::Shape> = sel.iter().filter_map(|id| d.find(*id).filter(|s| s.raster.is_none()).cloned()).collect();
-            // together: one offset of everything on a layer, so outlines that grow into each other become one
-            let batches: Vec<(Vec<Contour>, usize)> = if together {
-                let mut layers: Vec<usize> = Vec::new();
-                shapes.iter().for_each(|s| if !layers.contains(&s.layer) { layers.push(s.layer) });
-                layers.into_iter().map(|l| (shapes.iter().filter(|s| s.layer == l).map(|s| s.contour.clone()).collect(), l)).collect()
-            } else {
-                shapes.iter().map(|s| (vec![s.contour.clone()], s.layer)).collect()
+            // together: one offset of everything that burns alike, so outlines that grow into each other become one
+            let batches = if together { alike(shapes.iter().cloned()) } else { shapes.iter().map(|s| vec![s.clone()]).collect() };
+            // how many of the closed outlines on its layer lie round each one: an odd number = a hole
+            let polys: Vec<Vec<Pt>> = shapes.iter().map(|s| if s.contour.closed { flatten(&s.contour, 0.1) } else { Vec::new() }).collect();
+            let boxes: Vec<gburn_core::Rect> = polys.iter().map(|p| { let mut r = gburn_core::Rect::default(); p.iter().for_each(|q| r.add(*q)); r }).collect();
+            let round = |i: usize, j: usize| {
+                j != i && shapes[j].layer == shapes[i].layer && polys[j].len() > 2 && polys[i].first().is_some_and(|q| (boxes[j].x0..=boxes[j].x1).contains(&q.x) && (boxes[j].y0..=boxes[j].y1).contains(&q.y) && geom::point_in_poly(*q, polys[j].len(), |k| (polys[j][k].x, polys[j][k].y)))
             };
+            // (looked up once, and only when not all burn alike: a page of lettering has thousands of outlines)
+            let around: std::collections::HashMap<i32, Vec<i32>> =
+                if together && batches.len() > 1 { (0..shapes.len()).map(|i| (shapes[i].id, (0..shapes.len()).filter(|&j| round(i, j)).map(|j| shapes[j].id).collect())).collect() } else { Default::default() };
             let mut out = Vec::new();
-            for (cs, layer) in batches {
-                for &k in &dists {
-                    for c in vecops::offset_contours_with(&gburn_core::plan::orient_nested(&cs), k, corner) {
-                        out.push(d.add(c, layer));
+            for b in batches {
+                // a hole that burns otherwise than the part round it isn't in one batch with it: what lies equally deep goes
+                // together then (outlines that grow into each other still become one), holes the other way
+                let mut deep: Vec<(usize, Vec<Contour>)> = Vec::new();
+                for s in &b {
+                    let d = around.get(&s.id).map_or(0, Vec::len);
+                    match deep.iter_mut().find(|x| x.0 == d) {
+                        Some(x) => x.1.push(s.contour.clone()),
+                        None => deep.push((d, vec![s.contour.clone()])),
                     }
+                }
+                // nothing round any of them is missing here: one offset knows best
+                let mine: std::collections::HashSet<i32> = b.iter().map(|s| s.id).collect();
+                let whole = around.is_empty() || b.iter().all(|s| around[&s.id].iter().all(|j| mine.contains(j)));
+                for &k in &dists {
+                    let made: Vec<Contour> = if whole {
+                        let cs: Vec<Contour> = b.iter().map(|s| s.contour.clone()).collect();
+                        vecops::offset_contours_with(&gburn_core::plan::orient_nested(&cs), k, corner)
+                    } else {
+                        deep.iter().flat_map(|(d, cs)| vecops::offset_contours_with(&gburn_core::plan::orient_nested(cs), if d % 2 == 1 { -k } else { k }, corner)).collect()
+                    };
+                    out.extend(made.into_iter().map(|c| add_like(d, c, &b[0])));
                 }
             }
             if delete && !out.is_empty() {
@@ -7471,6 +7545,7 @@ impl App {
     /// not the .gburn or account design any more: Save asks where (it used to overwrite the last .gburn)
     fn unlink(&mut self) {
         self.leave_account();
+        self.import_report = None; // (the box was about the design that goes)
         self.job_shift = None;
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -7660,6 +7735,7 @@ impl App {
                     self.doc = d;
                     self.name = name.trim_end_matches(".gburn").to_string();
                     self.leave_account();
+                    self.import_report = None;
                     self.job_shift = None;
                     // not the file that was open before (restored work, an account design): Save asks where; an opened
                     // file is remembered by open_path
@@ -7732,7 +7808,15 @@ impl App {
                 let mut lines = note.split('\n').map(str::to_string);
                 let note = lines.next().unwrap_or_default();
                 let report: Vec<(String, String)> = lines.filter_map(|l| l.split_once('\t').map(|(a, b)| (a.to_string(), b.to_string()))).collect(); // "left out[\toff]"
-                self.import_report = (!report.is_empty()).then(|| (name.to_string(), report));
+                // (several files at once: the box shows what each of them left out)
+                match &mut self.import_report {
+                    Some((files, all)) if import && !report.is_empty() => {
+                        *files += &format!(", {name}");
+                        all.extend(report);
+                    }
+                    Some(_) if import => {}
+                    r => *r = (!report.is_empty()).then(|| (name.to_string(), report)),
+                }
                 let joined = if self.status.ends_with("; ") { std::mem::take(&mut self.status) } else { String::new() };
                 self.status = format!("{joined}Imported {n} shapes from {name}{}", if note.is_empty() { String::new() } else { format!(" ({note})") });
                 self.zoom_extents();
@@ -7832,6 +7916,7 @@ impl App {
             }
             return;
         }
+        let risk = self.review_risk || self.tab_feeds && self.laser.beam_outlives(std::iter::empty()); // ($32 may arrive while it is open)
         self.ensure_plan();
         let Some((_, plan, _, job)) = &self.plan else {
             self.show_review = false;
@@ -7846,7 +7931,7 @@ impl App {
             .map(|(i, l)| {
                 let what = format!(
                     "{} · {:.0} {su} · {:.0}%{}",
-                    mode_name(l.mode).split(" (").next().unwrap_or(""),
+                    job_mode(l).split(" (").next().unwrap_or(""),
                     l.speed * sf,
                     l.power,
                     if l.passes > 1 { format!(" · ×{}", l.passes) } else { String::new() }
@@ -7902,6 +7987,9 @@ impl App {
             for p in &problems {
                 ui.add_space(4.0);
                 ui.label(RichText::new(format!("⚠ {p}")).color(theme::warning()).size(12.0));
+            }
+            if risk {
+                self.tab_warning(ui);
             }
             ui.add_space(8.0);
             ui.horizontal(|ui| {
@@ -9281,7 +9369,7 @@ impl App {
             .iter()
             .enumerate()
             .filter(|(i, l)| l.output && plan.layer_seconds.get(*i).is_some_and(|t| *t > 0.0))
-            .map(|(i, l)| (canvas_col(l.color), format!("{} · {} · {}", l.name, mode_name(l.mode).split(" (").next().unwrap_or(""), fmt_time(plan.layer_seconds[i]))))
+            .map(|(i, l)| (canvas_col(l.color), format!("{} · {} · {}", l.name, job_mode(l).split(" (").next().unwrap_or(""), fmt_time(plan.layer_seconds[i]))))
             .collect();
         egui::Area::new(egui::Id::new("simlegend")).fixed_pos(self.view.left_top() + vec2(28.0, 26.0)).show(ctx, |ui| {
             egui::Frame::new().fill(theme::panel()).corner_radius(8).stroke(Stroke::new(1.0, theme::border())).inner_margin(egui::Margin::symmetric(10, 6)).show(ui, |ui| {
@@ -13946,9 +14034,7 @@ impl App {
                 }
                 if ui.add(widgets::Button::new(tr("Reverse"))).on_hover_text(tr("Swap the start and the direction of the cut")).clicked() {
                     self.edit(|d, _| {
-                        if let Some(s) = d.find_mut(id) {
-                            geom::reverse(&mut s.contour);
-                        }
+                        d.reverse(id);
                     });
                 }
             }
@@ -15761,9 +15847,13 @@ impl App {
             let (mut open, mut go) = (true, false);
             let ok = self.laser.is_gcode() && !matches!(self.laser.job_state(), Job::Running | Job::Paused);
             let (name, n) = (name.clone(), lines.len());
+            let risk = self.tab_feeds && self.laser.beam_outlives(lines.iter().map(String::as_str));
             widgets::Dialog::new(tr("Run a G-code File")).open(&mut open).modeless(self.dialog_at(), egui::Align2::RIGHT_TOP).width(320.0).show(ctx, |ui| {
                 ui.label(format!("{name} · {n} lines"));
                 ui.label(RichText::new(tr("Sent as it is: GBurn's start position and Start / End G-code don't apply.")).color(theme::text_dim()).size(11.0));
+                if risk {
+                    self.tab_warning(ui);
+                }
                 ui.add_space(6.0);
                 go = ui.add_enabled(ok, firer(tr("Start"))).clicked();
                 if !ok {
@@ -20734,6 +20824,10 @@ fn line_contour(pts: &[Pt], handles: &[Option<Pt>], closed: bool) -> Contour {
     b.c
 }
 
+/// how a layer of a job is called: the outline part of a filled one is a line
+fn job_mode(l: &gburn_core::Layer) -> &'static str {
+    mode_name(if l.edges == 2 { Mode::Line } else { l.mode })
+}
 fn mode_name(m: Mode) -> &'static str {
     tr(match m {
         Mode::Line => "Line (follow the outline)",
@@ -21054,7 +21148,7 @@ impl App {
                 (r.opts.bed, r.opts.home, r.move_speed) = (bed, home, rapid.clamp(10.0, 300.0));
                 r.opts.y_scale = ys; // frames on a rotary, as its jobs
             }
-            self.laser.swap = self.laser.is_gcode() && self.machine.swap_xy && !self.machine.rotary_a;
+            self.laser.swap = self.laser.is_gcode() && self.machine.swap_xy && !(self.machine.rotary && self.machine.rotary_a);
             self.laser.tick(t, dt);
             if std::mem::take(&mut self.laser.interrupted) {
                 self.frame_next = None; // the computer slept or the tab was hidden: no further lap by itself
@@ -23739,3 +23833,7 @@ mod review_1231b_tests;
 #[cfg(test)]
 #[path = "review_1231c_tests.rs"]
 mod review_1231c_tests;
+
+#[cfg(test)]
+#[path = "tab_tests.rs"]
+mod tab_tests;

@@ -2078,3 +2078,6 @@ Check speed, power and air of every layer before Start.	Prüfe vor dem Start Tem
 Not taken over	Nicht übernommen
 It would burn differently, so its Output is off until you have checked it.	Sie würde anders brennen, deshalb ist ihre Ausgabe aus, bis du sie geprüft hast.
 Switch on	Einschalten
+If this browser tab closes, the beam can stay on. Stay beside the laser.	Wenn sich dieser Browser-Tab schließt, kann der Strahl an bleiben. Bleiben Sie beim Laser.
+Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Sicherer: M4 dynamisch (Maschineneinstellungen und Ebenen) mit $32=1, oder die Desktop-App.
+Safer: the desktop app.	Sicherer: die Desktop-App.

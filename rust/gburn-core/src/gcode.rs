@@ -196,6 +196,8 @@ impl GcodeOptions {
     /// The `shift` that puts design point `a` on bed point `to`, a rotary's Y scale included.
     pub fn shift_onto(&self, a: Pt, to: Pt) -> Pt {
         let fy = |y: f64| self.mirror[1].map_or(y, |h| h - y);
+        // (on an A axis Y is a turn: where the head stands says nothing about it, the job begins at the chuck's own 0)
+        let to = if self.y_axis == 'A' { crate::pt(to.x, fy(0.0)) } else { to };
         let ys = if self.y_scale > 0.0 && self.y_axis == 'Y' { self.y_scale } else { 1.0 };
         crate::pt(to.x - a.x, fy(fy(to.y) / ys) - a.y)
     }
@@ -508,6 +510,8 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
         // with G92: back to where the head stood at the start (the origin point), then the machine's own coordinates
         g += &match o.origin {
             Some(p) => format!("G0 {}\n{unshift}", xy(p.x, p.y)),
+            // (a chuck back to its 0: the finish point's Y in degrees was turns of the object)
+            None if ya == 'A' => format!("G0 X{} A0\n", n(fx(o.finish.x))),
             None => format!("G0 {}\n", xy(o.finish.x, o.finish.y)),
         };
     } else if o.origin.is_some() && !m1 {

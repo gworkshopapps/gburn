@@ -364,6 +364,9 @@ pub struct Ruida {
     pub files: Vec<(u16, String)>,
     /// the job going out is a file for the controller's memory, not a run
     upload: bool,
+    /// the controller has all of the job: it answered a question sent after the last packet (over USB a written packet may
+    /// still wait in the port)
+    pub whole: bool,
     pub seen: bool,
     /// its transport is gone (a pulled cable, GBurn Link closed)
     pub lost: bool,
@@ -447,6 +450,7 @@ impl Ruida {
             move_speed: 100.0,
             files: Vec::new(),
             upload: false,
+            whole: false,
             seen: false,
             lost: false,
             answered: false,
@@ -577,6 +581,11 @@ impl Ruida {
         }
         self.phase = Phase::Idle;
     }
+    /// a file goes into the controller's memory (not a job)
+    #[cfg(any(target_arch = "wasm32", test))]
+    pub fn uploading(&self) -> bool {
+        self.upload && self.phase == Phase::Sending
+    }
     /// the computer slept during the upload
     pub fn pause_all(&mut self) {
         self.hold = true;
@@ -640,7 +649,7 @@ impl Ruida {
         self.acked = 0;
         self.queue.extend(packets);
         self.phase = Phase::Sending;
-        self.upload = false;
+        (self.upload, self.whole) = (false, false);
         self.error.clear();
         self.job_started = now;
         self.job_seconds = 0.0;
@@ -811,6 +820,7 @@ impl Ruida {
     fn on_reply(&mut self, mem: u16, v: i64, now: f64) {
         self.replies += 1;
         self.reply_due = None;
+        self.whole |= self.phase == Phase::Running;
         if ruida::MACHINE_SETTINGS.iter().any(|m| m.0 == mem) {
             self.settings.retain(|(a, _)| *a != mem);
             self.settings.push((mem, v));
@@ -820,6 +830,8 @@ impl Ruida {
             ruida::MEM_CURRENT_Y => (self.pos.1, self.pos_read[1]) = (v, true),
             ruida::MEM_MACHINE_STATUS => {
                 self.status = v;
+                // a cut-short job has run out: what runs later isn't GBurn's
+                self.whole |= self.phase == Phase::Failed && v & ruida::STATUS_JOB_RUNNING == 0;
                 if v & ruida::STATUS_JOB_RUNNING != 0 {
                     self.run_seen = Ok(());
                 }
@@ -870,6 +882,7 @@ impl Ruida {
         (self.ctrl_front, self.ctrl_next) = (0, 0);
         self.flight = None;
         if cut_short {
+            self.whole |= self.upload; // (a file for its memory: what it burns is something else)
             self.phase = Phase::Failed;
         }
     }

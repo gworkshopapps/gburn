@@ -980,7 +980,9 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
                     h
                 }
             };
-            let mut lines = if layer.fill_each {
+            let mut lines = if layer.edges == 2 {
+                Vec::new() // the fill is a layer of its own (`for_job`)
+            } else if layer.fill_each {
                 // part by part: each outermost outline with the holes inside it (a group, e.g. a word, as one part),
                 // its lines together, then the next part
                 let area = |p: &Vec<Pt>| signed_area(p).abs();
@@ -1021,7 +1023,7 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
             } else {
                 fill(&polys, angle)
             };
-            if layer.cross && !layer.fill_each {
+            if layer.cross && !layer.fill_each && layer.edges != 2 {
                 lines.extend(fill(&polys, angle + 90.0));
             }
             if layer.one_way {
@@ -1067,7 +1069,12 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
             }
             if layer.loops > 0 {
                 // the loops round the edge after the hatch, outermost first
-                let mut rings: Vec<Stroke> = (0..layer.loops.min(100))
+                let which = match layer.edges {
+                    1 => 1..layer.loops.min(100),
+                    2 => 0..1,
+                    _ => 0..layer.loops.min(100),
+                };
+                let mut rings: Vec<Stroke> = which
                     .flat_map(|k| if k == 0 { polys.iter().filter(|p| p.len() > 2).cloned().collect() } else { inset(&polys, -(k as f64) * gap) })
                     .map(|mut p| {
                         if p.first() != p.last() {
