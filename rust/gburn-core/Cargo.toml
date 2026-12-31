@@ -9,6 +9,8 @@ rust-version.workspace = true
 [dependencies]
 # Contour geometry, SVG / DXF / LBRN2 importers and the G-code reader (read-back checks)
 gcarve-core = { path = "../../../gcarve/rust/gcarve-core" }
+# even-odd union of outlines that cross (the same library and version gcarve-core offsets with)
+clipper2-rust = "1.2"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 # pictures for Image layers (pure Rust decoders, wasm-safe)

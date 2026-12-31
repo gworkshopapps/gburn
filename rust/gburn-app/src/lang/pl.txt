@@ -2086,3 +2086,27 @@ Interval	Odstęp
 From the current layer	Z bieżącej warstwy
 Forget these: the labels take the current layer's speed and power again	Zapomnij te wartości: etykiety znów biorą prędkość i moc bieżącej warstwy
 Kept from an earlier test, and stronger than the current layer: check it for this material.	Zachowane z wcześniejszego testu i mocniejsze niż bieżąca warstwa: sprawdź dla tego materiału.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	Zmieniono literę ręcznie: ten tekst to teraz zwykłe kontury, {} pozostają bez zmian (Cofnij przywraca tekst)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	Nie uruchomiono: laser wykonuje jeszcze wiersze sprzed tego, który odrzucił. Spróbuj ponownie, gdy się zatrzyma, albo najpierw naciśnij Stop
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	Nie uruchomiono: laser wykonuje jeszcze wiersze sprzed tego, który odrzucił. Naciśnij Start ponownie, gdy się zatrzyma, albo najpierw Stop
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Nie wyeksportowano: „Wypal tylko zaznaczone kształty” jest włączone i nic nie jest zaznaczone (karta Laser)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	Jeszcze nie: zmieniono ustawienie lasera, a on nie podał jeszcze nowych. Spróbuj ponownie za kilka sekund
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	Nie uruchomiono: zmieniono wartość pełnej mocy lasera ($30), a on nie podał jeszcze nowej. Spróbuj ponownie za kilka sekund; jeśli to nie minie, naciśnij Rozłącz i Połącz
+Speed and power can only be changed during a job on a GRBL laser	Prędkość i moc można zmieniać w trakcie zadania tylko w laserze GRBL
+Opened {} without {} shapes larger than a kilometer	Otwarto {} bez {} kształtów większych niż kilometr
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	Nie zapisano: {} zmieniono gdzie indziej od czasu otwarcia. Zapisz ponownie w ciągu 10 s, aby nadpisać, albo użyj Zapisz jako…
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	Nie zapisano: kształt ma punkty bez położenia (zbyt mocne zniekształcenie?). Cofnij ostatnie zmiany i zapisz ponownie
+The corners can't cross: drag this one back	Narożniki nie mogą się krzyżować: przeciągnij ten z powrotem
+The frame is still running: wait until it is done, or press Stop	Ramka jeszcze trwa: poczekaj, aż się skończy, albo naciśnij Stop
+The job is paused: this tab was about to close. Check the laser, then press Resume	Zadanie jest wstrzymane: ta karta miała zostać zamknięta. Sprawdź laser, potem naciśnij Wznów
+The laser was stopped: this tab was about to close	Laser został zatrzymany: ta karta miała zostać zamknięta
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	Laser od minuty nic nie zgłasza. Przy jednym bardzo długim cięciu to normalne; w przeciwnym razie sprawdź go teraz: czy jest włączony, czy kabel jest w porządku? Stop kończy zadanie w tym miejscu
+Job stopped, the laser refused a line: {}	Zadanie zatrzymane, laser odrzucił wiersz: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	Zadanie zatrzymane: laser odrzucił wiersz wysłany tuż przed Startem ({}). Naciśnij Start ponownie
+The Pause didn't reach the laser: it is still running. {}	Pauza nie dotarła do lasera: nadal pracuje. {}
+The Resume didn't reach the laser: it is still paused. {}	Wznowienie nie dotarło do lasera: nadal jest wstrzymany. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Wznowienie nie dotarło do K40: nadal wstrzymany. Naciśnij Wznów ponownie albo Stop
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) nie ma własnej szerokości impulsu: wypala z szerokością innej warstwy. Ustaw ją
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): Ruida wypala rampę pełną mocą warstwy aż do krawędzi. Ustaw Rampę na 0
+Press Burn frame again to burn it	Naciśnij Wypal ramkę ponownie, aby ją wypalić
+Not nested: what is locked leaves no room for the parts, so nothing was moved	Nie rozmieszczono: zablokowane elementy nie zostawiają miejsca na części, więc nic nie przesunięto

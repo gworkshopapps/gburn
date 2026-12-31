@@ -2086,3 +2086,27 @@ Interval	间隔
 From the current layer	取自当前图层
 Forget these: the labels take the current layer's speed and power again	忘掉这些设置：标签重新使用当前图层的速度和功率
 Kept from an earlier test, and stronger than the current layer: check it for this material.	沿用之前测试的设置，功率高于当前图层：请确认是否适合此材料。
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	您手动修改了一个字母：此文本现在是普通轮廓，其 {} 保持现状（撤销可恢复）
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	未开始：激光器仍在执行被拒绝那一行之前收到的指令。请等它停止后重试，或先按停止
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	未开始：激光器仍在执行被拒绝那一行之前收到的指令。请等它停止后再按开始，或先按停止
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	未导出：“只加工所选形状”已开启，但没有选中任何内容（激光选项卡）
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	暂时不行：激光器的一项设置已更改，尚未报告新值。请几秒后重试
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	未开始：激光器的满功率值（$30）已更改，尚未报告新值。请几秒后重试；若仍如此，请按断开再按连接
+Speed and power can only be changed during a job on a GRBL laser	只有 GRBL 激光器可以在加工过程中更改速度和功率
+Opened {} without {} shapes larger than a kilometer	已打开 {}，未包含 {} 个大于一公里的图形
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	未保存：{} 在您打开后已在别处被修改。10 秒内再次保存将覆盖它，或使用另存为…
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	未保存：某个图形含有没有位置的点（变形过度？）。请撤销最近的编辑，然后重新保存
+The corners can't cross: drag this one back	角点不能交叉：请把这个拖回去
+The frame is still running: wait until it is done, or press Stop	走框仍在进行：请等它完成，或按停止
+The job is paused: this tab was about to close. Check the laser, then press Resume	作业已暂停：此标签页刚才即将关闭。请检查激光器，然后按继续
+The laser was stopped: this tab was about to close	激光器已停止：此标签页刚才即将关闭
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	激光器已有一分钟没有任何回应。如果是一段很长的切割，这属正常；否则请立即查看：电源是否开着，连接线是否正常？按停止会在此结束作业
+Job stopped, the laser refused a line: {}	作业已停止，激光器拒绝了一行：{}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	作业已停止：激光器拒绝了开始前刚发送的一行（{}）。请再按开始
+The Pause didn't reach the laser: it is still running. {}	暂停未送达激光器：它仍在运行。{}
+The Resume didn't reach the laser: it is still paused. {}	继续未送达激光器：它仍处于暂停。{}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	继续未送达 K40：仍处于暂停。请再按继续，或按停止
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {}（{}）没有自己的脉宽：将以其他图层的脉宽加工。请设置一个
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {}（{}）：Ruida 会以图层满功率加工渐变直到边缘。请将渐变设为 0
+Press Burn frame again to burn it	再按一次烧刻边框即可加工
+Not nested: what is locked leaves no room for the parts, so nothing was moved	未排版：锁定的内容没有给零件留出位置，因此未移动任何内容

@@ -2086,3 +2086,27 @@ Interval	간격
 From the current layer	현재 레이어에서
 Forget these: the labels take the current layer's speed and power again	이 설정을 잊고 라벨이 다시 현재 레이어의 속도와 출력을 사용합니다
 Kept from an earlier test, and stronger than the current layer: check it for this material.	이전 테스트에서 가져온 설정이며 현재 레이어보다 강합니다. 이 재료에 맞는지 확인하세요.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	글자를 직접 수정했습니다: 이 텍스트는 이제 일반 윤곽선이며 {} 은(는) 그대로 유지됩니다(실행 취소로 복원)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	시작하지 않음: 레이저가 거부한 줄보다 먼저 받은 줄을 아직 처리하고 있습니다. 멈춘 뒤 다시 시도하거나 먼저 정지를 누르세요
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	시작하지 않음: 레이저가 거부한 줄보다 먼저 받은 줄을 아직 처리하고 있습니다. 멈춘 뒤 시작을 다시 누르거나 먼저 정지를 누르세요
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	내보내지 않음: “선택한 도형만 가공”이 켜져 있고 선택된 것이 없습니다(레이저 탭)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	아직 안 됨: 레이저 설정이 바뀌었고 새 값을 아직 알려주지 않았습니다. 몇 초 뒤 다시 시도하세요
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	시작하지 않음: 레이저의 최대 출력 값($30)이 바뀌었고 새 값을 아직 알려주지 않았습니다. 몇 초 뒤 다시 시도하고, 계속되면 연결 끊기와 연결을 누르세요
+Speed and power can only be changed during a job on a GRBL laser	작업 중 속도와 출력은 GRBL 레이저에서만 바꿀 수 있습니다
+Opened {} without {} shapes larger than a kilometer	{} 을(를) 열었습니다. 1000 m보다 큰 도형 {}개는 제외했습니다
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	저장하지 않음: {} 이(가) 연 뒤에 다른 곳에서 변경되었습니다. 덮어쓰려면 10초 안에 다시 저장하거나 다른 이름으로 저장…을 사용하세요
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	저장하지 않음: 위치가 없는 점이 있는 도형이 있습니다(너무 심한 변형?). 마지막 편집을 실행 취소한 뒤 다시 저장하세요
+The corners can't cross: drag this one back	모서리는 서로 교차할 수 없습니다: 이 모서리를 되돌리세요
+The frame is still running: wait until it is done, or press Stop	프레임이 아직 실행 중입니다: 끝날 때까지 기다리거나 정지를 누르세요
+The job is paused: this tab was about to close. Check the laser, then press Resume	작업이 일시 정지되었습니다: 이 탭이 닫히려고 했습니다. 레이저를 확인한 뒤 재개를 누르세요
+The laser was stopped: this tab was about to close	레이저를 정지했습니다: 이 탭이 닫히려고 했습니다
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	레이저가 1분 동안 아무 응답이 없습니다. 아주 긴 절단 한 번이라면 정상입니다. 아니면 지금 가서 확인하세요: 전원이 켜져 있나요, 케이블은 괜찮나요? 정지를 누르면 작업이 여기서 끝납니다
+Job stopped, the laser refused a line: {}	작업이 중지되었습니다. 레이저가 줄을 거부했습니다: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	작업이 중지되었습니다: 시작 직전에 보낸 줄을 레이저가 거부했습니다({}). 시작을 다시 누르세요
+The Pause didn't reach the laser: it is still running. {}	일시 정지가 레이저에 전달되지 않았습니다: 아직 실행 중입니다. {}
+The Resume didn't reach the laser: it is still paused. {}	재개가 레이저에 전달되지 않았습니다: 아직 일시 정지 상태입니다. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	재개가 K40에 전달되지 않았습니다: 아직 일시 정지 상태입니다. 재개를 다시 누르거나 정지를 누르세요
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) 에 자체 펄스 폭이 없습니다: 다른 레이어의 값으로 가공됩니다. 값을 설정하세요
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): Ruida는 램프를 가장자리까지 레이어의 최대 출력으로 가공합니다. 램프를 0으로 설정하세요
+Press Burn frame again to burn it	가공하려면 프레임 굽기을 다시 누르세요
+Not nested: what is locked leaves no room for the parts, so nothing was moved	네스팅하지 않음: 잠긴 항목 때문에 부품을 놓을 자리가 없어 아무것도 이동하지 않았습니다

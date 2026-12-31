@@ -528,3 +528,55 @@ fn a_stop_after_a_galvo_failure_leaves_the_source_armed_when_one_answer_is_lost(
     g.stop();
     assert_eq!(pins.lock().unwrap().0, [0, 0], "[beam pin, source] after two presses of Stop ({})", g.error);
 }
+
+/// Pause, then Stop. The tab stalls for a while right after it: the laser's answer lies
+/// there, but the wait counted the stall and gave up before it was read. A board that starts anew takes two seconds.
+#[test]
+fn a_stop_after_a_pause_is_confirmed_through_a_stalled_frame_and_by_a_slow_board() {
+    for (what, stall, quiet, sure) in [("a stalled tab", 4.0, 0.0, true), ("a slow board", 0.0, 2.0, true), ("a dead board", 0.0, 60.0, false)] {
+        let lis = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut l = Laser::default();
+        l.connect_tcp(&lis.local_addr().unwrap().to_string()).unwrap();
+        let mut c = lis.accept().unwrap().0;
+        c.set_nonblocking(true).unwrap();
+        let (mut t, alarm) = (0.0, std::cell::Cell::new(false));
+        let mut turn = |l: &mut Laser, dt: f64| {
+            t += dt;
+            l.tick(t, dt);
+            l.settle();
+            alarm.set(alarm.get() || l.alert.as_deref() == Some(crate::laser::STOP_UNSURE)); // (also for a moment only)
+        };
+        let say = |l: &Laser, c: &mut std::net::TcpStream, s: &str| {
+            let _ = l;
+            c.write_all(s.as_bytes()).unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        };
+        turn(&mut l, 0.05);
+        say(&l, &mut c, "Grbl 1.1h ['$' for help]\r\n<Idle|MPos:0.000,0.000,0.000|FS:0,0>\r\n$30=1000\r\n$32=1\r\nok\r\n");
+        (0..4).for_each(|_| turn(&mut l, 0.05));
+        l.start(&(0..500).map(|i| format!("G1X{i}S500")).collect::<Vec<_>>(), 0.2);
+        (0..4).for_each(|_| turn(&mut l, 0.05));
+        l.pause();
+        say(&l, &mut c, "<Hold:0|MPos:5.000,0.000,0.000|FS:0,0>\r\n");
+        (0..10).for_each(|_| turn(&mut l, 0.05));
+        assert_eq!((l.job_state(), l.status.state.as_str()), (Job::Paused, "Hold:0"), "{what}");
+        let mut b = [0; 65536];
+        while let Ok(1..) = c.read(&mut b) {}
+        l.alert = None;
+        l.stop_checked();
+        turn(&mut l, 0.02);
+        let n = c.read(&mut b).unwrap_or(0);
+        assert!(b[..n].contains(&0x18), "{what}: the reset went out");
+        for _ in 0..(quiet / 0.05) as usize {
+            turn(&mut l, 0.05);
+        }
+        if quiet < 10.0 {
+            say(&l, &mut c, "\r\nGrbl 1.1h ['$' for help]\r\n<Idle|MPos:5.000,0.000,0.000|FS:0,0>\r\n");
+        }
+        if stall > 0.0 {
+            turn(&mut l, stall);
+        }
+        (0..6).for_each(|_| turn(&mut l, 0.05));
+        assert_eq!(alarm.get(), !sure, "{what}: {:?}", l.alert);
+    }
+}

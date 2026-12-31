@@ -2086,3 +2086,27 @@ Interval	Khoảng cách
 From the current layer	Từ lớp hiện tại
 Forget these: the labels take the current layer's speed and power again	Quên các giá trị này: nhãn lại dùng tốc độ và công suất của lớp hiện tại
 Kept from an earlier test, and stronger than the current layer: check it for this material.	Giữ lại từ lần thử trước và mạnh hơn lớp hiện tại: hãy kiểm tra cho vật liệu này.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	Bạn đã sửa một chữ cái bằng tay: văn bản này giờ chỉ là đường viền, {} giữ nguyên như hiện tại (Hoàn tác sẽ khôi phục)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	Chưa bắt đầu: laser vẫn đang chạy các dòng nhận trước dòng bị từ chối. Thử lại khi máy đứng yên, hoặc nhấn Dừng trước
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	Chưa bắt đầu: laser vẫn đang chạy các dòng nhận trước dòng bị từ chối. Nhấn Bắt đầu lại khi máy đứng yên, hoặc nhấn Dừng trước
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Chưa xuất: “Chỉ đốt các hình đã chọn” đang bật và chưa chọn gì (thẻ Laser)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	Chưa được: một cài đặt của laser đã thay đổi và máy chưa báo giá trị mới. Thử lại sau vài giây
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	Chưa bắt đầu: giá trị công suất tối đa của laser ($30) đã thay đổi và máy chưa báo giá trị mới. Thử lại sau vài giây; nếu vẫn vậy, nhấn Ngắt kết nối rồi Kết nối
+Speed and power can only be changed during a job on a GRBL laser	Chỉ có thể đổi tốc độ và công suất trong khi chạy trên laser GRBL
+Opened {} without {} shapes larger than a kilometer	Đã mở {}, bỏ {} hình lớn hơn một kilômét
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	Chưa lưu: {} đã bị thay đổi ở nơi khác từ khi bạn mở. Lưu lại trong 10 giây để ghi đè, hoặc dùng Lưu thành…
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	Chưa lưu: một hình có điểm không có vị trí (uốn quá mức?). Hoàn tác các chỉnh sửa cuối rồi lưu lại
+The corners can't cross: drag this one back	Các góc không được cắt nhau: kéo góc này trở lại
+The frame is still running: wait until it is done, or press Stop	Khung vẫn đang chạy: đợi cho xong hoặc nhấn Dừng
+The job is paused: this tab was about to close. Check the laser, then press Resume	Công việc đang tạm dừng: thẻ này sắp bị đóng. Kiểm tra laser rồi nhấn Tiếp tục
+The laser was stopped: this tab was about to close	Laser đã dừng: thẻ này sắp bị đóng
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	Laser không báo gì trong một phút. Với một đường cắt rất dài thì bình thường; nếu không, hãy đến xem ngay: máy có bật không, cáp có ổn không? Dừng sẽ kết thúc công việc tại đây
+Job stopped, the laser refused a line: {}	Công việc đã dừng, laser từ chối một dòng: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	Công việc đã dừng: laser từ chối một dòng gửi ngay trước khi Bắt đầu ({}). Nhấn Bắt đầu lại
+The Pause didn't reach the laser: it is still running. {}	Lệnh tạm dừng không tới được laser: máy vẫn đang chạy. {}
+The Resume didn't reach the laser: it is still paused. {}	Lệnh tiếp tục không tới được laser: máy vẫn đang tạm dừng. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Lệnh tiếp tục không tới được K40: vẫn đang tạm dừng. Nhấn Tiếp tục lại, hoặc Dừng
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) không có độ rộng xung riêng: nó khắc bằng độ rộng của lớp khác. Hãy đặt một giá trị
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): Ruida khắc đoạn dốc ở toàn bộ công suất của lớp tới tận mép. Đặt Dốc dần về 0
+Press Burn frame again to burn it	Nhấn Khắc khung lần nữa để khắc
+Not nested: what is locked leaves no room for the parts, so nothing was moved	Chưa xếp: phần bị khóa không còn chỗ cho các chi tiết nên không có gì được di chuyển

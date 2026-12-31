@@ -248,7 +248,7 @@ fn a_picture_wider_than_a_texture_is_drawn() {
     assert!(w.a.textures.contains_key(&id) && w.a.pic_preview.is_some());
 }
 
-/// #546: every picture came in 100 mm wide, whatever its file said
+/// every picture came in 100 mm wide, whatever its file said
 #[test]
 fn a_picture_comes_in_at_the_size_in_its_file() {
     // 300 DPI in the file: a pHYs chunk (11811 px a metre) after the header, with its checksum

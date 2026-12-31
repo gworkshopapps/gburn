@@ -202,10 +202,15 @@ pub fn plan(doc: &Document, m: Machine) -> Plan {
         let part = fill_parts(doc);
         let mut units: Vec<(Vec<i32>, crate::Rect)> = Vec::new();
         let mut of_group: std::collections::HashMap<i32, usize> = std::collections::HashMap::new();
+        // a lone shape is on several layers of the job when it has a power of its own (its fill, its outline): the same
+        // outline in the same place is one unit
+        let mut same: std::collections::HashMap<[u64; 4], usize> = std::collections::HashMap::new();
         for (i, s) in doc.shapes.iter().enumerate() {
             // (a lone shape's key: below 0, where no group is)
             let r = &doc.shapes[part[i]];
-            let g = Some(doc.root_group(r.group)).filter(|g| *g != 0).unwrap_or(-1 - part[i] as i32);
+            let b = bounds(&r.contour);
+            let lone = || -1 - *same.entry([b.x0, b.y0, b.x1, b.y1].map(f64::to_bits)).or_insert(part[i]) as i32;
+            let g = Some(doc.root_group(r.group)).filter(|g| *g != 0).unwrap_or_else(lone);
             match of_group.get(&g) {
                 Some(&u) => {
                     units[u].0.push(s.id);
@@ -536,16 +541,28 @@ fn order(strokes: &mut Vec<Stroke>, m: &Machine, start: Pt) {
         // reversed: picks are taken from the end
         rest.sort_by(|a, b| place(b).partial_cmp(&place(a)).unwrap_or(std::cmp::Ordering::Equal));
     }
+    // each stroke's two ends with the point after each, side by side: every pick looks through all of them (a sheet of
+    // thousands of holes spent its time fetching the strokes themselves)
+    let mut ends: Vec<[(Pt, Pt); 2]> = rest
+        .iter()
+        .map(|s| {
+            let n = s.pts.len();
+            [(s.pts[0], s.pts[1.min(n - 1)]), (s.pts[n - 1], s.pts[n.saturating_sub(2)])]
+        })
+        .collect();
+    let mut keys: Vec<f64> = if m.sweep > 0 { rest.iter().map(key).collect() } else { Vec::new() };
     while !rest.is_empty() {
-        let band = if m.sweep > 0 && !big { rest.iter().map(key).fold(f64::INFINITY, f64::min) + 3.0 } else { f64::INFINITY };
+        let band = if m.sweep > 0 && !big { keys.iter().copied().fold(f64::INFINITY, f64::min) + 3.0 } else { f64::INFINITY };
         let mut best = (f64::INFINITY, 0, false);
         let first = if big { rest.len().saturating_sub(WINDOW) } else { 0 };
-        for (i, s) in rest.iter().enumerate().skip(first) {
-            if m.sweep > 0 && key(s) > band {
+        for (i, e) in ends.iter().enumerate().skip(first) {
+            if m.sweep > 0 && keys[i] > band {
                 continue;
             }
-            let n = s.pts.len();
-            for (rev, from, next) in [(false, s.pts[0], s.pts[1.min(n - 1)]), (true, s.pts[n - 1], s.pts[n.saturating_sub(2)])] {
+            for (rev, (from, next)) in [(false, e[0]), (true, e[1])] {
+                if rev && rest[i].keep_start {
+                    continue; // it has a start and a direction of its own
+                }
                 let mut c = dist(at, from);
                 if m.fewer_turns {
                     // up to half as far again for turning right round
@@ -559,6 +576,10 @@ fn order(strokes: &mut Vec<Stroke>, m: &Machine, start: Pt) {
             }
         }
         let mut s = rest.swap_remove(best.1);
+        ends.swap_remove(best.1);
+        if m.sweep > 0 {
+            keys.swap_remove(best.1);
+        }
         if best.2 {
             s.pts.reverse();
         }
@@ -786,22 +807,45 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
                 if !c.closed || p.len() < 3 {
                     continue;
                 }
-                let Some((i, d2)) = starts.iter().flat_map(|s| p.iter().enumerate().map(move |(i, q)| (i, dist(*s, *q)))).min_by(|a, b| a.1.partial_cmp(&b.1).unwrap()) else { continue };
+                if starts.is_empty() {
+                    continue;
+                }
+                if p.first() == p.last() {
+                    p.pop();
+                }
+                let n = p.len();
+                // the outline's point nearest a start point, on a side as well as at a corner: (distance, side, point)
+                let on = |s: &Pt, i: usize| {
+                    let (a, b) = (p[i], p[(i + 1) % n]);
+                    let (dx, dy) = (b.x - a.x, b.y - a.y);
+                    let u = (((s.x - a.x) * dx + (s.y - a.y) * dy) / (dx * dx + dy * dy).max(1e-18)).clamp(0.0, 1.0);
+                    let q = pt(a.x + dx * u, a.y + dy * u);
+                    (dist(*s, q), i, q)
+                };
+                let Some((d2, i, q)) = starts.iter().flat_map(|s| (0..n).map(move |i| (s, i))).map(|(s, i)| on(s, i)).min_by(|a, b| a.0.total_cmp(&b.0)) else { continue };
                 if d2 <= layer.kerf.abs() + 0.5 {
-                    if p.first() == p.last() {
-                        p.pop();
-                    }
-                    let n = p.len();
-                    p.rotate_left(i % n);
+                    // (a corner right beside it is meant)
+                    let first = if dist(p[i], q) < 0.25 {
+                        i
+                    } else if dist(p[(i + 1) % n], q) < 0.25 {
+                        (i + 1) % n
+                    } else {
+                        p.insert(i + 1, q);
+                        i + 1
+                    };
+                    p.rotate_left(first);
                     fixed[k] = true;
                 }
+                p.push(p[0]); // closed as it was: which outline is the larger one is told by its area
             }
             // how many closed outlines each one sits inside (odd = a hole)
             let nest: Vec<usize> = if (layer.inner_first && m.optimize) || layer.tabs_skip_inner {
+                let boxes: Vec<crate::Rect> = cut.iter().map(bounds).collect();
+                let near = |p: Pt, b: &crate::Rect| p.x >= b.x0 && p.x <= b.x1 && p.y >= b.y0 && p.y <= b.y1;
                 polys
                     .iter()
                     .enumerate()
-                    .map(|(i, p)| round(p[0]) + polys.iter().enumerate().filter(|(j, q)| *j != i && cut[*j].closed && q.len() > 2 && within(p[0], q)).count())
+                    .map(|(i, p)| round(p[0]) + polys.iter().enumerate().filter(|(j, q)| *j != i && cut[*j].closed && q.len() > 2 && near(p[0], &boxes[*j]) && within(p[0], q)).count())
                     .collect()
             } else {
                 vec![0; polys.len()]
@@ -824,13 +868,22 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
                         }
                         // hand-placed tabs on this loop (within the kerf + 0.5 mm of it), else the layer's even ones
                         let mine = if c.closed { tab_centres(&p, &tab_pts, layer.kerf.abs() + 0.5) } else { Vec::new() };
+                        let even = c.closed && layer.tabs > 0 && !(layer.tabs_skip_inner && nd % 2 == 1);
+                        // the pieces between tabs keep the loop's direction (anticlockwise unless the layer says clockwise)
+                        let turned = c.closed && (!mine.is_empty() || even) && (layer.direction > 0 || layer.lead_in > 0.0 || layer.lead_out > 0.0);
+                        let mut mine = mine;
+                        if turned && (signed_area(&p) > 0.0) == (layer.direction == 1) {
+                            p.reverse();
+                            mine = tab_centres(&p, &tab_pts, layer.kerf.abs() + 0.5);
+                        }
                         let pieces = if !mine.is_empty() {
                             tabs_at(&p, &mine, layer.tab_len)
-                        } else if c.closed && layer.tabs > 0 && !(layer.tabs_skip_inner && nd % 2 == 1) {
+                        } else if even {
                             with_tabs(&p, layer.tabs as usize, layer.tab_len)
                         } else {
                             vec![p]
                         };
+                        let keep = &(*keep || turned && pieces[0].first() != pieces[0].last()); // (one tab leaves one open piece)
                         if layer.dot_ms > 0.0 {
                             pieces.into_iter().flat_map(|p| points_along(&p, layer.dot_mm)).map(|q| Stroke::dot(q, li, layer.dot_ms)).collect::<Vec<_>>()
                         } else if layer.perf_cut > 0.0 && layer.perf_skip > 0.0 {
@@ -849,12 +902,16 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
                 // closed loops: direction, then the overcut and the lead-in (after ordering, so they stay put);
                 // the waste is outside a part (even depth) and inside a hole (odd depth)
                 if layer.direction > 0 || layer.lead_in > 0.0 || layer.overcut > 0.0 || layer.lead_out > 0.0 {
-                    for st in group.iter_mut().filter(|s| s.dwell_ms <= 0.0 && s.pts.len() > 3 && s.pts.first() == s.pts.last()) {
+                    let whole = |s: &Stroke| s.pts.len() > 3 && s.pts.first() == s.pts.last();
+                    // a piece between two tabs: open, its direction set above
+                    let piece = |s: &Stroke| s.keep_start && s.pts.len() > 1 && s.pts.first() != s.pts.last();
+                    for st in group.iter_mut().filter(|s| s.dwell_ms <= 0.0 && (whole(s) || piece(s))) {
+                        let open = !whole(st);
                         let ccw = signed_area(&st.pts) > 0.0;
-                        if layer.direction == 1 && ccw || layer.direction == 2 && !ccw {
+                        if !open && (layer.direction == 1 && ccw || layer.direction == 2 && !ccw) {
                             st.pts.reverse();
                         }
-                        let ccw = signed_area(&st.pts) > 0.0;
+                        let ccw = if open { layer.direction != 1 } else { signed_area(&st.pts) > 0.0 };
                         // the lead-in leaves along the bisector of the two edges at the start (a corner start then
                         // points diagonally into the waste instead of along the next edge)
                         let n = st.pts.len();
@@ -862,7 +919,8 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
                             let l = dist(a, b).max(1e-9);
                             pt(-(b.y - a.y) / l, (b.x - a.x) / l)
                         };
-                        let (n1, n2) = (left_of(st.pts[n - 2], st.pts[0]), left_of(st.pts[0], st.pts[1]));
+                        let n2 = left_of(st.pts[0], st.pts[1]);
+                        let n1 = if open { n2 } else { left_of(st.pts[n - 2], st.pts[0]) };
                         let bis = pt(n1.x + n2.x, n1.y + n2.y);
                         let bl = (bis.x * bis.x + bis.y * bis.y).sqrt();
                         let left = if bl > 1e-6 { pt(bis.x / bl, bis.y / bl) } else { n2 };
@@ -870,13 +928,14 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
                         let hole = if layer.inner_first && m.optimize {
                             d % 2 == 1
                         } else {
-                            let own = signed_area(&st.pts).abs() * (1.0 + 1e-6);
+                            // (a piece: the loop it is part of, so that one doesn't count)
+                            let own = if open { polys.iter().zip(&cut).filter(|(q, c)| c.closed && q.len() > 2 && edges(q).any(|(a, b)| crate::geom::dist_to_segment(st.pts[0], a, b) < 1e-3)).map(|(q, _)| signed_area(q).abs()).fold(0.0, f64::max) } else { signed_area(&st.pts).abs() } * (1.0 + 1e-6);
                             let larger = |(q, c): &(&Vec<Pt>, &Contour)| c.closed && q.len() > 2 && signed_area(q).abs() > own && within(st.pts[0], q);
                             (polys.iter().zip(&cut).filter(larger).count() + round(st.pts[0])) % 2 == 1
                         };
                         let into_waste = if hole != ccw { -1.0 } else { 1.0 };
                         let start = st.pts[0];
-                        if layer.overcut > 0.0 {
+                        if layer.overcut > 0.0 && !open {
                             let extra = path_prefix(&st.pts, layer.overcut);
                             st.pts.extend(extra.into_iter().skip(1));
                         }
@@ -936,7 +995,7 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
         Mode::Offset => {
             // concentric insets: offset the layer's shapes inward by the interval until nothing is left
             let mut rings: Vec<Contour> = shapes.iter().filter(|s| s.contour.closed).map(|s| s.contour.clone()).collect();
-            rings = orient_nested(&rings);
+            rings = orient_filled(&rings);
             let mut out: Vec<Stroke> = Vec::new();
             let step = layer.interval.max(0.01);
             let mut depth = 0;
@@ -960,7 +1019,7 @@ fn layer_strokes(shapes: &[&crate::Shape], others: &[&Closed], li: usize, layer:
             // outlines grown (> 0) or shrunk (< 0) as one set, so holes widen as parts shrink
             let inset = |p: &[Vec<Pt>], d: f64| -> Vec<Vec<Pt>> {
                 let cs: Vec<Contour> = p.iter().filter(|p| p.len() > 2).map(|p| geom::make_polyline(p, true)).collect();
-                gcarve_core::vecops::offset_contours(&orient_nested(&cs), d, true).iter().map(|c| flatten(c, TOL)).collect()
+                gcarve_core::vecops::offset_contours(&orient_filled(&cs), d, true).iter().map(|c| flatten(c, TOL)).collect()
             };
             let gap = layer.loop_gap.max(0.01);
             let shrink = layer.hatch_inset.max(0.0) + layer.loops as f64 * gap;
@@ -1142,9 +1201,9 @@ pub fn kerf_offset(cs: &[Contour], d: f64) -> Vec<Contour> {
         })
         .collect();
     let mut parts: Vec<Vec<Contour>> = vec![Vec::new(); cs.len()];
-    for (i, (_, p, area)) in polys.iter().enumerate() {
+    for (i, (me, p, area)) in polys.iter().enumerate() {
         let Some(&q) = p.first() else { continue };
-        let round = |(j, (b, o, a)): &(usize, &(crate::Rect, Vec<Pt>, f64))| *j != i && *a > area * (1.0 + 1e-6) && q.x >= b.x0 && q.x <= b.x1 && q.y >= b.y0 && q.y <= b.y1 && o.len() > 2 && within(q, o);
+        let round = |(j, (b, o, a)): &(usize, &(crate::Rect, Vec<Pt>, f64))| *j != i && *a > area * (1.0 + 1e-6) && holds(b, me) && o.len() > 2 && within(q, o) && !crosses((p, me), (o, b));
         let outer: Vec<(usize, f64)> = polys.iter().enumerate().filter(round).map(|(j, o)| (j, o.2)).collect();
         let part = if outer.len() % 2 == 1 { outer.iter().min_by(|a, b| a.1.total_cmp(&b.1)).map_or(i, |o| o.0) } else { i };
         parts[part].push(cs[i].clone());
@@ -1152,26 +1211,88 @@ pub fn kerf_offset(cs: &[Contour], d: f64) -> Vec<Contour> {
     parts.iter().filter(|p| !p.is_empty()).flat_map(|p| gcarve_core::vecops::offset_contours(&orient_nested(p), d, true)).collect()
 }
 
+/// do two edges cut through each other (touching isn't crossing)?
+fn cut((a, b): (Pt, Pt), (c, d): (Pt, Pt)) -> bool {
+    let side = |p: Pt, q: Pt, r: Pt| (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    side(a, b, c) * side(a, b, d) < 0.0 && side(c, d, a) * side(c, d, b) < 0.0
+}
+/// a closed outline as points, with its box
+fn edges(p: &[Pt]) -> impl Iterator<Item = (Pt, Pt)> + '_ {
+    (0..p.len()).map(|k| (p[k], p[(k + 1) % p.len()]))
+}
+fn crosses((p, a): (&[Pt], &crate::Rect), (q, b): (&[Pt], &crate::Rect)) -> bool {
+    let (x0, y0, x1, y1) = (a.x0.max(b.x0), a.y0.max(b.y0), a.x1.min(b.x1), a.y1.min(b.y1));
+    if x0 > x1 || y0 > y1 {
+        return false;
+    }
+    let near = |v: &[Pt]| edges(v).filter(|(s, e)| s.x.min(e.x) <= x1 && s.x.max(e.x) >= x0 && s.y.min(e.y) <= y1 && s.y.max(e.y) >= y0).collect::<Vec<_>>();
+    let (p, q) = (near(p), near(q));
+    p.iter().any(|e| q.iter().any(|f| cut(*e, *f)))
+}
+/// (also where it runs through one of its own points a second time: an eight drawn point by point does)
+fn crosses_itself(p: &[Pt]) -> bool {
+    let p = if p.len() > 1 && p.first() == p.last() { &p[1..] } else { p };
+    let mut at: Vec<(i64, i64)> = p.iter().map(|q| ((q.x * 1e4).round() as i64, (q.y * 1e4).round() as i64)).collect();
+    at.dedup();
+    let n = at.len();
+    at.sort_unstable();
+    at.dedup();
+    if at.len() < n {
+        // touching isn't crossing: then a fill sees the same area
+        let own = signed_area(p).abs();
+        return (even_odd(std::iter::once(p)).iter().map(|c| signed_area(&flatten(c, TOL))).sum::<f64>().abs() - own).abs() > 1e-3 * own.max(1.0);
+    }
+    let mut e: Vec<(Pt, Pt)> = edges(p).map(|(a, b)| if a.x <= b.x { (a, b) } else { (b, a) }).collect();
+    e.sort_by(|a, b| a.0.x.total_cmp(&b.0.x));
+    (0..e.len()).any(|i| e[i + 1..].iter().take_while(|f| f.0.x < e[i].1.x).any(|f| cut(e[i], *f)))
+}
+/// what a fill burns of closed outlines, as outlines that don't cross: parts one way round, their holes the other
+fn even_odd<'a>(polys: impl Iterator<Item = &'a [Pt]>) -> Vec<Contour> {
+    use clipper2_rust::{union_subjects_d, FillRule, PathsD, PointD};
+    let p: PathsD = polys.map(|p| p.iter().map(|q| PointD::new(q.x, q.y)).collect()).collect();
+    union_subjects_d(&p, FillRule::EvenOdd, 5).iter().filter(|p| p.len() > 2).map(|p| geom::make_polyline(&p.iter().map(|q| pt(q.x, q.y)).collect::<Vec<_>>(), true)).collect()
+}
+
 /// Closed contours turned so an offset grows parts and shrinks their holes: anticlockwise when inside an even number of
 /// the others (a part), clockwise when inside an odd number (a hole, the hole's island again anticlockwise…). Open
 /// contours are left. (gcarve's `same_direction` turns everything one way, which makes a hole more solid: an offset
-/// then swallows it.)
+/// then swallows it.) One that crosses itself has no one direction: it goes in the pieces a fill makes of it. Inside is
+/// all inside: of two that overlap neither is the other's hole.
 pub fn orient_nested(cs: &[Contour]) -> Vec<Contour> {
-    let polys: Vec<Vec<Pt>> = cs.iter().map(|c| flatten(c, TOL)).collect();
-    cs.iter()
-        .enumerate()
-        .map(|(i, c)| {
-            let mut c = c.clone();
-            if c.closed && polys[i].len() > 2 {
-                let q = polys[i][0];
-                let depth = (0..cs.len()).filter(|&j| j != i && cs[j].closed && polys[j].len() > 2 && geom::point_in_poly(q, polys[j].len(), |k| (polys[j][k].x, polys[j][k].y))).count();
-                if (signed_area(&polys[i]) > 0.0) != (depth % 2 == 0) {
-                    geom::reverse(&mut c);
-                }
+    let mut all: Vec<(Contour, Vec<Pt>, crate::Rect)> = Vec::with_capacity(cs.len());
+    for c in cs {
+        let p = flatten(c, TOL);
+        if c.closed && p.len() > 3 && crosses_itself(&p) {
+            all.extend(even_odd(std::iter::once(&p[..])).into_iter().map(|c| (c.clone(), flatten(&c, TOL), bounds(&c))));
+        } else {
+            all.push((c.clone(), p, bounds(c)));
+        }
+    }
+    let depth = |i: usize| {
+        let (_, p, b) = &all[i];
+        let round = |(j, (c, q, r)): &(usize, &(Contour, Vec<Pt>, crate::Rect))| *j != i && c.closed && q.len() > 2 && holds(r, b) && within(p[0], q) && !crosses((p, b), (q, r));
+        all.iter().enumerate().filter(round).count()
+    };
+    let turn: Vec<bool> = (0..all.len()).map(|i| all[i].0.closed && all[i].1.len() > 2 && (signed_area(&all[i].1) > 0.0) != (depth(i) % 2 == 0)).collect();
+    all.into_iter()
+        .zip(turn)
+        .map(|((mut c, ..), turn)| {
+            if turn {
+                geom::reverse(&mut c);
             }
             c
         })
         .collect()
+}
+/// box `r` round box `b`
+fn holds(r: &crate::Rect, b: &crate::Rect) -> bool {
+    r.x0 <= b.x0 + 1e-6 && r.y0 <= b.y0 + 1e-6 && r.x1 >= b.x1 - 1e-6 && r.y1 >= b.y1 - 1e-6
+}
+/// `orient_nested` for what a fill fills: where outlines overlap, the overlap is empty, as the hatch leaves it. What has
+/// no area is left out (an offset draws a ring round it).
+fn orient_filled(cs: &[Contour]) -> Vec<Contour> {
+    let polys: Vec<Vec<Pt>> = cs.iter().filter(|c| c.closed).map(|c| flatten(c, TOL)).filter(|p| p.len() > 2).collect();
+    even_odd(polys.iter().map(|p| &p[..])).into_iter().chain(cs.iter().filter(|c| !c.closed).cloned()).collect()
 }
 
 /// The plan drawn as a picture (PNG): white, the burnt moves dark by their power share, `px_per_mm` (≤ 4000 px a
@@ -1683,12 +1804,14 @@ pub fn flood(spans: Vec<Vec<Pt>>, step: f64, angle: f64) -> Vec<Vec<Pt>> {
     let (s, c) = angle.sin_cos();
     let to = |p: Pt| pt(c * p.x + s * p.y, -s * p.x + c * p.y);
     // scan space: (row, x lo, x hi, the span)
+    // (rows counted from the lowest one: from 0 they could lie on exact halves, rounded this way and that)
+    let y0 = spans.iter().flatten().map(|p| to(*p).y).fold(f64::MAX, f64::min);
     let mut rows: Vec<(i64, f64, f64, Vec<Pt>)> = spans
         .into_iter()
         .filter(|v| v.len() == 2)
         .map(|v| {
             let (a, b) = (to(v[0]), to(v[1]));
-            ((a.y / step).round() as i64, a.x.min(b.x), a.x.max(b.x), v)
+            (((a.y - y0) / step).round() as i64, a.x.min(b.x), a.x.max(b.x), v)
         })
         .collect();
     rows.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));

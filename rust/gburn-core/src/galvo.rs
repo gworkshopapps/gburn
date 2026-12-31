@@ -206,10 +206,12 @@ impl LensFix {
     }
     /// the design point a corrected one came from (the mirrors' position back to the design), by iteration
     pub fn unapply(&self, x: f64, y: f64, half: f64) -> (f64, f64) {
-        let (mut ux, mut uy) = (x, y);
+        // (steps by the scale's own size: past 2.2 they overshot further each time)
+        let k = self.scale.map(|s| if s.abs() > 1e-6 { 1.0 / s } else { 1.0 });
+        let (mut ux, mut uy) = (x * k[0], y * k[1]);
         for _ in 0..40 {
             let (ax, ay) = self.apply(ux, uy, half);
-            (ux, uy) = (ux + (x - ax) * 0.9, uy + (y - ay) * 0.9);
+            (ux, uy) = (ux + (x - ax) * 0.9 * k[0], uy + (y - ay) * 0.9 * k[1]);
         }
         (ux, uy)
     }
@@ -323,10 +325,11 @@ impl GalvoOptions {
             y = -y; // galvo Y grows downward on an unflipped machine (EZCAD's view)
         }
         let (gx, gy) = (32768.0 + x, 32768.0 + y);
-        if !(0.0..=65535.0).contains(&gx) || !(0.0..=65535.0).contains(&gy) {
+        // (the field's right and front edge is unit 65536: its last unit, 2 µm further in, stands for it)
+        if !(-0.5..=65536.5).contains(&gx) || !(-0.5..=65536.5).contains(&gy) {
             return None;
         }
-        Some((gx.round() as u16, gy.round() as u16))
+        Some((gx.round().clamp(0.0, 65535.0) as u16, gy.round().clamp(0.0, 65535.0) as u16))
     }
     /// speed mm/s → galvo units per ms
     pub fn speed(&self, mm_s: f64) -> u16 {

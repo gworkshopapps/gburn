@@ -40,9 +40,32 @@ fn jobs(name: &str, d: &Document, m: Machine) {
         })
         .collect();
     all.push(print(&rd_commands(&j, &p, &RdOptions { bed: d.bed, ..Default::default() })));
-    let (l, _) = job_list(&j, &p, &GalvoOptions { field_mm: d.bed[0], ..Default::default() }, &|i| LayerGalvo { freq_khz: j.layers[i].freq_khz, pulse_width: j.layers[i].pulse_ns as u16 });
+    let (l, skipped) = job_list(&j, &p, &GalvoOptions { field_mm: d.bed[0], ..Default::default() }, &|i| LayerGalvo { freq_khz: j.layers[i].freq_khz, pulse_width: j.layers[i].pulse_ns as u16 });
     all.push(print(&l.packets().concat()));
     all.push(print(job_egv(&j, &p, &K40Options { bed: d.bed, home_after: true, ppi: own }, (0, 0)).0.as_bytes()));
+    if let Ok(dir) = std::env::var("DUMP") {
+        std::fs::write(format!("{dir}/{name}.gcode"), gcode(&j, &p, GcodeOptions::default())).unwrap();
+        std::fs::write(format!("{dir}/{name}.txt"), format!("{:?}\n{:#?}", m, d.shapes.iter().map(|s| (s.layer, s.power, s.priority, s.group, s.contour.closed, s.contour.nodes.len(), gburn_core::geom::bounds(&s.contour), &d.layers[s.layer])).collect::<Vec<_>>())).unwrap();
+    }
+    // TAGS: what the design uses
+    let ls: Vec<&Layer> = d.layers.iter().enumerate().filter(|(i, _)| d.shapes.iter().any(|s| s.layer == *i)).flat_map(|(_, l)| std::iter::once(l).chain(&l.subs)).collect();
+    let line = |l: &&&Layer| l.mode == Mode::Line;
+    let mut t = String::new();
+    if ls.iter().filter(line).any(|l| l.tabs > 0 && l.lead_in.max(l.lead_out) > 0.0) { t += " tablead"; }
+    if ls.iter().filter(line).any(|l| l.kerf.abs() > 0.0) { t += " kerf"; }
+    if ls.iter().any(|l| l.mode == Mode::Offset) { t += " offset"; }
+    if ls.iter().any(|l| l.mode != Mode::Line && (l.hatch_inset > 0.0 || l.loops > 0)) { t += " inset"; }
+    if ls.iter().filter(line).any(|l| l.pause_end > 0.0) { t += " pause"; }
+    if m.by_group { t += " bygroup"; }
+    if m.remove_overlap { t += " overlap"; }
+    if ls.iter().any(|l| l.z_step != 0.0) { t += " z"; }
+    // two outlines of one layer that overlap without one lying in the other
+    let bx: Vec<_> = d.shapes.iter().filter(|s| s.contour.closed).map(|s| (s.layer, gburn_core::geom::bounds(&s.contour))).collect();
+    let holds = |a: &gburn_core::Rect, b: &gburn_core::Rect| a.x0 <= b.x0 && a.y0 <= b.y0 && a.x1 >= b.x1 && a.y1 >= b.y1;
+    if bx.iter().enumerate().any(|(i, a)| bx[..i].iter().any(|b| a.0 == b.0 && a.1.x0 < b.1.x1 && b.1.x0 < a.1.x1 && a.1.y0 < b.1.y1 && b.1.y0 < a.1.y1 && !holds(&a.1, &b.1) && !holds(&b.1, &a.1))) { t += " cross"; }
+    if d.layers.iter().any(|l| !l.subs.is_empty()) { t += " sub"; }
+    if std::env::var("DUMP").is_ok() { eprintln!("{name}: {skipped} strokes left out by the galvo, design {:?}, bed {:?}", d.bounds(), d.bed); }
+    print!("[{t}] n{} ", ls.iter().map(|l| l.passes.to_string()).collect::<String>());
     println!("{name} {}{} {} {all:x?}", if own { "O" } else { "-" }, if fill_line { "F" } else { "-" }, p.strokes.len());
 }
 fn random(seed: u64) -> (Document, Machine) {

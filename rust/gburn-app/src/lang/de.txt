@@ -2086,3 +2086,27 @@ Interval	Abstand
 From the current layer	Von der aktuellen Ebene
 Forget these: the labels take the current layer's speed and power again	Diese Werte vergessen: Die Beschriftung nimmt wieder Geschwindigkeit und Leistung der aktuellen Ebene
 Kept from an earlier test, and stronger than the current layer: check it for this material.	Von einem früheren Test übernommen und stärker als die aktuelle Ebene: für dieses Material prüfen.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	Buchstabe von Hand geändert: dieser Text besteht jetzt aus einfachen Konturen, {} bleiben, wie sie sind (Rückgängig stellt den Text wieder her)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	Nicht gestartet: der Laser arbeitet noch die Zeilen ab, die er vor der abgelehnten bekommen hat. Erneut versuchen, wenn er stillsteht, oder zuerst Stopp drücken
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	Nicht gestartet: der Laser arbeitet noch die Zeilen ab, die er vor der abgelehnten bekommen hat. Start erneut drücken, wenn er stillsteht, oder zuerst Stopp
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Nicht exportiert: „Nur gewählte Formen brennen“ ist an und nichts ausgewählt (Laser-Tab)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	Noch nicht: eine Einstellung des Lasers wurde geändert, und er hat die neuen Werte noch nicht gemeldet. In ein paar Sekunden erneut versuchen
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	Nicht gestartet: der Wert für volle Leistung ($30) wurde geändert, und der Laser hat den neuen noch nicht gemeldet. In ein paar Sekunden erneut versuchen; bleibt es so, Trennen und Verbinden drücken
+Speed and power can only be changed during a job on a GRBL laser	Tempo und Leistung lassen sich während eines Auftrags nur an einem GRBL-Laser ändern
+Opened {} without {} shapes larger than a kilometer	{} geöffnet, ohne {} Formen, die größer als ein Kilometer sind
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	Nicht gespeichert: {} wurde seit dem Öffnen woanders geändert. Innerhalb von 10 s erneut speichern überschreibt die Datei, oder Speichern unter… verwenden
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	Nicht gespeichert: eine Form hat Punkte ohne Lage (zu stark verzerrt?). Die letzten Änderungen rückgängig machen, dann erneut speichern
+The corners can't cross: drag this one back	Die Ecken dürfen sich nicht kreuzen: diese zurückziehen
+The frame is still running: wait until it is done, or press Stop	Der Rahmen läuft noch: warten, bis er fertig ist, oder Stopp drücken
+The job is paused: this tab was about to close. Check the laser, then press Resume	Der Auftrag ist pausiert: dieser Tab sollte geschlossen werden. Den Laser prüfen, dann Fortsetzen drücken
+The laser was stopped: this tab was about to close	Der Laser wurde gestoppt: dieser Tab sollte geschlossen werden
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	Der Laser hat seit einer Minute nichts gemeldet. Bei einem sehr langen Schnitt ist das normal; sonst jetzt nachsehen: ist er an, ist das Kabel in Ordnung? Stopp beendet den Auftrag hier
+Job stopped, the laser refused a line: {}	Auftrag gestoppt, der Laser hat eine Zeile abgelehnt: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	Auftrag gestoppt: der Laser hat eine Zeile abgelehnt, die kurz vor Start gesendet wurde ({}). Start erneut drücken
+The Pause didn't reach the laser: it is still running. {}	Die Pause hat den Laser nicht erreicht: er läuft weiter. {}
+The Resume didn't reach the laser: it is still paused. {}	Das Fortsetzen hat den Laser nicht erreicht: er pausiert noch. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Das Fortsetzen hat den K40 nicht erreicht: er pausiert noch. Fortsetzen erneut drücken oder Stopp
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) hat keine eigene Pulsbreite: sie brennt mit der einer anderen Ebene. Eine einstellen
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): ein Ruida brennt die Rampe bis zum Rand mit voller Ebenenleistung. Rampe auf 0 stellen
+Press Burn frame again to burn it	Rahmen brennen erneut drücken, um ihn zu brennen
+Not nested: what is locked leaves no room for the parts, so nothing was moved	Nicht verschachtelt: was gesperrt ist, lässt keinen Platz für die Teile, daher wurde nichts verschoben

@@ -20,8 +20,94 @@ pub const MM_PER_IN: f64 = 25.4;
 /// G-code files that open as their burn moves (Laser › Run a G-code File sends one as it is).
 pub const GCODE_EXTS: [&str; 6] = ["gcode", "nc", "ngc", "gc", "g", "tap"];
 
+/// The program with the laser off where S is 0, when it uses any other S (`M4 S500`, then `G1 X5 S0`: a run-up, white in
+/// a picture). The shared reader knows a spindle that is on or off only.
+fn dark_at_s0(text: &str) -> String {
+    let words = |l: &str| -> Vec<(char, f64)> {
+        let l = l.split(';').next().unwrap_or("").to_ascii_uppercase();
+        let (mut out, mut depth) = (Vec::new(), 0);
+        for (i, c) in l.char_indices() {
+            match c {
+                '(' => depth += 1,
+                ')' => depth -= 1,
+                c if depth == 0 && c.is_ascii_uppercase() => {
+                    let rest = l[i + 1..].trim_start();
+                    let end = rest.find(|d: char| !d.is_ascii_digit() && !"+-.".contains(d)).unwrap_or(rest.len());
+                    if let Ok(v) = rest[..end].parse::<f64>() {
+                        out.push((c, v));
+                    }
+                }
+                _ => {}
+            }
+        }
+        out
+    };
+    let lines: Vec<(&str, Vec<(char, f64)>)> = text.lines().map(|l| (l, words(l))).collect();
+    if !lines.iter().any(|(_, w)| w.iter().any(|(c, v)| *c == 'S' && *v > 0.0)) {
+        return text.to_string();
+    }
+    // a laser on the fan pin is switched by M106 S… and M107, when the file has no M3 / M4
+    let fan = !lines.iter().any(|(_, w)| w.iter().any(|(c, v)| *c == 'M' && (*v == 3.0 || *v == 4.0)));
+    let (mut on, mut said, mut s, mut out) = (None, None, 0.0, String::with_capacity(text.len() + 256));
+    for (l, w) in lines {
+        // an S is the beam's power on a move and on the line that switches it; in "G4 S1" it is a time
+        let other = w.iter().any(|(c, v)| *c == 'G' && *v == 4.0 || *c == 'M' && ![3.0, 4.0, 5.0, 106.0, 107.0].contains(v));
+        if fan && w.contains(&('M', 106.0)) && !w.iter().any(|(c, _)| *c == 'S') {
+            s = 255.0; // the fan full on
+        }
+        for (c, v) in w {
+            match (c, v as i64) {
+                ('S', _) if other => {}
+                ('S', _) => s = v,
+                ('M', 3 | 4) => on = Some(v as i64),
+                ('M', 106) if fan => on = Some(3),
+                ('M', 107) if fan => on = None,
+                ('M', 5) => on = None,
+                _ => {}
+            }
+        }
+        // its own line first: what this line switches holds for the move on it
+        let now = on.filter(|_| s > 0.0);
+        if now != said {
+            out += &now.map_or("M5\n".to_string(), |m| format!("M{m}\n"));
+            said = now;
+        }
+        out += &strip_spindle(l);
+        out.push('\n');
+    }
+    out
+}
+/// a G-code line without its M3 / M4 / M5
+fn strip_spindle(l: &str) -> String {
+    let mut out = String::with_capacity(l.len());
+    let b = l.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b';' {
+            break;
+        }
+        if b[i] == b'(' {
+            i += b[i..].iter().position(|c| *c == b')').map_or(b.len(), |k| k + 1);
+            continue;
+        }
+        if b[i].eq_ignore_ascii_case(&b'M') {
+            let end = (i + 1..b.len()).find(|k| !b[*k].is_ascii_digit()).unwrap_or(b.len());
+            if l[i + 1..end].parse::<u32>().is_ok_and(|n| (3..=5).contains(&n)) {
+                i = end;
+                continue;
+            }
+        }
+        if b[i].is_ascii() {
+            out.push(b[i] as char);
+        }
+        i += 1;
+    }
+    out
+}
+
 /// The burning moves of a G-code file (laser on, not rapids) as paths in inches, one per unbroken run.
 fn import_gcode(text: &str) -> gcarve_core::svg::ImportResult {
+    let text = &dark_at_s0(text);
     // the shared reader starts in inches (router files); a laser file that names no unit is in mm, as GRBL reads it (#434)
     let prog = gcarve_core::parse_program(&format!("G21\n{text}"), 1000.0);
     let moves: Vec<_> = prog.motions.iter().filter(|m| m.kind != gcarve_core::MoveType::Rapid && !m.machine_coords).collect();
@@ -274,6 +360,9 @@ pub struct Layer {
     /// (their own `subs` are ignored)
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subs: Vec<Layer>,
+    /// what a newer GBurn wrote and this one doesn't know: kept, so the next save doesn't lose it
+    #[serde(flatten, default, skip_serializing_if = "serde_json::Map::is_empty")]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 fn wobble_step() -> f64 {
@@ -302,6 +391,7 @@ impl Layer {
     }
     pub fn new(name: &str, color: [u8; 3], mode: Mode, speed: f64, power: f64) -> Layer {
         Layer {
+            extra: Default::default(),
             op: 0,
             edges: 0,
             uid: Uid::default(),
@@ -419,6 +509,9 @@ pub struct Shape {
     /// drawn as a rectangle / polygon: what made it, so Properties can change its corners or sides later
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub prim: Option<Prim>,
+    /// what a newer GBurn wrote and this one doesn't know: kept, so the next save doesn't lose it
+    #[serde(flatten, default, skip_serializing_if = "serde_json::Map::is_empty")]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// One corner of an outline rounded off: point `idx`, where two straight segments meet, becomes an arc of radius
@@ -722,7 +815,9 @@ impl Prim {
             let q = m.apply(pt(c[0], c[1]));
             *c = [q.x, q.y];
             *r *= (m.a * m.d - m.b * m.c).abs().sqrt();
-            *rot += m.b.atan2(m.a);
+            // where its first corner (straight up at 0) goes: a mirror turns it the other way
+            let (x, y) = (-rot.sin(), rot.cos());
+            *rot = (-(m.a * x + m.c * y)).atan2(m.b * x + m.d * y);
         }
     }
 }
@@ -770,6 +865,12 @@ pub struct Document {
     #[serde(default)]
     pub page: usize,
     next_id: i32,
+    /// shapes the file held that lie more than a kilometre off, or are as large: left out when it was opened
+    #[serde(skip)]
+    pub left_out: usize,
+    /// what a newer GBurn wrote and this one doesn't know: kept, so the next save doesn't lose it
+    #[serde(flatten, default, skip_serializing_if = "serde_json::Map::is_empty")]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// A sheet of the design: its name and, while another page is open, its shapes.
@@ -853,6 +954,8 @@ impl Default for Document {
             pages: Vec::new(),
             page: 0,
             next_id: 1,
+            left_out: 0,
+            extra: Default::default(),
         }
     }
 }
@@ -943,6 +1046,7 @@ impl Document {
             power: None,
             tabs: Vec::new(),
             prim: None,
+            extra: Default::default(),
             priority: 0,
         });
         id
@@ -1165,9 +1269,10 @@ impl Document {
             scales.sort_by(|a, b| b.partial_cmp(a).unwrap());
             scales.dedup();
             let mut idx = Vec::new();
-            // (a pause before and after stays one)
+            // (a pause before and after stays one; with open lines only there is no fill to have the first)
+            let filled = self.shapes.iter().any(|s| s.layer == i && s.contour.closed);
             let split = |l: Layer| match l.mode {
-                Mode::Fill | Mode::FillLine if !scales.is_empty() && (l.mode == Mode::FillLine || l.loops > 0) => {
+                Mode::Fill | Mode::FillLine if filled && !scales.is_empty() && (l.mode == Mode::FillLine || l.loops > 0) => {
                     vec![Layer { mode: Mode::Fill, edges: 1, pause_after: 0.0, ..l.clone() }, Layer { edges: 2, pause_before: 0.0, ..l }]
                 }
                 _ => vec![l],
@@ -1226,16 +1331,30 @@ impl Document {
     /// beziers). Pictures are left out (LightBurn wants the image bytes in its own form).
     pub fn export_lbrn2(&self) -> String {
         use std::fmt::Write;
+        // sub-layers go out as layers of their own, each with its copy of the shapes, in the order they run
+        if self.layers.iter().enumerate().any(|(i, l)| !l.subs.is_empty() && self.shapes.iter().any(|s| s.layer == i)) {
+            let mut d = self.for_job();
+            // (a fill and outline split for shapes with a power of their own: the outline half went out as fill and outline)
+            let halves: Vec<usize> = (0..d.layers.len()).filter(|i| d.layers[*i].edges == 2).collect();
+            for i in halves {
+                if d.layers[i].mode == Mode::FillLine {
+                    d.layers[i].mode = Mode::Line;
+                } else {
+                    d.shapes.retain(|s| s.layer != i); // a Fill's edge loops: LightBurn has none
+                }
+            }
+            return d.export_lbrn2();
+        }
+        // (LightBurn has 30 layers, the next two are its tools': only those in use get a number)
+        let used: Vec<usize> = (0..self.layers.len()).filter(|i| self.shapes.iter().any(|s| s.layer == *i)).collect();
+        let number = |layer: usize| used.iter().position(|i| *i == layer).unwrap_or(0);
         let f = |v: f64| {
             let s = format!("{v:.4}");
             s.trim_end_matches('0').trim_end_matches('.').to_string()
         };
         let mut out =
             String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LightBurnProject AppVersion=\"1.7.00\" FormatVersion=\"1\" MaterialHeight=\"0\" MirrorX=\"False\" MirrorY=\"False\">\n");
-        for (i, l) in self.layers.iter().enumerate() {
-            if !self.shapes.iter().any(|s| s.layer == i) {
-                continue;
-            }
+        for (i, l) in used.iter().map(|i| &self.layers[*i]).enumerate() {
             let kind = match l.mode {
                 Mode::Line => "Cut",
                 Mode::Fill => "Scan",
@@ -1246,7 +1365,7 @@ impl Document {
             let name = l.name.replace('&', "&amp;").replace('"', "&quot;").replace('<', "&lt;");
             let _ = writeln!(
                 out,
-                "<CutSetting type=\"{kind}\"><index Value=\"{i}\"/><name Value=\"{name}\"/><minPower Value=\"{}\"/><maxPower Value=\"{}\"/><speed Value=\"{}\"/><numPasses Value=\"{}\"/><interval Value=\"{}\"/><angle Value=\"{}\"/><priority Value=\"{i}\"/><doOutput Value=\"{}\"/><hide Value=\"{}\"/><runBlower Value=\"{}\"/><crossHatch Value=\"{}\"/><ditherMode Value=\"{}\"/></CutSetting>",
+                "<CutSetting type=\"{kind}\"><index Value=\"{i}\"/><name Value=\"{name}\"/><minPower Value=\"{}\"/><maxPower Value=\"{}\"/><speed Value=\"{}\"/><numPasses Value=\"{}\"/><interval Value=\"{}\"/><angle Value=\"{}\"/><priority Value=\"{i}\"/><doOutput Value=\"{}\"/><hide Value=\"{}\"/><runBlower Value=\"{}\"/><crossHatch Value=\"{}\"/><ditherMode Value=\"{}\"/>{}</CutSetting>",
                 // (0 here = as the power; LightBurn takes it as is and weakens the corners of a cut)
                 f(if l.power_min > 0.0 || l.mode == Mode::Image { l.power_min.min(l.power) } else { l.power }),
                 f(l.power),
@@ -1258,7 +1377,9 @@ impl Document {
                 !l.visible as u8,
                 l.air as u8,
                 l.cross as u8,
-                LB_DITHER.iter().find(|d| d.1 == l.dither).map_or("dither", |d| d.0)
+                LB_DITHER.iter().find(|d| d.1 == l.dither).map_or("dither", |d| d.0),
+                // (LightBurn's is how far the cut moves out, ours the width of the beam)
+                if l.kerf != 0.0 { format!("<kerf Value=\"{}\"/>", f(l.kerf / 2.0)) } else { String::new() }
             );
         }
         for s in self.shapes.iter().filter(|s| s.raster.is_none() && s.contour.nodes.len() >= 2) {
@@ -1294,15 +1415,17 @@ impl Document {
                     None => verts.push_str("c1x1"),
                 }
             }
-            let _ = writeln!(out, "<Shape Type=\"Path\" CutIndex=\"{}\"><XForm>1 0 0 1 0 0</XForm><VertList>{verts}</VertList><PrimList>{prims}</PrimList></Shape>", s.layer);
+            let own = s.power.map_or(String::new(), |p| format!(" PowerScale=\"{}\"", f(p)));
+            let _ = writeln!(out, "<Shape Type=\"Path\" CutIndex=\"{}\"{own}><XForm>1 0 0 1 0 0</XForm><VertList>{verts}</VertList><PrimList>{prims}</PrimList></Shape>", number(s.layer));
         }
         // pictures: LightBurn's Bitmap (W × H centred on the XForm's move), the grey pixels as a PNG
         for s in self.shapes.iter().filter(|s| s.raster.is_some()) {
             let (b, Some(png)) = (bounds(&s.contour), s.raster.as_ref().and_then(|r| r.png_as_burnt(self.layers.get(s.layer).is_some_and(|l| l.negative)))) else { continue };
             let _ = writeln!(
                 out,
-                "<Shape Type=\"Bitmap\" CutIndex=\"{}\" W=\"{}\" H=\"{}\" Gamma=\"1\" Contrast=\"0\" Brightness=\"0\" File=\"\" Data=\"{}\"><XForm>1 0 0 1 {} {}</XForm></Shape>",
-                s.layer,
+                "<Shape Type=\"Bitmap\" CutIndex=\"{}\"{} W=\"{}\" H=\"{}\" Gamma=\"1\" Contrast=\"0\" Brightness=\"0\" File=\"\" Data=\"{}\"><XForm>1 0 0 1 {} {}</XForm></Shape>",
+                number(s.layer),
+                s.power.map_or(String::new(), |p| format!(" PowerScale=\"{}\"", f(p))),
                 f(b.w()),
                 f(b.h()),
                 gcarve_core::photo::b64_encode(&png),
@@ -1707,7 +1830,8 @@ impl Document {
             if let Some(p) = &mut s.prim {
                 p.transform(m);
                 // a rounded rectangle stretched straight keeps round corners (as drawn, not squashed)
-                if matches!(p, Prim::Rect { radius } if *radius > 0.0) && m.b.abs() < 1e-12 && m.c.abs() < 1e-12 {
+                if matches!(p, Prim::Rect { radius } if *radius > 0.0) && m.b.abs() < 1e-12 && m.c.abs() < 1e-12 && ((m.a.abs() - 1.0).abs() > 1e-12 || (m.d.abs() - 1.0).abs() > 1e-12) {
+                    // (not for a mere move: built anew it begins at another corner, and the text round it with it)
                     s.contour = p.contour(&bounds(&s.contour));
                 }
             }
@@ -1717,6 +1841,30 @@ impl Document {
                 *p = [q.x, q.y];
             }
         }
+    }
+
+    /// The whole design moved as one: its virtual arrays too (a grid's steps, a circle's centre). A grid that turns gets
+    /// real copies, its steps only go across and up.
+    pub fn transform_all(&mut self, ids: &[i32], m: &Affine) {
+        let mut ids = ids.to_vec();
+        let straight = m.b.abs() < 1e-9 && m.c.abs() < 1e-9;
+        for mut a in std::mem::take(&mut self.arrays) {
+            let whole = a.ids.iter().all(|id| ids.contains(id));
+            if whole && a.turns > 1 {
+                let c = m.apply(pt(a.centre[0], a.centre[1]));
+                a.centre = [c.x, c.y];
+            } else if whole && straight {
+                (a.dx, a.dy) = (a.dx * m.a, a.dy * m.d);
+            } else if whole {
+                let src: Vec<Shape> = self.shapes.iter().filter(|s| a.ids.contains(&s.id)).cloned().collect();
+                for c in a.moves() {
+                    ids.extend(self.copy_shapes(&src, &c));
+                }
+                continue;
+            }
+            self.arrays.push(a);
+        }
+        self.transform(&ids, m);
     }
 
     /// Bend (° of arc across the width: + arches up, − sags) and taper (top width % of the bottom) the shapes as one
@@ -1808,7 +1956,7 @@ impl Document {
                 pts.extend(f.last().map(|p| map(*p)));
             }
             s.contour = geom::make_polyline(&pts, s.contour.closed);
-            s.text = None;
+            (s.text, s.code) = (None, None); // laid out anew at Start they would lie straight again
             s.prim = None;
             for p in s.start.iter_mut().chain(s.tabs.iter_mut()) {
                 let q = map(pt(p[0], p[1]));
@@ -1833,14 +1981,18 @@ impl Document {
             d.layers.push(default_layer(0));
         }
         let top_layer = d.layers.len() - 1;
+        let mut left_out = 0;
         for shapes in std::iter::once(&mut d.shapes).chain(d.pages.iter_mut().map(|p| &mut p.shapes)) {
             // (a kilometre off is no design either: hatching it never ends)
+            let n = shapes.len();
             shapes.retain(|s| s.contour.nodes.iter().all(|n| n.p.x.abs() < 1e6 && n.p.y.abs() < 1e6));
+            left_out += n - shapes.len();
             for s in shapes {
                 s.layer = s.layer.min(top_layer);
                 s.power = s.power.map(|p| p.clamp(0.0, 100.0));
             }
         }
+        d.left_out = left_out;
         // counts and powers past what the app itself offers: a damaged file, which filled the memory at every start
         fn tame(l: &mut Layer) {
             (l.tabs, l.passes, l.global_passes) = (l.tabs.min(1000), l.passes.min(plan::MAX_PASSES), l.global_passes.min(100));
@@ -1906,7 +2058,9 @@ impl Document {
             return Err(format!("there is nothing in it to cut or engrave{}", if r.note.is_empty() { String::new() } else { format!(" ({})", r.note) }));
         }
         let m = Affine::scale(MM_PER_IN, MM_PER_IN);
-        let mut n = r.contours.len() + r.images.len();
+        // (a number too big for the file's reader is a point at infinity, and a design with one can't be saved)
+        let finite = |c: &Contour| c.nodes.iter().all(|n| [n.p, n.inh, n.out].iter().all(|p| p.x.is_finite() && p.y.is_finite()));
+        let mut n = r.contours.iter().filter(|c| finite(c)).count() + r.images.len();
         // (a design with nothing in it yet: its unused layers go)
         let empty = self.shapes.is_empty() && self.pages.iter().all(|p| p.shapes.is_empty());
         if lb && empty {
@@ -1919,7 +2073,7 @@ impl Document {
         }
         // groups in the file (LightBurn's) come in as groups: shapes sharing a number
         let mut by_group: std::collections::BTreeMap<u32, Vec<i32>> = Default::default();
-        for (i, (c, layer)) in r.contours.into_iter().zip(r.layers).enumerate() {
+        for (i, (c, layer)) in r.contours.into_iter().zip(r.layers).enumerate().filter(|(_, (c, _))| finite(c)) {
             let l = self.layer_named(&layer);
             let id = self.add(transformed(&c, &m), l);
             if let Some(g) = r.groups.get(i).filter(|g| **g != 0) {
@@ -2003,11 +2157,17 @@ impl Document {
         let mut left = Vec::new();
         // cut index -> how many of its shapes have a power scale of their own (Properties › Power here)
         let mut scaled: std::collections::BTreeMap<usize, usize> = Default::default();
+        // … and how many of its pictures are brightened, sharpened …
+        let mut toned: std::collections::BTreeMap<usize, usize> = Default::default();
         for (i, _) in text.match_indices("<Shape ") {
             let tag = text[i..].split('>').next().unwrap_or("");
             let at = |k: &str| tag.split_once(&format!(" {k}=\"")).and_then(|(_, r)| r.split('"').next()).and_then(|v| v.parse::<f64>().ok());
             if at("PowerScale").is_some_and(|p| (p - 100.0).abs() > 1e-6) {
                 *scaled.entry(at("CutIndex").unwrap_or(0.0) as usize).or_default() += 1;
+            }
+            let rest = [("Gamma", 1.0), ("Contrast", 0.0), ("Brightness", 0.0), ("EnhanceAmount", 0.0), ("EnhanceRadius", 0.0), ("EnhanceDenoise", 0.0)];
+            if tag.contains("Type=\"Bitmap\"") && rest.iter().any(|(k, v)| at(k).is_some_and(|x| (x - v).abs() > 1e-6)) {
+                *toned.entry(at("CutIndex").unwrap_or(0.0) as usize).or_default() += 1;
             }
         }
         // LightBurn's first colours by cut index
@@ -2047,7 +2207,7 @@ impl Document {
             if l.power_min >= l.power && l.mode != Mode::Image {
                 l.power_min = 0.0; // the same all through
             }
-            l.passes = f("numPasses").map_or(l.passes, |p| (p as u32).clamp(1, 50));
+            l.passes = f("numPasses").map_or(l.passes, |p| (p as u32).clamp(1, plan::MAX_PASSES));
             l.interval = f("interval").filter(|x| *x > 0.0).unwrap_or(l.interval);
             l.angle = f("angle").unwrap_or(l.angle);
             // (T1 and T2, LightBurn's tool layers, are guides: they never burn)
@@ -2070,6 +2230,9 @@ impl Document {
                 out.push(format!("power scale of {k} shape{} (Properties › Power)", if *k == 1 { "" } else { "s" }));
                 held = true;
             }
+            if let Some(k) = toned.get(&ix) {
+                out.push(format!("gamma, contrast, brightness or enhance of {k} picture{}", if *k == 1 { "" } else { "s" }));
+            }
             // everything else in the file that isn't off: by our name for it, or by LightBurn's own
             const TAKEN: [&str; 15] =
                 ["index", "name", "minPower", "maxPower", "minPower2", "maxPower2", "speed", "numPasses", "interval", "angle", "doOutput", "hide", "runBlower", "crossHatch", "priority"];
@@ -2080,7 +2243,7 @@ impl Document {
                 if TAKEN.contains(&tag) || matches!(val, "" | "0" | "False") || (tag == "ditherMode" && LB_DITHER.iter().any(|d| d.0 == val)) {
                     continue;
                 }
-                held |= matches!(tag, "negative" | "zOffset" | "zPerPass");
+                held |= matches!(tag, "negative" | "zOffset" | "zPerPass" | "dotMode"); // (dots would come out as a solid line)
                 let what = match tag {
                     // (written in every file, used or not)
                     "dotTime" | "dotSpacing" if v("dotMode").is_none_or(|d| d == "0") => continue,

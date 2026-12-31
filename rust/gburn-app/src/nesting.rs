@@ -12,6 +12,8 @@ pub struct NestJob {
     /// the shapes of each part
     items: Vec<Vec<i32>>,
     pages: bool,
+    /// the corner of the room it nests in
+    at: Pt,
     sheets: Vec<Vec<NestPlacement>>,
     left: usize,
     /// the bar never goes back (a new page starts with the parts that are left)
@@ -221,7 +223,11 @@ impl App {
         Ok(least)
     }
     fn nest_parts(&mut self) -> Option<Vec<(Vec<i32>, Vec<Pt>)>> {
-        let pool: Vec<i32> = if self.sel.is_empty() { self.doc.shapes.iter().filter(|s| !s.locked).map(|s| s.id).collect() } else { self.doc.with_groups(&self.sel) };
+        let mut pool: Vec<i32> = if self.sel.is_empty() { self.doc.shapes.iter().map(|s| s.id).collect() } else { self.doc.with_groups(&self.sel) };
+        // what is locked stays, and so does a virtual array (its copies would land on other parts), each with its group
+        let stay: Vec<i32> = self.doc.shapes.iter().filter(|s| s.locked).map(|s| s.id).chain(self.doc.arrays.iter().flat_map(|a| a.ids.iter().copied())).collect();
+        let stay: std::collections::HashSet<i32> = self.doc.with_groups(&stay).into_iter().collect();
+        pool.retain(|id| !stay.contains(id));
         let parts = parts_of(&self.doc, &pool);
         if parts.is_empty() {
             self.status = "Nothing to nest".into();
@@ -229,8 +235,65 @@ impl App {
         }
         Some(parts)
     }
+    /// The bed, or the largest part of it beside what stays and burns: locked shapes, virtual arrays with their copies.
+    fn nest_room(&self) -> gburn_core::Rect {
+        let bed = gburn_core::Rect { x0: 0.0, y0: 0.0, x1: self.doc.bed[0], y1: self.doc.bed[1] };
+        let d = self.doc.with_arrays();
+        let copies: std::collections::HashSet<i32> = d.shapes.iter().skip(self.doc.shapes.len()).map(|s| s.id).chain(self.doc.arrays.iter().flat_map(|a| a.ids.iter().copied())).collect();
+        let burns = |s: &&gburn_core::Shape| d.layers.get(s.layer).is_some_and(|l| l.output);
+        let ids: Vec<i32> = d.shapes.iter().filter(burns).filter(|s| s.locked || copies.contains(&s.id)).map(|s| s.id).collect();
+        let area = |r: &gburn_core::Rect| (r.x1 - r.x0).max(0.0) * (r.y1 - r.y0).max(0.0);
+        // a single shape nearly as large as the bed is the outline of the sheet, no obstacle
+        let large = |b: &gburn_core::Rect| area(b) >= 0.8 * area(&bed);
+        // a box for each thing that stays: a group is one, but clamps grouped across the bed are taken one by one
+        let key = |s: &gburn_core::Shape| Some(d.root_group(s.group)).filter(|g| *g != 0).unwrap_or(-s.id);
+        let ids: std::collections::HashSet<i32> = ids.into_iter().collect();
+        let stays: std::collections::HashSet<i32> = d.shapes.iter().filter(|s| ids.contains(&s.id)).map(key).collect();
+        let mut units: std::collections::BTreeMap<i32, Vec<gburn_core::Rect>> = Default::default();
+        for s in &d.shapes {
+            if stays.contains(&key(s)) {
+                units.entry(key(s)).or_default().push(bounds(&s.contour));
+            }
+        }
+        let mut boxes: Vec<gburn_core::Rect> = Vec::new();
+        for unit in units.into_values() {
+            let mut all = gburn_core::Rect::default();
+            unit.iter().for_each(|b| all.add_rect(b));
+            boxes.extend(if large(&all) { unit } else { vec![all] });
+        }
+        boxes.retain(|b| b.x1 > bed.x0 && b.y1 > bed.y0 && b.x0 < bed.x1 && b.y0 < bed.y1 && !large(b));
+        // ponytail: past 150 of them one box round all
+        if boxes.len() > 150 {
+            let mut all = gburn_core::Rect::default();
+            boxes.iter().for_each(|b| all.add_rect(b));
+            boxes = vec![all];
+        }
+        // the largest empty rectangle: between any two upright edges, the tallest gap of what stands there
+        let mut xs: Vec<f64> = boxes.iter().flat_map(|b| [b.x0, b.x1]).filter(|x| *x > bed.x0 && *x < bed.x1).chain([bed.x0, bed.x1]).collect();
+        xs.sort_by(f64::total_cmp);
+        xs.dedup();
+        boxes.sort_by(|a, b| a.y0.total_cmp(&b.y0));
+        let mut best = gburn_core::Rect { x0: 0.0, y0: 0.0, x1: 0.0, y1: 0.0 };
+        for (i, &x0) in xs.iter().enumerate() {
+            for &x1 in &xs[i + 1..] {
+                let mut y = bed.y0;
+                for (lo, hi) in boxes.iter().filter(|b| b.x0 < x1 && b.x1 > x0).map(|b| (b.y0, b.y1)).chain([(bed.y1, bed.y1)]) {
+                    let r = gburn_core::Rect { x0, y0: y, x1, y1: lo.min(bed.y1) };
+                    if r.y1 > r.y0 && area(&r) > area(&best) {
+                        best = r;
+                    }
+                    y = y.max(hi);
+                }
+            }
+        }
+        best
+    }
     fn nothing_fits(&mut self) {
-        let b = self.doc.bed;
+        let (b, room) = (self.doc.bed, self.nest_room());
+        if (room.x1 - room.x0) * (room.y1 - room.y0) < 0.999 * b[0] * b[1] {
+            self.status = "Not nested: what is locked leaves no room for the parts, so nothing was moved".into();
+            return;
+        }
         self.status = format!("Not nested: no part fits the bed ({} × {}), so nothing was moved. Is the bed size right?", self.fmt(b[0]), self.fmt(b[1]));
     }
     fn nested_status(&mut self, n: usize, left: usize, by_shape: bool) {
@@ -245,7 +308,8 @@ impl App {
     pub fn nest(&mut self) {
         let Some(parts) = self.nest_parts() else { return };
         let boxes: Vec<vecops::NestItem> = parts.iter().map(|(g, _)| self.doc.bounds_of(g)).map(|b| vecops::NestItem { w: b.w(), h: b.h() }).collect();
-        let places = vecops::nest_boxes(&boxes, self.doc.bed[0], self.doc.bed[1], GAP, GAP, true);
+        let room = self.nest_room();
+        let places = vecops::nest_boxes(&boxes, room.x1 - room.x0, room.y1 - room.y0, GAP, GAP, true);
         let left: Vec<&Vec<i32>> = parts.iter().zip(&places).filter(|(_, p)| !p.placed).map(|((g, _), _)| g).collect();
         if left.len() == parts.len() {
             return self.nothing_fits();
@@ -258,7 +322,7 @@ impl App {
                     d.transform(g, &Affine::translate(c.x, c.y).then(&Affine::rotate(std::f64::consts::FRAC_PI_2)).then(&Affine::translate(-c.x, -c.y)));
                 }
                 let b = d.bounds_of(g);
-                d.transform(g, &Affine::translate(p.x - b.x0, p.y - b.y0));
+                d.transform(g, &Affine::translate(room.x0 + p.x - b.x0, room.y0 + p.y - b.y0));
             }
             beside(d, &left);
         });
@@ -282,11 +346,12 @@ impl App {
             return;
         }
         let (items, parts): (Vec<Vec<i32>>, Vec<NestPart>) = parts.into_iter().map(|(ids, outline)| (ids, NestPart { outline })).unzip();
-        let nester = Nester::new(&parts, self.doc.bed[0], self.doc.bed[1], GAP, GAP, 90, false, None);
+        let room = self.nest_room();
+        let nester = Nester::new(&parts, room.x1 - room.x0, room.y1 - room.y0, GAP, GAP, 90, false, None);
         if (0..items.len()).all(|k| !nester.fits(k)) {
             return self.nothing_fits();
         }
-        self.nesting = Some(NestJob { nester, left: items.len(), shown: 0.0, items, pages, sheets: Vec::new(), gen: self.gen, page: self.doc.page });
+        self.nesting = Some(NestJob { nester, left: items.len(), shown: 0.0, items, pages, at: pt(room.x0, room.y0), sheets: Vec::new(), gen: self.gen, page: self.doc.page });
         self.status = String::new();
     }
     /// goes on for `budget` seconds (at least one step)
@@ -318,11 +383,11 @@ impl App {
     }
     fn nested(&mut self, job: NestJob) {
         self.action = if job.pages { "Nest by Shape over Pages" } else { "Nest by Shape" }.into();
-        let (items, sheets) = (&job.items, &job.sheets);
+        let (items, sheets, at) = (&job.items, &job.sheets, job.at);
         self.edit(|d, _| {
             for sheet in sheets {
                 for (g, p) in items.iter().zip(sheet).filter(|(_, p)| p.placed) {
-                    d.transform(g, &Affine::translate(p.offset.x, p.offset.y).then(&Affine::rotate(p.rotation)));
+                    d.transform(g, &Affine::translate(at.x + p.offset.x, at.y + p.offset.y).then(&Affine::rotate(p.rotation)));
                 }
             }
             let left: Vec<&Vec<i32>> = items.iter().enumerate().filter(|(k, _)| sheets.iter().all(|s| !s[*k].placed)).map(|(_, g)| g).collect();

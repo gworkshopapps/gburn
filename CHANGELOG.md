@@ -2,6 +2,40 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.62
+
+**In short:** Fixes sizes and fills that came out wrong, and keeps your work and your numbers through undo, export and saving.
+
+**What burns**
+- **Offset fills, and fills with an inset or edge loops, are right now where outlines overlap or cross.** A shape could stay without its fill, or its lines were burnt twice.
+- **SVG shapes with a unit of their own (width="50mm") come in at that size.** They came in at about a quarter of it.
+- Tabs keep the cut direction and get the lead-in too.
+- "Start the Cut Here" works on a side, not only at a corner.
+- G-code lasers with a rotary: the surface now moves at the layer's speed. It ran faster or slower when a turn of the motor isn't as long as the object is round.
+- "Finish each part" keeps a shape's fill and outline together when it has a power of its own.
+- Smoothieware and RepRapFirmware: dots and "cut through" are written as tiny moves now, because these lasers don't fire standing still.
+- Fiber lasers: shapes right at the edge of the lens field are no longer left out.
+
+**Your work**
+- **Undo leaves the unit, the bed, your notes and the layer you're on as they are.**
+- **An export you cancel no longer uses up a serial number or a row of your data file.** The same goes for a Start you cancel.
+- Save stops and tells you when the file was changed somewhere else since you opened it.
+- Virtual arrays stay through Weld, Bridges, Split and Trim, and move as a whole with Center and Print & Cut.
+- Edit Text keeps a text on its path. A code you bent or a letter you changed by hand stays that way at Start.
+- LightBurn material libraries: Fill + Line, Offset and picture entries come in as what they are, and your own settings stay.
+- Nesting keeps clear of locked shapes, wherever they are on the bed.
+- Round Corners keeps both parts of a shape with a narrow neck.
+- Panning with the middle button no longer drops the line you're drawing.
+
+**Laser**
+- After a Stop, GBurn gives the laser 3 seconds to confirm it instead of 1.5. A laser that takes a moment to restart no longer sets off the warning.
+- In the browser over USB, a Stop goes out at once, whatever the browser is still busy with.
+- Marlin: a job started right after a frame, or right after connecting, no longer stays on "Running" for ever.
+- GRBL: after a refused line, Start waits until the laser has worked off what it still had.
+- BlazeX M3 and M3 Pro are in "Choose your machine".
+
+We checked this with simulated lasers, not on real ones.
+
 ## 0.4.61
 
 **In short:** Safer Stop, Pause and Resume, and the Material Test in your own speed unit.

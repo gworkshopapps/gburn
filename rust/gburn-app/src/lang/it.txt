@@ -2086,3 +2086,27 @@ Interval	Intervallo
 From the current layer	Dal livello corrente
 Forget these: the labels take the current layer's speed and power again	Dimentica questi valori: le etichette riprendono velocità e potenza del livello corrente
 Kept from an earlier test, and stronger than the current layer: check it for this material.	Conservato da un test precedente e più forte del livello corrente: controllalo per questo materiale.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	Hai modificato una lettera a mano: questo testo ora è fatto di semplici contorni, i suoi {} restano come sono (Annulla li ripristina)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	Non avviato: il laser sta ancora eseguendo le righe ricevute prima di quella rifiutata. Riprova quando è fermo, oppure premi prima Ferma
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	Non avviato: il laser sta ancora eseguendo le righe ricevute prima di quella rifiutata. Premi di nuovo Avvia quando è fermo, oppure prima Ferma
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Non esportato: “Incidi solo le forme selezionate” è attivo e non è selezionato nulla (scheda Laser)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	Non ancora: un'impostazione del laser è stata cambiata e non ha ancora comunicato le nuove. Riprova tra qualche secondo
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	Non avviato: il valore di piena potenza del laser ($30) è stato cambiato e non ha ancora comunicato quello nuovo. Riprova tra qualche secondo; se resta così, premi Scollega e Collega
+Speed and power can only be changed during a job on a GRBL laser	Velocità e potenza si possono cambiare durante un lavoro solo su un laser GRBL
+Opened {} without {} shapes larger than a kilometer	{} aperto senza {} forme più grandi di un chilometro
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	Non salvato: {} è stato modificato altrove da quando l'hai aperto. Salva di nuovo entro 10 s per sovrascriverlo, oppure usa Salva con nome…
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	Non salvato: una forma ha punti senza posizione (una deformazione eccessiva?). Annulla le ultime modifiche, poi salva di nuovo
+The corners can't cross: drag this one back	Gli angoli non possono incrociarsi: riporta indietro questo
+The frame is still running: wait until it is done, or press Stop	L'inquadratura è ancora in corso: attendi che finisca o premi Ferma
+The job is paused: this tab was about to close. Check the laser, then press Resume	Il lavoro è in pausa: questa scheda stava per chiudersi. Controlla il laser, poi premi Riprendi
+The laser was stopped: this tab was about to close	Il laser è stato fermato: questa scheda stava per chiudersi
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	Il laser non comunica nulla da un minuto. In un taglio molto lungo è normale; altrimenti vai a controllarlo ora: è acceso, il cavo è a posto? Ferma termina il lavoro qui
+Job stopped, the laser refused a line: {}	Lavoro fermato, il laser ha rifiutato una riga: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	Lavoro fermato: il laser ha rifiutato una riga inviata poco prima di Avvia ({}). Premi di nuovo Avvia
+The Pause didn't reach the laser: it is still running. {}	La pausa non è arrivata al laser: è ancora in funzione. {}
+The Resume didn't reach the laser: it is still paused. {}	La ripresa non è arrivata al laser: è ancora in pausa. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	La ripresa non è arrivata al K40: ancora in pausa. Premi di nuovo Riprendi, oppure Ferma
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) non ha una propria larghezza d'impulso: incide con quella di un altro livello. Impostane una
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): un Ruida incide la rampa alla piena potenza del livello fino al bordo. Imposta Rampa a 0
+Press Burn frame again to burn it	Premi di nuovo Incidi cornice per inciderla
+Not nested: what is locked leaves no room for the parts, so nothing was moved	Non annidato: ciò che è bloccato non lascia spazio alle parti, quindi non è stato spostato nulla

@@ -2086,3 +2086,27 @@ Interval	Aralık
 From the current layer	Geçerli katmandan
 Forget these: the labels take the current layer's speed and power again	Bu değerleri unut: etiketler yeniden geçerli katmanın hızını ve gücünü kullanır
 Kept from an earlier test, and stronger than the current layer: check it for this material.	Önceki bir testten kaldı ve geçerli katmandan daha güçlü: bu malzeme için kontrol edin.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	Bir harfi elle değiştirdiniz: bu metin artık düz konturlardan oluşuyor, {} olduğu gibi kalır (Geri al geri getirir)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	Başlatılmadı: lazer, reddettiği satırdan önce aldığı satırları hâlâ işliyor. Durduğunda yeniden deneyin ya da önce Durdur'a basın
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	Başlatılmadı: lazer, reddettiği satırdan önce aldığı satırları hâlâ işliyor. Durduğunda yeniden Başlat'a ya da önce Durdur'a basın
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Dışa aktarılmadı: “Yalnızca seçili şekilleri yak” açık ve hiçbir şey seçili değil (Lazer sekmesi)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	Henüz değil: lazerin bir ayarı değişti ve yeni değerleri henüz bildirmedi. Birkaç saniye sonra yeniden deneyin
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	Başlatılmadı: lazerin tam güç değeri ($30) değişti ve yenisini henüz bildirmedi. Birkaç saniye sonra yeniden deneyin; böyle kalırsa Bağlantıyı kes'e ve Bağlan'a basın
+Speed and power can only be changed during a job on a GRBL laser	Hız ve güç, iş sırasında yalnızca GRBL lazerde değiştirilebilir
+Opened {} without {} shapes larger than a kilometer	{} açıldı; bir kilometreden büyük {} şekil alınmadı
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	Kaydedilmedi: {} açtığınızdan beri başka bir yerde değiştirildi. Üzerine yazmak için 10 sn içinde yeniden kaydedin ya da Farklı kaydet… kullanın
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	Kaydedilmedi: bir şeklin konumu olmayan noktaları var (aşırı bükme mi?). Son düzenlemeleri geri alın, sonra yeniden kaydedin
+The corners can't cross: drag this one back	Köşeler birbirini geçemez: bunu geri sürükleyin
+The frame is still running: wait until it is done, or press Stop	Çerçeve hâlâ sürüyor: bitmesini bekleyin ya da Durdur'a basın
+The job is paused: this tab was about to close. Check the laser, then press Resume	İş duraklatıldı: bu sekme kapanmak üzereydi. Lazeri kontrol edin, sonra Devam'a basın
+The laser was stopped: this tab was about to close	Lazer durduruldu: bu sekme kapanmak üzereydi
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	Lazer bir dakikadır hiçbir şey bildirmedi. Çok uzun tek bir kesimde bu normaldir; değilse şimdi gidip bakın: açık mı, kablo sağlam mı? Durdur işi burada bitirir
+Job stopped, the laser refused a line: {}	İş durdu, lazer bir satırı reddetti: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	İş durdu: lazer, Başlat'tan hemen önce gönderilen bir satırı reddetti ({}). Yeniden Başlat'a basın
+The Pause didn't reach the laser: it is still running. {}	Duraklatma lazere ulaşmadı: hâlâ çalışıyor. {}
+The Resume didn't reach the laser: it is still paused. {}	Sürdürme lazere ulaşmadı: hâlâ duraklatılmış. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Sürdürme K40'a ulaşmadı: hâlâ duraklatılmış. Yeniden Devam'a ya da Durdur'a basın
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) için kendi darbe genişliği yok: başka bir katmanınkiyle yakar. Bir değer girin
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): Ruida, rampayı kenara kadar katmanın tam gücüyle yakar. Rampa'yı 0 yapın
+Press Burn frame again to burn it	Yakmak için Çerçeveyi yak'a yeniden basın
+Not nested: what is locked leaves no room for the parts, so nothing was moved	Dizilmedi: kilitli olanlar parçalara yer bırakmıyor, bu yüzden hiçbir şey taşınmadı

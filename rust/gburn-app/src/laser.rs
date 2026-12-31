@@ -957,6 +957,9 @@ pub struct Laser {
     side: VecDeque<(usize, f64)>,
     /// when an answer last came in
     answered: f64,
+    /// a refused line ended the last job, and the board still works off the lines it had: since when it wasn't seen idle.
+    /// Their answers would count as the next job's
+    refused: Option<f64>,
     /// mm per unit of the positions it reports ($13 = 1: inches), as it last said; the settings are read anew now and then
     unit: f64,
     /// the page pauses the job itself the moment its tab is hidden (Web Serial): what it was told to send
@@ -1008,8 +1011,10 @@ pub struct Laser {
     stop_ok: bool,
 }
 
-/// seconds a controller has to show that it got the Stop
+/// seconds a controller has to show that it got the Stop, before GBurn lets go of it
 const LEAVE: f64 = 1.5;
+/// … and when it stays connected: a board that starts anew on a reset takes a moment longer
+const STAY: f64 = 3.0;
 const SLEPT: &str = "The job is paused: the computer was asleep. Check the laser and the material first, then press Resume or Stop";
 /// seconds without a word from a GRBL board in the middle of a job
 const SILENT: f64 = 5.0;
@@ -1135,6 +1140,7 @@ impl Default for Laser {
             frame_fly: VecDeque::new(),
             side: VecDeque::new(),
             answered: 0.0,
+            refused: None,
             unit: 1.0,
             #[cfg(target_arch = "wasm32")]
             hide_bytes: b"",
@@ -1592,8 +1598,13 @@ impl Laser {
         Ok(())
     }
 
+    /// see `refused`
+    pub fn works_off(&self) -> bool {
+        self.refused.is_some()
+    }
     pub fn disconnect(&mut self) {
         self.hand = HandBeam::default();
+        self.refused = None;
         self.lists = false;
         (self.laser_mode_off, self.said_mode_off) = (false, false);
         #[cfg(not(target_arch = "wasm32"))]
@@ -1766,7 +1777,8 @@ impl Laser {
     /// from there). The galvo, K40 and M1 stop as they disconnect.
     pub fn leave(&mut self) {
         if self.leaving() {
-            self.stay = false; // Stop, then Disconnect
+            // Stop, then Disconnect: at least a second more, the sign may be on its way
+            (self.stay, self.leaving) = (false, self.leaving.map(|t| t.min(LEAVE - 1.0)));
             return;
         }
         if !(self.is_gcode() || self.is_ruida()) || !self.busy() {
@@ -1812,7 +1824,7 @@ impl Laser {
             self.note(&format!("> {line}"));
             // (the S1's question and its cancel / pause answer in words, not with an ok)
             let words = !self.f1 && (line == "?" || line.starts_with("M108") || line.starts_with("M22 "));
-            if (self.is_grbl() || self.xtool && !words) && !matches!(self.job, Job::Running | Job::Paused) {
+            if (self.is_grbl() || self.marlin || self.xtool && !words) && !matches!(self.job, Job::Running | Job::Paused) {
                 self.side.push_back((line.len() + 1, self.now));
             }
         }
@@ -2075,6 +2087,10 @@ impl Laser {
         if !self.connected() {
             return;
         }
+        if self.refused.is_some() {
+            self.alert = Some("Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first".into());
+            return;
+        }
         // (the F1's M4 session ends with the beam off without an M5)
         if !self.f1 {
             self.hand.job(lines);
@@ -2116,9 +2132,6 @@ impl Laser {
         if !self.frame_q.is_empty() {
             self.frame_q.clear();
             self.send_line("M5");
-            if self.marlin {
-                self.frame_fly.push_back(3);
-            }
             cut = self.is_grbl();
         }
         // (in the order they went out: the M5 just now is the last of them)
@@ -2240,6 +2253,7 @@ impl Laser {
     /// Stop everything: hold, then reset (the beam goes off, the buffer is dropped); the job can't continue.
     pub fn stop(&mut self) {
         self.hand = HandBeam::default();
+        self.refused = None; // (a reset empties its buffer)
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(g) = &mut self.galvo {
             return g.stop();
@@ -2371,7 +2385,7 @@ impl Laser {
                 || !self.frame_fly.is_empty()
                 || matches!(st.as_str(), "Home" | "Jog")
                 || self.job == Job::Failed && self.moving() && !self.hand.settled // the cuts of a refused job run on, its M5 behind them
-                || self.unsure.is_some() && self.moving() // the Stop may not have got there
+                || (self.unsure.is_some() || self.leaving.is_some() && !self.stop_ok) && self.moving() // the Stop may not have got there
                 || self.hand.on
                 || self.hand.fan
                 || self.is_grbl() && (self.hand.typed && (matches!(st.as_str(), "Run" | "Hold:0" | "Hold:1") || !self.hand.settled) || matches!(st.as_str(), "Idle" | "Alarm") && self.status.valid && self.status.rpm > 0.0))
@@ -2530,8 +2544,10 @@ impl Laser {
         }
         self.unsure = self.unsure.map(|t| t + dt).filter(|t| *t < 20.0);
         if let Some(t) = &mut self.leaving {
-            *t += dt;
-            let late = *t > LEAVE;
+            // (what it said meanwhile is read further down: a frame that took seconds, a tab behind others, counts as a short
+            // one, or the Stop was "not confirmed" with the answer waiting)
+            let late = *t > if self.stay { STAY } else { LEAVE };
+            *t += dt.min(0.25);
             self.stop_ok |= self.ruida.as_ref().is_some_and(|r| r.replies >= 2);
             if self.stay && (self.stop_ok || late) {
                 self.leaving = None;
@@ -2769,6 +2785,12 @@ impl Laser {
             }
         }
         // the xTools: no answer to a line for this long, and none is coming (GRBL: see its status report)
+        if self.marlin && now - self.answered > 10.0 && self.side.back().is_some_and(|s| now - s.1 > 10.0) {
+            self.side.clear();
+            if let Some(l) = &mut self.link {
+                l.drop_queued(true); // nor does the link wait for it
+            }
+        }
         if self.xtool && now - self.answered > 10.0 {
             self.side_oks = 0;
             if self.side.back().is_none_or(|s| now - s.1 > 10.0) {
@@ -2878,6 +2900,7 @@ impl Laser {
                 if self.marlin {
                     self.send_line("M107");
                 }
+                self.refused = self.is_grbl().then_some(now);
                 self.job = Job::Failed;
                 self.note(&format!("Job stopped: {e}"));
             }
@@ -2896,10 +2919,12 @@ impl Laser {
             }
         } else if self.marlin {
             // M114 goes through Marlin's queue (and its ok would count for the job): only between jobs
-            if self.job != Job::Running && self.job != Job::Paused && self.frame_fly.is_empty() && now - self.last_poll > 0.5 {
+            // (one at a time: while Home runs they only piled up in its buffer)
+            if self.job != Job::Running && self.job != Job::Paused && self.frame_fly.is_empty() && self.side.is_empty() && now - self.last_poll > 0.5 {
                 self.last_poll = now;
                 if let Some(l) = &mut self.link {
                     l.send(b"M114\n");
+                    self.side.push_back((5, now)); // its ok isn't the next job's
                 }
             }
         } else if now - self.last_poll > 0.2 {
@@ -2919,6 +2944,14 @@ impl Laser {
                 self.side.clear();
                 if let Some(l) = self.link.as_mut().filter(|_| self.frame_fly.is_empty()) {
                     l.drop_queued(true); // nor does the link wait for it
+                }
+            }
+            // (half a second of standing still: the last lines are read out of its buffer by then)
+            if let Some(t) = self.refused {
+                if !self.status.state.starts_with("Idle") {
+                    self.refused = Some(self.now);
+                } else if self.now - t > 0.5 {
+                    self.refused = None;
                 }
             }
             self.hand.report(!matches!(self.job, Job::Running | Job::Paused) && self.status.state == "Idle" && line.contains("FS:") && self.status.rpm == 0.0);
@@ -2952,6 +2985,7 @@ impl Laser {
         }
         self.stop_ok |= restarted || (self.xtool && !self.f1 && line.starts_with("M108")); // each after the Stop only
         if self.is_grbl() && (restarted || line.starts_with("ALARM")) {
+            self.refused = None;
             if let Some(l) = &mut self.link {
                 l.drop_queued(true);
             }
@@ -3034,6 +3068,15 @@ impl Laser {
                 return self.note(line); // the machine's own messages are not acks
             }
         }
+        if self.marlin && line == "start" && !matches!(self.job, Job::Running | Job::Paused) {
+            // restarted (many boards do as their port opens): no answer comes for what waited
+            self.side.clear();
+            self.frame_q.clear();
+            self.frame_fly.clear();
+            if let Some(l) = &mut self.link {
+                l.drop_queued(true);
+            }
+        }
         if self.marlin && matches!(self.job, Job::Running | Job::Paused) && (line.starts_with("Error:") || line == "start") {
             // halted by itself, or restarted: no ok comes any more, and the job waited for one
             self.held.clear();
@@ -3067,6 +3110,7 @@ impl Laser {
                 return; // the poll's own ok (a job line answered during a pause still counts for the job)
             }
             if line.starts_with("echo:busy") {
+                self.answered = self.now; // (Home takes its time)
                 return;
             }
         }
@@ -4215,7 +4259,7 @@ mod tests {
             frames(&mut l, &mut t, 3, 30);
             l.alert = None;
             l.stop_checked();
-            frames(&mut l, &mut t, 34, 50);
+            frames(&mut l, &mut t, 70, 50);
             assert!(l.connected() && !l.leaving());
             assert_eq!(l.alert.as_deref(), (rate == 0).then_some(STOP_UNSURE), "Stop, rate {rate}");
         }

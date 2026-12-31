@@ -648,6 +648,7 @@ pub fn parse_clb(xml: &str) -> Vec<ClbEntry> {
         let i = tag.find(&format!(" {key}=\""))? + key.len() + 3;
         tag[i..].find('"').map(|e| &tag[i..i + e])
     }
+    let text = |t: Option<&str>| t.unwrap_or("").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&apos;", "'").replace("&amp;", "&");
     let mut out = Vec::new();
     let (mut material, mut thickness, mut desc) = (String::new(), String::new(), String::new());
     let mut cur: Option<ClbEntry> = None;
@@ -659,11 +660,17 @@ pub fn parse_clb(xml: &str) -> Vec<ClbEntry> {
         let tag = &rest[1..j];
         rest = &rest[j + 1..];
         if tag.starts_with("Material ") {
-            material = attr(tag, "name").unwrap_or("").to_string();
+            material = text(attr(tag, "name"));
         } else if tag.starts_with("Entry ") {
             thickness = attr(tag, "Thickness").unwrap_or("").to_string();
-            desc = attr(tag, "Desc").unwrap_or("").to_string();
-        } else if tag.starts_with("CutSetting") && !tag.starts_with("CutSetting_") && !tag.starts_with('/') {
+            desc = text(attr(tag, "Desc"));
+            if thickness.parse::<f64>().is_ok_and(|t| t <= 0.0) {
+                // no thickness: LightBurn tells such entries apart by a title of their own
+                thickness = "-1".into();
+                let title = text(attr(tag, "NoThickTitle"));
+                desc = [title.as_str(), desc.as_str()].iter().filter(|t| !t.is_empty()).cloned().collect::<Vec<_>>().join(" · ");
+            }
+        } else if tag.starts_with("CutSetting ") || tag.starts_with("CutSetting_Img") {
             let kind = attr(tag, "type").unwrap_or("Cut").to_string();
             let name = [material.as_str(), thickness.as_str(), desc.as_str()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" · ");
             cur = Some(ClbEntry { name, material: material.clone(), thickness: thickness.clone(), desc: desc.clone(), kind, speed: 0.0, power: 0.0, passes: 1, interval: 0.1 });

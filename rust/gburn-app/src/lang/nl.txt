@@ -2086,3 +2086,27 @@ Interval	Interval
 From the current layer	Van de huidige laag
 Forget these: the labels take the current layer's speed and power again	Vergeet deze waarden: de labels nemen weer de snelheid en het vermogen van de huidige laag
 Kept from an earlier test, and stronger than the current layer: check it for this material.	Bewaard van een eerdere test en sterker dan de huidige laag: controleer het voor dit materiaal.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	Je hebt een letter met de hand gewijzigd: deze tekst bestaat nu uit gewone contouren, {} blijven zoals ze zijn (Ongedaan maken zet de tekst terug)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	Niet gestart: de laser werkt nog de regels af die hij had vóór de geweigerde. Probeer opnieuw als hij stilstaat, of druk eerst op Stop
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	Niet gestart: de laser werkt nog de regels af die hij had vóór de geweigerde. Druk opnieuw op Start als hij stilstaat, of eerst op Stop
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	Niet geëxporteerd: “Alleen gekozen vormen branden” staat aan en er is niets geselecteerd (tabblad Laser)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	Nog niet: een instelling van de laser is gewijzigd en hij heeft de nieuwe nog niet gemeld. Probeer het over een paar seconden opnieuw
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	Niet gestart: de waarde voor vol vermogen ($30) is gewijzigd en de laser heeft de nieuwe nog niet gemeld. Probeer het over een paar seconden opnieuw; blijft dit zo, druk dan op Verbreken en Verbinden
+Speed and power can only be changed during a job on a GRBL laser	Snelheid en vermogen kunnen tijdens een taak alleen op een GRBL-laser worden gewijzigd
+Opened {} without {} shapes larger than a kilometer	{} geopend zonder {} vormen groter dan een kilometer
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	Niet opgeslagen: {} is ergens anders gewijzigd sinds je het opende. Sla binnen 10 s opnieuw op om het te overschrijven, of gebruik Opslaan als…
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	Niet opgeslagen: een vorm heeft punten zonder plaats (te ver vervormd?). Maak de laatste bewerkingen ongedaan en sla opnieuw op
+The corners can't cross: drag this one back	De hoeken mogen elkaar niet kruisen: sleep deze terug
+The frame is still running: wait until it is done, or press Stop	Het kader loopt nog: wacht tot het klaar is of druk op Stop
+The job is paused: this tab was about to close. Check the laser, then press Resume	De taak is gepauzeerd: dit tabblad zou worden gesloten. Controleer de laser en druk op Hervatten
+The laser was stopped: this tab was about to close	De laser is gestopt: dit tabblad zou worden gesloten
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	De laser heeft al een minuut niets gemeld. Bij één heel lange snede is dat normaal; ga anders nu kijken: staat hij aan, is de kabel goed? Stop beëindigt de taak hier
+Job stopped, the laser refused a line: {}	Taak gestopt, de laser weigerde een regel: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	Taak gestopt: de laser weigerde een regel die vlak voor Start is verzonden ({}). Druk opnieuw op Start
+The Pause didn't reach the laser: it is still running. {}	De pauze heeft de laser niet bereikt: hij loopt nog. {}
+The Resume didn't reach the laser: it is still paused. {}	Het hervatten heeft de laser niet bereikt: hij is nog gepauzeerd. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Het hervatten heeft de K40 niet bereikt: nog gepauzeerd. Druk opnieuw op Hervatten, of op Stop
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) heeft geen eigen pulsbreedte: hij brandt met die van een andere laag. Stel er een in
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): een Ruida brandt de helling tot aan de rand op vol laagvermogen. Zet Helling op 0
+Press Burn frame again to burn it	Druk opnieuw op Kader branden om het te branden
+Not nested: what is locked leaves no room for the parts, so nothing was moved	Niet genest: wat vergrendeld is laat geen ruimte voor de delen, dus er is niets verplaatst

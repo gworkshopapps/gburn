@@ -374,7 +374,9 @@ impl Preset {
         let kind = match self.mode {
             Mode::Line => "Cut",
             Mode::Image => "Image",
-            _ => "Scan",
+            Mode::FillLine => "Scan+Cut",
+            Mode::Offset => "Offset",
+            Mode::Fill => "Scan",
         };
         gburn_core::text::ClbEntry {
             name: self.label(),
@@ -697,6 +699,8 @@ pub struct App {
     snap_prev: (Vec<(Document, String)>, bool),
     /// what the next snapshot is called (set by `run` / the canvas; "Edit" when nothing says)
     action: String,
+    /// the layer (its index) the running command added, before its undo step
+    added_layer: Option<usize>,
     show_history: bool,
     pub sel: Vec<i32>,
     tool: Tool,
@@ -865,6 +869,8 @@ pub struct App {
     import_report: Option<(String, Vec<(String, String)>)>,
     /// the layers of the design the clipboard's shapes came from
     clip_layers: Vec<gburn_core::Layer>,
+    /// the paths the copied texts run along that weren't copied with them
+    clip_paths: Vec<gburn_core::Shape>,
     /// Laser panel: burn only the selected shapes
     only_sel: bool,
     /// a saved head position (Set user origin); the job's origin point goes there with Start from = User origin
@@ -1221,8 +1227,17 @@ pub struct App {
     ask_name: Option<(String, String)>,
     /// a rename on its way to the account: (id, new name)
     renaming: Option<(String, String)>,
-    /// the review card has stamped the variable text for the job it shows: (generation, next number, next row)
+    /// the review card has stamped the variable text for the job it shows: (generation, next number, next row), and the
+    /// number and row it took, for when that job doesn't burn
     stamped: Option<(u64, u32, usize)>,
+    stamp_took: (u32, usize),
+    /// a line being drawn, while the middle button pans
+    line_held: Option<Stage>,
+    /// the open file's contents as last read or written here (a hash): another window may have saved over it
+    #[cfg(not(target_arch = "wasm32"))]
+    file_seen: Option<u64>,
+    #[cfg(not(target_arch = "wasm32"))]
+    file_warned: f64,
     /// the last file read in, so its name can be kept out of the error log
     last_file: String,
     /// the plan's stroke box, by plan key (`job_overhang`)
@@ -1728,7 +1743,7 @@ impl App {
     }
     fn from_settings(get: &dyn Fn(&str) -> Option<String>) -> Self {
         let (opened_tx, opened_rx) = channel();
-        let machine: MachineSettings = get("machine").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+        let machine: MachineSettings = get("machine").and_then(|s| serde_json::from_str::<MachineSettings>(&s).ok()).unwrap_or_default().tamed();
         let mut cloud = Cloud::new();
         cloud.docs = "burns";
         let mut doc = gburn_core::sample();
@@ -1741,6 +1756,7 @@ impl App {
             redo: Vec::new(),
             snap_prev: (Vec::new(), false),
             action: String::new(),
+            added_layer: None,
             show_history: false,
             sel: Vec::new(),
             tool: Tool::Select,
@@ -1793,12 +1809,13 @@ impl App {
             profile: get("profile").unwrap_or_default(),
             laser_name: get("lasername").unwrap_or_default(),
             profile_new: String::new(),
-            profiles: readable(get("profiles")),
+            profiles: readable::<Profile>(get("profiles")).into_iter().map(|(n, d, m)| (n, d, m.tamed())).collect(),
             console: String::new(),
             console_hist: Vec::new(),
             console_at: None,
             jog_step: 10.0,
-            jog_custom: get("jogcustom").unwrap_or_default(),
+            // (kept as typed: a bare number is in the unit of then, and would be converted as mm)
+            jog_custom: get("jogcustom").map(|t| if decimal_point(t.trim()).parse::<f64>().is_ok() { format!("{}{}", t.trim(), if get("units").as_deref() == Some("in") { "in" } else { "mm" }) } else { t }).unwrap_or_default(),
             rot_check: [50.0, 50.0],
             gen: 1,
             saved_gen: 1,
@@ -1856,6 +1873,7 @@ impl App {
             clip: Vec::new(),
             clip_groups: Default::default(),
             clip_layers: Vec::new(),
+            clip_paths: Vec::new(),
             import_report: None,
             only_sel: false,
             user_origin: get("user_origin").and_then(|s| {
@@ -2061,6 +2079,12 @@ impl App {
             ask_name: None,
             renaming: None,
             stamped: None,
+            stamp_took: (0, 0),
+            line_held: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            file_seen: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            file_warned: -1e9,
             last_file: String::new(),
             plan_box: std::cell::Cell::new(None),
             confirm: None,
@@ -2094,7 +2118,12 @@ impl App {
 
     fn snapshot(&mut self) {
         let what = std::mem::take(&mut self.action);
-        self.undo.push((self.doc.clone(), if what.is_empty() { "Edit".into() } else { what }));
+        let mut was = self.doc.clone();
+        // a layer the command made for itself just before this goes with the command
+        if let Some(n) = self.added_layer.take().filter(|n| was.layers.len() == n + 1 && !was.shapes.iter().any(|s| s.layer == *n)) {
+            was.layers.truncate(n);
+        }
+        self.undo.push((was, if what.is_empty() { "Edit".into() } else { what }));
         if self.undo.len() > 200 {
             self.undo.remove(0);
         }
@@ -2130,7 +2159,23 @@ impl App {
     fn edit<R>(&mut self, f: impl FnOnce(&mut Document, &[i32]) -> R) -> R {
         self.snapshot();
         let sel = self.sel.clone();
+        let was: Vec<i32> = if self.doc.arrays.is_empty() { Vec::new() } else { self.doc.shapes.iter().map(|s| s.id).collect() };
+        let on = (self.doc.page, self.doc.page_count());
         let r = f(&mut self.doc, &sel);
+        // (another page's shapes are no remade ones)
+        if !self.doc.arrays.is_empty() && !was.is_empty() && on == (self.doc.page, self.doc.page_count()) {
+            // shapes remade as others (a weld, bridges, split): the copies of a virtual array are copies of those now
+            let now: Vec<i32> = self.doc.shapes.iter().map(|s| s.id).collect();
+            let gone: Vec<i32> = was.iter().copied().filter(|id| !now.contains(id)).collect();
+            let new: Vec<i32> = now.into_iter().filter(|id| !was.contains(id)).collect();
+            if !gone.is_empty() && !new.is_empty() {
+                // ponytail: only when all that went is one array's; mixed with other shapes its pieces can't be told apart
+                if let Some(a) = self.doc.arrays.iter_mut().find(|a| gone.iter().all(|id| a.ids.contains(id))) {
+                    a.ids.retain(|id| !gone.contains(id));
+                    a.ids.extend(new);
+                }
+            }
+        }
         self.changed();
         r
     }
@@ -2151,15 +2196,32 @@ impl App {
     }
     fn undo(&mut self) {
         if let Some((d, what)) = self.undo.pop() {
-            self.redo.push((std::mem::replace(&mut self.doc, d), what));
-            self.changed();
+            let was = self.step_to(d, &what);
+            self.redo.push((was, what));
         }
     }
     fn redo(&mut self) {
         if let Some((d, what)) = self.redo.pop() {
-            self.undo.push((std::mem::replace(&mut self.doc, d), what));
-            self.changed();
+            let was = self.step_to(d, &what);
+            self.undo.push((was, what));
         }
+    }
+    /// The drawing of another step; returns the one that was there. What makes no step of its own stays as it is now: the
+    /// unit, the bed of the machine in use, the notes and variables (not across File › New, where it is another design),
+    /// and the layer worked on, which may have changed its place.
+    fn step_to(&mut self, mut d: Document, what: &str) -> Document {
+        vars_in(&mut d, self.doc.inches);
+        (d.inches, d.bed) = (self.doc.inches, self.doc.bed);
+        if what != "New" {
+            (d.notes, d.vars) = (self.doc.notes.clone(), self.doc.vars.clone());
+        }
+        let on = self.doc.layers.get(self.layer).map(|l| l.uid);
+        let was = std::mem::replace(&mut self.doc, d);
+        if let Some(i) = self.doc.layers.iter().position(|l| on.is_some_and(|u| l.uid.is(u))) {
+            self.layer = i;
+        }
+        self.changed();
+        was
     }
 
     fn set_tool(&mut self, t: Tool) {
@@ -2204,6 +2266,7 @@ impl App {
                 let n = self.doc.layers.len();
                 let l = self.fresh_layer(n, Mode::Line);
                 self.doc.layers.push(l);
+                self.added_layer = Some(n);
                 n
             });
             (self.layer, self.sub) = (at, 0);
@@ -2214,23 +2277,28 @@ impl App {
 
     /// The layer pictures go on: the first Image layer (that burns, when `burning`), else a new one.
     fn image_layer(&mut self, burning: bool) -> usize {
-        if let Some(i) = self.doc.layers.iter().position(|l| l.mode == Mode::Image && (l.output || !burning)) {
+        if let Some(i) = self.doc.layers.iter().position(|l| l.mode == Mode::Image && (l.output || !burning) && l.name != BACKGROUND) {
             return i;
         }
         let n = self.doc.layers.len();
         let l = self.fresh_layer(n, Mode::Image);
         self.doc.layers.push(l);
+        self.added_layer = Some(n);
         n
     }
 
     /// Rotary taper warp: a tumbler wider at one end turns less per mm there, so each point's Y (round the object)
     /// scales by the rotary's set diameter over the object's diameter at that X (linear between the two ends).
-    fn taper_warped(&self, mut job: Document) -> Document {
+    fn taper_warped(&self, job: Document) -> Document {
+        self.taper_warped_in(job, None)
+    }
+    /// … as part of a job with the box `whole` (None = its own)
+    fn taper_warped_in(&self, mut job: Document, whole: Option<gburn_core::Rect>) -> Document {
         let [d0, d1] = self.machine.taper;
         if !self.rotary_on() || d0 <= 0.0 || d1 <= 0.0 || self.machine.diameter <= 0.0 {
             return job;
         }
-        let b = job.bounds_of(&burning(&job));
+        let b = whole.filter(|b| !b.is_empty()).unwrap_or_else(|| job.bounds_of(&burning(&job)));
         let (dref, cy) = (self.machine.diameter, (b.y0 + b.y1) / 2.0);
         let ids: Vec<i32> = job.shapes.iter().map(|s| s.id).collect();
         job.map_points(&ids, |p| {
@@ -2275,7 +2343,7 @@ impl App {
         if self.plan.as_ref().is_some_and(|p| p.0 == key) {
             return;
         }
-        let job = if self.only_sel && !self.sel.is_empty() {
+        let job = if self.only_sel {
             let mut d = self.doc.clone();
             d.shapes.retain(|s| self.sel.contains(&s.id));
             d.for_job()
@@ -2501,15 +2569,16 @@ impl App {
     }
     /// the layer for photos that are never burnt (background, camera), made when missing
     fn background_layer(&mut self) -> usize {
-        match self.doc.layers.iter().position(|l| l.name == "Background (not burnt)") {
+        match self.doc.layers.iter().position(|l| l.name == BACKGROUND) {
             Some(i) => i,
             None => {
                 let n = self.doc.layers.len();
                 let mut l = gburn_core::default_layer(n);
-                l.name = "Background (not burnt)".into();
+                l.name = BACKGROUND.into();
                 l.mode = Mode::Image;
                 l.output = false;
                 self.doc.layers.push(l);
+                self.added_layer = Some(n);
                 n
             }
         }
@@ -2714,10 +2783,12 @@ impl App {
         // (the copies of a virtual array burn with their original, whether that is selected or not; on a tapered object the
         // job is warped)
         let mut doc = self.doc.clone();
+        // (warped round the middle of what the job holds, not of what is selected)
+        let job = if self.only_sel { None } else { Some(doc.with_arrays()).map(|d| d.bounds_of(&burning(&d))) };
         if !self.sel.is_empty() {
             doc.shapes.retain(|s| self.sel.contains(&s.id));
         }
-        let doc = &self.taper_warped(doc.with_arrays());
+        let doc = &self.taper_warped_in(doc.with_arrays(), job);
         let burns = |s: &gburn_core::Shape| doc.layers.get(s.layer).is_some_and(|l| l.output);
         let any_burns = doc.shapes.iter().any(burns);
         let mut out = Vec::new();
@@ -2868,21 +2939,27 @@ impl App {
     /// The bare numbers in the typed boxes, into the unit they are read in from now on (3 mm read as 3 inches otherwise, in the
     /// Focus Test's Z too); one with a unit of its own stays.
     fn convert_typed(&mut self, inches: bool) {
-        for t in self.typed_lengths() {
-            if let Ok(v) = t.trim().parse::<f64>() {
+        let turn = |t: &mut String| {
+            if let Ok(v) = decimal_point(t.trim()).parse::<f64>() {
                 *t = if inches { trim(v / MM_PER_IN, 5) } else { trim(v * MM_PER_IN, 3) };
             }
-        }
+        };
+        self.typed_lengths().into_iter().for_each(turn);
+        self.doc.vars.iter_mut().for_each(|v| turn(&mut v.1));
     }
     /// every box that holds a typed length as text
     fn typed_lengths(&mut self) -> Vec<&mut String> {
-        let App { focus_t, ival_t, node_r, carray, poly, offset, round, varray, varray_circle, array, bridge, tidy, tidy_smooth, slots, rect_radius, bar_module, qr, text, text_shape, lib_width, mtest, .. } = self;
+        let App { focus_t, ival_t, node_r, carray, poly, offset, round, varray, varray_circle, array, bridge, tidy, tidy_smooth, slots, rect_radius, bar_module, qr, text, text_shape, lib_width, mtest, cam, boxm, hinge, goto, jog_custom, .. } = self;
         let [f0, f1, _] = focus_t;
         let [i0, i1, _, i3] = ival_t;
         let [_, _, v2, v3] = varray;
         let [b0, b1, _] = bridge;
         let [s0, s1, s2] = slots;
-        vec![f0, f1, i0, i1, i3, node_r, &mut carray[1], &mut poly.1, offset, round, v2, v3, &mut varray_circle.1, &mut varray_circle.2, &mut array[2], b0, b1, &mut tidy.0, &mut tidy.2, tidy_smooth, s0, s1, s2, rect_radius, bar_module, &mut qr.1, &mut text.1, &mut text_shape.2, lib_width, &mut mtest[6]]
+        let marks = cam.bed.iter_mut().flatten();
+        let mut v = vec![f0, f1, i0, i1, i3, node_r, &mut carray[1], &mut poly.1, offset, round, v2, v3, &mut varray_circle.1, &mut varray_circle.2, &mut array[2], b0, b1, &mut tidy.0, &mut tidy.2, tidy_smooth, s0, s1, s2, rect_radius, bar_module, &mut qr.1, &mut text.1, &mut text_shape.2, lib_width, &mut mtest[6]];
+        v.extend(marks);
+        v.extend(boxm.iter_mut().chain(hinge.iter_mut()).chain([&mut goto.0, &mut goto.1, jog_custom]));
+        v
     }
     fn parse_mm(&self, text: &str) -> Option<f64> {
         let t = decimal_point(&text.trim().to_lowercase());
@@ -2910,6 +2987,32 @@ impl App {
     // ---- commands -------------------------------------------------------------------------------------------------
 
     pub fn run(&mut self, ctx: &egui::Context, cmd: &str) {
+        let (gen, on) = (self.gen, self.node_sel.map(|n| n.0).filter(|_| cmd.starts_with("node") || cmd.starts_with("seg")));
+        self.run_cmd(ctx, cmd);
+        if let Some(id) = on.filter(|_| self.gen != gen) {
+            self.freeze_tags(id);
+        }
+    }
+    /// A letter (or a module of a code) reshaped by hand: its text with {tags} is laid out anew at every Start, which put
+    /// the drawn letter back. From now on it is plain outlines, and that is said.
+    fn freeze_tags(&mut self, id: i32) {
+        let Some(s) = self.doc.find(id) else { return };
+        self.freeze_like(&s.clone());
+    }
+    /// … and when the letter itself is gone, cut into pieces (`s` as it was)
+    fn freeze_like(&mut self, s: &gburn_core::Shape) {
+        if !(s.text.as_ref().is_some_and(|t| t.has_vars()) || s.code.as_ref().is_some_and(|c| c.has_vars())) {
+            return;
+        }
+        let (id, g) = (s.id, s.group);
+        for s in self.doc.shapes.iter_mut().filter(|s| s.id == id || g != 0 && s.group == g) {
+            (s.text, s.code) = (None, None);
+        }
+        self.changed();
+        self.status = "You changed a letter by hand: this text is plain outlines now, its {tags} stay as they are (Undo brings them back)".into();
+    }
+
+    fn run_cmd(&mut self, ctx: &egui::Context, cmd: &str) {
         // the last message goes with the next command, or "Moved…" and "Nothing to frame" stood there for good
         // (a command run by another one leaves that one's words alone)
         let was = if self.run_depth == 0 && cmd != "report" { std::mem::take(&mut self.status) } else { String::new() };
@@ -2956,6 +3059,10 @@ impl App {
         // one gate for every way in (menus, palette, shortcuts, automation, dialogs): nothing that fires or moves the head
         // while a job runs; only Pause / Resume / Stop reach the laser then
         let drives = drives(cmd);
+        if matches!(cmd, "start" | "starthere" | "frame" | "frameburn" | "runfile" | "fire") && self.laser.works_off() {
+            self.status = "Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first".into();
+            return;
+        }
         if drives && self.laser.leaving() {
             self.status = "The laser is stopping: wait a moment".into();
             return;
@@ -2978,6 +3085,13 @@ impl App {
         }
         if cmd != "multitrace" {
             self.trace_files = None;
+        }
+        // a picker that was closed without a file: the next picture isn't the one it asked for
+        if !matches!(cmd, "replacepic" | "replacepicfit") {
+            self.replace_next = None;
+        }
+        if cmd != "bgphoto" {
+            self.bg_next = false;
         }
         if cmd != "tangent" {
             self.tangent.clear();
@@ -3044,6 +3158,9 @@ impl App {
                 self.status = format!("Saved this machine as “{name}”: changes to it are kept as you make them");
             } else {
                 self.profile.clear();
+                // (the name of one picked from the list before it isn't these settings')
+                self.laser_name.clear();
+                store::save("lasername", "");
                 self.status = format!("Removed the machine “{name}”");
             }
             store::save("profile", &self.profile);
@@ -3178,9 +3295,9 @@ impl App {
             }
             "new" => {
                 self.snapshot();
+                let inches = self.doc.inches;
                 self.doc = Document::default();
-                self.doc.bed = self.machine.bed;
-                self.doc.inches = store::load("units").as_deref() == Some("in");
+                (self.doc.bed, self.doc.inches) = (self.machine.bed, inches);
                 self.name = "Untitled".into();
                 self.leave_account();
                 self.import_report = None;
@@ -3210,9 +3327,11 @@ impl App {
             }
             c if c.starts_with("template:") => {
                 let d = if &c[9..] == "sample" { Some(gburn_core::sample()) } else { c[9..].parse::<usize>().ok().and_then(|k| templates().get(k).and_then(|(_, j)| Document::from_json(j).ok())) };
-                if let Some(d) = d {
+                if let Some(mut d) = d {
                     self.confirmed = true;
                     self.run(ctx, "new");
+                    vars_in(&mut d, self.doc.inches);
+                    d.inches = self.doc.inches; // the unit is yours, not the template's: the typed boxes are in it
                     self.doc = d;
                     self.changed();
                     self.mark_clean();
@@ -3260,7 +3379,7 @@ impl App {
             }
             "gcode" => {
                 // a saved machine file is a burn too: variable text stamps and moves on, as at Start
-                self.refresh_variable_text();
+                let was = self.before_export();
                 let g = self.job_gcode();
                 let style = CONTROLLERS[(self.machine.controller as usize).min(CONTROLLERS.len() - 1)];
                 let saved = self.write_out(&format!("{}.gcode", self.name), g.as_bytes(), &format!("G-code for {style}"));
@@ -3268,6 +3387,7 @@ impl App {
                 if self.machine_title().is_empty() && self.status.starts_with("Export") {
                     self.status.push_str(". Not your controller? Laser › Choose Your Machine");
                 }
+                self.after_export_try(was, saved);
                 if saved {
                     self.job_finished();
                     #[cfg(not(target_arch = "wasm32"))]
@@ -3275,7 +3395,7 @@ impl App {
                 }
             }
             "rd" => {
-                self.refresh_variable_text();
+                let was = self.before_export();
                 self.ensure_plan();
                 let bytes = {
                     let pl = self.plan.as_ref().unwrap();
@@ -3285,9 +3405,10 @@ impl App {
                 if saved {
                     self.job_finished();
                 }
+                self.after_export_try(was, saved);
             }
             "egv" => {
-                self.refresh_variable_text();
+                let was = self.before_export();
                 self.ensure_plan();
                 let text = {
                     let pl = self.plan.as_ref().unwrap();
@@ -3298,6 +3419,7 @@ impl App {
                 if saved {
                     self.job_finished();
                 }
+                self.after_export_try(was, saved);
             }
             "savepic" => {
                 // the selected picture as it will burn, at its layer's interval and image mode
@@ -3407,6 +3529,9 @@ impl App {
                     self.edit(|d, sel| d.transform(sel, &m));
                     self.show_sel();
                 }
+            }
+            "tohead" if self.laser.rescaling() => {
+                self.status = "Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds".into();
             }
             "tohead" => {
                 // the selection's job origin point (the 3 × 3 picker) goes where the head is
@@ -3650,6 +3775,13 @@ impl App {
                 } else {
                     self.status = "Get Controller Info reads a connected Ruida".into();
                 }
+            }
+            // $13 (inches) was changed: where the head is reads 25 times off until the laser has said its settings again
+            "goto" | "movehere" | "headorigin" | "headsel" | "setorigin" | "spotsave" if self.laser.rescaling() => {
+                self.status = "Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds".into();
+            }
+            c if c.starts_with("spot:") && self.laser.rescaling() => {
+                self.status = "Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds".into();
             }
             // $30 was changed: a job, a frame or a test pulse made with the old power scale could burn many times too strong
             "start" | "frame" | "fire" | "runfile" if self.laser.rescaling() => {
@@ -4123,8 +4255,9 @@ impl App {
                 match v[..] {
                     [bend, taper] if !self.sel.is_empty() && bend.abs() <= 360.0 && (1.0..=1000.0).contains(&taper) => {
                         let ids = self.sel.clone();
+                        let tags = self.doc.shapes.iter().any(|s| ids.contains(&s.id) && (s.text.as_ref().is_some_and(|t| t.has_vars()) || s.code.as_ref().is_some_and(|c| c.has_vars())));
                         self.edit(|d, _| d.warp(&ids, bend, taper));
-                        self.status = format!("Bent {bend}°, top {taper} %");
+                        self.status = format!("Bent {bend}°, top {taper} %{}", if tags { ". The {tags} in it stay as they are from now on" } else { "" });
                     }
                     _ => self.status = "Select shapes; bend up to ±360°, top width 1–1000 %".into(),
                 }
@@ -4195,6 +4328,10 @@ impl App {
                 };
                 self.replace_next = Some((id, cmd == "replacepicfit"));
                 self.open(ctx, true);
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    self.replace_next = None; // (the desktop's file window has loaded it by now, or was cancelled)
+                }
             }
             "tidy" => self.show_tidy = true,
             "closetol" => {
@@ -4264,6 +4401,10 @@ impl App {
             "bgphoto" => {
                 self.bg_next = true;
                 self.open(ctx, true);
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    self.bg_next = false;
+                }
             }
             "maskpic" => {
                 // one picture and the closed shape(s) it is cut to
@@ -4503,10 +4644,17 @@ impl App {
                 }
             }
             "selall-center" => {
-                let keep = std::mem::take(&mut self.sel);
-                self.sel = self.doc.shapes.iter().filter(|s| !s.locked).map(|s| s.id).collect();
-                self.run(ctx, "center");
-                self.sel = keep;
+                let all: Vec<i32> = self.doc.shapes.iter().filter(|s| !s.locked).map(|s| s.id).collect();
+                let b = {
+                    let mut d = self.doc.clone(); // (the copies of a virtual array are part of the design)
+                    d.shapes.retain(|s| !s.locked);
+                    d.with_arrays().bounds()
+                };
+                if !b.is_empty() {
+                    let m = Affine::translate(self.doc.bed[0] / 2.0 - (b.x0 + b.x1) / 2.0, self.doc.bed[1] / 2.0 - (b.y0 + b.y1) / 2.0);
+                    self.edit(|d, _| d.transform_all(&all, &m));
+                    self.zoom_extents();
+                }
             }
             "csv" => {
                 #[cfg(not(target_arch = "wasm32"))]
@@ -4562,16 +4710,16 @@ impl App {
                         self.doc
                             .shapes
                             .iter()
-                            .find(|s| s.group == *g)
-                            .and_then(|s| s.text.as_ref())
-                            .map(|t| (*g, Self::fill_tags(&gburn_core::text::layer_tags(&t.text, &self.doc.layers), serial, &self.merge, row)))
+                            .filter(|s| s.group == *g)
+                            .find_map(|s| s.text.as_ref())
+                            .map(|t| (*g, Self::fill_tags(&gburn_core::text::layer_tags(&t.text, &self.doc.layers), serial + t.offset, &self.merge, row + t.offset as usize)))
                     })
                     .collect();
                 self.edit(|d, _| {
                     for (g, w) in &words {
                         for s in d.shapes.iter_mut().filter(|s| s.group == *g) {
                             if let Some(t) = s.text.as_mut() {
-                                t.text = w.clone();
+                                (t.text, t.offset) = (w.clone(), 0);
                             }
                         }
                     }
@@ -4717,7 +4865,7 @@ impl App {
                 }
                 let panels = gcarve_core::boxjoint::panels(&gcarve_core::boxjoint::BoxSpec { w, d, h, t, finger, play, lid, bit: 0.0 });
                 // laid out in rows across the bed, 5 mm apart, above whatever is already drawn
-                let (bed_w, gap, layer, n) = (self.doc.bed[0], 5.0, self.layer, panels.len());
+                let (bed_w, gap, layer, n) = (self.doc.bed[0], 5.0, self.vector_layer(), panels.len());
                 let above = self.doc.bounds();
                 let ids = self.edit(|doc, _| {
                     let (mut x, mut y, mut row_h, mut all) = (gap, if above.is_empty() { gap } else { above.y1 + gap }, 0.0f64, Vec::new());
@@ -4876,8 +5024,8 @@ impl App {
                 // editing the array the selection belongs to, or a new one
                 if let Some(a) = self.doc.arrays.iter().find(|a| self.sel.iter().any(|id| a.ids.contains(id))) {
                     let b = self.doc.bounds_of(&a.ids);
-                    self.varray = [a.cols.to_string(), a.rows.to_string(), trim(a.dx - b.w(), 2), trim(a.dy - b.h(), 2)];
-                    self.varray_circle = (a.turns.max(2).to_string(), trim(a.centre[0], 2), trim(a.centre[1], 2), a.turns > 1);
+                    self.varray = [a.cols.to_string(), a.rows.to_string(), self.len_label(a.dx - b.w(), 3), self.len_label(a.dy - b.h(), 3)];
+                    self.varray_circle = (a.turns.max(2).to_string(), self.len_label(a.centre[0], 3), self.len_label(a.centre[1], 3), a.turns > 1);
                 }
                 self.show_varray = true;
             }
@@ -5044,9 +5192,9 @@ impl App {
                         a.last_mut().unwrap().has_out = false;
                         b[0].has_in = false;
                         d.find_mut(id).unwrap().contour = Contour { nodes: a, closed: false };
-                        let nid = d.add(Contour { nodes: b, closed: false }, s.layer);
-                        let n = d.find_mut(nid).unwrap();
-                        (n.power, n.name) = (s.power, s.name.clone());
+                        let nid = add_like(d, Contour { nodes: b, closed: false }, &s);
+                        d.find_mut(nid).unwrap().group = s.group;
+                        d.arrays.iter_mut().filter(|a| a.ids.contains(&s.id)).for_each(|a| a.ids.push(nid));
                     }
                 });
                 self.node_sel = None;
@@ -5205,8 +5353,8 @@ impl App {
                             let (a, b) = (c.nodes[i], c.nodes[(i + 1) % n]);
                             let na = geom::Node { p: a.p, out: a.out, has_out: a.has_out, ..Default::default() };
                             let nb = geom::Node { p: b.p, inh: b.inh, has_in: b.has_in, ..Default::default() };
-                            let nid = d.add(Contour { nodes: vec![na, nb], closed: false }, s.layer);
-                            d.find_mut(nid).unwrap().power = s.power;
+                            let nid = add_like(d, Contour { nodes: vec![na, nb], closed: false }, &s);
+                            d.find_mut(nid).unwrap().group = s.group;
                             made.push(nid);
                         }
                     }
@@ -5293,6 +5441,7 @@ impl App {
                 self.convert_typed(!self.doc.inches);
                 self.doc.inches = !self.doc.inches;
                 store::save("units", if self.doc.inches { "in" } else { "mm" });
+                store::save("jogcustom", &self.jog_custom);
                 self.size_for.clear();
                 // the jog step: the nearest of the new unit's clean steps (a 10 mm step read "0.394 in")
                 let steps: [f64; 3] = if self.doc.inches { [MM_PER_IN / 16.0, MM_PER_IN / 4.0, MM_PER_IN] } else { [1.0, 10.0, 50.0] };
@@ -5489,6 +5638,8 @@ impl App {
                     self.doc.own_uids();
                     self.clip = self.doc.shapes.iter().filter(|s| self.sel.contains(&s.id)).cloned().collect();
                     self.clip_layers = self.doc.layers.clone();
+                    let along: Vec<i32> = self.clip.iter().filter_map(|s| s.text.as_ref()).map(|t| t.path_id).filter(|p| *p != 0 && !self.clip.iter().any(|s| s.id == *p)).collect();
+                    self.clip_paths = self.doc.shapes.iter().filter(|s| along.contains(&s.id)).cloned().collect();
                     self.clip_groups = (self.doc.group_parents.clone(), self.doc.group_names.clone());
                     // the system clipboard gets the outlines as SVG (Inkscape, Illustrator, another GBurn); pasting
                     // that same text back here uses the full copy (layers, pictures)
@@ -5508,6 +5659,16 @@ impl App {
                     let at = if cmd == "paste-here" { self.menu_at.take() } else { None };
                     let in_place = cmd == "paste-inplace";
                     let (mut clip, (parents, names), layers) = (self.clip.clone(), self.clip_groups.clone(), self.clip_layers.clone());
+                    // in another design the number of a text's path is another shape's: the text stays as pasted
+                    for s in &mut clip {
+                        let Some(t) = s.text.as_mut().filter(|t| t.path_id != 0) else { continue };
+                        if let Some(p) = self.clip_paths.iter().find(|p| p.id == t.path_id) {
+                            let like = |c: &Contour| (c.closed, c.nodes.len(), (Document::measure(c).0 * 100.0).round());
+                            if !self.doc.find(p.id).is_some_and(|q| like(&q.contour) == like(&p.contour)) {
+                                t.path_id = -1; // (no shape has it: the review card says that its path is gone)
+                            }
+                        }
+                    }
                     let ids = self.edit(|d, _| {
                         let mut b = gburn_core::Rect::default();
                         for s in &clip {
@@ -5603,7 +5764,10 @@ impl App {
             }
             "lbrn2" => {
                 let t = self.export_doc().export_lbrn2();
-                self.write_out(&format!("{}.lbrn2", self.name), t.as_bytes(), "LightBurn project");
+                let n = t.matches("<CutSetting").count();
+                if self.write_out(&format!("{}.lbrn2", self.name), t.as_bytes(), "LightBurn project") && n > 30 {
+                    self.status += &format!(". LightBurn has only 30 layers: the last {} of these {n} won't burn there", n - 30);
+                }
             }
             c if c.starts_with("recent:") =>
             {
@@ -6247,13 +6411,17 @@ impl App {
 
     fn text_spec_from_box(&self) -> Option<gburn_core::text::TextSpec> {
         let h = self.parse_mm(&self.text.1).filter(|h| *h > 0.1)?;
-        let path_id = if self.text2.3 { self.sel.iter().copied().find(|id| self.doc.find(*id).is_some_and(|s| s.raster.is_none() && s.text.is_none())).unwrap_or(0) } else { 0 };
+        let num = |t: &str| decimal_point(t.trim().trim_end_matches(['%', '°']).trim()).parse::<f64>().ok().filter(|v| v.is_finite());
+        // the shape picked; editing a text with nothing else picked: the one it is on
+        let picked = || self.sel.iter().copied().find(|id| self.doc.find(*id).is_some_and(|s| s.raster.is_none() && s.text.is_none()));
+        let own = || self.doc.shapes.iter().filter(|s| Some(s.group) == self.text_edit).find_map(|s| s.text.as_ref()).map(|t| t.path_id).filter(|id| self.doc.find(*id).is_some());
+        let path_id = if self.text2.3 { picked().or_else(own).unwrap_or(0) } else { 0 };
         Some(gburn_core::text::TextSpec {
             text: self.text.0.clone(),
             height: h,
             bold: self.text.2,
-            spacing: self.text2.0.trim().parse().unwrap_or(0.0),
-            line_gap: self.text2.1.trim().parse().unwrap_or(1.0),
+            spacing: num(&self.text2.0).unwrap_or(0.0),
+            line_gap: num(&self.text2.1).unwrap_or(1.0),
             align: self.text2.2,
             path_id,
             path_move: None,
@@ -6263,9 +6431,9 @@ impl App {
             offset: 0,
             font: self.text_font.clone(),
             weld: self.text_weld,
-            width: self.text_shape.0.trim().trim_end_matches('%').parse::<f64>().ok().filter(|w| *w >= 10.0 && *w <= 400.0).unwrap_or(100.0),
-            slant: self.text_shape.1.trim().parse::<f64>().ok().filter(|a| a.abs() <= 60.0).unwrap_or(0.0),
-            path_offset: if path_id != 0 { self.text_offset.trim().trim_end_matches('%').parse::<f64>().unwrap_or(0.0) } else { 0.0 },
+            width: num(&self.text_shape.0).filter(|w| *w >= 10.0 && *w <= 400.0).unwrap_or(100.0),
+            slant: num(&self.text_shape.1).filter(|a| a.abs() <= 60.0).unwrap_or(0.0),
+            path_offset: if path_id != 0 { num(&self.text_offset).unwrap_or(0.0) } else { 0.0 },
             path_inside: path_id != 0 && self.text_inside,
             distort: path_id != 0 && self.text_distort,
             fit: self.parse_mm(&self.text_shape.2).filter(|f| *f > 0.0).unwrap_or(0.0),
@@ -6385,8 +6553,10 @@ impl App {
         let mut spec = spec.clone();
         spec.serial = serial;
         let ids = self.edit(|d, _| {
+            let at = d.shapes.iter().position(|s| members.contains(&s.id)).unwrap_or(0);
             d.remove(&members);
             let ids: Vec<i32> = outlines.into_iter().map(|c| d.add(c, layer)).collect();
+            back_in_place(d, at, ids.len());
             for id in &ids {
                 let s = d.find_mut(*id).unwrap();
                 s.text = Some(spec.clone());
@@ -6417,6 +6587,11 @@ impl App {
         if self.resume_from.is_some() || self.frame_burn || self.stamped == Some(next(self)) {
             return;
         }
+        // stamped for a job that didn't burn, and the design changed since: its number and row again
+        if self.stamped.is_some_and(|(_, n, row)| (n, row) == (self.machine.serial, self.merge_row)) {
+            (self.machine.serial, self.merge_row) = self.stamp_took;
+        }
+        let took = (self.machine.serial, self.merge_row);
         // Auto-rotate: each new job hatches at the next angle. Turned here and not when the last one started: Start here
         // took up a stopped job with lines at another angle than the ones already burnt.
         if std::mem::take(&mut self.turn_due) && self.doc.layers.iter().any(|l| l.auto_rotate && l.angle_step.abs() > 1e-9) {
@@ -6426,7 +6601,7 @@ impl App {
             self.changed();
         }
         self.refresh_variable_text();
-        self.stamped = Some(next(self));
+        (self.stamped, self.stamp_took) = (Some(next(self)), took);
     }
     /// Variable texts (`{n}`, `{date}`): rebuilt with the current serial before a job, then the serial goes up.
     fn refresh_variable_text(&mut self) {
@@ -6453,6 +6628,39 @@ impl App {
                 self.status = format!("Variable text stamped with {} (next: {})", serial, self.machine.serial);
             }
         }
+    }
+
+    /// A machine file about to be written takes the next number, as a job does. Not written after all (Cancel in the file
+    /// window, a full disk), `after_export_try` gives the number back.
+    fn before_export(&mut self) -> BeforeExport {
+        let doc = (self.doc.shapes.iter().any(|s| s.text.as_ref().is_some_and(|t| t.has_vars()) || s.code.as_ref().is_some_and(|c| c.has_vars()))).then(|| self.doc.clone());
+        let was = BeforeExport { doc, sel: self.sel.clone(), serial: self.machine.serial, row: self.merge_row, stamped: self.stamped, steps: (std::mem::take(&mut self.undo), std::mem::take(&mut self.redo)), clean: self.gen == self.saved_gen };
+        self.refresh_variable_text();
+        was
+    }
+    fn after_export_try(&mut self, was: BeforeExport, written: bool) {
+        let mut undo = was.steps.0;
+        if written || was.doc.is_none() {
+            let redo_stands = self.undo.is_empty();
+            undo.append(&mut self.undo);
+            let over = undo.len().saturating_sub(200);
+            undo.drain(..over);
+            self.undo = undo;
+            if redo_stands {
+                self.redo = was.steps.1;
+            }
+            return;
+        }
+        (self.undo, self.redo) = (undo, was.steps.1);
+        self.doc = was.doc.unwrap_or_default();
+        (self.sel, self.machine.serial, self.merge_row) = (was.sel, was.serial, was.row);
+        store::save("merge_row", &self.merge_row.to_string());
+        self.save_machine();
+        self.changed();
+        if was.clean {
+            self.saved_gen = self.gen;
+        }
+        self.stamped = was.stamped.map(|(_, n, row)| (self.gen, n, row));
     }
 
     /// Rebuild every text with tags for the current serial and CSV row. None = no such texts; Some(true) = one of
@@ -6509,6 +6717,7 @@ impl App {
             cs.iter().for_each(|c| b.add_rect(&bounds(c)));
             let m = turn.then(&Affine::translate(old.x0 - b.x0, old.y0 - b.y0));
             let (power, priority, locked) = self.doc.find(members[0]).map_or((None, 0, false), |s| (s.power, s.priority, s.locked));
+            let at = self.doc.shapes.iter().position(|s| members.contains(&s.id)).unwrap_or(0);
             self.doc.remove(&members);
             let mut ids = Vec::new();
             for c in &cs {
@@ -6517,6 +6726,7 @@ impl App {
                 (sh.group, sh.code, sh.power, sh.priority, sh.locked) = (g, Some(spec.clone()), power, priority, locked);
                 ids.push(id);
             }
+            back_in_place(&mut self.doc, at, ids.len());
             relink_arrays(&mut self.doc, &members, &ids);
         }
         self.sel = self.doc.shapes.iter().filter(|s| sel.contains(&s.id) || (s.group != 0 && sel_groups.contains(&s.group) && (s.text.is_some() || s.code.is_some()))).map(|s| s.id).collect();
@@ -6761,13 +6971,24 @@ impl App {
         }
         let n = entries.len();
         self.presets = kept_list("materials").unwrap_or(std::mem::take(&mut self.presets));
+        let mut here: Vec<String> = Vec::new(); // labels of this file: two alike are two entries
         for e in entries {
             let mode = match e.kind.as_str() {
                 "Scan" => Mode::Fill,
+                "Scan+Cut" => Mode::FillLine,
+                "Offset" | "Offset Fill" => Mode::Offset,
                 "Image" => Mode::Image,
                 _ => Mode::Line,
             };
-            let p = Preset { name: e.desc, mode, speed: e.speed, power: e.power, passes: e.passes, interval: e.interval, material: e.material, thickness: e.thickness, layer: None };
+            let mut p = Preset { name: e.desc, mode, speed: e.speed, power: e.power, passes: e.passes, interval: e.interval, material: e.material, thickness: e.thickness, layer: None };
+            let (name, mut k) = (p.name.clone(), 2);
+            while here.contains(&p.label()) {
+                p.name = format!("{name} ({k})").trim().to_string();
+                k += 1;
+            }
+            here.push(p.label());
+            // one of your own by that name keeps what the file doesn't tell (kerf, tabs, air …)
+            p.layer = self.presets.iter().find(|q| q.label() == p.label()).and_then(|q| q.layer.clone()).map(|l| gburn_core::Layer { mode, speed: p.speed, power: p.power, passes: p.passes, interval: p.interval, ..l });
             self.presets.retain(|q| q.label() != p.label());
             self.presets.push(p);
         }
@@ -6813,6 +7034,7 @@ impl App {
             (ms.rotary, ms.rotary_a, ms.taper) = (d.rotary, d.rotary_a, d.taper);
             (ms.scan_offsets, ms.pointer_offset, ms.gcode_start, ms.gcode_end) = (d.scan_offsets, d.pointer_offset, d.gcode_start, d.gcode_end);
             (ms.start_from, ms.finish, ms.dual_head, ms.fire) = (d.start_from, d.finish, d.dual_head, d.fire);
+            (ms.frame_power, ms.fire_power, ms.home_on_connect, ms.k40_ppi) = (d.frame_power, d.fire_power, d.home_on_connect, d.k40_ppi);
         }
         let ms = &mut self.machine;
         ms.s_max = 0.0; // the last machine's full-power S: on another one everything could burn at full power
@@ -6967,25 +7189,35 @@ impl App {
     }
 
     fn boolean(&mut self, cmd: &str) {
-        if self.sel.len() < 2 {
+        // open lines and pictures have no inside: they stay as they are (they used to go with the shapes)
+        let used: Vec<i32> = self.sel.iter().copied().filter(|id| self.doc.find(*id).is_some_and(|s| s.contour.closed && s.raster.is_none())).collect();
+        if used.len() < 2 {
             self.status = "Select two or more closed shapes first".into();
             return;
         }
-        let Some(first) = self.doc.find(self.sel[0]).cloned() else { return };
+        let Some(first) = self.doc.find(used[0]).cloned() else { return };
         // what is made, and the shape it is a piece of: the rest − first keeps pieces of the rest, each kind on its own
         let out: Vec<(Vec<Contour>, gburn_core::Shape)> = if cmd == "subtractb" {
-            alike(self.sel[1..].iter().filter_map(|id| self.doc.find(*id).cloned()))
+            // (each kind painted from the largest in: parts on, their holes off, islands on, then the first off)
+            alike(used[1..].iter().filter_map(|id| self.doc.find(*id).cloned()))
                 .into_iter()
-                .map(|b| (vecops::boolean_op(BoolOp::Subtract, &b.iter().map(|s| s.contour.clone()).collect::<Vec<_>>(), std::slice::from_ref(&first.contour)), b[0].clone()))
+                .map(|b| {
+                    let mut cs = gburn_core::plan::orient_nested(&b.iter().map(|s| s.contour.clone()).collect::<Vec<_>>());
+                    let area = |c: &Contour| gburn_core::plan::signed_area(&flatten(c, 0.02));
+                    cs.sort_by(|x, y| area(y).abs().total_cmp(&area(x).abs()));
+                    let mut steps: Vec<(bool, Vec<Contour>)> = cs.into_iter().map(|c| (area(&c) > 0.0, vec![c])).collect();
+                    steps.push((false, vec![first.contour.clone()]));
+                    (vecops::paint_layers(&steps), b[0].clone())
+                })
                 .collect()
         } else {
-            vec![(Self::boolean_out(&self.doc, &self.sel, cmd), first)]
+            vec![(Self::boolean_out(&self.doc, &used, cmd), first)]
         };
-        let ids = self.edit(|d, sel| {
+        let ids = self.edit(|d, _| {
             if out.iter().all(|o| o.0.is_empty()) {
                 return Vec::new();
             }
-            d.remove(sel);
+            d.remove(&used);
             out.into_iter().flat_map(|(cs, like)| cs.into_iter().map(move |c| (c, like.clone()))).map(|(c, like)| add_like(d, c, &like)).collect()
         });
         if ids.is_empty() {
@@ -7188,7 +7420,7 @@ impl App {
                 let (at, ang) = gburn_core::text::along_path(&pts, step * k as f64);
                 let m = Affine::translate(at.x, at.y).then(&Affine::rotate(if turn { ang } else { 0.0 })).then(&Affine::translate(-c.x, -c.y));
                 let ids = d.copy_shapes(&src, &m);
-                count_up(d, &ids, if up { k as u32 } else { 0 });
+                count_up(d, &ids, if up { k as u32 * numbers_in(&src) } else { 0 });
                 out.extend(ids);
             }
             out
@@ -7407,10 +7639,21 @@ impl App {
             return;
         };
         self.edit(|d, sel| {
+            let mut more: Vec<gburn_core::Shape> = Vec::new();
             for s in d.shapes.iter_mut().filter(|s| sel.contains(&s.id) && s.contour.closed && s.raster.is_none()) {
-                if let Some(c) = vecops::fillet_contours(std::slice::from_ref(&s.contour), r, true, true).into_iter().next() {
-                    s.contour = c;
+                // (a neck narrower than the rounding leaves several pieces)
+                for (k, c) in vecops::fillet_contours(std::slice::from_ref(&s.contour), r, true, true).into_iter().enumerate() {
+                    if k == 0 {
+                        s.contour = c;
+                    } else {
+                        more.push(gburn_core::Shape { contour: c, ..s.clone() });
+                    }
                 }
+            }
+            for s in more {
+                let id = d.add(s.contour.clone(), s.layer);
+                d.arrays.iter_mut().filter(|a| a.ids.contains(&s.id)).for_each(|a| a.ids.push(id));
+                *d.find_mut(id).unwrap() = gburn_core::Shape { id, ..s };
             }
         });
         self.show_round = false;
@@ -7479,7 +7722,7 @@ impl App {
                         .then(&Affine::translate(-cx, -cy));
                     let m = at.then(&flip);
                     let ids = d.copy_shapes(&src, &m);
-                    count_up(d, &ids, if up { (r * cols + c) as u32 } else { 0 });
+                    count_up(d, &ids, if up { (r * cols + c) as u32 * numbers_in(&src) } else { 0 });
                     out.extend(ids);
                 }
             }
@@ -7508,7 +7751,7 @@ impl App {
                 let a = k as f64 * std::f64::consts::TAU / n as f64;
                 let m = Affine::translate(c.x, c.y).then(&Affine::rotate(a)).then(&Affine::translate(-c.x, -c.y));
                 let ids = d.copy_shapes(&src, &m);
-                count_up(d, &ids, if up { k as u32 } else { 0 });
+                count_up(d, &ids, if up { k as u32 * numbers_in(&src) } else { 0 });
                 out.extend(ids);
             }
             out
@@ -7893,6 +8136,7 @@ impl App {
                 Ok(mut d) => {
                     // a new design: no undo back into the last one (⌘Z then ⌘S would write it over this file)
                     (self.undo, self.redo) = (Vec::new(), Vec::new());
+                    vars_in(&mut d, self.doc.inches);
                     d.inches = self.doc.inches;
                     self.doc = d;
                     self.name = name.trim_end_matches(".gburn").to_string();
@@ -7912,6 +8156,9 @@ impl App {
                     self.zoom_extents();
                     self.status = format!("Opened {name}");
                     self.adopt_laser();
+                    if self.doc.left_out > 0 {
+                        self.status = format!("Opened {name} without {} shapes larger than a kilometer", self.doc.left_out);
+                    }
                 }
                 Err(e) => self.status = format!("Couldn't open {name}: {e}"),
             }
@@ -7920,7 +8167,7 @@ impl App {
         // File › Open of a LightBurn / SVG / DXF… file is a new design from it, not more shapes on the one open (Import adds)
         let fresh = !import && vector_exts().contains(&ext.as_str());
         let mut old = fresh.then(|| (self.doc.clone(), self.gen == self.saved_gen, Vec::new(), Vec::new()));
-        if fresh && !self.doc.shapes.is_empty() {
+        if fresh && (!self.doc.shapes.is_empty() || self.doc.page_count() > 1 || !self.doc.notes.is_empty()) {
             self.empty_design();
         }
         let before: Vec<i32> = self.doc.shapes.iter().map(|s| s.id).collect();
@@ -8342,6 +8589,7 @@ impl App {
                     remember_file(&p);
                     store::remove("lastdesign");
                     self.file = Some(p);
+                    self.file_seen = Some(hash_of(&b));
                 } else if import {
                     remember_file(&p);
                 }
@@ -8375,6 +8623,12 @@ impl App {
         if !self.savable() {
             return;
         }
+        // the same file open in another window, or on another computer: its changes would be gone without a word
+        if self.file.as_ref() == Some(&p) && self.file_seen.is_some() && self.t_now - self.file_warned > 10.0 && std::fs::read(&p).is_ok_and(|b| Some(hash_of(&b)) != self.file_seen) {
+            self.file_warned = self.t_now;
+            self.status = format!("Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…", p.display());
+            return;
+        }
         // written beside the file, then swapped in (a link stays a link): a crash or a full disk mid-save leaves the
         // old file whole
         match store::write_file(&p, json.as_bytes()) {
@@ -8385,6 +8639,7 @@ impl App {
                 self.after_cloud_save = None; // an autosave still on its way is the original's
                 remember_file(&p);
                 store::remove("lastdesign");
+                (self.file_seen, self.file_warned) = (Some(hash_of(json.as_bytes())), -1e9);
                 self.saved(&if left { format!("Saved {}. Changes go to this file from now on; the design in your account stays as it is", p.display()) } else { format!("Saved {}", p.display()) });
                 self.file = Some(p);
             }
@@ -9308,6 +9563,7 @@ impl App {
         self.sel = ids;
         self.status =
             if pieces.is_empty() { "Trimmed: nothing crossed it, so the shape went".into() } else { format!("Trimmed: {} piece{} left", pieces.len(), if pieces.len() == 1 { "" } else { "s" }) };
+        self.freeze_like(&sh);
     }
 
     fn pick(&self, s: Pos2) -> Option<i32> {
@@ -9824,11 +10080,13 @@ impl App {
             "SAVE" if arg.is_empty() || !self.cloud_id.is_empty() => return "!".into(),
             "SAVE" => {
                 let before = self.file.replace(std::path::PathBuf::from(arg));
+                let seen = if before == self.file { self.file_seen } else { None };
+                let seen = std::mem::replace(&mut self.file_seen, seen);
                 self.save(false);
                 if self.status.starts_with("Saved") {
                     return "OK".into();
                 }
-                self.file = before; // ⌘S keeps its old file when this one couldn't be written
+                (self.file, self.file_seen) = (before, seen); // ⌘S keeps its old file when this one couldn't be written
                 return "!".into();
             }
             _ => {}
@@ -10005,6 +10263,7 @@ impl App {
                 self.run(ctx, "nodedel");
             }
             (Key::D, None, Some((id, h))) => {
+                let was = self.doc.find(id).cloned();
                 // the segment goes: a loop opens there, an open path splits in two
                 self.edit(|d, _| {
                     let Some(s) = d.find(id).cloned() else { return };
@@ -10021,13 +10280,15 @@ impl App {
                     }
                     d.remove(&[id]);
                     for v in pieces {
-                        let nid = d.add(Contour { nodes: v, closed: false }, s.layer);
-                        let sh = d.find_mut(nid).unwrap();
-                        (sh.power, sh.name, sh.group) = (s.power, s.name.clone(), s.group);
+                        let nid = add_like(d, Contour { nodes: v, closed: false }, &s);
+                        d.find_mut(nid).unwrap().group = s.group;
                     }
                 });
                 self.node_sel = None;
                 self.sel.retain(|x| self.doc.find(*x).is_some());
+                if let Some(s) = was {
+                    self.freeze_like(&s);
+                }
                 if let Some(last) = self.doc.shapes.last().map(|s| s.id).filter(|_| self.sel.is_empty()) {
                     self.sel = vec![last];
                 }
@@ -10140,6 +10401,8 @@ impl App {
         };
         // CAD navigation: a right drag pans in every tool (a right click still opens the menu)
         if button == PointerButton::Middle || button == PointerButton::Secondary && (self.tool != Tool::Select || self.nav == 2) {
+            // (a line being drawn waits for the end of the pan: its points were gone)
+            self.line_held = matches!(self.stage, Stage::Line { .. }).then(|| std::mem::replace(&mut self.stage, Stage::Idle));
             self.stage = Stage::Pan { last: s };
             return;
         }
@@ -10518,6 +10781,7 @@ impl App {
             return;
         }
         match std::mem::replace(&mut self.stage, Stage::Idle) {
+            Stage::Pan { .. } => self.stage = self.line_held.take().unwrap_or(Stage::Idle),
             Stage::Guide { idx } => {
                 // dropped back on a ruler: gone
                 if (s.y < self.view.min.y + 18.0 || s.x < self.view.min.x + 18.0) && idx < self.guides.len() {
@@ -10555,6 +10819,7 @@ impl App {
             Stage::Node { id, idx, moved: true } => {
                 self.join_dropped_end(id, idx);
                 self.changed();
+                self.freeze_tags(id);
             }
             Stage::TwoPoint { from: Some(_), .. } => self.changed(),
             st @ Stage::TwoPoint { .. } => self.stage = st, // the pivot is set; the drag comes next
@@ -13259,7 +13524,7 @@ impl App {
                 ui.end_row();
             }
             row_label(ui, tr("Passes"));
-            changed |= ui.add(widgets::SpinBox::new(&mut l.passes, 1..=50).width(120.0)).changed();
+            changed |= ui.add(widgets::SpinBox::new(&mut l.passes, 1..=gburn_core::plan::MAX_PASSES).width(120.0)).changed();
             ui.end_row();
             // the galvo's pulse settings, every mode (a fibre fills and engraves pictures too)
             if self.is_galvo_device() {
@@ -13833,7 +14098,7 @@ impl App {
         if !b.is_empty() {
             let c = pt(b.x0 + (self.size_anchor % 3) as f64 / 2.0 * b.w(), b.y0 + (self.size_anchor / 3) as f64 / 2.0 * b.h()); // the anchor
             let about = |m: Affine| Affine::translate(c.x, c.y).then(&m).then(&Affine::translate(-c.x, -c.y));
-            let num = |t: &str| t.trim().trim_end_matches(['%', '°']).trim().parse::<f64>().ok().filter(|v| v.is_finite());
+            let num = |t: &str| decimal_point(t.trim().trim_end_matches(['%', '°']).trim()).parse::<f64>().ok().filter(|v| v.is_finite());
             let tan = |t: &str| num(t).filter(|a| a.abs() < 89.0).unwrap_or(0.0).to_radians().tan();
             let (k, a, kx, ky) = (num(&self.scale_pct).unwrap_or(100.0), num(&self.angle).unwrap_or(0.0), tan(&self.skew[0]), tan(&self.skew[1]));
             let g = self.gen;
@@ -13883,6 +14148,7 @@ impl App {
                     node.out = pt(node.out.x + d.x, node.out.y + d.y);
                 }
             });
+            self.freeze_tags(id);
         } else {
             self.status = "X and Y must be numbers (12, 1/2in, 30mm)".into();
         }
@@ -16344,7 +16610,7 @@ impl App {
                     self.edit(|d, _| {
                         // locked shapes (the camera overlay, a background photo) stay where they are
                         let all: Vec<i32> = d.shapes.iter().filter(|s| !s.locked).map(|s| s.id).collect();
-                        d.transform(&all, &t);
+                        d.transform_all(&all, &t);
                     });
                     self.pc_marks = [Some(m1), Some(m2)];
                     self.pc_found = [None, None];
@@ -17278,6 +17544,7 @@ impl App {
                                             if ui.selectable_label(k == now, tr(name)).clicked() && k != now {
                                                 // a G-code laser's device is its port: the simulator until one is picked in the Laser tab
                                                 self.device = if dev.is_empty() { "Simulated laser".into() } else { dev.to_string() };
+                                                self.sync_profile();
                                             }
                                         }
                                     })
@@ -20935,6 +21202,48 @@ const BED_SPOTS: [(&str, &str); 9] = [
 /// A saved machine: (name, device, settings).
 type Profile = (String, String, MachineSettings);
 
+/// a saved list without the entries this version can't read (one of them emptied the whole list)
+impl MachineSettings {
+    /// Settings read from a file, with what no machine has put right (a damaged one stopped GBurn at every start)
+    fn tamed(mut self) -> Self {
+        let d = MachineSettings::default();
+        if !self.bed.iter().all(|v| *v > 0.0 && *v < 1e5) {
+            self.bed = d.bed;
+        }
+        for (v, was, lo, hi) in [
+            (&mut self.rapid, d.rapid, 1e-3, 1e5),
+            (&mut self.accel, d.accel, 1e-3, 1e8),
+            (&mut self.diameter, d.diameter, 1e-3, 1e5),
+            (&mut self.mm_per_rot, d.mm_per_rot, 1e-3, 1e6),
+            (&mut self.time_factor, d.time_factor, 1e-3, 1e3),
+            (&mut self.s_max, d.s_max, 0.0, 1e6),
+        ] {
+            if !(*v >= lo && *v <= hi) {
+                *v = was;
+            }
+        }
+        if !self.finish.iter().all(|v| v.abs() <= 1e5) {
+            self.finish = d.finish;
+        }
+        if self.origin as usize >= ORIGINS.len() {
+            self.origin = d.origin;
+        }
+        if self.start_from > 2 {
+            self.start_from = d.start_from;
+        }
+        if self.controller as usize >= CONTROLLERS.len() {
+            self.controller = d.controller;
+        }
+        if self.grbl_origin > 3 {
+            self.grbl_origin = d.grbl_origin;
+        }
+        if self.baud == 0 {
+            self.baud = d.baud;
+        }
+        self
+    }
+}
+
 /// Material Test parameters: (name, unit)
 const MT_PARAMS: [(&str, &str); 6] = [("Speed", "mm/s"), ("Power", "%"), ("Interval", "mm"), ("Passes", ""), ("Frequency", "kHz"), ("Z offset", "mm")];
 
@@ -21476,6 +21785,50 @@ fn sv(v: f64, max: f64) -> f64 {
 }
 
 /// a text or code rebuilt with new shapes stays part of its virtual arrays
+/// the last `n` shapes to place `at` in the drawing order: a text laid out anew went to the end of it, and was cut last
+fn back_in_place(d: &mut Document, at: usize, n: usize) {
+    let from = d.shapes.len() - n;
+    if at < from {
+        d.shapes[at..].rotate_right(n);
+    }
+}
+
+/// the bare numbers of a design's variables, written in its unit, into the unit it is shown in from now on
+fn vars_in(d: &mut Document, inches: bool) {
+    if d.inches != inches {
+        for t in d.vars.iter_mut().map(|v| &mut v.1) {
+            if let Ok(v) = decimal_point(t.trim()).parse::<f64>() {
+                *t = if inches { trim(v / MM_PER_IN, 5) } else { trim(v * MM_PER_IN, 3) };
+            }
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn hash_of(b: &[u8]) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    b.hash(&mut h);
+    h.finish()
+}
+
+/// undo or redo steps: the design and what was done
+type Steps = Vec<(Document, String)>;
+
+/// what `before_export` keeps for an export that isn't written
+struct BeforeExport {
+    doc: Option<Document>,
+    sel: Vec<i32>,
+    serial: u32,
+    row: usize,
+    stamped: Option<(u64, u32, usize)>,
+    steps: (Steps, Steps),
+    clean: bool,
+}
+
+/// the layer of background photos and the camera overlay: it never burns
+const BACKGROUND: &str = "Background (not burnt)";
+
 fn relink_arrays(d: &mut Document, old: &[i32], new: &[i32]) {
     for a in &mut d.arrays {
         if a.ids.iter().any(|id| old.contains(id)) {
@@ -21709,6 +22062,13 @@ fn time_left(f: f64, elapsed: f64, estimate: f64) -> f64 {
 }
 
 /// Copies made by an array count up: their variable texts and codes show serial / CSV row + `k` (LightBurn's Offset)
+/// how many numbers `src` takes: an array that counts up is copied with all of its numbers
+fn numbers_in(src: &[gburn_core::Shape]) -> u32 {
+    let n = |s: &gburn_core::Shape| s.text.as_ref().filter(|t| t.has_vars()).map(|t| t.offset).or(s.code.as_ref().filter(|c| c.has_vars()).map(|c| c.offset));
+    let v = || src.iter().filter_map(n);
+    v().max().unwrap_or(0) - v().min().unwrap_or(0) + 1
+}
+
 fn count_up(d: &mut Document, ids: &[i32], k: u32) {
     for s in d.shapes.iter_mut().filter(|s| k > 0 && ids.contains(&s.id)) {
         if let Some(t) = s.text.as_mut().filter(|t| t.has_vars()) {
@@ -24044,9 +24404,13 @@ mod tab_tests;
 
 
 
+
 #[cfg(test)]
 #[path = "drivers_tests.rs"]
 mod drivers_tests;
+
+
+
 
 #[cfg(test)]
 #[path = "lost_work_tests.rs"]

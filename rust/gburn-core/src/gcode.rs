@@ -406,6 +406,19 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
             (feed, s_now) = (l.speed.max(1.0) * 60.0, sv(full));
             continue;
         }
+        // Smoothieware and RepRapFirmware fire in a G1 only, so M3 S… G4 M5 gave no light at all: the beam "stands still"
+        // for a 0.02 mm move that takes as long
+        let creeps = matches!(fl, Flavor::Smoothie | Flavor::Rrf);
+        // (to and fro, 40 ms each way: RepRapFirmware runs no move slower than 30 mm/min, M203 I)
+        let creep = |p: Pt, ms: f64, s: f64| -> String {
+            let ways = (ms / 40.0).ceil().max(1.0);
+            (1..=ways as usize).map(|k| format!("G1 {} F{} S{}\n", xy(p.x + sx + if k % 2 == 1 { 0.02 } else { 0.0 }, p.y + sy), n(1200.0 * ways / ms.max(1.0)), n(s))).collect()
+        };
+        if st.dwell_ms > 0.0 && creeps {
+            g += &creep(p0, st.dwell_ms as f64, sv(full));
+            (feed, s_now) = (-1.0, sv(full));
+            continue;
+        }
         // GRBL's laser mode gives no light while the motion mode in force is the travel's G0 (grbl gcode.c,
         // GC_PARSER_LASER_DISABLE): a G1 that goes nowhere, beam off, before the beam is switched on standing still
         let line = l.mode == crate::Mode::Line;
@@ -420,15 +433,17 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
             continue;
         }
         // Line pauses: G4 standing still, the beam on at the pierce power (M3 fires without motion) when set
-        let pause = |ms: f64| -> String {
+        let pause = |ms: f64, at: Pt| -> String {
             match (ms > 0.0, l.pierce > 0.0 && !m1) {
                 (false, _) => String::new(),
+                (true, true) if creeps => creep(at, ms, sv(l.pierce.min(100.0) / 100.0 * o.s_max)),
                 (true, false) => format!("{}{}", rest(dynamic), dwell(ms)),
                 (true, true) => format!("{fire}{}\n{}{off}{}", n(sv(l.pierce.min(100.0) / 100.0 * o.s_max)), dwell(ms), ready(dynamic)),
             }
         };
         if line && l.pause_start > 0.0 {
-            g += &pause(l.pause_start);
+            g += &pause(l.pause_start, p0);
+            feed = if creeps && l.pierce > 0.0 { -1.0 } else { feed };
             s_now = -1.0; // S again on the next move: where the beam goes off by itself the last one is still in force
         }
         if fl == Flavor::Snapmaker {
@@ -451,6 +466,10 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
                 s_now = s;
             }
             g += &format!("G1 {}", xy(p.x + sx, p.y + sy));
+            // on a rotary Y goes out longer or shorter than the surface moves: the feed that keeps the surface's speed
+            let q = st.pts[k];
+            let long = (p.x - q.x).hypot(p.y - q.y);
+            let f = if (ys - 1.0).abs() > 1e-6 && long > 1e-9 { (f * (p.x - q.x).hypot((p.y - q.y) * ys) / long).round().max(1.0) } else { f };
             if (f - feed).abs() > 1e-9 {
                 g += &format!(" F{}", n(f));
                 feed = f;
@@ -462,7 +481,8 @@ fn written(doc: &Document, plan: &Plan, o: GcodeOptions) -> String {
             g.push('\n');
         }
         if line && l.pause_end > 0.0 {
-            g += &pause(l.pause_end);
+            g += &pause(l.pause_end, st.pts[st.pts.len() - 1]);
+            feed = if creeps && l.pierce > 0.0 { -1.0 } else { feed };
             s_now = -1.0; // as above: the next layer's run-up burnt at this one's power
         }
         // off between strokes: M4 only fires in G1, but GRBL's M3 would keep burning through the next G0 (the other

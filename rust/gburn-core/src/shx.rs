@@ -99,6 +99,11 @@ impl ShxFont {
             None => return (Vec::new(), self.above * 0.6),
         }
         p.flush();
+        // (a damaged font can keep doubling its size: what ends at infinity isn't drawn)
+        p.out.retain(|l| l.iter().all(|q| q.x.abs() < 1e9 && q.y.abs() < 1e9));
+        if !p.at.x.is_finite() || p.at.x.abs() > 1e9 {
+            p.at.x = self.above * 0.6;
+        }
         (p.out.into_iter().filter(|l| l.len() > 1).map(|l| geom::make_polyline(&l, false)).collect(), p.at.x)
     }
 

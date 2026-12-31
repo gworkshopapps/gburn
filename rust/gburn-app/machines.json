@@ -3422,5 +3422,53 @@
   "lens_mm": 0,
   "notes": "J Tech laser kit. Run the job from a USB stick: Export G-code, copy it to the stick, run it on the controller (J Tech: same as with LightBurn). S max 1000.",
   "url": "https://www.onefinitycnc.com/product-page/gen2eliteseries"
+ },
+ {
+  "brand": "BlazeX",
+  "model": "M3 5W",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 5,
+  "bed": [
+   200,
+   150
+  ],
+  "home": "",
+  "connect": "usb+network",
+  "lens_mm": 0,
+  "notes": "GRBL (the maker names LightBurn and LaserGRBL); USB or Wi-Fi",
+  "url": "https://bxlaser.com/product/blazex-m3-5w-laser-engraving-machine/"
+ },
+ {
+  "brand": "BlazeX",
+  "model": "M3 Pro 5W",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 5,
+  "bed": [
+   200,
+   150
+  ],
+  "home": "",
+  "connect": "usb+network",
+  "lens_mm": 0,
+  "notes": "GRBL (the maker names LightBurn and LaserGRBL); USB or Wi-Fi",
+  "url": "https://blazexlaser.com/products/blazex-m3-pro-laser-engraver-and-laser-cutter"
+ },
+ {
+  "brand": "BlazeX",
+  "model": "M3 Pro 10W",
+  "kind": "grbl",
+  "source": "diode",
+  "watts": 10,
+  "bed": [
+   200,
+   150
+  ],
+  "home": "",
+  "connect": "usb+network",
+  "lens_mm": 0,
+  "notes": "GRBL (the maker names LightBurn and LaserGRBL); USB or Wi-Fi",
+  "url": "https://blazexlaser.com/products/blazex-m3-pro-laser-engraver-and-laser-cutter"
  }
 ]

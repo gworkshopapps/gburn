@@ -2086,3 +2086,27 @@ Interval	Intervalo
 From the current layer	De la capa actual
 Forget these: the labels take the current layer's speed and power again	Olvidar estos valores: las etiquetas vuelven a usar la velocidad y la potencia de la capa actual
 Kept from an earlier test, and stronger than the current layer: check it for this material.	Guardado de una prueba anterior y más fuerte que la capa actual: compruébelo para este material.
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	Cambiaste una letra a mano: este texto ahora son solo contornos, sus {} quedan como están (Deshacer los recupera)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	No iniciado: el láser aún termina las líneas que tenía antes de la que rechazó. Inténtalo de nuevo cuando esté quieto, o pulsa antes Detener
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	No iniciado: el láser aún termina las líneas que tenía antes de la que rechazó. Pulsa Iniciar de nuevo cuando esté quieto, o antes Detener
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	No exportado: «Grabar solo las formas seleccionadas» está activado y no hay nada seleccionado (pestaña Láser)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	Todavía no: se cambió un ajuste del láser y aún no ha comunicado los nuevos. Inténtalo de nuevo en unos segundos
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	No iniciado: se cambió el valor de potencia máxima del láser ($30) y aún no ha comunicado el nuevo. Inténtalo de nuevo en unos segundos; si sigue igual, pulsa Desconectar y Conectar
+Speed and power can only be changed during a job on a GRBL laser	La velocidad y la potencia solo se pueden cambiar durante un trabajo en un láser GRBL
+Opened {} without {} shapes larger than a kilometer	{} abierto sin {} formas de más de un kilómetro
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	No guardado: {} se cambió en otro sitio desde que lo abriste. Guarda de nuevo en 10 s para sobrescribirlo, o usa Guardar como…
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	No guardado: una forma tiene puntos sin posición (¿una deformación excesiva?). Deshaz los últimos cambios y guarda de nuevo
+The corners can't cross: drag this one back	Las esquinas no pueden cruzarse: arrastra esta hacia atrás
+The frame is still running: wait until it is done, or press Stop	El encuadre sigue en marcha: espera a que termine o pulsa Detener
+The job is paused: this tab was about to close. Check the laser, then press Resume	El trabajo está en pausa: esta pestaña iba a cerrarse. Revisa el láser y pulsa Reanudar
+The laser was stopped: this tab was about to close	El láser se detuvo: esta pestaña iba a cerrarse
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	El láser no ha dicho nada desde hace un minuto. En un corte muy largo es normal; si no, ve a mirarlo ahora: ¿está encendido, está bien el cable? Detener termina el trabajo aquí
+Job stopped, the laser refused a line: {}	Trabajo detenido, el láser rechazó una línea: {}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	Trabajo detenido: el láser rechazó una línea enviada justo antes de Iniciar ({}). Pulsa Iniciar de nuevo
+The Pause didn't reach the laser: it is still running. {}	La pausa no llegó al láser: sigue en marcha. {}
+The Resume didn't reach the laser: it is still paused. {}	La orden de reanudar no llegó al láser: sigue en pausa. {}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	La orden de reanudar no llegó a la K40: sigue en pausa. Pulsa Reanudar de nuevo, o Detener
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) no tiene ancho de pulso propio: quema con el de otra capa. Define uno
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): una Ruida quema la rampa a toda la potencia de la capa hasta el borde. Pon Rampa a 0
+Press Burn frame again to burn it	Pulsa Grabar marco de nuevo para quemarlo
+Not nested: what is locked leaves no room for the parts, so nothing was moved	No se ha anidado: lo bloqueado no deja sitio para las piezas, así que no se movió nada

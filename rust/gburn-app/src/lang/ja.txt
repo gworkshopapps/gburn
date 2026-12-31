@@ -2086,3 +2086,27 @@ Interval	間隔
 From the current layer	現在のレイヤーから
 Forget these: the labels take the current layer's speed and power again	この設定を忘れ、ラベルは再び現在のレイヤーの速度と出力を使います
 Kept from an earlier test, and stronger than the current layer: check it for this material.	前のテストの設定で、現在のレイヤーより強くなっています。この材料に合うか確認してください。
+You changed a letter by hand: this text is plain outlines now, its {} stay as they are (Undo brings them back)	文字を手で変更しました:このテキストは単なる輪郭になり、{} は今のままになります(元に戻すで復元)
+Not started: the laser is still working off the lines it had before it refused one. Try again when it stands still, or press Stop first	開始していません:レーザーは拒否した行より前に受け取った行をまだ実行中です。止まってからもう一度試すか、先に停止を押してください
+Not started: the laser is still working off the lines it had before it refused one. Press Start again when it stands still, or Stop first	開始していません:レーザーは拒否した行より前に受け取った行をまだ実行中です。止まってからもう一度 スタート を押すか、先に停止を押してください
+Not exported: “Burn only the selected shapes” is on and nothing is selected (Laser tab)	エクスポートしていません:「選択した図形のみ加工」がオンで、何も選択されていません(レーザータブ)
+Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds	まだできません:レーザーの設定が変更され、新しい値がまだ届いていません。数秒後にもう一度お試しください
+Not started: the laser's full power value ($30) was changed and it hasn't said yet what it is now. Try again in a few seconds; if this stays, press Disconnect and Connect	開始していません:レーザーの最大出力値 ($30) が変更され、新しい値がまだ届いていません。数秒後にもう一度お試しください。続く場合は 切断 と 接続 を押してください
+Speed and power can only be changed during a job on a GRBL laser	加工中に速度と出力を変更できるのは GRBL レーザーだけです
+Opened {} without {} shapes larger than a kilometer	{} を開きました(1 キロメートルを超える {} 個の図形を除く)
+Not saved: {} was changed somewhere else since you opened it. Save again within 10 s to write over it, or use Save As…	保存していません:{} は開いた後に別の場所で変更されました。10 秒以内にもう一度保存すると上書きします。または名前を付けて保存を使ってください
+Not saved: a shape has points without a place (a warp gone too far?). Undo the last edits, then save again	保存していません:位置のない点を持つ図形があります(変形しすぎ?)。直前の編集を元に戻してから保存してください
+The corners can't cross: drag this one back	角は交差できません:この角を戻してください
+The frame is still running: wait until it is done, or press Stop	フレームがまだ動作中です:終わるまで待つか、停止を押してください
+The job is paused: this tab was about to close. Check the laser, then press Resume	ジョブは一時停止中です:このタブが閉じられるところでした。レーザーを確認してから 再開 を押してください
+The laser was stopped: this tab was about to close	レーザーを停止しました:このタブが閉じられるところでした
+The laser hasn't said anything for a minute. In one very long cut that is normal; otherwise go and look at it now: is it on, is the cable fine? Stop ends the job here	レーザーから 1 分間応答がありません。非常に長い切断なら正常です。そうでなければ今すぐ確認してください:電源は入っていますか、ケーブルに問題はありませんか?停止を押すとジョブはここで終わります
+Job stopped, the laser refused a line: {}	ジョブを停止しました。レーザーが行を拒否しました:{}
+Job stopped: the laser refused a line sent just before Start ({}). Press Start again	ジョブを停止しました:スタート直前に送った行をレーザーが拒否しました ({})。もう一度 スタート を押してください
+The Pause didn't reach the laser: it is still running. {}	一時停止がレーザーに届きませんでした:まだ動作中です。{}
+The Resume didn't reach the laser: it is still paused. {}	再開がレーザーに届きませんでした:まだ一時停止中です。{}
+The Resume didn't reach the K40: still paused. Press Resume again, or Stop	再開が K40 に届きませんでした:まだ一時停止中です。もう一度 再開 を押すか、停止を押してください
+{} {} ({}) has no pulse width of its own: it burns with another layer's. Set one	{} {} ({}) には独自のパルス幅がありません:別のレイヤーの値で加工されます。設定してください
+{} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}):Ruida はランプを端までレイヤーの最大出力で加工します。ランプを 0 にしてください
+Press Burn frame again to burn it	加工するには フレームを焼く をもう一度押してください
+Not nested: what is locked leaves no room for the parts, so nothing was moved	ネスティングしていません: ロックされたものがあり、部品を置く場所がないため、何も移動していません
