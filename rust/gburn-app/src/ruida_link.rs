@@ -61,6 +61,11 @@ pub trait Datagram: crate::laser::Threads {
     fn error(&mut self) -> Option<String> {
         None
     }
+    /// `error` is about one packet that couldn't go out (no buffer space, Wi-Fi changing over), not about the whole link:
+    /// the packet counts as lost and is sent again
+    fn passing(&self) -> bool {
+        false
+    }
     /// a byte stream (USB serial): no checksum, no ACK, replies may come in pieces
     fn stream(&self) -> bool {
         false
@@ -218,6 +223,9 @@ impl Datagram for Udp {
         // macOS 15+: "No route to host" when GBurn isn't allowed on the Local Network
         let mac = if cfg!(target_os = "macos") { " (Mac: System Settings › Privacy & Security › Local Network › GBurn on)" } else { "" };
         self.send_err.take().map(|e| format!("Couldn't send to {}: {e}. Check the address and that this computer is on the laser's network{mac}", self.to.ip()))
+    }
+    fn passing(&self) -> bool {
+        true
     }
     fn hint(&self) -> Option<String> {
         self.stray.map(|ip| format!(" Answers came from {ip} instead: is that the laser's address now?"))
@@ -384,6 +392,8 @@ pub struct Ruida {
     poll_step: u8,
     pub log: VecDeque<String>,
     pub error: String,
+    /// why the last packet couldn't be sent, until one is answered
+    send_err: Option<String>,
     /// Ok = the controller said it runs since the job was sent; Err = not yet, sent at that time
     run_seen: Result<(), f64>,
     /// X and Y read from the controller since connect
@@ -463,6 +473,7 @@ impl Ruida {
             poll_step: 0,
             log: VecDeque::new(),
             error: String::new(),
+            send_err: None,
             run_seen: Err(0.0),
             pos_read: [false; 2],
             job_started: 0.0,
@@ -676,14 +687,17 @@ impl Ruida {
 
     /// Every frame: read answers, move the queue, poll status when idle.
     pub fn tick(&mut self, now: f64) {
-        if let Some(e) = self.link.error() {
+        let e = self.link.error();
+        if e.is_some() && self.link.passing() {
+            self.send_err = e;
+        } else if let Some(e) = e {
             self.lost = true;
             self.error = e.clone();
             self.note(&e);
             self.queue.clear();
             (self.ctrl_front, self.ctrl_next) = (0, 0);
             self.flight = None;
-            if self.phase == Phase::Sending {
+            if self.phase == Phase::Sending || self.phase == Phase::Paused && self.acked < self.total {
                 self.phase = Phase::Failed;
             }
         }
@@ -786,9 +800,11 @@ impl Ruida {
     /// the front packet went through (ACKed, or written to a USB stream)
     fn front_done(&mut self, now: f64) {
         self.naks = 0;
+        self.send_err = None;
         if let Some(p) = self.queue.pop_front() {
             self.flight = None;
-            let ctrl = self.ctrl_front > 0;
+            // a command of ours, or a question: not a packet of the job
+            let ctrl = self.ctrl_front > 0 || ruida::unswizzle(&p[2..], self.opts.magic).starts_with(&[0xDA, 0x00]);
             self.ctrl_front = self.ctrl_front.saturating_sub(1);
             if self.ctrl_front == 0 {
                 self.ctrl_front = std::mem::take(&mut self.ctrl_next);
@@ -878,12 +894,25 @@ impl Ruida {
         self.note(why);
         // (a paused job that wasn't all over yet: Resume went on with an empty queue, and it "ran" for ever)
         let cut_short = self.phase == Phase::Sending || self.phase == Phase::Paused && self.acked < self.total;
+        // a Pause or Resume still waiting here never arrived: the state is what it was before
+        let waits = |c: Vec<u8>| self.queue.iter().take(self.ctrl_front.max(1) + self.ctrl_next).any(|p| ruida::unswizzle(&p[2..], self.opts.magic) == c);
+        let (pause, resume) = (waits(ruida::cmd_pause()), waits(ruida::cmd_resume()));
         self.queue.clear();
         (self.ctrl_front, self.ctrl_next) = (0, 0);
         self.flight = None;
         if cut_short {
             self.whole |= self.upload; // (a file for its memory: what it burns is something else)
+            // it goes on with the part it has: a Stop, should it hear again (not for a file for its memory)
+            if !self.upload {
+                self.stop();
+            }
             self.phase = Phase::Failed;
+        } else if self.phase == Phase::Paused && pause && !resume {
+            self.phase = Phase::Running;
+            self.error = format!("The Pause didn't reach the laser: it is still running. {why}");
+        } else if self.phase == Phase::Running && resume && !pause {
+            self.phase = Phase::Paused;
+            self.error = format!("The Resume didn't reach the laser: it is still paused. {why}");
         }
     }
 
@@ -920,7 +949,9 @@ impl Ruida {
             Some((t, tries)) if now - t > if self.once_only() { TIMEOUT_JOB } else { TIMEOUT } => {
                 if tries == 0 {
                     // which silence: never answered (address, network, port), or stopped answering (busy, an error on its screen)
-                    let why = if self.answered {
+                    let why = if let Some(e) = self.send_err.take() {
+                        e
+                    } else if self.answered {
                         "The controller stopped answering: look at its panel for an error, or a job / menu holding it; if it shows nothing, its memory may be full (Laser › Controller › Controller Files)".to_string()
                     } else {
                         format!("No answer from the controller: check its address (panel: Menu › IP), the cable, that this computer is on the same network, and that nothing else (LightBurn?) holds port 40200.{}", self.link.hint().unwrap_or_default())

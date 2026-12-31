@@ -2081,3 +2081,8 @@ Switch on	Einschalten
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Wenn sich dieser Browser-Tab schließt, kann der Strahl an bleiben. Bleiben Sie beim Laser.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Sicherer: M4 dynamisch (Maschineneinstellungen und Ebenen) mit $32=1, oder die Desktop-App.
 Safer: the desktop app.	Sicherer: die Desktop-App.
+Labels	Beschriftung
+Interval	Abstand
+From the current layer	Von der aktuellen Ebene
+Forget these: the labels take the current layer's speed and power again	Diese Werte vergessen: Die Beschriftung nimmt wieder Geschwindigkeit und Leistung der aktuellen Ebene
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Von einem früheren Test übernommen und stärker als die aktuelle Ebene: für dieses Material prüfen.

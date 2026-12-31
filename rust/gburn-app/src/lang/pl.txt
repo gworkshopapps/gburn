@@ -2081,3 +2081,8 @@ Switch on	Włącz
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Jeśli ta karta przeglądarki się zamknie, wiązka może pozostać włączona. Zostań przy laserze.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Bezpieczniej: M4 dynamiczny (Ustawienia maszyny i warstwy) z $32=1 albo aplikacja na komputer.
 Safer: the desktop app.	Bezpieczniej: aplikacja na komputer.
+Labels	Etykiety
+Interval	Odstęp
+From the current layer	Z bieżącej warstwy
+Forget these: the labels take the current layer's speed and power again	Zapomnij te wartości: etykiety znów biorą prędkość i moc bieżącej warstwy
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Zachowane z wcześniejszego testu i mocniejsze niż bieżąca warstwa: sprawdź dla tego materiału.

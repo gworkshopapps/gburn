@@ -2081,3 +2081,8 @@ Switch on	打开
 If this browser tab closes, the beam can stay on. Stay beside the laser.	如果此浏览器标签页关闭,光束可能保持开启。请留在激光器旁。
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	更安全:M4 动态(机器设置和图层)并设 $32=1,或使用桌面应用。
 Safer: the desktop app.	更安全:桌面应用。
+Labels	标签
+Interval	间隔
+From the current layer	取自当前图层
+Forget these: the labels take the current layer's speed and power again	忘掉这些设置：标签重新使用当前图层的速度和功率
+Kept from an earlier test, and stronger than the current layer: check it for this material.	沿用之前测试的设置，功率高于当前图层：请确认是否适合此材料。

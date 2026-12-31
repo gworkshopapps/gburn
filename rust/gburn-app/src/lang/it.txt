@@ -2081,3 +2081,8 @@ Switch on	Attiva
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Se questa scheda del browser si chiude, il raggio può restare acceso. Resta accanto al laser.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Più sicuro: M4 dinamica (Impostazioni macchina e i livelli) con $32=1, oppure l'app desktop.
 Safer: the desktop app.	Più sicuro: l'app desktop.
+Labels	Etichette
+Interval	Intervallo
+From the current layer	Dal livello corrente
+Forget these: the labels take the current layer's speed and power again	Dimentica questi valori: le etichette riprendono velocità e potenza del livello corrente
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Conservato da un test precedente e più forte del livello corrente: controllalo per questo materiale.

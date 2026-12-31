@@ -525,6 +525,18 @@ fn add_like(d: &mut Document, c: Contour, s: &gburn_core::Shape) -> i32 {
     id
 }
 
+/// every point of `p` lies on the line `q` (within 0.03 mm)
+fn on_line(p: &[Pt], q: &[Pt]) -> bool {
+    let to = |a: Pt, (s, e): (Pt, Pt)| {
+        let (dx, dy) = (e.x - s.x, e.y - s.y);
+        let t = (((a.x - s.x) * dx + (a.y - s.y) * dy) / (dx * dx + dy * dy).max(1e-12)).clamp(0.0, 1.0);
+        (a.x - s.x - t * dx).hypot(a.y - s.y - t * dy)
+    };
+    // (the middles too: two U's of one square have the same corners)
+    let mids = p.windows(2).map(|w| pt((w[0].x + w[1].x) / 2.0, (w[0].y + w[1].y) / 2.0));
+    p.iter().copied().chain(mids).all(|a| q.windows(2).any(|w| to(a, (w[0], w[1])) < 0.03))
+}
+
 /// `shapes` in batches that burn the same: one layer, one power of their own, one place in the order
 fn alike(shapes: impl Iterator<Item = gburn_core::Shape>) -> Vec<Vec<gburn_core::Shape>> {
     let key = |s: &gburn_core::Shape| (s.layer, s.power.map(f64::to_bits), s.priority);
@@ -997,6 +1009,8 @@ pub struct App {
     mtest: [String; 7],
     /// Material Test: what changes down the rows and across the columns (indexes into MT_PARAMS)
     mt_axes: (usize, usize),
+    /// the unit `mtest`'s row and column values are typed in: (parameter, how many of it make one mm/s, mm …)
+    mt_units: [(usize, f64); 2],
     /// saved cut settings (store key `materials`)
     presets: Vec<Preset>,
     show_preset: bool,
@@ -1779,7 +1793,7 @@ impl App {
             profile: get("profile").unwrap_or_default(),
             laser_name: get("lasername").unwrap_or_default(),
             profile_new: String::new(),
-            profiles: get("profiles").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default(),
+            profiles: readable(get("profiles")),
             console: String::new(),
             console_hist: Vec::new(),
             console_at: None,
@@ -1920,8 +1934,9 @@ impl App {
             bg_tol: 24.0,
             show_mtest: false,
             mt_axes: (0, 1),
+            mt_units: [(0, 1.0), (1, 1.0)],
             mtest: ["100".into(), "500".into(), "5".into(), "10".into(), "100".into(), "5".into(), "10".into()],
-            presets: get("materials").and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default(),
+            presets: readable(get("materials")),
             show_preset: false,
             preset_mat: (String::new(), String::new()),
             show_matlib: false,
@@ -2348,6 +2363,110 @@ impl App {
             (false, true) => (1.0 / MM_PER_IN, "in/s"),
         }
     }
+    /// a Material Test parameter as shown and typed: (how many of it make one mm/s, mm …, its unit)
+    fn mt_unit(&self, k: usize) -> (f64, &'static str) {
+        match MT_PARAMS[k.min(MT_PARAMS.len() - 1)] {
+            ("Speed", _) => self.speed_unit(),
+            (_, "mm") if self.doc.inches => (1.0 / MM_PER_IN, "in"),
+            (_, unit) => (1.0, unit),
+        }
+    }
+    /// The unit changed since the Material Test's speeds and lengths were typed: the same values in the new one. A
+    /// number typed as mm/min must never burn as mm/s.
+    fn mt_sync(&mut self) {
+        for (i, k) in [self.mt_axes.0, self.mt_axes.1].into_iter().enumerate() {
+            let (f, old) = (self.mt_unit(k).0, self.mt_units[i]);
+            if old.0 == k && old.1 != f {
+                for t in &mut self.mtest[3 * i..3 * i + 2] {
+                    if let Ok(v) = decimal_point(t.trim()).parse::<f64>() {
+                        *t = trim(v / old.1 * f, if f < 1.0 { 5 } else { 3 });
+                    }
+                }
+            }
+            self.mt_units[i] = (k, f);
+        }
+    }
+    fn mt_label(&self, k: usize, v: f64) -> String {
+        let (f, unit) = self.mt_unit(k);
+        match MT_PARAMS[k.min(MT_PARAMS.len() - 1)].0 {
+            "Interval" => format!("{} {unit}", trim(v * f, if f < 1.0 { 4 } else { 3 })),
+            "Z offset" => format!("Z {}", self.len_label(v, 2)),
+            "Passes" => format!("{}×", v.round()),
+            "Power" => format!("{}%", trim(v, 1)),
+            _ => format!("{} {unit}", trim(v * f, if v * f < 100.0 { 2 } else { 0 })),
+        }
+    }
+    /// a length for a test pattern's label, in the design's unit
+    fn len_label(&self, v: f64, d: usize) -> String {
+        if self.doc.inches { trim(v / MM_PER_IN, d + 2) } else { trim(v, d) }
+    }
+    /// The layer of a test pattern's labels: what was set in the test's box, else from the current layer. One that cuts
+    /// gives its speed, but at most 20 % power: letters that are cut through fall out.
+    fn label_settings(&self) -> TestLabels {
+        self.prefs.test_labels.unwrap_or_else(|| self.labels_from_layer())
+    }
+    fn labels_from_layer(&self) -> TestLabels {
+        let l = &self.doc.layers[self.layer];
+        let line = l.mode == Mode::Line;
+        TestLabels { fill: !line, speed: l.speed, power: if line { l.power.min(20.0) } else { l.power }, interval: l.interval }
+    }
+    fn label_layer(&self, t: TestLabels) -> gburn_core::Layer {
+        let now = &self.doc.layers[self.layer];
+        let mut l = gburn_core::Layer::new("Test labels", [180, 180, 180], if t.fill { Mode::Fill } else { Mode::Line }, t.speed.clamp(0.1, 3000.0), t.power.clamp(0.0, 100.0));
+        (l.interval, l.inner_first, l.air, l.head, l.freq_khz, l.pulse_ns, l.z_offset) = (t.interval.clamp(0.02, 5.0), false, now.air, now.head, now.freq_khz, now.pulse_ns, now.z_offset);
+        l
+    }
+    /// the labels' rows in a test's box
+    fn label_rows(&mut self, ui: &mut egui::Ui) {
+        let (mut t, (k, unit), inches) = (self.label_settings(), self.speed_unit(), self.doc.inches);
+        let mut changed = false;
+        ui.add_space(6.0);
+        ui.label(RichText::new(tr("Labels")).font(widgets::bold(12.0)));
+        egui::Grid::new("testlabels").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+            ui.label(tr("Mode"));
+            ui.horizontal(|ui| {
+                changed |= widgets::radio_value(ui, &mut t.fill, false, tr("Line")).changed();
+                changed |= widgets::radio_value(ui, &mut t.fill, true, tr("Fill")).changed();
+            });
+            ui.end_row();
+            ui.label(tr("Speed"));
+            ui.horizontal(|ui| {
+                let mut v = t.speed * k;
+                let dec = [1, 2, 0, 1][2 * self.machine.per_min as usize + inches as usize];
+                if ui.add(widgets::SpinBox::new(&mut v, 0.1 * k..=3000.0 * k).step(10.0 * k).decimals(dec).width(120.0)).changed() {
+                    (t.speed, changed) = (v / k, true);
+                }
+                ui.label(RichText::new(unit).color(theme::text_dim()));
+            });
+            ui.end_row();
+            ui.label(tr("Power"));
+            ui.horizontal(|ui| {
+                changed |= ui.add(widgets::SpinBox::new(&mut t.power, 0.0..=100.0).step(5.0).width(120.0)).changed();
+                ui.label(RichText::new(tr("%")).color(theme::text_dim()));
+            });
+            ui.end_row();
+            if t.fill {
+                ui.label(tr("Line interval"));
+                ui.horizontal(|ui| {
+                    changed |= ui.add(LenBox::new(&mut t.interval, 0.02..=5.0, 0.02, 3, inches).width(120.0)).changed();
+                    ui.label(RichText::new(tr(if inches { "in" } else { "mm" })).color(theme::text_dim()));
+                });
+                ui.end_row();
+            }
+        });
+        let (own, now) = (self.prefs.test_labels.is_some(), self.labels_from_layer());
+        if own && t.power / t.speed.max(0.1) > now.power / now.speed.max(0.1) * 1.01 {
+            ui.add(egui::Label::new(RichText::new(tr("Kept from an earlier test, and stronger than the current layer: check it for this material.")).color(theme::warning()).size(11.0)).wrap());
+        }
+        if own && ui.button(tr("From the current layer")).on_hover_text(tr("Forget these: the labels take the current layer's speed and power again")).clicked() {
+            self.prefs.test_labels = None;
+        } else if changed {
+            self.prefs.test_labels = Some(t);
+        } else {
+            return;
+        }
+        store::save("prefs", &serde_json::to_string(&self.prefs).unwrap_or_default());
+    }
     /// a galvo (fibre / EZCAD2) is the chosen machine
     fn is_galvo_device(&self) -> bool {
         self.device == GALVO || self.device == GALVO_SIM
@@ -2757,13 +2876,13 @@ impl App {
     }
     /// every box that holds a typed length as text
     fn typed_lengths(&mut self) -> Vec<&mut String> {
-        let App { focus_t, ival_t, node_r, carray, poly, offset, round, varray, varray_circle, array, bridge, tidy, tidy_smooth, slots, rect_radius, bar_module, qr, text, text_shape, lib_width, .. } = self;
+        let App { focus_t, ival_t, node_r, carray, poly, offset, round, varray, varray_circle, array, bridge, tidy, tidy_smooth, slots, rect_radius, bar_module, qr, text, text_shape, lib_width, mtest, .. } = self;
         let [f0, f1, _] = focus_t;
         let [i0, i1, _, i3] = ival_t;
         let [_, _, v2, v3] = varray;
         let [b0, b1, _] = bridge;
         let [s0, s1, s2] = slots;
-        vec![f0, f1, i0, i1, i3, node_r, &mut carray[1], &mut poly.1, offset, round, v2, v3, &mut varray_circle.1, &mut varray_circle.2, &mut array[2], b0, b1, &mut tidy.0, &mut tidy.2, tidy_smooth, s0, s1, s2, rect_radius, bar_module, &mut qr.1, &mut text.1, &mut text_shape.2, lib_width]
+        vec![f0, f1, i0, i1, i3, node_r, &mut carray[1], &mut poly.1, offset, round, v2, v3, &mut varray_circle.1, &mut varray_circle.2, &mut array[2], b0, b1, &mut tidy.0, &mut tidy.2, tidy_smooth, s0, s1, s2, rect_radius, bar_module, &mut qr.1, &mut text.1, &mut text_shape.2, lib_width, &mut mtest[6]]
     }
     fn parse_mm(&self, text: &str) -> Option<f64> {
         let t = decimal_point(&text.trim().to_lowercase());
@@ -3545,6 +3664,10 @@ impl App {
                     self.status = "Connect a GRBL laser first (USB serial or the simulated laser)".into();
                 }
             }
+            // bytes only GRBL knows: Marlin or an xTool would find them in the middle of its next line
+            "speed+" | "speed-" | "speed=" | "power+" | "power-" | "power=" if !self.laser.is_grbl() => {
+                self.status = "Speed and power can only be changed during a job on a GRBL laser".into();
+            }
             "speed+" => self.laser.realtime(gcarve_core::grbl::FEED_PLUS_10),
             "speed-" => self.laser.realtime(gcarve_core::grbl::FEED_MINUS_10),
             "speed=" => self.laser.realtime(gcarve_core::grbl::FEED_100),
@@ -3986,6 +4109,7 @@ impl App {
                         self.laser.sync = self.machine.sync_stream || self.machine.controller != 0;
                         self.job_map = None; // not the design's own job
                         self.laser.z_moved();
+                        self.frame_next = None;
                         self.laser.start(&lines, t);
                         self.status = format!("Running {name}");
                     } else {
@@ -5194,7 +5318,10 @@ impl App {
             "closedialogs" => drop(self.close_dialogs()), // what Esc does with nothing in progress
             // the device by name (automation and the end-to-end test: "device:Simulated laser"); not while connected
             c if c.starts_with("device:") && !self.laser.connected() => self.device = c["device:".len()..].to_string(),
-            "home" => self.laser.home(),
+            "home" => {
+                self.frame_next = None;
+                self.laser.home();
+            }
             "unlock" => self.laser.unlock(),
             "frame" if self.start_from() == 2 && self.laser.is_ruida() => {
                 self.status = "Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position".into();
@@ -5554,6 +5681,7 @@ impl App {
                             let (key, job) = (pl.0, pl.3.clone());
                             self.plan.replace((key, rest, g.lines().map(str::to_string).collect(), job))
                         });
+                        self.frame_next = None; // no further lap, not even after a short job
                         let full = full.or_else(|| {
                             if !std::mem::take(&mut self.frame_burn) {
                                 return None;
@@ -6130,6 +6258,7 @@ impl App {
             path_id,
             path_move: None,
             path_start: None,
+            path_flip: false,
             serial: self.machine.serial,
             offset: 0,
             font: self.text_font.clone(),
@@ -6150,9 +6279,12 @@ impl App {
 
     /// the outline text follows, as points. A closed one is a loop from its top point clockwise (letters stand
     /// outside), or `inside` from its bottom point anticlockwise (letters stand inside, upright at the bottom).
-    fn text_path(&self, id: i32, inside: bool, start: Option<f64>) -> Option<Vec<Pt>> {
+    fn text_path(&self, id: i32, inside: bool, start: Option<f64>, flip: bool) -> Option<Vec<Pt>> {
         let s = self.doc.find(id).filter(|_| id != 0)?;
         let mut p = flatten(&s.contour, 0.1);
+        if flip {
+            p.iter_mut().for_each(|q| q.x = -q.x);
+        }
         if !s.contour.closed || p.len() < 3 {
             return Some(p);
         }
@@ -6203,8 +6335,11 @@ impl App {
         let mut old = gburn_core::Rect::default(); // (its own loop: bounds_of leaves out a text that was blank last time)
         self.font_missing(&spec.font);
         members.iter().filter_map(|id| self.doc.find(*id)).flat_map(|s| flatten(&s.contour, 0.05)).for_each(|p| old.add(p));
-        let path = self.text_path(spec.path_id, spec.path_inside, spec.path_start);
+        let path = self.text_path(spec.path_id, spec.path_inside, spec.path_start, spec.path_flip);
         let mut outlines = Self::layout_text(&self.layer_tagged(spec), path.as_deref(), serial, &self.merge, self.merge_row);
+        if path.is_some() && spec.path_flip {
+            outlines.iter_mut().for_each(|c| *c = transformed(c, &Affine::scale(-1.0, 1.0)));
+        }
         if path.is_some() && spec.path_move.is_some() {
             // moved off its path, or a copy beside it: it jumped back onto the path at every Start
             let off = spec.moved_off();
@@ -6453,6 +6588,7 @@ impl App {
                         path_id: 0,
                         path_move: None,
                         path_start: None,
+            path_flip: false,
                         serial: self.machine.serial,
                         offset: 0,
                         font: String::new(),
@@ -6528,14 +6664,14 @@ impl App {
             if let Some(t) = self.doc.shapes.iter().find(|s| s.group == g).and_then(|s| s.text.as_ref()) {
                 (spec.turn, spec.offset) = (t.turn, t.offset);
                 if spec.path_id == t.path_id {
-                    (spec.path_move, spec.path_start) = (t.path_move, t.path_start);
+                    (spec.path_move, spec.path_start, spec.path_flip) = (t.path_move, t.path_start, t.path_flip);
                 }
             }
             self.regenerate_text(g, &spec, self.machine.serial);
             self.show_text = false;
             return;
         }
-        let path = self.text_path(spec.path_id, spec.path_inside, spec.path_start);
+        let path = self.text_path(spec.path_id, spec.path_inside, spec.path_start, spec.path_flip);
         let outlines = Self::layout_text(&self.layer_tagged(&spec), path.as_deref(), self.machine.serial, &self.merge, self.merge_row);
         if !crate::fonts::face(&spec.font, spec.bold).1 && crate::fonts::shx(&spec.font).is_none() {
             self.status = format!("{} isn't on this computer: Liberation Sans used (Font file… loads it)", spec.font.replace('|', " "));
@@ -6868,15 +7004,36 @@ impl App {
             // check_vectors works in inches (tiny < 0.01 in, duplicates to 1/1000 in)
             let k = Affine::scale(1.0 / MM_PER_IN, 1.0 / MM_PER_IN);
             let items: Vec<(i32, Contour)> = self.doc.shapes.iter().filter(|s| s.raster.is_none()).map(|s| (s.id, transformed(&s.contour, &k))).collect();
-            let refs: Vec<(i32, &Contour)> = items.iter().map(|(i, c)| (*i, c)).collect();
-            let found = vecops::check_vectors(&refs);
-            let gone: Vec<i32> = found.duplicates.iter().chain(&found.tiny).copied().collect();
+            // (among shapes that burn alike: a plate engraved and cut out is one outline on two layers. A text with nothing in
+            // it for this CSV row is kept as a point, no speck)
+            let (mut duplicates, mut tiny, mut open) = (Vec::new(), Vec::new(), 0);
+            for b in alike(self.doc.shapes.iter().filter(|s| s.raster.is_none() && !s.is_blank_text()).cloned()) {
+                let of: std::collections::HashSet<i32> = b.iter().map(|s| s.id).collect();
+                let refs: Vec<(i32, &Contour)> = items.iter().filter(|(i, _)| of.contains(i)).map(|(i, c)| (*i, c)).collect();
+                let found = vecops::check_vectors(&refs);
+                // (it goes by box and length: the two arms of an X have both alike)
+                let like: std::collections::HashSet<i32> = found.duplicates.iter().copied().collect();
+                let mut kept: Vec<(&gburn_core::Shape, Vec<Pt>)> = Vec::new();
+                for s in b.iter().filter(|s| !found.tiny.contains(&s.id)) {
+                    let p = flatten(&s.contour, 0.01);
+                    let box_ = bounds(&s.contour);
+                    let near = |r: &gburn_core::Rect| (r.x0 - box_.x0).abs() < 0.05 && (r.y0 - box_.y0).abs() < 0.05 && (r.x1 - box_.x1).abs() < 0.05 && (r.y1 - box_.y1).abs() < 0.05;
+                    if like.contains(&s.id) && kept.iter().any(|(k, q)| k.contour.closed == s.contour.closed && near(&bounds(&k.contour)) && on_line(&p, q) && on_line(q, &p)) {
+                        duplicates.push(s.id);
+                    } else {
+                        kept.push((s, p));
+                    }
+                }
+                tiny.extend(found.tiny);
+                open += found.open.len();
+            }
+            let gone: Vec<i32> = duplicates.iter().chain(&tiny).copied().collect();
             if gone.is_empty() {
-                self.status = format!("No duplicates or specks{}", if found.open.is_empty() { String::new() } else { format!(" ({} open paths: Shapes › Close Paths)", found.open.len()) });
+                self.status = format!("No duplicates or specks{}", if open == 0 { String::new() } else { format!(" ({open} open paths: Shapes › Close Paths)") });
             } else {
                 self.edit(|d, _| d.remove(&gone));
                 self.sel.retain(|id| !gone.contains(id));
-                self.status = format!("Deleted {} duplicates and {} specks", found.duplicates.len(), found.tiny.len());
+                self.status = format!("Deleted {} duplicates and {} specks", duplicates.len(), tiny.len());
             }
             return;
         }
@@ -7191,7 +7348,8 @@ impl App {
         };
         let dists: Vec<f64> = if both { vec![dist.abs(), -dist.abs()] } else { vec![dist] };
         let ids = self.edit(|d, sel| {
-            let shapes: Vec<gburn_core::Shape> = sel.iter().filter_map(|id| d.find(*id).filter(|s| s.raster.is_none()).cloned()).collect();
+            // (an outline without points would end the app inside the offset)
+            let shapes: Vec<gburn_core::Shape> = sel.iter().filter_map(|id| d.find(*id).filter(|s| s.raster.is_none() && !s.contour.nodes.is_empty()).cloned()).collect();
             // together: one offset of everything that burns alike, so outlines that grow into each other become one
             let batches = if together { alike(shapes.iter().cloned()) } else { shapes.iter().map(|s| vec![s.clone()]).collect() };
             // how many of the closed outlines on its layer lie round each one: an odd number = a hole
@@ -7361,8 +7519,14 @@ impl App {
 
     /// Material test: a grid of cells, speeds down the side, powers across, each cell on its own layer, labelled.
     fn material_test(&mut self) {
+        self.mt_sync();
         let (ra, ca) = self.mt_axes;
-        let v: Vec<Option<f64>> = self.mtest.iter().map(|t| t.trim().parse::<f64>().ok()).collect();
+        let (rf, cf) = (self.mt_unit(ra).0, self.mt_unit(ca).0);
+        let mut v: Vec<Option<f64>> = self.mtest.iter().map(|t| decimal_point(t.trim()).parse::<f64>().ok().filter(|v| v.is_finite())).collect();
+        for (i, f) in [(0, rf), (1, rf), (3, cf), (4, cf)] {
+            v[i] = v[i].map(|v| v / f); // typed as shown: mm/min, in/s …
+        }
+        v[6] = self.parse_mm(&self.mtest[6]);
         let [Some(s0), Some(s1), Some(ns), Some(p0), Some(p1), Some(np), Some(cell)] = v[..] else {
             self.status = "Every box needs a number".into();
             return;
@@ -7377,25 +7541,25 @@ impl App {
             proto.mode = Mode::Fill; // cells are squares: a picture layer tests as a fill
         }
         let label_h = (cell * 0.22).max(1.5);
-        let origin = pt(20.0 + label_h * 7.0, 20.0); // room for "500 mm/s" left of the first column
+        let at = |i: usize, n: usize, a: f64, b: f64| if n > 1 { a + (b - a) * i as f64 / (n - 1) as f64 } else { a };
+        let rows: Vec<(f64, String)> = (0..ns).map(|r| at(r, ns, s0, s1)).map(|v| (v, self.mt_label(ra, v))).collect();
+        let cols: Vec<(f64, String)> = (0..np).map(|c| at(c, np, p0, p1)).map(|v| (v, self.mt_label(ca, v))).collect();
+        let wide = |t: &[(f64, String)]| t.iter().map(|(_, l)| label_width(l, label_h)).fold(0.0, f64::max);
+        let origin = pt(20.0 + (wide(&rows) + label_h).max(label_h * 7.0), 20.0); // room for the longest one left of the first column
+        let col_h = label_h * ((cell + gap * 0.7) / wide(&cols).max(1e-6)).min(1.0); // "30000 mm/min" is wider than its column
+        let label_layer = self.label_layer(self.label_settings());
         let (base, ids) = self.edit(|d, _| {
             let base = d.layers.len();
             let mut ids = Vec::new();
-            let labels = {
-                let mut l = gburn_core::Layer::new("Test labels", [180, 180, 180], Mode::Line, 150.0, 20.0);
-                l.inner_first = false;
-                d.layers.push(l);
-                base
-            };
-            for r in 0..ns {
-                let rv = if ns > 1 { s0 + (s1 - s0) * r as f64 / (ns - 1) as f64 } else { s0 };
-                for c in 0..np {
-                    let cv = if np > 1 { p0 + (p1 - p0) * c as f64 / (np - 1) as f64 } else { p0 };
+            let labels = base;
+            d.layers.push(label_layer);
+            for (r, (rv, row)) in rows.iter().enumerate() {
+                for (c, (cv, col)) in cols.iter().enumerate() {
                     // the current layer's settings, with this cell's two values
                     let mut l = proto.clone();
-                    mt_set(&mut l, ra, rv);
-                    mt_set(&mut l, ca, cv);
-                    l.name = format!("{} · {}", mt_label(ra, rv), mt_label(ca, cv));
+                    mt_set(&mut l, ra, *rv);
+                    mt_set(&mut l, ca, *cv);
+                    l.name = format!("{row} · {col}");
                     l.color = gburn_core::PALETTE[(d.layers.len() + 1) % gburn_core::PALETTE.len()];
                     l.output = true;
                     l.visible = true;
@@ -7406,18 +7570,16 @@ impl App {
                 }
             }
             // labels: powers across the top, speeds down the left
-            let mut put = |text: &str, x: f64, y: f64, d: &mut Document| {
-                for c in label_at(text, label_h, x, y) {
+            let mut put = |text: &str, h: f64, x: f64, y: f64, d: &mut Document| {
+                for c in label_at(text, h, x, y) {
                     ids.push(d.add(c, labels));
                 }
             };
-            for c in 0..np {
-                let cv = if np > 1 { p0 + (p1 - p0) * c as f64 / (np - 1) as f64 } else { p0 };
-                put(&mt_label(ca, cv), origin.x + c as f64 * (cell + gap), origin.y + ns as f64 * (cell + gap), d);
+            for (c, (_, col)) in cols.iter().enumerate() {
+                put(col, col_h, origin.x + c as f64 * (cell + gap), origin.y + ns as f64 * (cell + gap), d);
             }
-            for r in 0..ns {
-                let rv = if ns > 1 { s0 + (s1 - s0) * r as f64 / (ns - 1) as f64 } else { s0 };
-                put(&mt_label(ra, rv), 20.0, origin.y + r as f64 * (cell + gap) + cell / 2.0 - label_h / 2.0, d);
+            for (r, (_, row)) in rows.iter().enumerate() {
+                put(row, label_h, 20.0, origin.y + r as f64 * (cell + gap) + cell / 2.0 - label_h / 2.0, d);
             }
             (base, ids)
         });
@@ -7446,12 +7608,11 @@ impl App {
 
     /// A test pattern as one undo step: each cell = (its own layer, its outline, its label, where the label's
     /// bottom-left sits), the labels on a "Test labels" layer; it is selected and shown.
-    fn add_test_pattern(&mut self, cells: Vec<(gburn_core::Layer, Contour, String, Pt)>, label_h: f64, status: &str) {
+    fn add_test_pattern(&mut self, cells: Vec<(gburn_core::Layer, Contour, String, Pt)>, label_h: f64, labels: TestLabels, status: &str) {
+        let label_layer = self.label_layer(labels);
         let (base, ids) = self.edit(|d, _| {
             let base = d.layers.len();
-            let mut l = gburn_core::Layer::new("Test labels", [180, 180, 180], Mode::Line, 150.0, 20.0);
-            l.inner_first = false;
-            d.layers.push(l);
+            d.layers.push(label_layer);
             let mut ids = Vec::new();
             for (mut l, c, label, at) in cells {
                 l.color = gburn_core::PALETTE[(d.layers.len() + 1) % gburn_core::PALETTE.len()];
@@ -7486,7 +7647,8 @@ impl App {
         self.add_test_pattern(
             cells,
             label_h,
-            "Scanning offset test: burn it; a ragged side = the step between the lines' ends at that speed. Type it in Machine Settings › Scanning offset (speed:mm)",
+            self.labels_from_layer(), // (no box shows what was kept from another test, maybe on another material)
+            "Scanning offset test: burn it; a ragged side = the step between the lines' ends at that speed. Type it in Machine Settings › Scanning offset (speed in mm/s:mm)",
         );
     }
 
@@ -7503,12 +7665,12 @@ impl App {
             .map(|i| {
                 let z = a + (b - a) * i as f64 / n as f64;
                 let mut l = proto.clone();
-                (l.z_offset, l.name) = (z, format!("Focus Z {}", trim(z, 2)));
+                (l.z_offset, l.name) = (z, format!("Focus Z {}", self.len_label(z, 2)));
                 let y = 20.0 + i as f64 * 6.0;
-                (l, geom::make_polyline(&[pt(20.0, y), pt(50.0, y)], false), trim(z, 2), pt(53.0, y - label_h / 2.0))
+                (l, geom::make_polyline(&[pt(20.0, y), pt(50.0, y)], false), self.len_label(z, 2), pt(53.0, y - label_h / 2.0))
             })
             .collect();
-        self.add_test_pattern(cells, label_h, "Focus test: a line per Z (G-code lasers move Z); the thinnest line is the best focus");
+        self.add_test_pattern(cells, label_h, self.label_settings(), "Focus test: a line per Z (G-code lasers move Z); the thinnest line is the best focus");
     }
 
     /// Interval test: squares at intervals from `ival_t` (min, max, steps, size), labelled.
@@ -7524,12 +7686,12 @@ impl App {
             .map(|i| {
                 let iv = (lo + (hi - lo) * i as f64 / (n - 1) as f64).max(0.01);
                 let mut l = proto.clone();
-                (l.interval, l.name) = (iv, format!("Interval {}", trim(iv, 3)));
+                (l.interval, l.name) = (iv, format!("Interval {}", self.len_label(iv, 3)));
                 let x = 20.0 + i as f64 * (size + 4.0);
-                (l, geom::make_rect(x, 20.0 + label_h * 2.0, x + size, 20.0 + label_h * 2.0 + size), trim(iv, 3), pt(x, 20.0))
+                (l, geom::make_rect(x, 20.0 + label_h * 2.0, x + size, 20.0 + label_h * 2.0 + size), self.len_label(iv, 3), pt(x, 20.0))
             })
             .collect();
-        self.add_test_pattern(cells, label_h, "Interval test: pick the square whose lines just touch");
+        self.add_test_pattern(cells, label_h, self.label_settings(), "Interval test: pick the square whose lines just touch");
     }
 
     // ---- files ----------------------------------------------------------------------------------------------------
@@ -8465,13 +8627,15 @@ impl App {
         let (mut on, mut fan) = (false, false);
         for l in &lines {
             let l = l.to_uppercase().replace(' ', "");
-            let m: String = l.split_once('M').map_or(String::new(), |(_, r)| r.chars().take_while(char::is_ascii_digit).collect());
-            match m.trim_start_matches('0') {
-                "3" | "4" => on = true,
-                "5" | "2" | "30" => on = false,
-                "106" => fan = !l.ends_with("S0"),
-                "107" => fan = false,
-                _ => {}
+            let digits = |r: &str| r.chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<String>();
+            for m in l.split('M').skip(1).map(digits) {
+                match m.trim_start_matches('0') {
+                    "3" | "4" => on = true,
+                    "5" | "2" | "30" => on = false,
+                    "106" => fan = l.split_once('S').is_none_or(|(_, r)| digits(r).parse() != Ok(0.0)),
+                    "107" => fan = false,
+                    _ => {}
+                }
             }
         }
         lines.extend(on.then(|| "M5".to_string()));
@@ -9632,7 +9796,7 @@ impl App {
     #[cfg(not(target_arch = "wasm32"))]
     fn automation_reply(&mut self, ctx: &egui::Context, cmd: &str, arg: &str) -> String {
         let idle = self.laser.connected() && !self.job_running();
-        let fires = |id: &str| matches!(id, "start" | "starthere" | "frameburn" | "reviewgo" | "runfile" | "fire" | "frame" | "findlight") || id.starts_with("cfilerun:") || id.starts_with("macro:");
+        let fires = |id: &str| matches!(id, "start" | "starthere" | "frameburn" | "reviewgo" | "runfile" | "fire" | "frame" | "findlight") || ["cfilerun:", "macro:", "speed", "power"].iter().any(|p| id.starts_with(p));
         // the end-to-end test run (GBURN_AUTOMATION=test) may run jobs, but only on a simulated machine
         let may_fire = self.prefs.automation_start || (automation_test() && self.device.starts_with("Simulated"));
         match cmd {
@@ -16393,6 +16557,7 @@ impl App {
                         }
                     }
                 });
+                self.label_rows(ui);
                 ui.add_space(8.0);
                 go = widgets::buttons(ui, &[(tr("Make the test"), true)]).is_some();
             });
@@ -16557,6 +16722,8 @@ impl App {
             self.show_along &= open;
         }
         if self.show_mtest {
+            self.mt_sync();
+            let units: [(&str, &str); MT_PARAMS.len()] = std::array::from_fn(|k| (MT_PARAMS[k].0, self.mt_unit(k).1));
             let mut open = true;
             let mut go = false;
             widgets::Dialog::new(tr("Material Test")).open(&mut open).modeless(self.dialog_at(), egui::Align2::RIGHT_TOP).width(360.0).show(ctx, |ui| {
@@ -16569,28 +16736,29 @@ impl App {
                 );
                 ui.add_space(6.0);
                 egui::Grid::new("mtest").num_columns(4).spacing([8.0, 6.0]).show(ui, |ui| {
-                    mt_pick(ui, "mtrow", &mut self.mt_axes.0);
-                    ui.add(widgets::field(&mut self.mtest[0]).desired_width(50.0));
+                    mt_pick(ui, "mtrow", &mut self.mt_axes.0, &units);
+                    ui.add_sized([62.0, 24.0], widgets::field(&mut self.mtest[0]));
                     ui.label(tr("to"));
-                    ui.add(widgets::field(&mut self.mtest[1]).desired_width(50.0));
+                    ui.add_sized([62.0, 24.0], widgets::field(&mut self.mtest[1]));
                     ui.end_row();
                     ui.label(tr("Rows"));
-                    ui.add(widgets::field(&mut self.mtest[2]).desired_width(50.0));
+                    ui.add_sized([62.0, 24.0], widgets::field(&mut self.mtest[2]));
                     ui.end_row();
-                    mt_pick(ui, "mtcol", &mut self.mt_axes.1);
-                    ui.add(widgets::field(&mut self.mtest[3]).desired_width(50.0));
+                    mt_pick(ui, "mtcol", &mut self.mt_axes.1, &units);
+                    ui.add_sized([62.0, 24.0], widgets::field(&mut self.mtest[3]));
                     ui.label(tr("to"));
-                    ui.add(widgets::field(&mut self.mtest[4]).desired_width(50.0));
+                    ui.add_sized([62.0, 24.0], widgets::field(&mut self.mtest[4]));
                     ui.end_row();
                     ui.label(tr("Columns"));
-                    ui.add(widgets::field(&mut self.mtest[5]).desired_width(50.0));
+                    ui.add_sized([62.0, 24.0], widgets::field(&mut self.mtest[5]));
                     ui.end_row();
                     ui.label(tr("Cell size"));
-                    ui.add(widgets::field(&mut self.mtest[6]).desired_width(50.0));
+                    ui.add_sized([62.0, 24.0], widgets::field(&mut self.mtest[6]));
                     ui.label(RichText::new(tr(if self.doc.inches { "in" } else { "mm" })).color(theme::text_dim()));
                     ui.end_row();
                 });
                 ui.label(RichText::new(crate::i18n::msg(&format!("Cells use the current layer's mode ({}).", mode_name(self.doc.layers[self.layer].mode)))).color(theme::text_dim()).size(11.0));
+                self.label_rows(ui);
                 ui.add_space(8.0);
                 go = widgets::buttons(ui, &[(tr("Make the grid"), true)]).is_some();
             });
@@ -20681,13 +20849,22 @@ fn with_advice(e: &str, advice: &str) -> String {
 
 /// a saved list as it is on disk now: another window of GBurn may have added to it
 fn kept_list<T: serde::de::DeserializeOwned>(key: &str) -> Option<Vec<T>> {
-    (!store::frozen()).then(|| store::load(key)).flatten().and_then(|s| serde_json::from_str(&s).ok())
+    let text = (!store::frozen()).then(|| store::load(key)).flatten()?;
+    serde_json::from_str::<Vec<serde_json::Value>>(&text).is_ok().then(|| readable(Some(text)))
+}
+/// a saved list without the entries this version can't read (one of them, from a newer GBurn, emptied the whole list)
+fn readable<T: serde::de::DeserializeOwned>(text: Option<String>) -> Vec<T> {
+    text.and_then(|s| serde_json::from_str::<Vec<serde_json::Value>>(&s).ok()).unwrap_or_default().into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect()
 }
 
 /// keep a list; false = it wasn't kept (a full browser store, a full disk)
-fn keep_list<T: serde::Serialize>(key: &str, list: &[T]) -> bool {
+fn keep_list<T: serde::Serialize + serde::de::DeserializeOwned>(key: &str, list: &[T]) -> bool {
     store::keep_unreadable(key); // one that doesn't read loads as empty: kept beside it, not written over
-    serde_json::to_string(list).is_ok_and(|s| store::try_save(key, &s))
+    let Ok(mut all) = list.iter().map(serde_json::to_value).collect::<Result<Vec<_>, _>>() else { return false };
+    // single entries that don't read (a newer GBurn's) stay in the list
+    let was: Vec<serde_json::Value> = store::load(key).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
+    all.extend(was.into_iter().filter(|v| serde_json::from_value::<T>(v.clone()).is_err()));
+    serde_json::to_string(&all).is_ok_and(|s| store::try_save(key, &s))
 }
 const NOT_KEPT: &str = "Not saved: this browser's storage or the disk is full. Delete old templates or art, then try again";
 
@@ -20772,21 +20949,11 @@ fn mt_set(l: &mut gburn_core::Layer, k: usize, v: f64) {
     }
 }
 
-fn mt_label(k: usize, v: f64) -> String {
-    let (_, unit) = MT_PARAMS[k.min(MT_PARAMS.len() - 1)];
-    match k {
-        2 => format!("{} mm", trim(v, 3)),
-        5 => format!("Z {}", trim(v, 2)),
-        3 => format!("{}×", v.round()),
-        1 => format!("{}%", trim(v, 0)),
-        _ => format!("{} {unit}", trim(v, 0)),
-    }
-}
-
-fn mt_pick(ui: &mut egui::Ui, id: &str, k: &mut usize) {
-    widgets::combo_box(id).selected_text(format!("{} {}", MT_PARAMS[*k].0, MT_PARAMS[*k].1)).width(150.0).show_ui(ui, |ui| {
-        for (i, (n, u)) in MT_PARAMS.iter().enumerate() {
-            ui.selectable_value(k, i, format!("{n} {u}"));
+fn mt_pick(ui: &mut egui::Ui, id: &str, k: &mut usize, units: &[(&str, &str)]) {
+    let name = |i: usize| format!("{} {}", tr(units[i].0), units[i].1);
+    widgets::combo_box(id).selected_text(name(*k)).width(150.0).show_ui(ui, |ui| {
+        for i in 0..units.len() {
+            ui.selectable_value(k, i, name(i));
         }
     });
 }
@@ -21195,6 +21362,9 @@ impl App {
                     self.status = "Homing (Machine Settings › Home when connecting)".into();
                 }
             }
+            if self.job_running() {
+                self.frame_next = None; // or the next lap would start by itself after the job
+            }
             if self.frame_next.is_some_and(|at| t >= at) {
                 self.frame_next = None;
                 if matches!(self.laser.job_state(), laser::Job::None | laser::Job::Done) {
@@ -21412,10 +21582,22 @@ const SETTINGS_KEYS: [&str; 26] = [
 /// a Boolean Assistant tile: (name, command, result)
 type BoolPreview = (&'static str, &'static str, Vec<Contour>);
 
+/// How a test pattern's labels burn (Material Test, Focus Test …)
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+struct TestLabels {
+    fill: bool,
+    /// mm/s, %, mm
+    speed: f64,
+    power: f64,
+    interval: f64,
+}
+
 /// Settings › the smaller switches (store `prefs`)
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
 struct Prefs {
+    /// None = from the current layer
+    test_labels: Option<TestLabels>,
     /// stay on the drawing tool after a shape (off = back to Select, so the next drag moves what was just drawn;
     /// owner 2026-11-24: "made a square and it would not move by me clicking and dragging")
     keep_tool: bool,
@@ -21472,6 +21654,13 @@ impl Prefs {
 /// Overscan that lets the head reach `speed` (mm/s) at `accel` (mm/s²) before the burn starts: v² / 2a + 10 %
 fn auto_overscan(speed: f64, accel: f64) -> f64 {
     ((speed * speed / (2.0 * accel.max(1.0)) * 1.1 * 10.0).ceil() / 10.0).clamp(0.0, 20.0)
+}
+
+/// how wide `label_at` writes a text (mm)
+fn label_width(text: &str, h: f64) -> f64 {
+    let mut b = gburn_core::Rect::default();
+    label_at(text, h, 0.0, 0.0).iter().flat_map(|c| flatten(c, 0.1)).for_each(|p| b.add(p));
+    if b.is_empty() { 0.0 } else { b.x1 - b.x0 }
 }
 
 /// A test label's outlines (the built-in font), `h` mm tall, bottom left at (x, y)
@@ -23835,5 +24024,30 @@ mod review_1231b_tests;
 mod review_1231c_tests;
 
 #[cfg(test)]
+#[path = "test_pattern_tests.rs"]
+mod test_pattern_tests;
+
+#[cfg(test)]
 #[path = "tab_tests.rs"]
 mod tab_tests;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#[cfg(test)]
+#[path = "drivers_tests.rs"]
+mod drivers_tests;
+
+#[cfg(test)]
+#[path = "lost_work_tests.rs"]
+mod lost_work_tests;

@@ -2081,3 +2081,8 @@ Switch on	Aç
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Bu tarayıcı sekmesi kapanırsa ışın açık kalabilir. Lazerin yanında kalın.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Daha güvenli: $32=1 ile M4 dinamik (Makine ayarları ve katmanlar) ya da masaüstü uygulaması.
 Safer: the desktop app.	Daha güvenli: masaüstü uygulaması.
+Labels	Etiketler
+Interval	Aralık
+From the current layer	Geçerli katmandan
+Forget these: the labels take the current layer's speed and power again	Bu değerleri unut: etiketler yeniden geçerli katmanın hızını ve gücünü kullanır
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Önceki bir testten kaldı ve geçerli katmandan daha güçlü: bu malzeme için kontrol edin.

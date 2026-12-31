@@ -1492,15 +1492,14 @@ impl Document {
         };
         let roots: Vec<usize> = (0..cand.len()).map(root).collect();
         let mut made = 0;
-        let mut g = self.next_group() - 1;
         for r in 0..cand.len() {
             let members: Vec<i32> = (0..cand.len()).filter(|&i| roots[i] == r).map(|i| cand[i].0).collect();
-            if members.len() > 1 && members.contains(&cand[r].0) {
-                g += 1;
+            // (one group already: nothing to do)
+            let own = |id: &i32| self.find(*id).map_or(0, |s| self.root_group(s.group));
+            if members.len() > 1 && members.contains(&cand[r].0) && (own(&members[0]) == 0 || members.iter().any(|m| own(m) != own(&members[0]))) {
                 made += 1;
-                for s in self.shapes.iter_mut().filter(|s| members.contains(&s.id)) {
-                    s.group = g;
-                }
+                // the groups inside stay groups: a text lost in one flat group was rebuilt as another one at the next Start
+                self.group(&self.with_groups(&members));
             }
         }
         made

@@ -2081,3 +2081,8 @@ Switch on	Activer
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Si cet onglet du navigateur se ferme, le faisceau peut rester allumé. Restez près du laser.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Plus sûr : M4 dynamique (Réglages machine et les calques) avec $32=1, ou l'application de bureau.
 Safer: the desktop app.	Plus sûr : l'application de bureau.
+Labels	Étiquettes
+Interval	Intervalle
+From the current layer	Du calque courant
+Forget these: the labels take the current layer's speed and power again	Oublier ces valeurs : les étiquettes reprennent la vitesse et la puissance du calque courant
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Conservé d'un test précédent et plus fort que le calque courant : à vérifier pour ce matériau.

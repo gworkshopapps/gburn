@@ -2081,3 +2081,8 @@ Switch on	Aanzetten
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Als dit browsertabblad sluit, kan de straal aan blijven. Blijf bij de laser.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Veiliger: M4 dynamisch (Machine-instellingen en de lagen) met $32=1, of de desktop-app.
 Safer: the desktop app.	Veiliger: de desktop-app.
+Labels	Labels
+Interval	Interval
+From the current layer	Van de huidige laag
+Forget these: the labels take the current layer's speed and power again	Vergeet deze waarden: de labels nemen weer de snelheid en het vermogen van de huidige laag
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Bewaard van een eerdere test en sterker dan de huidige laag: controleer het voor dit materiaal.

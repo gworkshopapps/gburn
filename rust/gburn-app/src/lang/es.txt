@@ -2081,3 +2081,8 @@ Switch on	Activar
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Si se cierra esta pestaña del navegador, el haz puede quedarse encendido. Quédese junto al láser.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	Más seguro: M4 dinámico (Ajustes de máquina y las capas) con $32=1, o la aplicación de escritorio.
 Safer: the desktop app.	Más seguro: la aplicación de escritorio.
+Labels	Etiquetas
+Interval	Intervalo
+From the current layer	De la capa actual
+Forget these: the labels take the current layer's speed and power again	Olvidar estos valores: las etiquetas vuelven a usar la velocidad y la potencia de la capa actual
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Guardado de una prueba anterior y más fuerte que la capa actual: compruébelo para este material.

@@ -2081,3 +2081,8 @@ Switch on	オンにする
 If this browser tab closes, the beam can stay on. Stay beside the laser.	このブラウザーのタブが閉じると、ビームがオンのままになることがあります。レーザーのそばを離れないでください。
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	より安全:M4 ダイナミック(マシン設定とレイヤー)と $32=1、またはデスクトップアプリ。
 Safer: the desktop app.	より安全:デスクトップアプリ。
+Labels	ラベル
+Interval	間隔
+From the current layer	現在のレイヤーから
+Forget these: the labels take the current layer's speed and power again	この設定を忘れ、ラベルは再び現在のレイヤーの速度と出力を使います
+Kept from an earlier test, and stronger than the current layer: check it for this material.	前のテストの設定で、現在のレイヤーより強くなっています。この材料に合うか確認してください。

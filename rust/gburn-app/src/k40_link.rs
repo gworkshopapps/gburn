@@ -261,8 +261,11 @@ impl K40 {
             if self.usb.write(&k40::frame(c).bytes).is_err() {
                 return false;
             }
-            if self.verdict() != Some(false) {
-                return true;
+            match self.verdict() {
+                Some(false) => {}
+                Some(true) => return true,
+                // a board that is only busy says so; one that can't be asked any more has confirmed nothing
+                None => return self.usb.status().is_ok(),
             }
         }
         false

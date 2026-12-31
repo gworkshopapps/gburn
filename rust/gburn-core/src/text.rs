@@ -31,6 +31,9 @@ pub struct TextSpec {
     /// at its top, inside at its bottom). By the top alone the text jumped to the new one at the next Start.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub path_start: Option<f64>,
+    /// the path was mirrored since: laid out on its mirror image, then mirrored
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub path_flip: bool,
     /// the serial number this copy was made with (for `{n}`)
     #[serde(default)]
     pub serial: u32,
@@ -127,6 +130,7 @@ impl TextSpec {
     /// moved path a text comes out moved itself, so that is taken off again: off' = [text: m] · off · [path: m⁻¹]
     pub fn move_on_path(&mut self, m: &gcarve_core::geom::Affine, text: bool, path: bool) {
         let det = m.a * m.d - m.b * m.c;
+        self.path_flip ^= path && det < -1e-12;
         if (text && path && self.path_move.is_none()) || (path && det.abs() < 1e-12) {
             return;
         }
@@ -719,7 +723,7 @@ mod tests {
             align: 0,
             path_id: 0,
             path_move: None,
-            path_start: None,
+            path_start: None, path_flip: false,
             serial: 0,
             offset: 0,
             fit_keep: false,
@@ -782,7 +786,7 @@ mod tests {
             align: 0,
             path_id: 0,
             path_move: None,
-            path_start: None,
+            path_start: None, path_flip: false,
             serial: 0,
             offset: 0,
             fit_keep: false,

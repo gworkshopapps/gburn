@@ -2,6 +2,34 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.61
+
+**In short:** Safer Stop, Pause and Resume, and the Material Test in your own speed unit.
+
+**Laser**
+- **GRBL: if the laser refuses a line while you press Pause, the job now stops and says so.** Before, Resume could skip part of the job with the beam on.
+- **Fiber lasers (EZCAD2): Stop after a USB fault now sends everything that switches the laser off,** the source included, even when the laser answers late. If GBurn can't confirm the Stop, it still says so: then use the E-stop or the key.
+- **Ruida over the network:** a packet that couldn't be sent is sent again. If the laser stops answering while a job is being sent, GBurn sends it a Stop. A Pause that never arrived no longer shows as "Paused".
+- K40: GBurn says so when a Stop gets no answer.
+- On GRBL and xTool lasers, a job started right after Home, a jog or Frame no longer shows "Done" too early.
+- xTool: Frame is sent step by step, as a job is, and a laser that stays silent for a minute during a job is reported. The same goes for Marlin.
+- Marlin lasers that answer with their buffer state no longer stand still after the first line.
+- A GRBL laser that reports in inches ($13=1) shows its position right.
+- "Keep framing until Stop" no longer starts the frame again by itself after a job.
+
+**Tests on material**
+- **The Material Test uses the speed unit from Machine Settings:** mm/s, mm/min, in/s or in/min, on the labels too.
+- **The labels have settings of their own:** line or fill, speed, power and line interval. GBurn keeps them for the next test and warns when they are stronger than the current layer.
+- With inches on, the cell size is read in inches.
+
+**Your work**
+- Auto-Group around several texts no longer loses one of them at Start.
+- Delete Duplicates only deletes shapes that really lie on each other and burn alike. It could take one line of an X, or the cut line under an engraving.
+- A material or machine saved by a newer GBurn no longer empties your list.
+- Text with a serial number around a mirrored shape burns the way you see it.
+
+We checked this with simulated lasers, not on real ones.
+
 ## 0.4.60
 
 **In short:** Fixes wrong laser power after pasting and Offset Shapes. Text stays where you see it.

@@ -2081,3 +2081,8 @@ Switch on	Bật
 If this browser tab closes, the beam can stay on. Stay beside the laser.	Nếu thẻ trình duyệt này đóng lại, tia laser có thể vẫn bật. Hãy ở cạnh máy laser.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	An toàn hơn: M4 động (Cài đặt máy và các lớp) với $32=1, hoặc ứng dụng máy tính.
 Safer: the desktop app.	An toàn hơn: ứng dụng máy tính.
+Labels	Nhãn
+Interval	Khoảng cách
+From the current layer	Từ lớp hiện tại
+Forget these: the labels take the current layer's speed and power again	Quên các giá trị này: nhãn lại dùng tốc độ và công suất của lớp hiện tại
+Kept from an earlier test, and stronger than the current layer: check it for this material.	Giữ lại từ lần thử trước và mạnh hơn lớp hiện tại: hãy kiểm tra cho vật liệu này.

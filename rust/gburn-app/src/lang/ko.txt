@@ -2081,3 +2081,8 @@ Switch on	켜기
 If this browser tab closes, the beam can stay on. Stay beside the laser.	이 브라우저 탭이 닫히면 빔이 켜진 채로 남을 수 있습니다. 레이저 옆을 지키세요.
 Safer: M4 dynamic (Machine Settings and the layers) with $32=1, or the desktop app.	더 안전: $32=1에서 M4 다이내믹(장비 설정 및 레이어) 또는 데스크톱 앱.
 Safer: the desktop app.	더 안전: 데스크톱 앱.
+Labels	라벨
+Interval	간격
+From the current layer	현재 레이어에서
+Forget these: the labels take the current layer's speed and power again	이 설정을 잊고 라벨이 다시 현재 레이어의 속도와 출력을 사용합니다
+Kept from an earlier test, and stronger than the current layer: check it for this material.	이전 테스트에서 가져온 설정이며 현재 레이어보다 강합니다. 이 재료에 맞는지 확인하세요.

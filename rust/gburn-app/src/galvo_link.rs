@@ -199,17 +199,22 @@ impl Galvo {
         if self.phase != Phase::Failed {
             // one try at leaving the beam safe (the source's MO closed, every pin off), answers ignored, no recursion
             // (the list the board already holds is stopped first: a CO2 source has no MO to close)
-            for c in [galvo::STOP_EXECUTE, galvo::FIBER_SET_MO, galvo::WRITE_PORT, galvo::RESET_LIST].map(|op| galvo::cmd(op, [0; 5])) {
-                if self.usb.write(&c).is_ok() {
-                    let _ = self.usb.read8();
-                }
-            }
+            self.all_off();
         }
         self.untold |= self.phase != Phase::Failed;
         self.error = e.clone();
         self.note(&e);
         self.phase = Phase::Failed;
         self.packets.clear();
+    }
+    /// The list stopped, the source's MO closed, every pin off: all of it is sent, whatever comes back
+    fn all_off(&mut self) {
+        let mut heard = true; // each answer that doesn't come holds the window half a second: one is enough
+        for c in [galvo::STOP_EXECUTE, galvo::FIBER_SET_MO, galvo::WRITE_PORT, galvo::RESET_LIST].map(|op| galvo::cmd(op, [0; 5])) {
+            if self.usb.write(&c).is_ok() && heard {
+                heard = self.usb.read8().is_ok();
+            }
+        }
     }
     /// a single command, with its 8-byte answer
     fn single(&mut self, op: u16, v: [u16; 5]) -> Option<[u16; 4]> {
@@ -320,8 +325,12 @@ impl Galvo {
     }
     pub fn stop(&mut self) {
         self.packets.clear();
+        let failed = self.phase == Phase::Failed;
         if self.single(galvo::STOP_EXECUTE, [0; 5]).is_none() {
-            // `fail` has tried everything there is to switch off; each more would hold the window for seconds
+            // `fail` has just sent everything there is to switch off; after an earlier failure it hasn't
+            if failed {
+                self.all_off();
+            }
             (self.executing, self.framing) = (false, false);
             self.error = format!("{}. {}", crate::laser::STOP_UNSURE, self.error);
             return;
