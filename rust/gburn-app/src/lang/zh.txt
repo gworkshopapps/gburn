@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	继�
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {}（{}）：Ruida 会以图层满功率加工渐变直到边缘。请将渐变设为 0
 Press Burn frame again to burn it	再按一次烧刻边框即可加工
 Not nested: what is locked leaves no room for the parts, so nothing was moved	未排版：锁定的内容没有给零件留出位置，因此未移动任何内容
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	振镜：正在设置。此校正文件适用于 {} mm 幅面，而这台机器是 {} mm：未使用。请在机器设置中选择此镜头的文件
+Not moved: after the Stop nobody knows where the head is. Press Home first	未移动：停止后无法得知激光头的位置。请先按回原点
+Not moved: the laser hasn't said where its head is	未移动：激光机尚未报告激光头位置
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	此校正文件适用于 {} mm 幅面，而这台机器是 {} mm：未使用。请在机器设置中选择此镜头的文件
+Disconnect, then Connect to use it	断开后重新连接即可使用
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	新的镜头校正尚未使用。断开后重新连接即可使用

@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	再�
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}):Ruida はランプを端までレイヤーの最大出力で加工します。ランプを 0 にしてください
 Press Burn frame again to burn it	加工するには フレームを焼く をもう一度押してください
 Not nested: what is locked leaves no room for the parts, so nothing was moved	ネスティングしていません: ロックされたものがあり、部品を置く場所がないため、何も移動していません
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	ガルバノ:設定中。この補正ファイルは {} mm のフィールド用ですが、この機種は {} mm です:使っていません。マシン設定でこのレンズのファイルを選んでください
+Not moved: after the Stop nobody knows where the head is. Press Home first	動かしていません:停止後はヘッドの位置が分かりません。先に原点復帰を押してください
+Not moved: the laser hasn't said where its head is	動かしていません:レーザーがヘッドの位置を返していません
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	この補正ファイルは {} mm のフィールド用ですが、この機種は {} mm です:使っていません。マシン設定でこのレンズのファイルを選んでください
+Disconnect, then Connect to use it	切断してから接続し直すと使われます
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	新しいレンズ補正はまだ使われていません。切断してから接続し直すと使われます

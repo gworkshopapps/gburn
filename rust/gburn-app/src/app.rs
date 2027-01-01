@@ -178,6 +178,9 @@ pub struct MachineSettings {
     /// G-code: the rotary is its own A axis (degrees) instead of standing in for Y
     #[serde(default)]
     pub rotary_a: bool,
+    /// the lens correction file of this galvo (`lens_files`); None = never picked, "" = none wanted
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cor: Option<String>,
     #[serde(default = "hundred")]
     pub mm_per_rot: f64,
     #[serde(default = "fifty")]
@@ -671,6 +674,7 @@ impl Default for MachineSettings {
             fire_power: 10.0,
             rotary: false,
             rotary_a: false,
+            cor: None,
             mm_per_rot: 100.0,
             diameter: 50.0,
             taper: [0.0, 0.0],
@@ -1227,6 +1231,8 @@ pub struct App {
     ask_name: Option<(String, String)>,
     /// a rename on its way to the account: (id, new name)
     renaming: Option<(String, String)>,
+    /// connected without the lens correction file: it is for a field of this size (mm), another lens's
+    lens_unfit: Option<f64>,
     /// the review card has stamped the variable text for the job it shows: (generation, next number, next row), and the
     /// number and row it took, for when that job doesn't burn
     stamped: Option<(u64, u32, usize)>,
@@ -2078,6 +2084,7 @@ impl App {
             design_del: None,
             ask_name: None,
             renaming: None,
+            lens_unfit: None,
             stamped: None,
             stamp_took: (0, 0),
             line_held: None,
@@ -2562,9 +2569,11 @@ impl App {
             self.status = "Connect, and no job running, to move the head".into();
             return;
         }
-        let (hx, hy) = self.laser.pos_mm();
-        let feed = (self.machine.rapid * 60.0).min(6000.0);
-        self.laser.jog(p.x - hx, p.y - hy, feed);
+        if let Some(why) = self.laser.not_ready("goto") {
+            self.status = why.into();
+            return;
+        }
+        self.laser.go_to(p, (self.machine.rapid * 60.0).min(6000.0));
         self.status = format!("Moving to {}, {}", self.fmt(p.x), self.fmt(p.y));
     }
     /// the layer for photos that are never burnt (background, camera), made when missing
@@ -2666,6 +2675,15 @@ impl App {
         }
         if self.is_galvo_device() && self.machine.galvo.source == gburn_core::galvo::Source::Uv {
             out.push(tr("UV laser: its light is invisible. Wear glasses rated for 355 nm (fiber or green glasses don't protect) and keep the lid shut").to_string());
+        }
+        // (said at Connect too, but "Galvo ready" takes its place a second later)
+        if let Some(f) = self.lens_unfit.filter(|_| self.is_galvo_device() && self.laser.connected()) {
+            let m = if self.machine.cor.is_some() {
+                "The new lens correction file isn't in use yet. Disconnect, then Connect to use it".to_string() // (picked while connected)
+            } else {
+                format!("The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings", trim(f, 0), trim(self.machine.bed[0], 0))
+            };
+            out.push(crate::i18n::msg(&m));
         }
         let used: Vec<usize> = (0..self.doc.layers.len()).filter(|i| self.doc.shapes.iter().any(|s| s.layer == *i)).collect();
         let burning: Vec<usize> = used.iter().copied().filter(|i| self.doc.layers[*i].output).collect();
@@ -3134,8 +3152,13 @@ impl App {
                 self.machine = m;
                 self.doc.bed = self.machine.bed;
                 self.device = dev;
-                self.profile = name.clone();
                 self.doc.laser = name.clone();
+                // the origin was set with the other machine's head
+                if self.profile != name {
+                    self.user_origin = None;
+                    store::save("user_origin", "");
+                }
+                self.profile = name.clone();
                 store::save("device", &self.device);
                 store::save("profile", &name);
                 self.save_machine();
@@ -3777,6 +3800,9 @@ impl App {
                 }
             }
             // $13 (inches) was changed: where the head is reads 25 times off until the laser has said its settings again
+            "setorigin" | "spotsave" if self.laser.connected() && !self.laser.pos_known() => {
+                self.status = "The laser hasn't said where its head is yet: try again in a moment".into();
+            }
             "goto" | "movehere" | "headorigin" | "headsel" | "setorigin" | "spotsave" if self.laser.rescaling() => {
                 self.status = "Not yet: a setting of the laser was changed and it hasn't said its new ones. Try again in a few seconds".into();
             }
@@ -4312,10 +4338,7 @@ impl App {
                 if let (Some(p), true) =
                     (c[5..].parse::<usize>().ok().and_then(|i| self.machine.spots.get(i).copied()), self.laser.connected() && !matches!(self.laser.job_state(), Job::Running | Job::Paused))
                 {
-                    let (x, y) = self.laser.pos_mm();
-                    let feed = (self.machine.rapid * 60.0).min(6000.0);
-                    self.laser.jog(p[0] - x, p[1] - y, feed);
-                    self.status = format!("Moving to {}, {}", self.fmt(p[0]), self.fmt(p[1]));
+                    self.head_to(pt(p[0], p[1]));
                 }
             }
             "notes" => self.show_notes = true,
@@ -4703,7 +4726,7 @@ impl App {
                     self.status = "Select a text with {tags} first".into();
                     return;
                 }
-                let (serial, row) = (self.machine.serial, self.merge_row);
+                let row = self.merge_row;
                 let words: Vec<(i32, String)> = groups
                     .iter()
                     .filter_map(|g| {
@@ -4712,7 +4735,7 @@ impl App {
                             .iter()
                             .filter(|s| s.group == *g)
                             .find_map(|s| s.text.as_ref())
-                            .map(|t| (*g, Self::fill_tags(&gburn_core::text::layer_tags(&t.text, &self.doc.layers), serial + t.offset, &self.merge, row + t.offset as usize)))
+                            .map(|t| (*g, Self::fill_tags(&gburn_core::text::layer_tags(&t.text, &self.doc.layers), self.serial_at(t.offset), &self.merge, row + t.offset as usize)))
                     })
                     .collect();
                 self.edit(|d, _| {
@@ -5472,6 +5495,7 @@ impl App {
                 self.laser.home();
             }
             "unlock" => self.laser.unlock(),
+            "frame" if self.laser.not_ready(cmd).is_some() => self.status = self.laser.not_ready(cmd).unwrap_or_default().into(),
             "frame" if self.start_from() == 2 && self.laser.is_ruida() => {
                 self.status = "Start from: User origin on a Ruida is the origin set on the laser's own panel, which GBurn can't read. Frame from the panel, or use Current position".into();
             }
@@ -5781,6 +5805,8 @@ impl App {
             "start" if self.laser.connected() && self.start_from() == 2 && self.user_origin.is_none() && !self.laser.is_ruida() => {
                 self.status = "Not started: no user origin is set. Jog the head there and press Set origin (Laser tab), or set Start from to Bed".into();
             }
+            // (before the variable text is stamped, or its number is used up)
+            "start" if self.laser.not_ready(cmd).is_some() => self.status = self.laser.not_ready(cmd).unwrap_or_default().into(),
             "start" if self.only_sel && !self.frame_burn && self.sel.is_empty() && !self.doc.shapes.is_empty() => {
                 self.status = "Not started: “Burn only the selected shapes” is on and nothing is selected (Laser tab)".into();
             }
@@ -6152,7 +6178,8 @@ impl App {
         if self.device == GALVO || self.device == GALVO_SIM {
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let cor = store::load("cor").map(|b| gcarve_core::photo::b64_decode(&b)).and_then(|b| gburn_core::galvo::CorTable::parse(&b).ok());
+                let (cor, unfit) = self.lens_file();
+                self.lens_unfit = unfit;
                 let usb: Result<Box<dyn crate::galvo_link::Usb>, String> = if self.device == GALVO_SIM {
                     Ok(Box::new(crate::galvo_link::Mock::default()))
                 } else {
@@ -6172,7 +6199,13 @@ impl App {
                         self.doc.bed = bed;
                         self.save_machine();
                         self.laser.connect_galvo(usb, o, cor.as_ref(), bed);
-                        self.status = format!("Galvo: setting up{}", if cor.is_some() { " with the lens correction" } else { " (no correction file: pick one in Machine Settings)" });
+                        self.status = format!("Galvo: setting up{}", if cor.is_some() {
+                            " with the lens correction".to_string()
+                        } else if let Some(f) = unfit {
+                            format!(". The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings", trim(f, 0), trim(bed[0], 0))
+                        } else {
+                            " (no correction file: pick one in Machine Settings)".to_string()
+                        });
                     }
                     Err(e) => self.status = format!("Couldn't connect: {e}"),
                 }
@@ -6294,8 +6327,17 @@ impl App {
         gburn_core::text::TextSpec { text: gburn_core::text::layer_tags(&spec.text, &self.doc.layers), ..spec.clone() }
     }
 
+    /// the serial number of the text `offset` places on in a sheet: past the end it starts again (`serial_end`)
+    fn serial_at(&self, offset: u32) -> u32 {
+        let (m, n) = (&self.machine, self.machine.serial.saturating_add(offset));
+        if m.serial_end > 0 && n > m.serial_end && m.serial <= m.serial_end {
+            return m.serial_start + (n - m.serial_end - 1) % (m.serial_end.saturating_sub(m.serial_start) + 1);
+        }
+        n
+    }
+    /// `serial`: the number it shows, its own offset counted in
     fn layout_text(spec: &gburn_core::text::TextSpec, path: Option<&[Pt]>, serial: u32, merge: &gburn_core::text::Merge, row: usize) -> Vec<Contour> {
-        let words = Self::fill_tags(&spec.text, serial + spec.offset, merge, row + spec.offset as usize);
+        let words = Self::fill_tags(&spec.text, serial, merge, row + spec.offset as usize);
         let words = if spec.upper { words.to_uppercase() } else { words };
         let words = if spec.rtl { words.lines().map(gburn_core::text::rtl_line).collect::<Vec<_>>().join("\n") } else { words };
         let (face, _) = crate::fonts::face(&spec.font, spec.bold);
@@ -6493,7 +6535,7 @@ impl App {
         }
     }
 
-    fn regenerate_text(&mut self, group: i32, spec: &gburn_core::text::TextSpec, serial: u32) {
+    fn regenerate_text(&mut self, group: i32, spec: &gburn_core::text::TextSpec) {
         let members: Vec<i32> = self.doc.shapes.iter().filter(|s| s.group == group && s.text.is_some()).map(|s| s.id).collect();
         if members.is_empty() {
             return;
@@ -6504,7 +6546,7 @@ impl App {
         self.font_missing(&spec.font);
         members.iter().filter_map(|id| self.doc.find(*id)).flat_map(|s| flatten(&s.contour, 0.05)).for_each(|p| old.add(p));
         let path = self.text_path(spec.path_id, spec.path_inside, spec.path_start, spec.path_flip);
-        let mut outlines = Self::layout_text(&self.layer_tagged(spec), path.as_deref(), serial, &self.merge, self.merge_row);
+        let mut outlines = Self::layout_text(&self.layer_tagged(spec), path.as_deref(), self.serial_at(spec.offset), &self.merge, self.merge_row);
         if path.is_some() && spec.path_flip {
             outlines.iter_mut().for_each(|c| *c = transformed(c, &Affine::scale(-1.0, 1.0)));
         }
@@ -6551,7 +6593,7 @@ impl App {
             outlines.push(geom::make_polyline(&[at, at], false));
         }
         let mut spec = spec.clone();
-        spec.serial = serial;
+        spec.serial = self.machine.serial;
         let ids = self.edit(|d, _| {
             let at = d.shapes.iter().position(|s| members.contains(&s.id)).unwrap_or(0);
             d.remove(&members);
@@ -6605,19 +6647,28 @@ impl App {
     }
     /// Variable texts (`{n}`, `{date}`): rebuilt with the current serial before a job, then the serial goes up.
     fn refresh_variable_text(&mut self) {
-        self.stamped = None;
+        if self.stamped.take().is_some_and(|(_, n, row)| (n, row) == (self.machine.serial, self.merge_row)) {
+            (self.machine.serial, self.merge_row) = self.stamp_took; // stamped for a job that didn't burn
+        }
         let row = self.merge_row;
         let uses_csv = self.restamp_texts();
         if let Some(used) = uses_csv {
             let serial = self.machine.serial;
-            self.machine.serial += self.machine.serial_step.max(1);
-            // past the end it starts again (LightBurn's start / end)
-            if self.machine.serial_end > 0 && self.machine.serial > self.machine.serial_end {
-                self.machine.serial = self.machine.serial_start;
-            }
+            // a sheet of copies that count up uses one each: numbers by the texts with one, rows by those with a column
+            let words = |s: &gburn_core::Shape| s.text.as_ref().map(|t| t.text.to_lowercase()).or(s.code.as_ref().map(|c| c.text.to_lowercase())).unwrap_or_default();
+            let of = |uses: &dyn Fn(&str) -> bool| {
+                let at: std::collections::BTreeSet<u32> = self.doc.shapes.iter().filter(|s| (!self.only_sel || self.sel.contains(&s.id)) && uses(&words(s))).filter_map(|s| s.text.as_ref().map(|t| t.offset).or(s.code.as_ref().map(|c| c.offset))).collect();
+                (1..).find(|k| !at.iter().any(|o| at.contains(&(o + k)))).unwrap_or(1)
+            };
+            let took = of(&|w| w.contains("{n}") || w.contains("{n:"));
+            let rows = of(&|w| self.merge.headers.iter().any(|h| !h.is_empty() && w.contains(&format!("{{{}}}", h.to_lowercase()))));
+            // past the end it starts again (LightBurn's start / end); a step of one's own goes back to the start itself
+            let step = self.machine.serial_step;
+            let end = self.machine.serial_end;
+            self.machine.serial = if end > 0 && (serial > end || step > took && serial + step > end) { self.machine.serial_start } else { self.serial_at(step.max(took)) };
             self.save_machine();
             if used && !self.merge.rows.is_empty() {
-                self.merge_row = (row + 1).min(self.merge.rows.len());
+                self.merge_row = (row + rows as usize).min(self.merge.rows.len());
                 store::save("merge_row", &self.merge_row.to_string());
                 self.status = if self.merge_row >= self.merge.rows.len() {
                     format!("Row {} of {} burnt: that was the last row", row + 1, self.merge.rows.len())
@@ -6693,12 +6744,11 @@ impl App {
         let sel_groups: Vec<i32> = self.doc.shapes.iter().filter(|s| s.group != 0 && sel.contains(&s.id)).map(|s| s.group).collect();
         let csv = |t: &str| self.merge.headers.iter().any(|h| !h.is_empty() && t.to_lowercase().contains(&format!("{{{}}}", h.to_lowercase())));
         let used = groups.iter().any(|(_, t)| csv(&t.text)) || codes.iter().any(|(_, c)| csv(&c.text));
-        let serial = self.machine.serial;
         for (g, spec) in groups {
             if spec.path_id != 0 && self.doc.find(spec.path_id).is_none() {
                 continue; // its guide is gone (`job_problems` says so): laid straight it would burn right across the part
             }
-            self.regenerate_text(g, &spec, serial);
+            self.regenerate_text(g, &spec);
         }
         for (g, spec) in codes {
             // the new code where the old one sat (its bottom-left corner), same layer and group
@@ -6706,7 +6756,7 @@ impl App {
             let Some(layer) = members.first().and_then(|id| self.doc.find(*id)).map(|s| s.layer) else { continue };
             let turn = linear(spec.turn);
             let old = unturned(&turn, members.iter().filter_map(|id| self.doc.find(*id)));
-            let words = Self::fill_tags(&gburn_core::text::layer_tags(&spec.text, &self.doc.layers), serial + spec.offset, &self.merge, self.merge_row + spec.offset as usize);
+            let words = Self::fill_tags(&gburn_core::text::layer_tags(&spec.text, &self.doc.layers), self.serial_at(spec.offset), &self.merge, self.merge_row + spec.offset as usize);
             // an empty cell, or words this kind of code can't hold: nothing burns (the last row's code did), and a point
             // keeps its settings and place for the next row
             let cs = match spec.shapes(&words) {
@@ -6815,7 +6865,7 @@ impl App {
                         distort: false,
                         turn: gburn_core::text::upright(),
                     };
-                    let out = Self::layout_text(&t, None, self.machine.serial, &self.merge, self.merge_row);
+                    let out = Self::layout_text(&t, None, self.serial_at(t.offset), &self.merge, self.merge_row);
                     let mut tb = gburn_core::Rect::default();
                     out.iter().for_each(|c| tb.add_rect(&bounds(c)));
                     // centred under the bars, a little gap
@@ -6877,12 +6927,12 @@ impl App {
                     (spec.path_move, spec.path_start, spec.path_flip) = (t.path_move, t.path_start, t.path_flip);
                 }
             }
-            self.regenerate_text(g, &spec, self.machine.serial);
+            self.regenerate_text(g, &spec);
             self.show_text = false;
             return;
         }
         let path = self.text_path(spec.path_id, spec.path_inside, spec.path_start, spec.path_flip);
-        let outlines = Self::layout_text(&self.layer_tagged(&spec), path.as_deref(), self.machine.serial, &self.merge, self.merge_row);
+        let outlines = Self::layout_text(&self.layer_tagged(&spec), path.as_deref(), self.serial_at(spec.offset), &self.merge, self.merge_row);
         if !crate::fonts::face(&spec.font, spec.bold).1 && crate::fonts::shx(&spec.font).is_none() {
             self.status = format!("{} isn't on this computer: Liberation Sans used (Font file… loads it)", spec.font.replace('|', " "));
         }
@@ -6914,18 +6964,44 @@ impl App {
         self.show_text = false;
     }
 
-    /// Machine Settings › lens correction file: read it, keep it (base64) on this device
+    /// The lens correction files kept on this device, by name. Until 0.4.62 there was one for all machines: the key held
+    /// the file itself, "one" here.
+    fn lens_files() -> std::collections::BTreeMap<String, String> {
+        let t = store::load("cor").unwrap_or_default();
+        if t.starts_with('{') { serde_json::from_str(&t).unwrap_or_default() } else { (!t.is_empty()).then(|| ("one".to_string(), t)).into_iter().collect() }
+    }
+    /// This machine's correction file; else the field (mm) of the old single one when it is plainly another lens's.
+    fn lens_file(&self) -> (Option<gburn_core::galvo::CorTable>, Option<f64>) {
+        let files = Self::lens_files();
+        let of = |k: &str| files.get(k).and_then(|b| gburn_core::galvo::CorTable::parse(&gcarve_core::photo::b64_decode(b)).ok());
+        match &self.machine.cor {
+            Some(k) => (of(k), None),
+            None => match of("one") {
+                // (a lens sold as 110 mm has 132 in its file: a quarter more or less is the same one)
+                Some(c) if self.profiles.iter().filter(|p| p.1 == GALVO || p.1 == GALVO_SIM).count() > 1 && c.field_mm > 0.0 && !(0.75..=1.0 / 0.75).contains(&(self.machine.galvo.field_mm / c.field_mm)) => (None, Some(c.field_mm)),
+                c => (c, None),
+            },
+        }
+    }
+    /// Machine Settings › lens correction file: read it, keep it (base64) on this device, for this machine
     fn pick_cor(&mut self) {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(p) = self.file_box().and_then(|d| d.add_filter("EZCAD lens correction", &["cor"]).pick_file()) {
             match std::fs::read(&p).map_err(|e| e.to_string()).and_then(|b| gburn_core::galvo::CorTable::parse(&b).map(|t| (b, t))) {
                 Ok((b, t)) => {
-                    store::save("cor", &gcarve_core::photo::b64_encode(&b));
+                    let mut files = Self::lens_files();
+                    let id = format!("{:016x}", hash_of(&b));
+                    files.insert(id.clone(), gcarve_core::photo::b64_encode(&b));
+                    store::save("cor", &serde_json::to_string(&files).unwrap_or_default());
+                    self.machine.cor = Some(id);
+                    // (a connected board keeps the field and the table it was set up with)
+                    let on = self.laser.connected();
+                    self.lens_unfit = on.then_some(0.0);
                     if t.field_mm > 0.0 {
                         self.machine.galvo.field_mm = t.field_mm;
-                        self.save_machine();
                     }
-                    self.status = format!("Lens correction loaded{}", if t.field_mm > 0.0 { format!(": field {} mm", trim(t.field_mm, 0)) } else { String::new() });
+                    self.save_machine();
+                    self.status = format!("Lens correction loaded{}{}", if t.field_mm > 0.0 { format!(": field {} mm", trim(t.field_mm, 0)) } else { String::new() }, if on { ". Disconnect, then Connect to use it" } else { "" });
                 }
                 Err(e) => self.status = format!("Couldn't read the correction file: {e}"),
             }
@@ -7031,7 +7107,7 @@ impl App {
             let d = MachineSettings::default();
             let ms = &mut self.machine;
             (ms.grbl_origin, ms.swap_xy, ms.home, ms.baud, ms.galvo) = (d.grbl_origin, d.swap_xy, d.home, d.baud, d.galvo);
-            (ms.rotary, ms.rotary_a, ms.taper) = (d.rotary, d.rotary_a, d.taper);
+            (ms.rotary, ms.rotary_a, ms.taper, ms.cor) = (d.rotary, d.rotary_a, d.taper, d.cor);
             (ms.scan_offsets, ms.pointer_offset, ms.gcode_start, ms.gcode_end) = (d.scan_offsets, d.pointer_offset, d.gcode_start, d.gcode_end);
             (ms.start_from, ms.finish, ms.dual_head, ms.fire) = (d.start_from, d.finish, d.dual_head, d.fire);
             (ms.frame_power, ms.fire_power, ms.home_on_connect, ms.k40_ppi) = (d.frame_power, d.fire_power, d.home_on_connect, d.k40_ppi);
@@ -13283,9 +13359,10 @@ impl App {
             }
             if t.has_vars() {
                 row_label(ui, tr("Offset"));
+                let shown = self.serial_at(t.offset);
                 changed |= ui
                     .add(widgets::SpinBox::new(&mut t.offset, 0..=100_000).width(70.0))
-                    .on_hover_text(format!("Added to the serial number and CSV row for this text (shows {} now)", self.machine.serial + t.offset))
+                    .on_hover_text(format!("Added to the serial number and CSV row for this text (shows {} now)", shown))
                     .changed();
             }
         });
@@ -13294,8 +13371,7 @@ impl App {
             let name = "Edit the text".to_string();
             let merge = self.redo.is_empty() && self.undo.last().is_some_and(|u| u.1 == name) && self.t_now - self.snap_t < 1.0;
             self.action = name;
-            let serial = self.machine.serial;
-            self.regenerate_text(g, &t, serial);
+            self.regenerate_text(g, &t);
             if merge {
                 self.undo.pop();
             }
@@ -17721,7 +17797,17 @@ impl App {
                                 if ui.add(widgets::Button::new(tr("Pick .cor file…"))).clicked() {
                                     self.pending_cmd = Some("cor".into());
                                 }
-                                ui.label(RichText::new(tr(if store::load("cor").is_some() { "loaded" } else { "none" })).color(theme::text_dim())).on_hover_text(tr("EZCAD's .cor file for your lens"));
+                                // (read once per file and field, not at every frame)
+                                let key = egui::Id::new(("cor", &m.cor, m.galvo.field_mm.to_bits()));
+                                let has = ui.data(|d| d.get_temp(key)).unwrap_or_else(|| {
+                                    let has = self.lens_file().0.is_some();
+                                    ui.data_mut(|d| d.insert_temp(key, has));
+                                    has
+                                });
+                                ui.label(RichText::new(tr(if has { "loaded" } else { "none" })).color(theme::text_dim())).on_hover_text(tr("EZCAD's .cor file for your lens"));
+                                if has && IconButton::new("x").tip(tr("Remove")).size(14.0).show(ui).clicked() {
+                                    m.cor = Some(String::new());
+                                }
                             });
                             ui.end_row();
                             ui.label("");
@@ -20162,6 +20248,7 @@ impl App {
             self.connect();
             self.device = d;
         }
+        (1..40).for_each(|k| self.laser.tick(1e5 + k as f64 * 0.05, 0.05)); // until it has said where its head is
         let keep_spots = std::mem::take(&mut self.machine.spots);
         self.run(&ctx, "spotsave");
         let (hx, hy) = self.laser.pos_mm();
@@ -21653,6 +21740,10 @@ impl App {
                 self.status = a;
             }
             self.report_problem();
+            #[cfg(target_arch = "wasm32")]
+            if self.laser.progress().0 > 20 && web_sys::window().is_some_and(|w| w.location().hostname().is_ok_and(|h| h == "localhost") && w.location().search().is_ok_and(|q| q.contains("crashtest"))) {
+                panic!("crash test: a page on this computer asked for one in the middle of a job");
+            }
             let done = self.laser.job_state() == laser::Job::Done;
             if done && !self.job_was_done && !self.laser.sim && !self.device.starts_with("Simulated") {
                 self.job_finished();
@@ -24415,3 +24506,11 @@ mod drivers_tests;
 #[cfg(test)]
 #[path = "lost_work_tests.rs"]
 mod lost_work_tests;
+
+
+
+
+
+#[cfg(test)]
+#[path = "crash_tests.rs"]
+mod crash_tests;

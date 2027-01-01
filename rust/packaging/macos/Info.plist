@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key><string>GBurn</string>
+	<key>LSAppNapIsDisabled</key><true/>
 	<key>NSCameraUsageDescription</key><string>GBurn takes a photo of the laser bed for the camera overlay.</string>
 	<key>NSLocalNetworkUsageDescription</key><string>GBurn talks to network lasers (Ruida over Ethernet or Wi-Fi, network GRBL) on your local network.</string>
 	<key>CFBundleDisplayName</key><string>GBurn</string>

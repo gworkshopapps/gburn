@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Het h
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): een Ruida brandt de helling tot aan de rand op vol laagvermogen. Zet Helling op 0
 Press Burn frame again to burn it	Druk opnieuw op Kader branden om het te branden
 Not nested: what is locked leaves no room for the parts, so nothing was moved	Niet genest: wat vergrendeld is laat geen ruimte voor de delen, dus er is niets verplaatst
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Galvo: wordt ingesteld. Het correctiebestand is voor een veld van {} mm, deze machine heeft {} mm: NIET gebruikt. Kies dat van deze lens in Machine-instellingen
+Not moved: after the Stop nobody knows where the head is. Press Home first	Niet bewogen: na de stop weet niemand waar de kop is. Druk eerst op Home
+Not moved: the laser hasn't said where its head is	Niet bewogen: de laser heeft niet gemeld waar zijn kop is
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Het correctiebestand is voor een veld van {} mm, deze machine heeft {} mm: NIET gebruikt. Kies dat van deze lens in Machine-instellingen
+Disconnect, then Connect to use it	Verbreek de verbinding en verbind opnieuw om hem te gebruiken
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	De nieuwe lenscorrectie is nog niet in gebruik. Verbreek de verbinding en verbind opnieuw om hem te gebruiken

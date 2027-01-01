@@ -88,6 +88,7 @@ fn main() {
     gcarve_ui::store::set_app("GBurn");
     gcarve_ui::help::init("gworkshopapps/gburn", env!("CARGO_PKG_VERSION")); // before anything can report, so errors carry GBurn's version
     std::panic::set_hook(Box::new(|info| {
+        let stopped = laser::stop_on_crash(); // first of all: nothing feeds or stops the laser from here on
         let msg = info.to_string();
         web_sys::console::error_1(&msg.clone().into());
         gcarve_ui::cloud::report_panic(&msg); // the site's error log (admin overview): the panic text, app, version
@@ -96,7 +97,8 @@ fn main() {
                 if let Ok(el) = doc.create_element("div") {
                     el.set_id("gburn-crash");
                     let _ = el.set_attribute("style", "position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:9999;background:#3a1f1a;color:#fff;border:1px solid #e0603c;border-radius:8px;padding:12px 16px;font:14px system-ui,sans-serif;max-width:90vw");
-                    el.set_inner_html("GBurn hit a problem and stopped. <a href=\"\" style=\"color:#8ec5ff\">Reload</a> to continue: your design from a few seconds ago is offered back.");
+                    let laser = if stopped { "<b>Check the laser now.</b> It was told to stop; if it hasn't, use its own Stop button. " } else { "" };
+                    el.set_inner_html(&format!("GBurn hit a problem and stopped. {laser}<a href=\"\" style=\"color:#8ec5ff\">Reload</a> to continue: your design from a few seconds ago is offered back."));
                     if let Some(body) = doc.body() {
                         let _ = body.append_child(&el);
                     }

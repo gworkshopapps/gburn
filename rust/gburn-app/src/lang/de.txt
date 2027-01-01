@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Das F
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): ein Ruida brennt die Rampe bis zum Rand mit voller Ebenenleistung. Rampe auf 0 stellen
 Press Burn frame again to burn it	Rahmen brennen erneut drücken, um ihn zu brennen
 Not nested: what is locked leaves no room for the parts, so nothing was moved	Nicht verschachtelt: was gesperrt ist, lässt keinen Platz für die Teile, daher wurde nichts verschoben
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Galvo: wird eingerichtet. Die Korrekturdatei hier ist für ein Feld von {} mm, diese Maschine hat {} mm: NICHT verwendet. Wähle die dieser Linse in den Maschineneinstellungen
+Not moved: after the Stop nobody knows where the head is. Press Home first	Nicht bewegt: nach dem Stopp weiß niemand, wo der Kopf ist. Zuerst Referenzfahrt drücken
+Not moved: the laser hasn't said where its head is	Nicht bewegt: der Laser hat nicht gemeldet, wo sein Kopf ist
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Die Korrekturdatei hier ist für ein Feld von {} mm, diese Maschine hat {} mm: NICHT verwendet. Wähle die dieser Linse in den Maschineneinstellungen
+Disconnect, then Connect to use it	Trennen, dann Verbinden, damit sie benutzt wird
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	Die neue Linsenkorrektur wird noch nicht benutzt. Trennen, dann Verbinden, damit sie benutzt wird

@@ -2,6 +2,27 @@
 
 Every GBurn release, newest first. Downloads are on the [releases page](https://github.com/gworkshopapps/gburn/releases).
 
+## 0.4.63
+
+**In short:** An important update for everybody who moves the head from GBurn, and for fiber lasers with more than one lens.
+
+**Moving the head**
+- **Go to, spots and "To origin" end at the same place however often you press them.** A double click, or a press while the head still moved, sent it too far, up to twice the way.
+- **Ruida: a small jog after moving the head with the laser's own keys starts where the head is.** It raced back to where GBurn had last sent it.
+- K40: after a Stop, Frame asks for Home first.
+- Another saved machine no longer starts at the last one's user origin, and "Set origin" waits until the laser has said where its head is.
+
+**Fiber lasers**
+- **Every saved machine has its own lens correction file.** A second lens was burnt with the first one's file, at the wrong size. If you have more than one lens, pick the right file once for each machine (Machine Settings › Galvo), then Connect.
+
+**In the browser**
+- If GBurn ever crashes during a job, it still tells the laser to stop, and asks you to check it.
+
+**Numbered and named tags**
+- **The next sheet goes on with the next number, and with the next name in your list.** A sheet of twelve burnt 1 to 12, and the one after it 2 to 13. "After … start again from" counts within a sheet too.
+
+We checked this with simulated lasers, not on real ones.
+
 ## 0.4.62
 
 **In short:** Fixes sizes and fills that came out wrong, and keeps your work and your numbers through undo, export and saving.

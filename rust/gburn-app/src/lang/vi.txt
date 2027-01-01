@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Lện
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): Ruida khắc đoạn dốc ở toàn bộ công suất của lớp tới tận mép. Đặt Dốc dần về 0
 Press Burn frame again to burn it	Nhấn Khắc khung lần nữa để khắc
 Not nested: what is locked leaves no room for the parts, so nothing was moved	Chưa xếp: phần bị khóa không còn chỗ cho các chi tiết nên không có gì được di chuyển
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Galvo: đang thiết lập. Tệp hiệu chỉnh này dành cho vùng {} mm, máy này là {} mm: KHÔNG dùng. Hãy chọn tệp của thấu kính này trong Cài đặt máy
+Not moved: after the Stop nobody knows where the head is. Press Home first	Không di chuyển: sau khi dừng không biết đầu laser ở đâu. Hãy bấm Về home trước
+Not moved: the laser hasn't said where its head is	Không di chuyển: máy laser chưa cho biết đầu laser ở đâu
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Tệp hiệu chỉnh này dành cho vùng {} mm, máy này là {} mm: KHÔNG dùng. Hãy chọn tệp của thấu kính này trong Cài đặt máy
+Disconnect, then Connect to use it	Ngắt kết nối rồi kết nối lại để dùng
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	Hiệu chỉnh thấu kính mới chưa được dùng. Ngắt kết nối rồi kết nối lại để dùng

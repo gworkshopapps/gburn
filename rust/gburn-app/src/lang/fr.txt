@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	La re
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}) : un Ruida grave la rampe à pleine puissance du calque jusqu'au bord. Mettez Rampe à 0
 Press Burn frame again to burn it	Appuyez à nouveau sur Graver le cadre pour le graver
 Not nested: what is locked leaves no room for the parts, so nothing was moved	Pas d'imbrication : ce qui est verrouillé ne laisse pas de place aux pièces, rien n'a donc été déplacé
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Galvo : configuration. Le fichier de correction est pour un champ de {} mm, cette machine a {} mm : NON utilisé. Choisissez celui de cette lentille dans les Réglages machine
+Not moved: after the Stop nobody knows where the head is. Press Home first	Pas de déplacement : après l'arrêt, personne ne sait où est la tête. Appuyez d'abord sur Origine machine
+Not moved: the laser hasn't said where its head is	Pas de déplacement : le laser n'a pas indiqué où est sa tête
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Le fichier de correction est pour un champ de {} mm, cette machine a {} mm : NON utilisé. Choisissez celui de cette lentille dans les Réglages machine
+Disconnect, then Connect to use it	Déconnectez, puis reconnectez pour l'utiliser
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	La nouvelle correction de lentille n'est pas encore utilisée. Déconnectez, puis reconnectez pour l'utiliser

@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Sürd
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): Ruida, rampayı kenara kadar katmanın tam gücüyle yakar. Rampa'yı 0 yapın
 Press Burn frame again to burn it	Yakmak için Çerçeveyi yak'a yeniden basın
 Not nested: what is locked leaves no room for the parts, so nothing was moved	Dizilmedi: kilitli olanlar parçalara yer bırakmıyor, bu yüzden hiçbir şey taşınmadı
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Galvo: kuruluyor. Buradaki düzeltme dosyası {} mm alan için, bu makine {} mm: KULLANILMADI. Bu merceğin dosyasını Makine Ayarları'nda seçin
+Not moved: after the Stop nobody knows where the head is. Press Home first	Hareket etmedi: durdurmadan sonra kafanın yeri bilinmiyor. Önce Ana konum'a basın
+Not moved: the laser hasn't said where its head is	Hareket etmedi: lazer kafasının yerini bildirmedi
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Buradaki düzeltme dosyası {} mm alan için, bu makine {} mm: KULLANILMADI. Bu merceğin dosyasını Makine Ayarları'nda seçin
+Disconnect, then Connect to use it	Kullanmak için bağlantıyı kesip yeniden bağlanın
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	Yeni mercek düzeltmesi henüz kullanılmıyor. Kullanmak için bağlantıyı kesip yeniden bağlanın

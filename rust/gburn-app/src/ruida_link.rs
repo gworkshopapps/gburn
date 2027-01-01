@@ -245,6 +245,18 @@ pub struct Ws {
     _keep2: Vec<wasm_bindgen::closure::Closure<dyn FnMut(web_sys::Event)>>,
 }
 
+// the socket in use, for `laser::stop_on_crash`
+#[cfg(target_arch = "wasm32")]
+thread_local!(static LAST: std::cell::RefCell<Option<web_sys::WebSocket>> = const { std::cell::RefCell::new(None) });
+#[cfg(target_arch = "wasm32")]
+pub fn send_on_crash(bytes: &[u8]) {
+    LAST.with(|l| {
+        if let Some(s) = l.try_borrow().ok().and_then(|l| l.clone()).filter(|s| s.ready_state() == web_sys::WebSocket::OPEN) {
+            let _ = s.send_with_u8_array(bytes);
+        }
+    });
+}
+
 #[cfg(target_arch = "wasm32")]
 impl Ws {
     pub fn open(url: &str) -> Result<Ws, String> {
@@ -274,6 +286,7 @@ impl Ws {
             *e2.borrow_mut() = Some("GBurn Link isn't running on this computer (download it from gburn.app/download/ and start it), or it refused the address".to_string());
         });
         sock.set_onerror(Some(on_err.as_ref().unchecked_ref()));
+        LAST.with(|l| *l.borrow_mut() = Some(sock.clone()));
         Ok(Ws { sock, inbox, err, gone: false, _keep: vec![on_msg], _keep2: vec![on_err] })
     }
 }
@@ -358,6 +371,8 @@ pub struct Ruida {
     pub pos: (i64, i64),
     /// where the last jog / frame point sent the head (machine µm), so quick jogs add up
     target: Option<(i64, i64)>,
+    /// positions read in a row that were the same as before
+    still: u8,
     pub status: i64,
     /// the bed size the controller is set up for, µm (0 = not read yet)
     pub bed: (i64, i64),
@@ -452,6 +467,7 @@ impl Ruida {
             rx: Vec::new(),
             pos: (0, 0),
             target: None,
+            still: 0,
             status: 0,
             bed: (0, 0),
             info: Vec::new(),
@@ -592,6 +608,12 @@ impl Ruida {
         }
         self.phase = Phase::Idle;
     }
+    /// one Stop as the link sends it
+    #[cfg(any(target_arch = "wasm32", test))]
+    pub fn stop_bytes(&self) -> Vec<u8> {
+        let p = ruida::packet(&ruida::cmd_stop(), self.opts.magic);
+        if self.link.stream() { p[2..].to_vec() } else { p } // (USB: no checksum)
+    }
     /// a file goes into the controller's memory (not a job)
     #[cfg(any(target_arch = "wasm32", test))]
     pub fn uploading(&self) -> bool {
@@ -629,7 +651,14 @@ impl Ruida {
         let (px, py) = self.target.unwrap_or(self.pos);
         let here = self.opts.to_design(px, py);
         let (x, y) = self.on_bed(self.opts.to_machine(gburn_core::pt(here.x + dx, here.y + dy)));
-        self.target = Some((x, y));
+        (self.target, self.still) = (Some((x, y)), 0);
+        self.enqueue(&ruida::cmd_move_speed(self.move_speed));
+        self.enqueue(&ruida::cmd_rapid_xy(x, y));
+    }
+    /// the head to a design point (beam off), wherever the last jog was going
+    pub fn go_to(&mut self, p: Pt) {
+        let (x, y) = self.on_bed(self.opts.to_machine(p));
+        (self.target, self.still) = (Some((x, y)), 0);
         self.enqueue(&ruida::cmd_move_speed(self.move_speed));
         self.enqueue(&ruida::cmd_rapid_xy(x, y));
     }
@@ -638,7 +667,7 @@ impl Ruida {
         self.enqueue(&ruida::cmd_move_speed(self.move_speed));
         for p in pts {
             let (x, y) = self.on_bed(self.opts.to_machine(*p));
-            self.target = Some((x, y));
+            (self.target, self.still) = (Some((x, y)), 0);
             self.enqueue(&ruida::cmd_rapid_xy(x, y));
         }
         self.note("Frame (beam off)");
@@ -842,8 +871,16 @@ impl Ruida {
             self.settings.push((mem, v));
         }
         match mem {
-            ruida::MEM_CURRENT_X => (self.pos.0, self.pos_read[0]) = (v, true),
-            ruida::MEM_CURRENT_Y => (self.pos.1, self.pos_read[1]) = (v, true),
+            ruida::MEM_CURRENT_X | ruida::MEM_CURRENT_Y => {
+                let k = (mem == ruida::MEM_CURRENT_Y) as usize;
+                let was = if k == 0 { std::mem::replace(&mut self.pos.0, v) } else { std::mem::replace(&mut self.pos.1, v) };
+                self.pos_read[k] = true;
+                // it stands still: the next jog starts where it is (the panel's own keys may have moved it)
+                self.still = if was == v && self.queue.is_empty() { self.still + 1 } else { 0 };
+                if self.still >= 4 {
+                    (self.still, self.target) = (0, None);
+                }
+            }
             ruida::MEM_MACHINE_STATUS => {
                 self.status = v;
                 // a cut-short job has run out: what runs later isn't GBurn's

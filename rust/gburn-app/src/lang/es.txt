@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	La or
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): una Ruida quema la rampa a toda la potencia de la capa hasta el borde. Pon Rampa a 0
 Press Burn frame again to burn it	Pulsa Grabar marco de nuevo para quemarlo
 Not nested: what is locked leaves no room for the parts, so nothing was moved	No se ha anidado: lo bloqueado no deja sitio para las piezas, así que no se movió nada
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Galvo: configurando. El archivo de corrección es para un campo de {} mm y esta máquina tiene {} mm: NO se usa. Elige el de esta lente en Ajustes de máquina
+Not moved: after the Stop nobody knows where the head is. Press Home first	No se movió: tras la parada nadie sabe dónde está el cabezal. Pulsa Home primero
+Not moved: the laser hasn't said where its head is	No se movió: el láser no ha dicho dónde está su cabezal
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	El archivo de corrección es para un campo de {} mm y esta máquina tiene {} mm: NO se usa. Elige el de esta lente en Ajustes de máquina
+Disconnect, then Connect to use it	Desconecta y vuelve a conectar para usarla
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	La nueva corrección de lente aún no se usa. Desconecta y vuelve a conectar para usarla

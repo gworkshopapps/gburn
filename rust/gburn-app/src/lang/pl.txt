@@ -2110,3 +2110,9 @@ The Resume didn't reach the K40: still paused. Press Resume again, or Stop	Wznow
 {} {} ({}): a Ruida burns the ramp at the layer's full power up to the edge. Set Ramp to 0	{} {} ({}): Ruida wypala rampę pełną mocą warstwy aż do krawędzi. Ustaw Rampę na 0
 Press Burn frame again to burn it	Naciśnij Wypal ramkę ponownie, aby ją wypalić
 Not nested: what is locked leaves no room for the parts, so nothing was moved	Nie rozmieszczono: zablokowane elementy nie zostawiają miejsca na części, więc nic nie przesunięto
+Galvo: setting up. The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Galvo: konfiguracja. Plik korekcji jest dla pola {} mm, a ta maszyna ma {} mm: NIE użyto. Wybierz plik tej soczewki w Ustawieniach maszyny
+Not moved: after the Stop nobody knows where the head is. Press Home first	Nie przesunięto: po zatrzymaniu nie wiadomo, gdzie jest głowica. Najpierw naciśnij Bazowanie
+Not moved: the laser hasn't said where its head is	Nie przesunięto: laser nie podał, gdzie jest jego głowica
+The correction file here is for a {} mm field, this machine has {} mm: NOT used. Pick this lens's own in Machine Settings	Plik korekcji jest dla pola {} mm, a ta maszyna ma {} mm: NIE użyto. Wybierz plik tej soczewki w Ustawieniach maszyny
+Disconnect, then Connect to use it	Rozłącz i połącz ponownie, aby jej użyć
+The new lens correction file isn't in use yet. Disconnect, then Connect to use it	Nowa korekcja soczewki nie jest jeszcze używana. Rozłącz i połącz ponownie, aby jej użyć

@@ -172,9 +172,13 @@ impl Keeper {
         if let Some(l) = self.0.lock().unwrap_or_else(|e| e.into_inner()).laser.take() {
             *laser = l;
         }
+        #[cfg(target_arch = "wasm32")]
+        CRASH_STOP.set(laser.crash_stop());
     }
     /// end of a frame; `now` = the app's clock
     pub fn give(&self, laser: &mut Laser, now: f64) {
+        #[cfg(target_arch = "wasm32")]
+        CRASH_STOP.set(laser.crash_stop());
         *self.0.lock().unwrap_or_else(|e| e.into_inner()) = Lent { laser: Some(std::mem::take(laser)), ahead: now - clock() };
     }
 }
@@ -1261,6 +1265,20 @@ impl Laser {
         self.disconnect();
         self.k40 = Some(K40::new(usb, bed, chip));
     }
+    /// why this laser can't start or frame now
+    pub fn not_ready(&self, cmd: &str) -> Option<&'static str> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            if self.k40.as_ref().is_some_and(|k| k.lost) {
+                return Some("Not moved: after the Stop nobody knows where the head is. Press Home first");
+            }
+            if cmd == "start" && self.galvo.as_ref().is_some_and(|g| g.phase == GPhase::Init) {
+                return Some("The galvo is still being set up: press Start again in a moment");
+            }
+        }
+        let _ = cmd;
+        None
+    }
     pub fn is_galvo(&self) -> bool {
         #[cfg(not(target_arch = "wasm32"))]
         {
@@ -1551,7 +1569,7 @@ impl Laser {
         Ok(())
     }
 
-    fn attach(&mut self, link: Box<dyn Link>, sim: bool) {
+    pub(crate) fn attach(&mut self, link: Box<dyn Link>, sim: bool) {
         self.disconnect();
         self.link = Some(link);
         self.sim = sim;
@@ -1985,6 +2003,36 @@ impl Laser {
         }
         self.send_line(&format!("$J=G91 G21 X{dx:.3} Y{dy:.3} F{feed:.0}"));
     }
+    /// The head to a bed point, beam off: an absolute move, so a second click or one during a jog ends at the same place
+    pub fn go_to(&mut self, p: gburn_core::Pt, feed: f64) {
+        if let Some(r) = self.ruida.as_mut().filter(|r| r.pos_known()) {
+            return r.go_to(p);
+        }
+        if !self.is_gcode() || self.unheard() {
+            let (x, y) = self.pos_mm();
+            return self.jog(p.x - x, p.y - y, feed);
+        }
+        // (an F1 never says where it is, and needn't for this)
+        if !self.pos_known() && !self.f1 {
+            self.alert = Some("Not moved: the laser hasn't said where its head is".into());
+            return;
+        }
+        if self.wait_for_frame() {
+            return;
+        }
+        let (a, b) = (self.mirror[0].map_or(p.x, |w| w - p.x), self.mirror[1].map_or(p.y, |h| h - p.y));
+        let (a, b) = if self.swap { (b, a) } else { (a, b) };
+        if self.marlin {
+            return self.send_lines(&["G90".into(), format!("G0 X{a:.3} Y{b:.3} F{feed:.0}")]);
+        }
+        if self.f1 {
+            return self.send_lines(&self.f1_session(vec![format!("G0 X{a:.3} Y{b:.3}")]));
+        }
+        if self.xtool {
+            return self.send_lines(&["G90".into(), format!("G1 X{a:.3} Y{b:.3} S0 F{feed:.0}")]);
+        }
+        self.send_line(&format!("$J=G90 G21 X{a:.3} Y{b:.3} F{feed:.0}"));
+    }
     /// run `pts` (a box or the design's hull) with the beam off, or at S `s` on a G-code laser; then `back` (beam off
     /// for sure): a job from the current position starts where the head stands
     pub fn frame_path(&mut self, pts: &[gburn_core::Pt], feed: f64, s: f64, back: Option<gburn_core::Pt>) {
@@ -2313,6 +2361,11 @@ impl Laser {
         if let Some(e) = self.k40.as_ref().map(|k| k.error.clone()).filter(|e| !e.is_empty()) {
             self.alert = Some(e);
         }
+    }
+    /// the port went away right after opening: it opens again in 2 s
+    #[cfg(test)]
+    pub fn test_reopening(&mut self) {
+        (self.serial, self.reopen_in) = (Some(("/dev/none".into(), 115_200)), Some(2.0));
     }
     #[cfg(test)]
     pub fn set_job(&mut self, job: Job) {
@@ -3174,6 +3227,45 @@ impl Laser {
                 self.alert = Some(format!("Frame stopped: the laser refused a line ({text})"));
             }
         }
+    }
+}
+
+// What a crash of the web app still sends (no memory is freed then, so `Drop` below never runs): the bytes that stop the
+// laser in use, empty while it does nothing. Kept up to date by every `tick`, as nothing can be worked out any more then.
+#[cfg(target_arch = "wasm32")]
+thread_local!(static CRASH_STOP: std::cell::RefCell<Vec<Vec<u8>>> = const { std::cell::RefCell::new(Vec::new()) });
+/// the panic hook: true = a laser was at work and was told to stop
+#[cfg(target_arch = "wasm32")]
+pub fn stop_on_crash() -> bool {
+    let out = CRASH_STOP.with(|c| c.try_borrow_mut().map(|mut v| std::mem::take(&mut *v)).unwrap_or_default());
+    if !out.is_empty() {
+        gcarve_ui::webserial::drop_queued(true); // lines handed over but not sent
+    }
+    for b in &out {
+        gcarve_ui::webserial::write(b); // (no port: nothing happens)
+        crate::ruida_link::send_on_crash(b);
+    }
+    !out.is_empty()
+}
+impl Laser {
+    /// the bytes that stop this laser now, whatever state the app is in; empty = it does nothing that needs it
+    #[cfg(any(target_arch = "wasm32", test))]
+    pub fn crash_stop(&self) -> Vec<Vec<u8>> {
+        if !self.at_work() || self.ruida.as_ref().is_some_and(|r| r.uploading()) {
+            return Vec::new();
+        }
+        if let Some(r) = &self.ruida {
+            return vec![r.stop_bytes(); 3];
+        }
+        vec![if self.f1 {
+            b"G0 S0\n".to_vec()
+        } else if self.xtool {
+            b"M108\n".to_vec()
+        } else if self.marlin {
+            b"M410\nM5\nM107\nG90\n".to_vec()
+        } else {
+            vec![grbl::HOLD, grbl::RESET]
+        }]
     }
 }
 
